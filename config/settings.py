@@ -195,3 +195,4 @@ UNFOLD = {
         ],
     },
 }
+WHITENOISE_MANIFEST_STRICT = False
