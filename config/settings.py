@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-w@$r(o!hojxq4^4d@!_2k5efgb)s%2mguo+=6skaaoaojgg#a$"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 # This allows your specific Render URL and local testing
 ALLOWED_HOSTS = ['core-link-ethiopia.onrender.com', 'localhost', '127.0.0.1']
