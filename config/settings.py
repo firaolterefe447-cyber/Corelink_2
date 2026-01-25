@@ -63,6 +63,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -236,3 +237,4 @@ if os.getcwd() == '/opt/render/project/src': # If on Render
     NPM_BIN_PATH = '/usr/bin/npm'
 else: # If on your Windows PC
     NPM_BIN_PATH = r'C:\Program Files\nodejs\npm.cmd'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
