@@ -2,25 +2,23 @@
 # exit on error
 set -o errexit
 
-# 1. Install all Python dependencies
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Fix Permissions for Tailwind (Crucial for the 'Permission Denied' error)
-# This gives the Linux server permission to run the Tailwind compiler
-find . -name "tailwind-linux-x64" -exec chmod +x {} +
+# 2. FORCE Permissions fix for any tailwind binaries found
+find . -name "tailwind-*" -exec chmod +x {} +
 
 # 3. Build Tailwind CSS
-# We use the 'build' command from your theme app
-python manage.py tailwind build
+# We try the standard way, and if it fails, we use the python-specific way
+python manage.py tailwind build || python -m tailwindcss -i ./theme/static_src/src/input.css -o ./theme/static/css/dist/styles.css --minify
 
-# 4. Collect Static Files (Favicon, Hero images, CSS)
+# 4. Collect static files
 python manage.py collectstatic --no-input
 
-# 5. Apply Database Migrations
+# 5. Database migrations
 python manage.py migrate
 
-# 6. Create Admin Account Automatically
-# We use a 4-digit password as requested.
+# 6. Admin Auto-Creation
 python manage.py shell << END
 from accounts.models import CustomUser
 phone = "0911223344"
