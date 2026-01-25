@@ -2,14 +2,18 @@
 # exit on error
 set -o errexit
 
-# 1. Install all the tools from your list
 pip install -r requirements.txt
-
-# 2. Build your Tailwind CSS (This is crucial for your 'theme' app!)
 python manage.py tailwind build
-
-# 3. Collect images (Favicon & Hero) into one folder
 python manage.py collectstatic --no-input
-
-# 4. Update the Database
 python manage.py migrate
+
+# Create the specific Admin for CoreLink Ethiopia
+python manage.py shell << END
+from accounts.models import CustomUser
+phone = "0911223344" # Put your phone number here
+if not CustomUser.objects.filter(phone_number=phone).exists():
+    CustomUser.objects.create_superuser(phone_number=phone, password="1234")
+    print("Superuser created successfully!")
+else:
+    print("Superuser already exists.")
+END
