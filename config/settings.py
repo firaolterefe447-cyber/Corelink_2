@@ -27,7 +27,19 @@ SECRET_KEY = "django-insecure-w@$r(o!hojxq4^4d@!_2k5efgb)s%2mguo+=6skaaoaojgg#a$
 DEBUG = False
 
 # This allows your specific Render URL and local testing
-ALLOWED_HOSTS = ['core-link-ethiopia.onrender.com', 'localhost', '127.0.0.1']
+# 1. ALLOWED_HOSTS (The address of your site)
+ALLOWED_HOSTS = [
+    'core-link-community.onrender.com',
+    'localhost',
+    '127.0.0.1',
+    '.onrender.com' # This acts as a wildcard for any render app
+]
+
+# 2. CSRF_TRUSTED_ORIGINS (Required for logging into Admin)
+CSRF_TRUSTED_ORIGINS = [
+    'https://core-link-community.onrender.com',
+    'https://*.onrender.com'
+]
 
 
 
