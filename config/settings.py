@@ -26,7 +26,10 @@ SECRET_KEY = "django-insecure-w@$r(o!hojxq4^4d@!_2k5efgb)s%2mguo+=6skaaoaojgg#a$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# This allows your specific Render URL and local testing
+ALLOWED_HOSTS = ['core-link-ethiopia.onrender.com', 'localhost', '127.0.0.1']
+
+
 
 
 # Application definition
@@ -227,3 +230,9 @@ UNFOLD = {
         ],
     },
 }
+import os
+
+if os.getcwd() == '/opt/render/project/src': # If on Render
+    NPM_BIN_PATH = '/usr/bin/npm'
+else: # If on your Windows PC
+    NPM_BIN_PATH = r'C:\Program Files\nodejs\npm.cmd'
