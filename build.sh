@@ -1,25 +1,20 @@
 #!/usr/bin/env bash
 set -o errexit
 
-# Install python dependencies
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# --- THE FIXES ---
+# 2. Build Tailwind CSS directly using the Python package
+# This bypasses the Django-Tailwind/Node error completely
+python -m tailwindcss -i ./theme/static_src/src/input.css -o ./theme/static/css/dist/styles.css --minify
 
-# 1. Clean up any bad JSON/Node stuff from Windows
-rm -f theme/static_src/package-lock.json
-
-# 2. Install Tailwind binary (Removed --no-input)
-python manage.py tailwind install
-
-# 3. Build Tailwind (Removed --no-input)
-python manage.py tailwind build
-
-# 4. Standard Django deployment
+# 3. Collect Static Files
 python manage.py collectstatic --no-input
+
+# 4. Database Migrations
 python manage.py migrate
 
-# 5. Create Admin
+# 5. Create Admin Account
 python manage.py shell << END
 from accounts.models import CustomUser
 phone = "0911223344"
