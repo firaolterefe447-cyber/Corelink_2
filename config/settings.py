@@ -31,8 +31,10 @@ INTERNAL_IPS = ["127.0.0.1"]
 # APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
+    "cloudinary_storage",
     "unfold",  # Admin Theme
     "unfold.contrib.filters",
+'cloudinary',
 
     "django.contrib.admin",
     "django.contrib.auth",
@@ -41,9 +43,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
 
     # Storage apps must come before staticfiles
-    "cloudinary_storage",
+
     "django.contrib.staticfiles",
-    "cloudinary",
+
 
     # Third-Party Tools
     "tailwind",
@@ -122,8 +124,18 @@ USE_TZ = True
 # STATIC & MEDIA FILES (Cloudinary Setup)
 # ==============================================
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'theme' / 'static']
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# This tells Django to look inside your 'theme' folder
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'theme/static'),
+]
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+
 
 # Media Logic: Local for PC, Cloudinary for Render
 if IS_RENDER:
@@ -196,3 +208,4 @@ UNFOLD = {
     },
 }
 WHITENOISE_MANIFEST_STRICT = False
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
