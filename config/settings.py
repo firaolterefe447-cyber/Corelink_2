@@ -36,6 +36,7 @@ ALLOWED_HOSTS = ['core-link-ethiopia.onrender.com', 'localhost', '127.0.0.1']
 
 INSTALLED_APPS = [
     "unfold",
+'cloudinary_storage',
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -59,6 +60,7 @@ INSTALLED_APPS = [
     "workspace",
     "operations",
     "content",
+'cloudinary',
 ]
 
 MIDDLEWARE = [
@@ -243,3 +245,12 @@ if os.getcwd() == '/opt/render/project/src': # If on Render
 else: # If on your Windows PC
     NPM_BIN_PATH = r'C:\Program Files\nodejs\npm.cmd'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# 2. Configure Cloudinary Storage
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': os.environ.get('didynapv1'),
+    'API_KEY': os.environ.get('411338487657567'),
+    'API_SECRET': os.environ.get('WaOFKgFkoqOou6M8TKwaa6pYK0M'),
+}
+
+# 3. Tell Django to use Cloudinary for uploaded photos
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
