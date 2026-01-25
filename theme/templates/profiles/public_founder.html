@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+<!-- ================================================================
+     1. NAVBAR OVERRIDE (Fixes Double Navigation)
+================================================================= -->
+{% block navbar %}
+<nav class="bg-white border-b border-gray-200 sticky top-0 z-[100] shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-20 items-center">
+
+            <!-- Brand -->
+            <a href="{% url 'home' %}" class="flex items-center gap-2 group">
+                <div class="bg-brand-50 p-2.5 rounded-xl border border-brand-100 group-hover:bg-brand-100 transition-colors">
+                    <img src="{% static 'img/favicon.png' %}" class="w-6 h-6 object-contain" alt="CoreLink Logo">
+                </div>
+                <span class="text-xl font-black text-brand-900 tracking-tight hidden md:block group-hover:text-brand-700 transition-colors">CoreLink</span>
+            </a>
+
+            <!-- Dynamic Actions -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                {% if request.user.is_authenticated %}
+
+                    {% if request.user == profile.user %}
+                        <!-- SCENARIO A: OWNER -->
+
+                        <!-- 1. Dashboard (Action) -->
+                        <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-gray-100 text-slate-600 font-bold text-sm rounded-xl hover:border-brand-500 hover:text-brand-600 hover:bg-brand-50 transition-all duration-300">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <!-- 2. My Profile (Active Badge) -->
+                        <a href="{{ request.path }}" class="flex items-center gap-2 px-5 py-2.5 bg-brand-900 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-900/20 cursor-default ring-2 ring-brand-900 ring-offset-2">
+                            <i data-lucide="building" class="w-4 h-4"></i>
+                            <span>My Profile</span>
+                        </a>
+
+                    {% else %}
+                        <!-- SCENARIO B: LOGGED IN VISITOR (NOT OWNER) -->
+                        <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 hover:bg-brand-700 transition-all duration-300">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                            <span>My Dashboard</span>
+                        </a>
+                    {% endif %}
+
+                {% else %}
+                    <!-- SCENARIO C: STRANGER (Not Logged In) -->
+
+                    <!-- Log In -->
+                    <a href="{% url 'login' %}" class="px-4 py-2.5 text-sm font-bold text-slate-600 hover:text-brand-600 transition-colors">
+                        Log In
+                    </a>
+
+                    <!-- JOIN BUTTON -->
+                    <a href="{% url 'home' %}#join-section" class="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-600/20 hover:bg-brand-700 hover:shadow-brand-600/40 hover:-translate-y-0.5 transition-all duration-300">
+                        <span>Join Community</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+{% endblock navbar %}
+
+<!-- ================================================================
+     2. MAIN CONTENT
+================================================================= -->
+{% block content %}
+<body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-0 font-sans selection:bg-brand-600 selection:text-white">
+
+<!-- HERO HEADER -->
+<header class="bg-white border-b border-gray-200 relative overflow-hidden">
+    <!-- Corporate Pattern Background -->
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: linear-gradient(#1e40af 1px, transparent 1px), linear-gradient(to right, #1e40af 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12 pb-0 relative z-10">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10">
+
+            <!-- Company Logo -->
+            <div class="flex-shrink-0">
+                <div class="relative h-32 w-32 md:h-56 md:w-56 group">
+                    {% if profile.user.avatar %}
+                        <img src="{{ profile.user.avatar.url }}" class="h-full w-full object-cover rounded-2xl shadow-2xl border-[4px] border-white group-hover:scale-[1.01] transition-transform duration-500">
+                    {% else %}
+                        <!-- Fallback: Initial -->
+                        <div class="h-full w-full bg-gradient-to-br from-brand-600 to-brand-900 rounded-2xl flex items-center justify-center text-white border-[4px] border-white shadow-xl">
+                            <span class="text-5xl md:text-7xl font-black tracking-tighter">{{ profile.company_name|slice:":1" }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.is_verified %}
+                    <div class="absolute -bottom-3 -right-3 bg-white p-1.5 rounded-full shadow-md tooltip" title="Verified Entity">
+                        <i data-lucide="badge-check" class="text-brand-600 w-8 h-8 fill-brand-50"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Company Info -->
+            <div class="flex-1 min-w-0 pt-1 md:pt-4 text-center md:text-left">
+                <div class="flex flex-col">
+                    <div class="flex flex-col md:flex-row items-center md:items-end gap-4 mb-2">
+                        <h1 class="text-3xl md:text-5xl font-black text-brand-900 tracking-tight leading-tight">{{ profile.company_name }}</h1>
+
+                        <!-- OWNER SHARE BUTTON -->
+                        {% if request.user == profile.user %}
+                        <button onclick="shareProfile()" class="mb-1.5 flex items-center gap-2 px-4 py-1.5 bg-brand-50 border border-brand-200 text-brand-700 font-bold text-xs rounded-lg hover:bg-white hover:shadow-md transition-all transform active:scale-95">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share Page
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Industry / Tagline -->
+                <p class="text-lg md:text-2xl text-slate-500 font-medium leading-snug mb-6">
+                    {{ profile.industry|default:"Innovative Enterprise" }}
+                </p>
+
+                <!-- Stats / Badges -->
+                <div class="flex flex-wrap justify-center md:justify-start items-center gap-3">
+                    <div class="flex items-center gap-2 bg-brand-50 px-3 py-1.5 rounded-xl border border-brand-100 shadow-sm">
+                        <i data-lucide="users" class="h-4 w-4 text-brand-600"></i>
+                        <span class="text-sm font-bold text-slate-800">{{ profile.employee_count|default:"1-10" }} Employees</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 text-sm text-slate-500 font-medium bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-100">
+                        <i data-lucide="map-pin" class="h-4 w-4 text-slate-400"></i>
+                        {{ profile.location }}
+                    </div>
+
+                    <div class="flex items-center gap-1.5 text-sm text-slate-500 font-medium bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-100">
+                        <i data-lucide="calendar" class="h-4 w-4 text-slate-400"></i>
+                        Est. {{ profile.founded_year|default:"2024" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="flex overflow-x-auto no-scrollbar gap-8 mt-10 border-t border-gray-100">
+            <button onclick="switchTab('home')" id="tab-btn-home" class="py-4 border-b-[3px] border-brand-600 text-brand-600 font-bold text-sm flex items-center gap-2 whitespace-nowrap transition-all">
+                <i data-lucide="layout-grid" class="h-4 w-4"></i> Overview
+            </button>
+            <button onclick="switchTab('services')" id="tab-btn-services" class="py-4 border-b-[3px] border-transparent text-slate-500 hover:text-brand-900 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-all">
+                <i data-lucide="package" class="h-4 w-4"></i> Services & Solutions
+            </button>
+            <button onclick="switchTab('milestones')" id="tab-btn-milestones" class="py-4 border-b-[3px] border-transparent text-slate-500 hover:text-brand-900 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition-all">
+                <i data-lucide="history" class="h-4 w-4"></i> Milestones
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main id="main-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 grid lg:grid-cols-3 gap-8">
+
+    <!-- LEFT COLUMN -->
+    <div class="lg:col-span-2 space-y-8">
+
+        <!-- MISSION / BIO -->
+        {% if profile.bio_narrative %}
+        <section id="sec-mission" class="bg-white rounded-[2rem] p-8 border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
+            <div class="absolute top-0 left-0 w-1.5 h-full bg-brand-600"></div>
+            <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <i data-lucide="target" class="h-4 w-4"></i> Our Mission & Story
+            </h2>
+            <div id="narrative-content" class="text-base md:text-lg text-slate-700 leading-relaxed font-medium relative max-h-[160px] overflow-hidden transition-all duration-500">
+                {{ profile.bio_narrative|linebreaksbr }}
+                <div id="narrative-fade" class="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white via-white/90 to-transparent"></div>
+            </div>
+            <button id="read-more-btn" onclick="toggleNarrative()" class="mt-6 text-sm font-bold text-brand-600 hover:text-brand-800 flex items-center gap-1 transition-colors bg-brand-50 px-4 py-2 rounded-lg border border-brand-100">
+                Read More <i data-lucide="chevron-down" class="h-4 w-4"></i>
+            </button>
+        </section>
+        {% endif %}
+
+        <!-- SERVICES -->
+        {% if services %}
+        <section id="sec-services">
+            <h2 class="text-2xl font-black text-brand-900 mb-6 tracking-tight flex items-center gap-2">
+                Services & Solutions <span class="text-sm font-bold text-slate-400 bg-gray-100 px-2 py-1 rounded-full border border-gray-200">{{ services.count }}</span>
+            </h2>
+            <div class="space-y-10">
+                {% for service in services %}
+                <div class="group bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500">
+
+                    <!-- SERVICE IMAGE STRIP -->
+                    <div class="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar">
+                        <!-- Cover Image -->
+                        <div class="shrink-0 w-full md:w-2/3 h-64 relative bg-slate-100 snap-center border-r border-white/20">
+                            {% if service.cover_image %}
+                                <img src="{{ service.cover_image.url }}" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition duration-700 ease-in-out">
+                            {% else %}
+                                <div class="absolute inset-0 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                                    <i data-lucide="package" class="w-12 h-12 text-slate-300"></i>
+                                </div>
+                            {% endif %}
+
+                            <!-- Overlay -->
+                            <div class="absolute bottom-0 left-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent w-full p-6">
+                                <p class="text-white text-lg font-bold">{{ service.name }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Gallery Loop -->
+                        {% for img in service.images.all %}
+                        <div class="shrink-0 w-2/3 md:w-1/2 h-64 relative bg-gray-100 snap-center border-l border-white">
+                            <img src="{{ img.image.url }}" class="absolute inset-0 h-full w-full object-cover hover:scale-105 transition duration-700">
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Details -->
+                    <div class="p-8 relative">
+                        <h3 class="text-2xl font-bold text-brand-900 group-hover:text-brand-600 transition-colors">{{ service.name }}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed font-medium mt-3">{{ service.description }}</p>
+
+                        <!-- Tags or Price -->
+                        {% if service.price_range %}
+                        <div class="mt-4 inline-flex items-center gap-2 bg-brand-50 text-brand-700 px-3 py-1 rounded-lg text-xs font-bold uppercase">
+                            <i data-lucide="tag" class="w-3 h-3"></i> {{ service.price_range }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- MILESTONES -->
+        {% if milestones %}
+        <section id="sec-milestones" class="bg-white rounded-[2rem] border border-gray-100 p-8 shadow-sm">
+            <h3 class="text-xl font-black text-brand-900 mb-8 flex items-center gap-2">
+                <i data-lucide="flag" class="w-5 h-5 text-slate-400"></i> Company Milestones
+            </h3>
+            <div class="relative border-l-2 border-gray-100 ml-4 space-y-10">
+                {% for m in milestones %}
+                <div class="relative pl-10 group">
+                    <div class="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full bg-white border-4 border-gray-200 group-hover:border-brand-600 transition-colors shadow-sm"></div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2">
+                        <div>
+                            <h4 class="text-lg font-bold text-brand-900">{{ m.title }}</h4>
+                            <p class="text-sm text-slate-500 font-medium mt-1">{{ m.description }}</p>
+                        </div>
+                        <div class="mt-2 sm:mt-0 shrink-0">
+                            <span class="text-xs font-bold text-slate-500 bg-gray-50 px-3 py-1 rounded-full border border-gray-100">
+                                {{ m.year }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </div>
+
+    <!-- RIGHT COLUMN (Sidebar) -->
+    <div class="space-y-8">
+
+        <!-- CONTACT -->
+        <section id="sec-contact" class="bg-gradient-to-br from-brand-900 to-slate-900 rounded-[2rem] shadow-xl overflow-hidden text-white relative">
+             <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+             <div class="p-8 relative z-10">
+                <h2 class="text-lg font-bold mb-2">Partner with Us</h2>
+                <p class="text-brand-100 text-sm mb-6">Contact {{ profile.company_name }} for business inquiries and collaboration.</p>
+
+                {% if request.user.is_authenticated %}
+                    <!-- If Logged In: See Contact Button -->
+                    <button class="w-full py-3.5 bg-white text-brand-900 font-bold rounded-xl hover:bg-gray-100 transition-all flex items-center justify-center gap-2 shadow-lg">
+                        <i data-lucide="mail" class="w-4 h-4"></i> Send Message
+                    </button>
+
+                    <div class="mt-6 space-y-3 border-t border-white/10 pt-6">
+                        {% for method in profile.user.contact_methods.all %}
+                        <div class="flex items-center gap-3 text-sm text-brand-100">
+                            <i data-lucide="{{ method.icon_name|default:'phone' }}" class="w-4 h-4 opacity-70"></i>
+                            <span>{{ method.value }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- If Stranger: See Login Block -->
+                    <div class="bg-white/10 rounded-xl p-4 text-center border border-white/10 backdrop-blur-sm">
+                        <i data-lucide="lock" class="w-6 h-6 mx-auto mb-2 text-brand-300"></i>
+                        <p class="text-xs text-brand-200 font-medium mb-3">Contact details are protected.</p>
+                        <a href="{% url 'login' %}" class="block w-full py-2 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700 transition-all text-xs">
+                            Login to Connect
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- SOCIAL LINKS -->
+        {% if profile.user.social_links.all %}
+        <section class="bg-white rounded-[2rem] border border-gray-200 p-6 shadow-sm">
+            <h3 class="text-xs font-extrabold text-gray-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+                <i data-lucide="globe" class="h-4 w-4 text-brand-600"></i> Online Presence
+            </h3>
+            <div class="grid grid-cols-1 gap-3">
+                {% for link in profile.user.social_links.all %}
+                <a href="{{ link.url }}" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-white border border-transparent hover:border-gray-200 hover:shadow-md transition-all group">
+                    <span class="text-sm font-bold text-slate-700 group-hover:text-brand-600 flex items-center gap-2">
+                        <i data-lucide="link" class="w-3 h-3"></i> {{ link.platform_name }}
+                    </span>
+                    <i data-lucide="external-link" class="w-3 h-3 text-gray-400 group-hover:text-brand-400"></i>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </div>
+
+</main>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-brand-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 z-[60]">
+    <i data-lucide="check-circle" class="w-5 h-5 text-brand-500"></i>
+    <span class="font-bold text-sm">Profile link copied!</span>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    function toggleNarrative() {
+        const content = document.getElementById('narrative-content');
+        const fade = document.getElementById('narrative-fade');
+        const btn = document.getElementById('read-more-btn');
+
+        if (content.style.maxHeight) {
+            content.style.maxHeight = null;
+            fade.style.display = 'block';
+            btn.innerHTML = 'Read More <i data-lucide="chevron-down" class="h-4 w-4 inline"></i>';
+        } else {
+            content.style.maxHeight = '2000px';
+            fade.style.display = 'none';
+            btn.innerHTML = 'Show Less <i data-lucide="chevron-up" class="h-4 w-4 inline"></i>';
+        }
+        lucide.createIcons();
+    }
+
+    function shareProfile() {
+        navigator.clipboard.writeText(window.location.href);
+        const toast = document.getElementById('toast');
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+    function switchTab(tabId) {
+        if (tabId === 'services') {
+            document.getElementById('sec-services').scrollIntoView({ behavior: 'smooth' });
+        } else if (tabId === 'milestones') {
+            document.getElementById('sec-milestones').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+</script>
+</body>
+{% endblock %}

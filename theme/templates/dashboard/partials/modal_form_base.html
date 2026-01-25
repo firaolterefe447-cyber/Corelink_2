@@ -1,0 +1,59 @@
+<div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+        <h3 class="text-lg font-bold text-slate-900">{{ title }}</h3>
+        <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </div>
+
+    <!-- FORM -->
+    <form
+        id="dashboard-form"
+        {% if item_id %}
+            hx-post="{% url 'manage_entity_data_edit' target_url item_id %}"
+        {% else %}
+            hx-post="{% url 'manage_entity_data' target_url %}{% if project_id %}?project_id={{ project_id }}{% endif %}"
+        {% endif %}
+
+        hx-encoding="multipart/form-data"
+
+        {# --- THE FIX IS HERE --- #}
+        {# We use the variable passed from views.py instead of the hardcoded IF statement. #}
+        {# Your view already calculates the correct ID (e.g., #vision-blocks, #target-list) #}
+        hx-target="{{ hx_target }}"
+
+        {# CRITICAL: Ensures content is replaced inside the container, not appended #}
+        hx-swap="innerHTML"
+
+        hx-on::after-request="if(event.detail.successful) { document.getElementById('generic-modal').classList.add('hidden'); }"
+        class="space-y-5">
+
+        {% csrf_token %}
+
+        <!-- Hidden input for Project ID if it exists (for Image Uploads) -->
+        {% if project_id %}
+        <input type="hidden" name="project_id" value="{{ project_id }}">
+        {% endif %}
+
+        {% for field in form %}
+        <div class="space-y-1">
+            <label class="block text-xs font-bold uppercase text-slate-500 ml-1">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <p class="text-xs text-red-600 font-bold mt-1">{{ field.errors.0 }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="mt-8 flex justify-end gap-3 pt-4 border-t border-slate-100">
+            <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')" class="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                Cancel
+            </button>
+            <button type="submit" class="px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-lg shadow-lg transition-all flex items-center gap-2">
+                {% if item_id %}Save Changes{% else %}Add Item{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+<script>lucide.createIcons();</script>

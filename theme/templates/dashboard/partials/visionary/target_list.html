@@ -1,0 +1,64 @@
+{% if targets %}
+    {% for target in targets %}
+    <!--
+        1. Class 'target-item' used for targeting.
+        2. No outer ID wrapper to prevent nesting issues.
+    -->
+    <div class="target-item p-6 hover:bg-slate-50 transition-colors group relative border-b border-slate-100 last:border-0 bg-white">
+        <div class="flex justify-between items-start mb-2">
+            <h4 class="text-sm font-bold text-slate-900">{{ target.skill_name }}</h4>
+
+            <!-- ACTIONS -->
+            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <!-- Edit -->
+                <button
+                    hx-get="{% url 'get_dashboard_form_edit' 'target' target.id %}"
+                    hx-target="#modal-content"
+                    onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                    class="p-1 text-slate-400 hover:text-indigo-600 rounded-md transition-colors">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Delete -->
+                <button
+                    hx-post="{% url 'delete_entity_item' 'target' target.id %}"
+                    hx-target="closest .target-item"
+                    hx-swap="outerHTML"
+                    hx-confirm="Delete this learning target?"
+                    class="p-1 text-slate-400 hover:text-red-500 rounded-md transition-colors">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed mb-3 max-w-xl">
+            {{ target.learning_motivation|truncatechars:100 }}
+        </p>
+
+        <!-- STATUS BADGE -->
+        {% if target.status == 'READY' %}
+            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                <i data-lucide="check-circle" class="w-3 h-3"></i> READY TO APPLY
+            </span>
+        {% elif target.status == 'LEARNING' %}
+            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> IN PROGRESS
+            </span>
+        {% else %}
+            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                <i data-lucide="bookmark" class="w-3 h-3"></i> INTERESTED
+            </span>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <!-- EMPTY STATE -->
+    <div class="p-8 text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-50 mb-3">
+            <i data-lucide="target" class="w-6 h-6 text-slate-300"></i>
+        </div>
+        <p class="text-xs text-slate-400 font-bold">No learning targets set.</p>
+        <p class="text-[10px] text-slate-300 mt-1">Define what you want to master next.</p>
+    </div>
+{% endif %}
+<script>lucide.createIcons();</script>

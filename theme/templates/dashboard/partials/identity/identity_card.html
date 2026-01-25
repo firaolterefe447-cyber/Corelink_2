@@ -1,0 +1,90 @@
+{% load static %}
+<div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-200 overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-brand-900/10 hover:border-brand-100">
+
+    <!-- 1. CINEMATIC COVER -->
+    <div class="h-32 bg-brand-900 relative overflow-hidden">
+        <!-- Abstract Pattern Overlay -->
+        <div class="absolute inset-0 opacity-20"
+             style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;">
+        </div>
+        <!-- Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
+    </div>
+
+    <div class="px-8 pb-8 relative">
+
+        <!-- 2. THE SOVEREIGN SQUARE AVATAR -->
+        <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
+            <!-- The Square Shape (rounded-3xl makes it a modern squircle) -->
+            <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden group-hover:scale-105 transition-transform duration-500">
+                <!-- UPDATED: Uses profile.user so Inspector sees the TARGET's photo -->
+                <img src="{{ profile.user.get_avatar_url }}"
+                     alt="{{ profile.user.full_name }}"
+                     class="w-full h-full object-cover">
+            </div>
+
+            <!-- Floating Edit Button (Only for Owner) -->
+            {% if not is_inspector %}
+            <button onclick="document.getElementById('avatar-input').click()"
+                    class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
+                    title="Change Profile Photo">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- 3. IDENTITY DETAILS -->
+        <div class="text-center lg:text-left space-y-3">
+
+            <!-- Name & Verification -->
+            <div>
+                <h2 class="text-2xl font-display font-black text-brand-900 tracking-tight leading-tight">
+                    {{ profile.user.full_name }}
+                </h2>
+
+                <!-- Status Badges Row -->
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
+                    <!-- Role Badge -->
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                        {{ profile.user.role }}
+                    </span>
+
+                    <!-- Verified Badge -->
+                    {% if profile.user.is_verified %}
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest text-emerald-600">
+                        <i data-lucide="shield-check" class="w-3 h-3 fill-current"></i> Verified
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Expert Headlines (Tags) -->
+            {% if headlines %}
+            <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
+                {% for headline in headlines %}
+                    {% if headline.is_primary %}
+                    <span class="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-bold rounded-full border border-brand-100 shadow-sm">
+                        {{ headline.title }}
+                    </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Meta Data (Location & ID) -->
+            <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-50 mt-4">
+                <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    {{ profile.location|default:"Ethiopia" }}
+                </span>
+
+                <!-- CoreLink ID -->
+                <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default" title="CoreLink ID">
+                    <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+                    {{ profile.user.corelink_id }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+<script>lucide.createIcons();</script>

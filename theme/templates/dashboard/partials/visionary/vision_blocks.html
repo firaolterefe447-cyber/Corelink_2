@@ -1,0 +1,47 @@
+{% if blocks %}
+    {% for block in blocks %}
+    <!-- Added 'block-item' class -->
+    <div class="block-item p-8 hover:bg-slate-50 transition-colors group relative border-b border-slate-100 last:border-0 bg-white">
+        <div class="flex justify-between items-start mb-4">
+            <h3 class="text-lg font-black text-slate-900">{{ block.title }}</h3>
+
+            <!-- ACTIONS -->
+            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <!-- Edit -->
+                <button
+                    hx-get="{% url 'get_dashboard_form_edit' 'block' block.id %}"
+                    hx-target="#modal-content"
+                    onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                    class="p-1 text-slate-400 hover:text-indigo-600 rounded-lg">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Delete -->
+                <button
+                    hx-post="{% url 'delete_entity_item' 'block' block.id %}"
+                    hx-target="closest .block-item"
+                    hx-swap="outerHTML"
+                    hx-confirm="Remove this vision block?"
+                    class="p-1 text-slate-400 hover:text-red-600 rounded-lg">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="prose prose-slate max-w-none">
+            <p class="text-slate-600 leading-relaxed text-sm">
+                {{ block.content|linebreaksbr }}
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="p-12 text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-50 mb-4">
+            <i data-lucide="map" class="w-8 h-8 text-slate-300"></i>
+        </div>
+        <h3 class="text-slate-900 font-bold mb-1">Define Your Vision</h3>
+        <p class="text-slate-500 text-sm mb-6">Add blocks to build your 5-year manifesto.</p>
+    </div>
+{% endif %}
+<script>lucide.createIcons();</script>

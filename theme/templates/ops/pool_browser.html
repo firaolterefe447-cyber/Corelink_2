@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 text-white p-10">
+    
+    <!-- 1. HEADER (Updated Text) -->
+    <div class="flex justify-between items-center mb-10">
+        <div>
+            <h1 class="text-4xl font-black font-display text-white">
+                CoreLink Community <span class="text-emerald-500">Admin Page</span>
+            </h1>
+            <p class="text-slate-400 font-bold tracking-widest uppercase text-xs mt-2">
+                Viewing: {{ role_title }} Pool
+            </p>
+        </div>
+        <div class="flex gap-4">
+            <div class="px-4 py-2 bg-slate-800 rounded-lg text-sm font-bold text-slate-300">
+                Total Records: {{ total_count }}
+            </div>
+            <a href="/admin/" class="px-4 py-2 bg-emerald-600 rounded-lg text-sm font-bold hover:bg-emerald-500 transition-colors">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. THE GRID -->
+    {% if users %}
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        {% for u in users %}
+        <a href="{% url 'inspect_user' u.id %}" class="group relative bg-slate-800 rounded-2xl p-1 hover:-translate-y-1 transition-all duration-300 border border-slate-700 hover:border-emerald-500 block h-full">
+
+            <!-- Status Indicators -->
+            <div class="absolute top-4 right-4 z-10 flex flex-col gap-1">
+                {% if u.is_verified %}
+                <div class="bg-emerald-500 text-white p-1 rounded-full shadow-lg" title="Verified">
+                    <i data-lucide="badge-check" class="w-3 h-3"></i>
+                </div>
+                {% endif %}
+                {% if not u.is_active %}
+                <div class="bg-red-500 text-white p-1 rounded-full shadow-lg" title="Banned">
+                    <i data-lucide="ban" class="w-3 h-3"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Card Content -->
+            <div class="bg-slate-900 rounded-xl p-6 h-full flex flex-col items-center text-center">
+                <!-- Avatar -->
+                <img src="{% if u.avatar %}{{ u.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ u.full_name }}&background=0f172a&color=fff{% endif %}"
+                     class="w-20 h-20 rounded-full border-4 border-slate-800 mb-4 object-cover group-hover:scale-110 transition-transform shadow-lg">
+
+                <!-- Identity -->
+                <h3 class="font-bold text-white text-lg leading-tight mb-1">{{ u.full_name }}</h3>
+                <p class="text-xs text-slate-500 font-mono mb-4 bg-slate-800 px-2 py-1 rounded">{{ u.corelink_id|default:"NO ID" }}</p>
+
+                <!-- DYNAMIC STATS BASED ON ROLE -->
+                <div class="mt-auto w-full grid grid-cols-2 gap-2 text-xs font-bold border-t border-slate-800 pt-4">
+
+                    {% if u.role == 'EXPERT' %}
+                        <div class="bg-slate-800 py-2 rounded text-emerald-400">
+                            {{ u.expert_profile.years_experience|default:"0" }} Yrs
+                        </div>
+                        <div class="bg-slate-800 py-2 rounded text-amber-400">
+                            ★ {{ u.expert_profile.admin_rating|default:"0" }}
+                        </div>
+
+                    {% elif u.role == 'VISIONARY' %}
+                        <div class="col-span-2 bg-slate-800 py-2 rounded text-blue-400 truncate px-2">
+                            {{ u.visionary_profile.institution|default:"No Institute" }}
+                        </div>
+
+                    {% elif u.role == 'FOUNDER' %}
+                        <div class="col-span-2 bg-slate-800 py-2 rounded text-purple-400 truncate px-2">
+                            {{ u.founder_profile.company_name|default:"No Company" }}
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="flex flex-col items-center justify-center h-96 text-slate-500">
+        <i data-lucide="ghost" class="w-16 h-16 mb-4 opacity-50"></i>
+        <h2 class="text-xl font-bold">No Records Found</h2>
+        <p>This pool is currently empty.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
