@@ -3,6 +3,9 @@ import os
 import dj_database_url
 from django.utils.translation import gettext_lazy as _
 
+# ==============================================
+# BASE DIRECTORY
+# ==============================================
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,10 +23,18 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-dev-key')
 DEBUG = not IS_RENDER
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+
+# FIX: Add your Render URL to CSRF Trusted Origins to allow Login
+CSRF_TRUSTED_ORIGINS = [
+    'https://corelink-ethiopia.onrender.com'
+]
+
 if IS_RENDER:
     RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
     if RENDER_EXTERNAL_HOSTNAME:
         ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+        # Auto-add the hostname to CSRF origins just in case
+        CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
 
 INTERNAL_IPS = ["127.0.0.1"]
 
@@ -34,18 +45,14 @@ INSTALLED_APPS = [
     "cloudinary_storage",
     "unfold",  # Admin Theme
     "unfold.contrib.filters",
-'cloudinary',
+    "cloudinary",
 
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-
-    # Storage apps must come before staticfiles
-
     "django.contrib.staticfiles",
-
 
     # Third-Party Tools
     "tailwind",
@@ -65,7 +72,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware", # Added for Render Static Files (Favicon/Hero)
+    "whitenoise.middleware.WhiteNoiseMiddleware", # Critical for Static Files
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -97,7 +104,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # ==============================================
-# DATABASE (SQLite on PC, Postgres on Render)
+# DATABASE
 # ==============================================
 DATABASES = {
     'default': dj_database_url.config(
@@ -121,10 +128,9 @@ USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# STATIC & MEDIA FILES (Cloudinary Setup)
+# STATIC & MEDIA FILES
 # ==============================================
 STATIC_URL = 'static/'
-
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # This tells Django to look inside your 'theme' folder
@@ -132,41 +138,40 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'theme/static'),
 ]
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# --- FIX: WHITENOISE CONFIGURATION ---
+# We use CompressedStaticFilesStorage instead of Manifest.
+# Manifest crashes (500 error) if a single file is missing.
+# This setting is safer for now.
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
+# Cloudinary Config
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': 'dzue3kgvs',
+    'API_KEY': '689947836155241',
+    'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
+}
 
-
-
-# Media Logic: Local for PC, Cloudinary for Render
 if IS_RENDER:
-    # Use WhiteNoise to serve CSS/JS/Favicon on Render
-    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-
     # Use Cloudinary for uploaded images (Profile pictures)
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
-
-    CLOUDINARY_STORAGE = {
-        'CLOUD_NAME': 'dzue3kgvs',
-        'API_KEY': '689947836155241',
-        'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
-    }
 else:
     # On your computer, save images to the 'media' folder
     MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'
+    # Fallback to local storage locally unless you want Cloudinary everywhere
+    DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
 
 # ==============================================
 # TAILWIND CONFIGURATION
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
-IS_RENDER = 'RENDER' in os.environ
+
 if IS_RENDER:
-    # On Render, we use the standalone binary we download in build.sh
     NPM_BIN_PATH = None
 else:
-    # On your Windows machine, use your actual Node path
-    # Make sure this path is correct for your PC!
+    # Windows/Local Path
     NPM_BIN_PATH = r"C:\Program Files\nodejs\npm.cmd"
+
 # ==============================================
 # UNFOLD ADMIN CONFIGURATION
 # ==============================================
@@ -207,5 +212,3 @@ UNFOLD = {
         ],
     },
 }
-WHITENOISE_MANIFEST_STRICT = False
-DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
