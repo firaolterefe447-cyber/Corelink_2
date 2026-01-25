@@ -147,11 +147,14 @@ else:
 # TAILWIND CONFIGURATION
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
-
-# Use Windows path only for your PC
-if not IS_RENDER:
-    NPM_BIN_PATH = r"C:/Program Files/nodejs/npm.cmd"
-
+IS_RENDER = 'RENDER' in os.environ
+if IS_RENDER:
+    # On Render, we use the standalone binary we download in build.sh
+    NPM_BIN_PATH = None
+else:
+    # On your Windows machine, use your actual Node path
+    # Make sure this path is correct for your PC!
+    NPM_BIN_PATH = r"C:\Program Files\nodejs\npm.cmd"
 # ==============================================
 # UNFOLD ADMIN CONFIGURATION
 # ==============================================
