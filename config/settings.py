@@ -15,9 +15,11 @@ IS_RENDER = 'RENDER' in os.environ
 # SECURITY & DEBUG
 # ==============================================
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-dev-key')
+
 DEBUG = not IS_RENDER
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "corelink-ethiopia.onrender.com"]
+
 if IS_RENDER:
     RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
     if RENDER_EXTERNAL_HOSTNAME:
@@ -32,16 +34,17 @@ INSTALLED_APPS = [
     "unfold",  # Must be first for the theme to work
     "unfold.contrib.filters",
     "unfold.contrib.forms",
+
+    # CLOUDINARY CONFIGURATION (Moved to Top as requested)
+    "cloudinary_storage",  # MUST be above django.contrib.staticfiles
+    "cloudinary",
+
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",  # Standard static handling
-
-    # Cloudinary - Placed here to handle MEDIA without breaking ADMIN CSS
-    "cloudinary_storage",
-    "cloudinary",
 
     # Third-Party Tools
     "tailwind",
@@ -112,29 +115,43 @@ USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# STATIC & MEDIA FILES
+# STATIC FILES (CSS, JavaScript, Images)
 # ==============================================
+# 1. FIX THE ADMIN CSS: Must have a leading slash!
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
 
+# 2. WHERE FILES GO (Server folder)
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# 3. WHERE FILES COME FROM (Source folder)
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'theme/static'),
+]
+
+# 4. STORAGE ENGINE (Safe mode for Admin CSS)
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+
+# ==============================================
+# MEDIA FILES (Uploads/Cloudinary)
+# ==============================================
+# This is the public URL for accessing uploaded files
+MEDIA_URL = '/media/'
+
+# Cloudinary Configuration
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'dzue3kgvs',
     'API_KEY': '689947836155241',
     'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
 }
 
+# FIX IMAGE UPLOADS:
+# We must use Cloudinary for storage on Render, otherwise images vanish.
 if IS_RENDER:
-    # Use WhiteNoise for CSS/JS (Speed) and Cloudinary for Photos (Storage)
-    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 else:
-    STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
-    MEDIA_URL = '/media/'
+    # On Local PC, save to the media folder
     MEDIA_ROOT = BASE_DIR / 'media'
     DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
-
-WHITENOISE_MANIFEST_STRICT = False
 
 # ==============================================
 # TAILWIND & ADMIN
@@ -162,7 +179,6 @@ UNFOLD = {
                 "title": _("Operations Command"),
                 "separator": True,
                 "items": [
-                    # Fixed: Pointing to your custom template views instead of broken admin models
                     {
                         "title": _("Expert Pool"),
                         "icon": "engineering",
@@ -195,7 +211,8 @@ UNFOLD = {
                 "title": _("Logs & Verification"),
                 "separator": True,
                 "items": [
-                    {"title": _("Achievement Claims"), "icon": "verified", "link": "/admin/operations/achievementclaim/"},
+                    {"title": _("Achievement Claims"), "icon": "verified",
+                     "link": "/admin/operations/achievementclaim/"},
                     {"title": _("Family Units"), "icon": "groups", "link": "/admin/operations/familyunit/"},
                     {"title": _("Audit Logs"), "icon": "history_edu", "link": "/admin/operations/auditlog/"},
                 ],
