@@ -1,11 +1,6 @@
-"""
-Django Settings for CoreLink Ethiopia (Production Ready)
-Updated to fix Render Build Crashes and Admin Static Files.
-"""
-
-from pathlib import Path
 import os
 import dj_database_url
+from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project
@@ -15,7 +10,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # 1. ENVIRONMENT DETECTION
 # ==============================================
 IS_RENDER = 'RENDER' in os.environ or 'onrender' in os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
-
 print(f"\n✅ ENVIRONMENT: {'RENDER (Production)' if IS_RENDER else 'LOCAL (Development)'}")
 
 # ==============================================
@@ -23,7 +17,7 @@ print(f"\n✅ ENVIRONMENT: {'RENDER (Production)' if IS_RENDER else 'LOCAL (Deve
 # ==============================================
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dev-key-change-me')
 
-# DEBUG must be False on Render, but if things break, we can force it True temporarily
+# DEBUG: False on Render, True locally
 DEBUG = not IS_RENDER
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "corelink-ethiopia.onrender.com"]
@@ -38,7 +32,7 @@ CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 # 3. APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
-    # UNFOLD (Admin Theme) - Must be before django.contrib.admin
+    # Admin Theme (Must be at the top)
     "unfold",
     "unfold.contrib.filters",
     "unfold.contrib.forms",
@@ -47,6 +41,7 @@ INSTALLED_APPS = [
     "cloudinary_storage",
     "cloudinary",
 
+    # Django Core
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -72,9 +67,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    # WhiteNoise: Serves static files efficiently in production.
-    # Must be after SecurityMiddleware
-    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Handles Static Files
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -103,6 +96,8 @@ TEMPLATES = [
     },
 ]
 
+WSGI_APPLICATION = "config.wsgi.application"
+
 # ==============================================
 # 4. DATABASE
 # ==============================================
@@ -118,62 +113,39 @@ DATABASES = {
 # ==============================================
 AUTH_PASSWORD_VALIDATORS = []
 AUTH_USER_MODEL = "accounts.CustomUser"
+
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# 6. STATIC & MEDIA FILES (CRASH-PROOF VERSION)
+# 6. STATIC & MEDIA FILES
 # ==============================================
-
-# Cloudinary Keys
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'dzue3kgvs',
     'API_KEY': '689947836155241',
     'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
 }
 
-# Paths
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
+
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-# 1. Force directory creation to prevent "Missing Directory" errors on Render
-if not os.path.exists(STATIC_ROOT):
-    os.makedirs(STATIC_ROOT)
-
-# 2. Crash-Proof Tailwind Logic
-# Only add the Tailwind folder if it exists. This prevents crashes if the manual build hasn't run yet.
-TAILWIND_STATIC_DIR = os.path.join(BASE_DIR, 'theme/static')
-if os.path.exists(TAILWIND_STATIC_DIR):
-    STATICFILES_DIRS = [TAILWIND_STATIC_DIR]
-else:
-    STATICFILES_DIRS = []
-
-# --- STORAGE CONFIGURATION ---
 if IS_RENDER:
-    # PRODUCTION (Render)
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            # FIX: Use standard Django storage instead of CompressedStaticFilesStorage.
-            # This prevents the "FileNotFoundError" crash during build.
-            # WhiteNoise Middleware (in Section 3) will still handle serving/gzip.
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+            # SAFETY FIX: Using CompressedStaticFilesStorage
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
         },
     }
-
-    # FIX: django-cloudinary-storage requires these legacy settings to exist.
-    # We map them to the new STORAGES config.
-    STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
-    DEFAULT_FILE_STORAGE = STORAGES["default"]["BACKEND"]
-
 else:
-    # LOCAL (Development)
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -183,12 +155,8 @@ else:
         },
     }
 
-    # Legacy Fallbacks
-    STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
-    DEFAULT_FILE_STORAGE = STORAGES["default"]["BACKEND"]
-
 # ==============================================
-# 7. UNFOLD ADMIN THEME
+# 7. TAILWIND & UNFOLD ADMIN THEME
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
 NPM_BIN_PATH = None if IS_RENDER else r"C:\Program Files\nodejs\npm.cmd"
@@ -205,10 +173,8 @@ UNFOLD = {
                 "title": _("Operations Command"),
                 "separator": True,
                 "items": [
-                    {"title": _("Expert Pool"), "icon": "engineering", "link": "/ops/pool/EXPERT/",
-                     "badge": "verified"},
-                    {"title": _("Visionary Pool"), "icon": "auto_awesome", "link": "/ops/pool/VISIONARY/",
-                     "badge": "top tier"},
+                    {"title": _("Expert Pool"), "icon": "engineering", "link": "/ops/pool/EXPERT/", "badge": "verified"},
+                    {"title": _("Visionary Pool"), "icon": "auto_awesome", "link": "/ops/pool/VISIONARY/", "badge": "top tier"},
                     {"title": _("Founder Pool"), "icon": "rocket_launch", "link": "/ops/pool/FOUNDER/"},
                 ],
             },
@@ -223,6 +189,8 @@ UNFOLD = {
         ],
     },
 }
+
+# Login/Logout URLs
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'home'
