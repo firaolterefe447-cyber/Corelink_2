@@ -1,3 +1,8 @@
+"""
+Django Settings for CoreLink Ethiopia (Production Ready)
+Updated to fix Render Build Crashes and Admin Static Files.
+"""
+
 from pathlib import Path
 import os
 import dj_database_url
@@ -33,11 +38,12 @@ CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 # 3. APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
+    # UNFOLD (Admin Theme) - Must be before django.contrib.admin
     "unfold",
     "unfold.contrib.filters",
     "unfold.contrib.forms",
 
-    # CLOUDINARY (Must be at the TOP)
+    # CLOUDINARY (Must be before staticfiles)
     "cloudinary_storage",
     "cloudinary",
 
@@ -66,7 +72,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",  # Handles Static Files
+    # WhiteNoise: Serves static files efficiently in production.
+    # Must be after SecurityMiddleware
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -116,7 +124,7 @@ USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# 6. STATIC & MEDIA FILES (FIXED FOR 500 ERROR)
+# 6. STATIC & MEDIA FILES (CRASH-PROOF VERSION)
 # ==============================================
 
 # Cloudinary Keys
@@ -126,41 +134,46 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
 }
 
+# Paths
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Force directory creation
+# 1. Force directory creation to prevent "Missing Directory" errors on Render
 if not os.path.exists(STATIC_ROOT):
     os.makedirs(STATIC_ROOT)
 
+# 2. Crash-Proof Tailwind Logic
+# Only add the Tailwind folder if it exists. This prevents crashes if the manual build hasn't run yet.
 TAILWIND_STATIC_DIR = os.path.join(BASE_DIR, 'theme/static')
 if os.path.exists(TAILWIND_STATIC_DIR):
     STATICFILES_DIRS = [TAILWIND_STATIC_DIR]
 else:
     STATICFILES_DIRS = []
 
-# --- STORAGE CONFIGURATION (THE FIX) ---
+# --- STORAGE CONFIGURATION ---
 if IS_RENDER:
-    # PRODUCTION
+    # PRODUCTION (Render)
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+            # FIX: Use standard Django storage instead of CompressedStaticFilesStorage.
+            # This prevents the "FileNotFoundError" crash during build.
+            # WhiteNoise Middleware (in Section 3) will still handle serving/gzip.
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
 
-    # [CRITICAL FIX]
-    # django-cloudinary-storage crashes if these legacy variables are missing.
-    # We map them to the new STORAGES values so the library finds what it needs.
+    # FIX: django-cloudinary-storage requires these legacy settings to exist.
+    # We map them to the new STORAGES config.
     STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
     DEFAULT_FILE_STORAGE = STORAGES["default"]["BACKEND"]
 
 else:
-    # LOCAL
+    # LOCAL (Development)
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -169,7 +182,8 @@ else:
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
-    # Local fallback
+
+    # Legacy Fallbacks
     STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
     DEFAULT_FILE_STORAGE = STORAGES["default"]["BACKEND"]
 
@@ -209,6 +223,6 @@ UNFOLD = {
         ],
     },
 }
-LOGIN_URL = 'login'           # Points to path('login/', ...)
-LOGIN_REDIRECT_URL = 'dashboard' # Where to go after logging in
-LOGOUT_REDIRECT_URL = 'home'     # Where to go after logging out
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'dashboard'
+LOGOUT_REDIRECT_URL = 'home'
