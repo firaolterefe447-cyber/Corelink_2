@@ -132,20 +132,21 @@ STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-
 if IS_RENDER:
+    # 1. NEW WAY (For Django 4.2+)
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            # SAFETY FIX: Using CompressedStaticFilesStorage
             "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
         },
     }
+    # 2. OLD WAY (Added back specifically to stop the Cloudinary AttributeError)
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 else:
+    # Local Development
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -154,7 +155,6 @@ else:
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
-
 # ==============================================
 # 7. TAILWIND & UNFOLD ADMIN THEME
 # ==============================================
