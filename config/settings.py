@@ -3,50 +3,54 @@ import os
 import dj_database_url
 from django.utils.translation import gettext_lazy as _
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ==============================================
-# ENVIRONMENT & SECURITY
+# ENVIRONMENT DETECTION
 # ==============================================
 IS_RENDER = 'RENDER' in os.environ
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-dev-key')
 
-# DEBUG: False on Render, True on PC
+# ==============================================
+# SECURITY & DEBUG
+# ==============================================
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-dev-key')
 DEBUG = not IS_RENDER
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "corelink-ethiopia.onrender.com"]
+if IS_RENDER:
+    RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+    if RENDER_EXTERNAL_HOSTNAME:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
 CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 
 # ==============================================
 # APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
-    # 1. Unfold (Must be at the very top)
-    "unfold",
+    "unfold",  # Must be first for the theme to work
     "unfold.contrib.filters",
     "unfold.contrib.forms",
-
-    # 2. Django Core Apps
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "django.contrib.staticfiles",
+    "django.contrib.staticfiles",  # Standard static handling
 
-    # 3. Third Party - Cloudinary (After staticfiles)
+    # Cloudinary - Placed here to handle MEDIA without breaking ADMIN CSS
     "cloudinary_storage",
     "cloudinary",
 
-    # 4. Third Party - Others
+    # Third-Party Tools
     "tailwind",
     "theme",
     "django_browser_reload",
     "imagekit",
     "django_htmx",
 
-    # 5. Local Apps
+    # CoreLink Project Apps
     "core",
     "accounts",
     "profiles",
@@ -57,7 +61,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",  # Keep this right here
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Essential for Render
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -86,8 +90,6 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "config.wsgi.application"
-
 # ==============================================
 # DATABASE
 # ==============================================
@@ -99,7 +101,7 @@ DATABASES = {
 }
 
 # ==============================================
-# AUTH
+# AUTH & MODEL
 # ==============================================
 AUTH_PASSWORD_VALIDATORS = []
 AUTH_USER_MODEL = "accounts.CustomUser"
@@ -110,24 +112,12 @@ USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# STATIC FILES (THE FIX)
+# STATIC & MEDIA FILES
 # ==============================================
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
 
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'theme/static'),
-]
-
-# Use the Manifest backend so WhiteNoise can find Unfold's unique assets
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-
-# Stops Render from failing if it can't find a specific minor icon
-WHITENOISE_MANIFEST_STRICT = False
-
-# ==============================================
-# MEDIA FILES
-# ==============================================
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'dzue3kgvs',
     'API_KEY': '689947836155241',
@@ -135,20 +125,56 @@ CLOUDINARY_STORAGE = {
 }
 
 if IS_RENDER:
+    # Use WhiteNoise for CSS/JS (Speed) and Cloudinary for Photos (Storage)
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 else:
+    STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
     MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'
     DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+
+WHITENOISE_MANIFEST_STRICT = False
 
 # ==============================================
 # TAILWIND & ADMIN
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
-NPM_BIN_PATH = None
+NPM_BIN_PATH = None if IS_RENDER else r"C:\Program Files\nodejs\npm.cmd"
 
 UNFOLD = {
     "SITE_TITLE": "CoreLink Nexus",
     "SITE_HEADER": "GOD MODE",
     "SITE_URL": "/",
+    "COLORS": {
+        "primary": {
+            "50": "238 242 255", "100": "224 231 255", "200": "199 210 254",
+            "300": "165 180 252", "400": "129 140 248", "500": "99 102 241",
+            "600": "79 70 229", "700": "67 56 202", "800": "55 48 163",
+            "900": "49 46 129", "950": "30 27 75",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": _("Operations Command"),
+                "separator": True,
+                "items": [
+                    {"title": _("Expert Pool"), "icon": "engineering", "link": "/admin/operations/expert/"},
+                    {"title": _("Visionary Pool"), "icon": "auto_awesome", "link": "/admin/operations/visionary/"},
+                    {"title": _("Founder Pool"), "icon": "rocket_launch", "link": "/admin/operations/founder/"},
+                ],
+            },
+            {
+                "title": _("System Intelligence"),
+                "separator": True,
+                "items": [
+                    {"title": _("Dashboard"), "icon": "dashboard", "link": "/admin/"},
+                    {"title": _("Users & Access"), "icon": "verified_user", "link": "/admin/accounts/customuser/"},
+                ],
+            },
+        ],
+    },
 }
