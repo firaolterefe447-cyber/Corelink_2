@@ -2,27 +2,25 @@
 # exit on error
 set -o errexit
 
-# 1. Install Python dependencies
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. TAILWIND FIX: Manually download Tailwind CSS v3.4.17
-# We do this to avoid the broken v4.0 auto-update and avoid using npm
+# 2. Fix Tailwind v4 Bug by downloading v3 manually
 echo "Downloading Tailwind v3.4.17..."
 mkdir -p theme/static_src/bin/
 curl -L https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64 -o theme/static_src/bin/tailwindcss
 chmod +x theme/static_src/bin/tailwindcss
 
-# 3. Clean up conflict files (fixes JSON parse errors)
+# 3. Clean and Build CSS
 rm -f theme/static_src/package.json
 rm -f theme/static_src/package-lock.json
-
-# 4. Build Tailwind and Static Files
-# (Note: We do NOT run migrate here anymore)
 python manage.py tailwind build
-python manage.py collectstatic --no-input
 
-# 5. Create a runtime script for the Start Command
-# This script will run every time the server starts, having full DB access.
+# 4. Collect Static Files (The --clear flag is crucial for fixing the "Messy Admin")
+python manage.py collectstatic --no-input --clear
+
+# 5. Create the Runtime Script
+# This runs EVERY time the server starts to ensure the DB works
 cat << 'EOF' > run.sh
 #!/bin/bash
 set -e
@@ -30,22 +28,21 @@ set -e
 echo "➡️  Running Database Migrations..."
 python manage.py migrate
 
-echo "➡️  Checking/Creating Admin User..."
+echo "➡️  Checking/Creating Superuser..."
+# This script creates the admin user if it doesn't exist
 python manage.py shell << END
-from accounts.models import CustomUser
-phone = "0911223344"
-try:
-    if not CustomUser.objects.filter(phone_number=phone).exists():
-        CustomUser.objects.create_superuser(phone_number=phone, password="1234")
-        print("✅ Admin account created successfully!")
-    else:
-        print("ℹ️  Admin account already exists.")
-except Exception as e:
-    print(f"⚠️  Error creating admin: {e}")
+from django.contrib.auth import get_user_model
+User = get_user_model()
+phone = "+251911223344"
+if not User.objects.filter(phone_number=phone).exists():
+    User.objects.create_superuser(phone_number=phone, password="1234")
+    print("✅ Admin created")
+else:
+    print("ℹ️ Admin exists")
 END
 
-echo "➡️  Starting Gunicorn..."
-# IMPORTANT: Ensure 'Core_Link.wsgi' matches your project folder name
-gunicorn Core_Link.wsgi:application --log-file -
+echo "➡️  Starting Server..."
+gunicorn config.wsgi:application --log-file -
 EOF
 
+chmod +x run.sh
