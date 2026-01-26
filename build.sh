@@ -5,28 +5,29 @@ set -o errexit
 # 1. Install Python dependencies
 pip install -r requirements.txt
 
-# 2. Build Tailwind CSS via NPM (Fixes Permission Denied & Version issues)
-echo "🚀 Building Tailwind CSS via NPM..."
+# 2. FIX: Force Install Tailwind v3.4.17 (Standalone)
+# We delete the bin folder to remove any broken v4 files
+rm -rf theme/static_src/bin
+mkdir -p theme/static_src/bin
 
-# Go into the source folder where package.json lives
-cd theme/static_src
+# We manually download the working v3 binary
+echo "⬇️ Downloading Tailwind v3.4.17..."
+curl -L https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64 -o theme/static_src/bin/tailwindcss
 
-# Install dependencies (Tailwind v3 + Plugins)
-npm install
+# Make it executable so Django can run it
+chmod +x theme/static_src/bin/tailwindcss
 
-# FIX: Run 'tailwindcss' directly using npx.
-# This bypasses the broken "tailwind" command in your package.json
-npx tailwindcss -i ./src/input.css -o ../static/css/dist/styles.css --minify
+# 3. Build Tailwind
+# We run 'build', NOT 'install'. 'Install' would try to fetch v4 again.
+echo "🎨 Building CSS..."
+python manage.py tailwind build
 
-# Go back to the main folder
-cd ../..
-
-# 3. Collect Static Files
-# The CSS file was just created above, now we collect it
+# 4. Collect Static Files
 echo "📦 Collecting Static Files..."
 python manage.py collectstatic --no-input --clear
 
-# 4. Create Runtime Script (run.sh)
+# 5. Create Runtime Script (run.sh)
+# This handles the database connection when the server starts
 echo "📝 Creating run.sh..."
 cat << 'EOF' > run.sh
 #!/bin/bash
