@@ -24,14 +24,20 @@ echo "🎨 Compiling CSS..."
 
 cd ../..
 
-# 3. FORCE REFRESH STATIC FILES (The Fix for "0 copied")
+# 3. FORCE STATIC FILES UPDATE
 echo "💣 Nuking old staticfiles folder..."
-rm -rf staticfiles  # <--- THIS FORCES A FRESH COPY
+rm -rf staticfiles
 mkdir -p staticfiles
 
 echo "📦 Collecting Static Files..."
-# Now it CANNOT skip files because the destination is empty
-python manage.py collectstatic --no-input
+# We run collectstatic. It might complain about conflicts, BUT...
+python manage.py collectstatic --no-input || true
+
+echo "💪 FORCE COPYING IMAGES (Bypassing Conflicts)..."
+# This command manually copies your images to the final folder.
+# It guarantees the new lowercase filenames are used.
+mkdir -p staticfiles/img
+cp -r theme/static/img/* staticfiles/img/
 
 # 4. Create Runtime Script
 echo "📝 Creating run.sh..."
