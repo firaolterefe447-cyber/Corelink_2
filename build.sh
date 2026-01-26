@@ -5,29 +5,39 @@ set -o errexit
 # 1. Install Python dependencies
 pip install -r requirements.txt
 
-# 2. FIX: Force Install Tailwind v3.4.17 (Standalone)
-# We delete the bin folder to remove any broken v4 files
-rm -rf theme/static_src/bin
-mkdir -p theme/static_src/bin
+# 2. Prepare Tailwind Directories
+# We go into the theme folder to ensure relative paths work correctly
+cd theme/static_src
 
-# We manually download the working v3 binary
+# Clean up old files to prevent conflicts
+rm -rf bin
+rm -f package.json
+rm -f package-lock.json
+
+# Create bin directory
+mkdir -p bin
+
+# 3. Download Tailwind v3.4.17 (Standalone)
 echo "⬇️ Downloading Tailwind v3.4.17..."
-curl -L https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64 -o theme/static_src/bin/tailwindcss
+curl -L https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64 -o bin/tailwindcss
 
-# Make it executable so Django can run it
-chmod +x theme/static_src/bin/tailwindcss
+# Make it executable
+chmod +x bin/tailwindcss
 
-# 3. Build Tailwind
-# We run 'build', NOT 'install'. 'Install' would try to fetch v4 again.
-echo "🎨 Building CSS..."
-python manage.py tailwind build
+# 4. Build CSS (DIRECTLY)
+# We run the binary directly instead of using 'python manage.py tailwind build'
+# This bypasses the "NoneType" error you are seeing.
+echo "🎨 Building CSS directly..."
+./bin/tailwindcss -i src/input.css -o ../static/css/dist/styles.css --minify
 
-# 4. Collect Static Files
+# Return to project root
+cd ../..
+
+# 5. Collect Static Files
 echo "📦 Collecting Static Files..."
 python manage.py collectstatic --no-input --clear
 
-# 5. Create Runtime Script (run.sh)
-# This handles the database connection when the server starts
+# 6. Create Runtime Script (run.sh)
 echo "📝 Creating run.sh..."
 cat << 'EOF' > run.sh
 #!/bin/bash
