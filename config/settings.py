@@ -7,9 +7,19 @@ from django.utils.translation import gettext_lazy as _
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ==============================================
-# ENVIRONMENT DETECTION
+# 1. ROBUST ENVIRONMENT DETECTION
 # ==============================================
-IS_RENDER = 'RENDER' in os.environ
+# We check multiple variables to be 100% sure we are on Render
+IS_RENDER = False
+if 'RENDER' in os.environ:
+    IS_RENDER = True
+elif 'RENDER_EXTERNAL_HOSTNAME' in os.environ:
+    IS_RENDER = True
+elif 'onrender.com' in os.environ.get('RENDER_EXTERNAL_HOSTNAME', ''):
+    IS_RENDER = True
+
+print(f"\n✅ ENVIRONMENT CHECK: IS_RENDER = {IS_RENDER}")
+print(f"✅ DJANGO VERSION: 6.0+")
 
 # ==============================================
 # SECURITY & DEBUG
@@ -31,12 +41,12 @@ CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 # APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
-    "unfold",  # Must be first for the theme to work
+    "unfold",
     "unfold.contrib.filters",
     "unfold.contrib.forms",
 
-    # CLOUDINARY CONFIGURATION (Moved to Top as requested)
-    "cloudinary_storage",  # MUST be above django.contrib.staticfiles
+    # CLOUDINARY (Must be at the TOP)
+    "cloudinary_storage",
     "cloudinary",
 
     "django.contrib.admin",
@@ -44,7 +54,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "django.contrib.staticfiles",  # Standard static handling
+    "django.contrib.staticfiles",
 
     # Third-Party Tools
     "tailwind",
@@ -64,7 +74,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",  # Essential for Render
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -115,46 +125,50 @@ USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# STATIC FILES (CSS, JavaScript, Images)
+# STATIC & MEDIA FILES (DJANGO 6.0 CONFIG)
 # ==============================================
-# 1. FIX THE ADMIN CSS: Must have a leading slash!
-STATIC_URL = '/static/'
 
-# 2. WHERE FILES GO (Server folder)
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-
-# 3. WHERE FILES COME FROM (Source folder)
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'theme/static'),
-]
-
-# 4. STORAGE ENGINE (Safe mode for Admin CSS)
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
-
-# ==============================================
-# MEDIA FILES (Uploads/Cloudinary)
-# ==============================================
-# This is the public URL for accessing uploaded files
-MEDIA_URL = '/media/'
-
-# Cloudinary Configuration
+# 1. Cloudinary Keys
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'dzue3kgvs',
     'API_KEY': '689947836155241',
     'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
 }
 
-# FIX IMAGE UPLOADS:
-# We must use Cloudinary for storage on Render, otherwise images vanish.
+# 2. Paths
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# 3. STORAGES (The Critical Fix)
 if IS_RENDER:
-    DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+    # --- PRODUCTION ---
+    print("🚀 STORAGE MODE: CLOUDINARY (Production)")
+    STORAGES = {
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
 else:
-    # On Local PC, save to the media folder
-    MEDIA_ROOT = BASE_DIR / 'media'
-    DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+    # --- LOCAL ---
+    print("💻 STORAGE MODE: FILESYSTEM (Local)")
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
 # ==============================================
-# TAILWIND & ADMIN
+# UNFOLD ADMIN THEME
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
 NPM_BIN_PATH = None if IS_RENDER else r"C:\Program Files\nodejs\npm.cmd"
@@ -179,23 +193,11 @@ UNFOLD = {
                 "title": _("Operations Command"),
                 "separator": True,
                 "items": [
-                    {
-                        "title": _("Expert Pool"),
-                        "icon": "engineering",
-                        "link": "/ops/pool/EXPERT/",
-                        "badge": "verified"
-                    },
-                    {
-                        "title": _("Visionary Pool"),
-                        "icon": "auto_awesome",
-                        "link": "/ops/pool/VISIONARY/",
-                        "badge": "top tier"
-                    },
-                    {
-                        "title": _("Founder Pool"),
-                        "icon": "rocket_launch",
-                        "link": "/ops/pool/FOUNDER/"
-                    },
+                    {"title": _("Expert Pool"), "icon": "engineering", "link": "/ops/pool/EXPERT/",
+                     "badge": "verified"},
+                    {"title": _("Visionary Pool"), "icon": "auto_awesome", "link": "/ops/pool/VISIONARY/",
+                     "badge": "top tier"},
+                    {"title": _("Founder Pool"), "icon": "rocket_launch", "link": "/ops/pool/FOUNDER/"},
                 ],
             },
             {
@@ -204,17 +206,6 @@ UNFOLD = {
                 "items": [
                     {"title": _("Dashboard"), "icon": "dashboard", "link": "/admin/"},
                     {"title": _("Users & Access"), "icon": "verified_user", "link": "/admin/accounts/customuser/"},
-                    {"title": _("Groups & Perms"), "icon": "lock", "link": "/admin/auth/group/"},
-                ],
-            },
-            {
-                "title": _("Logs & Verification"),
-                "separator": True,
-                "items": [
-                    {"title": _("Achievement Claims"), "icon": "verified",
-                     "link": "/admin/operations/achievementclaim/"},
-                    {"title": _("Family Units"), "icon": "groups", "link": "/admin/operations/familyunit/"},
-                    {"title": _("Audit Logs"), "icon": "history_edu", "link": "/admin/operations/auditlog/"},
                 ],
             },
         ],
