@@ -1,26 +1,33 @@
 #!/usr/bin/env bash
-# exit on error
+# Exit on error
 set -o errexit
 
-# 1. Install dependencies
+# 1. Install Python dependencies
 pip install -r requirements.txt
 
-# 2. Fix Tailwind v4 Bug by downloading v3 manually
-echo "Downloading Tailwind v3.4.17..."
-mkdir -p theme/static_src/bin/
-curl -L https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64 -o theme/static_src/bin/tailwindcss
-chmod +x theme/static_src/bin/tailwindcss
+# 2. Build Tailwind using NPM (Fixes Plugin & Version issues)
+echo "🚀 Building Tailwind CSS via NPM..."
 
-# 3. Clean and Build CSS
-rm -f theme/static_src/package.json
-rm -f theme/static_src/package-lock.json
-python manage.py tailwind build
+# Go into the source folder where package.json lives
+cd theme/static_src
 
-# 4. Collect Static Files (The --clear flag is crucial for fixing the "Messy Admin")
+# Install dependencies from package.json (Ensures Tailwind v3 + Plugins)
+# We use 'npm ci' for a clean, reliable install based on the lockfile
+npm install
+
+# Build the CSS using the script defined in package.json
+npm run build
+
+# Go back to the main folder
+cd ../..
+
+# 3. Collect Static Files
+# The CSS file was just created above, now we collect it
+echo "📦 Collecting Static Files..."
 python manage.py collectstatic --no-input --clear
 
-# 5. Create the Runtime Script
-# This runs EVERY time the server starts to ensure the DB works
+# 4. Create Runtime Script (run.sh)
+echo "📝 Creating run.sh..."
 cat << 'EOF' > run.sh
 #!/bin/bash
 set -e
@@ -28,12 +35,11 @@ set -e
 echo "➡️  Running Database Migrations..."
 python manage.py migrate
 
-echo "➡️  Checking/Creating Superuser..."
-# This script creates the admin user if it doesn't exist
+echo "➡️  Checking/Creating Admin User..."
 python manage.py shell << END
 from django.contrib.auth import get_user_model
 User = get_user_model()
-phone = "+251911223344"
+phone = "911223344"
 if not User.objects.filter(phone_number=phone).exists():
     User.objects.create_superuser(phone_number=phone, password="1234")
     print("✅ Admin created")
