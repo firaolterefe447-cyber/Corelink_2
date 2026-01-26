@@ -45,7 +45,7 @@ echo "➡️  Creating Admin..."
 python manage.py shell << END
 from django.contrib.auth import get_user_model
 User = get_user_model()
-if not User.objects.filter(phone_number="911223344").exists():
+if not User.objects.filter(phone_number="911111111").exists():
     User.objects.create_superuser("0911223344", "1234")
 END
 echo "➡️  Starting Server..."
