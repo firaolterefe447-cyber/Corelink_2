@@ -15,34 +15,28 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-dev-key')
 # DEBUG: False on Render, True on PC
 DEBUG = not IS_RENDER
 
-ALLOWED_HOSTS = ["*"]  # Allow all hosts to prevent 400 Bad Request
-CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']  # Fixes 500 Error on Login
+ALLOWED_HOSTS = ["*"]
+CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 
 # ==============================================
 # APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
-    # Admin Theme (Must be before django.contrib.admin)
     "unfold",
     "unfold.contrib.filters",
     "cloudinary_storage",
     "cloudinary",
-
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
-    # Third-Party
     "tailwind",
     "theme",
     "django_browser_reload",
     "imagekit",
     "django_htmx",
-
-    # Your Apps
     "core",
     "accounts",
     "profiles",
@@ -53,7 +47,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",  # Serves the CSS/Images
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -95,7 +89,7 @@ DATABASES = {
 }
 
 # ==============================================
-# PASSWORDS & USER
+# AUTH
 # ==============================================
 AUTH_PASSWORD_VALIDATORS = []
 AUTH_USER_MODEL = "accounts.CustomUser"
@@ -108,17 +102,16 @@ USE_TZ = True
 # ==============================================
 # STATIC FILES (THE FIX)
 # ==============================================
-STATIC_URL = 'static/'
+# ✅ FIXED: Added the leading slash below
+STATIC_URL = '/static/'
+
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'theme/static'),
 ]
 
-# --- CRITICAL FIX FOR RENDER ---
-# We use CompressedStaticFilesStorage.
-# The 'Manifest' version you were using CRASHES (500) if one image is missing.
-# This version is safe and will load your Admin CSS even if an image is broken.
+# Use the safe storage engine
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
 # ==============================================
