@@ -126,29 +126,41 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
 }
 
-# Paths
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
-
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# STORAGE CONFIGURATION
+# Force directory creation
+if not os.path.exists(STATIC_ROOT):
+    os.makedirs(STATIC_ROOT)
+
+TAILWIND_STATIC_DIR = os.path.join(BASE_DIR, 'theme/static')
+if os.path.exists(TAILWIND_STATIC_DIR):
+    STATICFILES_DIRS = [TAILWIND_STATIC_DIR]
+else:
+    STATICFILES_DIRS = []
+
+# --- STORAGE CONFIGURATION (THE FIX) ---
 if IS_RENDER:
-    # PRODUCTION (Render)
+    # PRODUCTION
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            # SAFETY FIX: Using CompressedStaticFilesStorage (No Manifest)
-            # This prevents 500 errors if collectstatic fails to hash a file
             "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
         },
     }
+
+    # [CRITICAL FIX]
+    # django-cloudinary-storage crashes if these legacy variables are missing.
+    # We map them to the new STORAGES values so the library finds what it needs.
+    STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
+    DEFAULT_FILE_STORAGE = STORAGES["default"]["BACKEND"]
+
 else:
-    # LOCAL (PC)
+    # LOCAL
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -157,6 +169,9 @@ else:
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
+    # Local fallback
+    STATICFILES_STORAGE = STORAGES["staticfiles"]["BACKEND"]
+    DEFAULT_FILE_STORAGE = STORAGES["default"]["BACKEND"]
 
 # ==============================================
 # 7. UNFOLD ADMIN THEME
