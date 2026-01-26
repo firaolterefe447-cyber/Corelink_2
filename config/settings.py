@@ -134,8 +134,8 @@ else:
 # TAILWIND & ADMIN
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
-NPM_BIN_PATH = None if IS_RENDER else r"C:\Program Files\nodejs\npm.cmd"
 
+NPM_BIN_PATH = None
 UNFOLD = {
     "SITE_TITLE": "CoreLink Nexus",
     "SITE_HEADER": "GOD MODE",
