@@ -22,21 +22,31 @@ CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 # APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
+    # 1. Unfold (Must be at the very top)
     "unfold",
     "unfold.contrib.filters",
-    "cloudinary_storage",
-    "cloudinary",
+    "unfold.contrib.forms",
+
+    # 2. Django Core Apps
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+
+    # 3. Third Party - Cloudinary (After staticfiles)
+    "cloudinary_storage",
+    "cloudinary",
+
+    # 4. Third Party - Others
     "tailwind",
     "theme",
     "django_browser_reload",
     "imagekit",
     "django_htmx",
+
+    # 5. Local Apps
     "core",
     "accounts",
     "profiles",
@@ -47,7 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Keep this right here
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -102,17 +112,18 @@ USE_TZ = True
 # ==============================================
 # STATIC FILES (THE FIX)
 # ==============================================
-# ✅ FIXED: Added the leading slash below
 STATIC_URL = '/static/'
-
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'theme/static'),
 ]
 
-# Use the safe storage engine
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+# Use the Manifest backend so WhiteNoise can find Unfold's unique assets
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Stops Render from failing if it can't find a specific minor icon
+WHITENOISE_MANIFEST_STRICT = False
 
 # ==============================================
 # MEDIA FILES
@@ -134,8 +145,8 @@ else:
 # TAILWIND & ADMIN
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
-
 NPM_BIN_PATH = None
+
 UNFOLD = {
     "SITE_TITLE": "CoreLink Nexus",
     "SITE_HEADER": "GOD MODE",
