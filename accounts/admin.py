@@ -32,3 +32,4 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
 @admin.register(IDSequence)
 class IDSequenceAdmin(ModelAdmin):
     list_display = ['prefix', 'year', 'last_number']
+
