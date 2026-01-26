@@ -552,14 +552,17 @@ def update_bio(request):
     return render(request, template, {'profile': profile, 'edit_mode': False})
 
 
-def public_profile_view(request, corelink_id):
-    target_user = get_object_or_404(CustomUser, corelink_id=corelink_id)
+def public_profile_view(request, identifier):
+    # Search for user by their CoreLink ID (Matches identifier in urls.py)
+    target_user = get_object_or_404(CustomUser, corelink_id=identifier)
 
+    # 1. HANDLE EXPERT ROLE
     if hasattr(target_user, 'expert_profile'):
         profile = target_user.expert_profile
         context = {
             'profile': profile,
             'user': target_user,
+            'role_title': 'Expert',
             'headlines': profile.headlines.all(),
             'skills': profile.skills.all(),
             'experiences': profile.experiences.all().order_by('-start_date'),
@@ -569,4 +572,32 @@ def public_profile_view(request, corelink_id):
         }
         return render(request, 'profiles/public_expert.html', context)
 
-    return HttpResponse("Profile Type Not Supported Yet", status=404)
+    # 2. HANDLE FOUNDER ROLE
+    elif hasattr(target_user, 'founder_profile'):
+        profile = target_user.founder_profile
+        context = {
+            'profile': profile,
+            'user': target_user,
+            'role_title': 'Founder',
+            'milestones': profile.milestones.all().order_by('-date'),
+            'services': profile.services.all(),
+            # Add social links if they are related to founder_profile
+        }
+        return render(request, 'profiles/public_founder.html', context)
+
+    # 3. HANDLE VISIONARY ROLE
+    elif hasattr(target_user, 'visionary_profile'):
+        profile = target_user.visionary_profile
+        context = {
+            'profile': profile,
+            'user': target_user,
+            'role_title': 'Visionary',
+            'targets': profile.targets.all(), # Learning Goals
+            'blocks': profile.blocks.all().order_by('order'), # Roadmap
+            'logs': profile.logs.all().order_by('-created_at'), # Progress Log
+            'requests': target_user.support_requests.all(), # Workspace
+        }
+        return render(request, 'profiles/public_visionary.html', context)
+
+    # Fallback if user exists but has no profile assigned
+    raise Http404("This user does not have a public profile setup.")
