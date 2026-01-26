@@ -1,4 +1,6 @@
 {% load static %}
+
+<!-- IDENTITY SECTION WRAPPER -->
 <div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-200 overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-brand-900/10 hover:border-brand-100">
 
     <!-- COVER IMAGE -->
@@ -13,34 +15,43 @@
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden group-hover:scale-105 transition-transform duration-500">
                 <!--
-                   CRITICAL FIX:
-                   Using 'avatar_url' (String) instead of 'user.get_avatar_url' (Function).
-                   This prevents the recursion loop.
+                    SAFE IMAGE LOADING:
+                    1. Uses 'avatar_url' string passed from view.
+                    2. Appends timestamp (?t=...) to bust browser cache immediately after update.
                 -->
-                <img src="{{ avatar_url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover">
+                <img src="{{ avatar_url }}?t={% now 'U' %}"
+                     alt="{{ user.full_name }}"
+                     class="w-full h-full object-cover">
             </div>
 
-            <!-- Upload Button (Hidden for Inspectors) -->
+            <!-- BUTTONS & INPUTS -->
             {% if not is_inspector %}
-            <button onclick="document.getElementById('avatar-input').click()"
-                    class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
-                    title="Change Profile Photo">
-                <i data-lucide="camera" class="w-5 h-5"></i>
-            </button>
 
-            <!-- Hidden Form for HTMX Upload -->
-            <form class="hidden">
-                <input type="file" id="avatar-input" name="avatar" accept="image/*"
-                       hx-post="{% url 'update_avatar' %}"
-                       hx-encoding="multipart/form-data"
-                       hx-target="#identity-section"
-                       hx-swap="outerHTML"
-                       onchange="this.form.requestSubmit()">
-            </form>
+                <!-- Trigger Button -->
+                <button onclick="document.getElementById('avatar-input').click()"
+                        class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
+                        title="Change Profile Photo">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                </button>
+
+                <!--
+                   CRITICAL FIX FOR CROPPER:
+                   1. REMOVED 'name' attribute (prevents auto-form submission).
+                   2. REMOVED 'hx-post' (prevents HTMX from grabbing the raw file).
+                   3. ADDED 'onclick="event.stopPropagation()"' (prevents bubbling).
+                   4. ADDED 'onchange="initCropper(event)"' (triggers your JS modal).
+                -->
+                <input type="file"
+                       id="avatar-input"
+                       accept="image/*"
+                       style="display: none;"
+                       onclick="event.stopPropagation()"
+                       onchange="initCropper(event)">
+
             {% endif %}
         </div>
 
-        <!-- DETAILS -->
+        <!-- USER DETAILS -->
         <div class="text-center lg:text-left space-y-3">
             <div>
                 <h2 class="text-2xl font-display font-black text-brand-900 tracking-tight leading-tight">
@@ -58,7 +69,7 @@
                 </div>
             </div>
 
-            <!-- Headlines -->
+            <!-- HEADLINES (If available) -->
             {% if headlines %}
             <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
                 {% for headline in headlines %}
@@ -71,7 +82,7 @@
             </div>
             {% endif %}
 
-            <!-- Location & ID -->
+            <!-- LOCATION & ID -->
             <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-50 mt-4">
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
@@ -79,10 +90,12 @@
                 </span>
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
                     <i data-lucide="hash" class="w-3.5 h-3.5"></i>
-                    {{ user.corelink_id }}
+                    {{ user.corelink_id|default:"Generating..." }}
                 </span>
             </div>
         </div>
     </div>
+
+    <!-- RE-INIT ICONS AFTER SWAP -->
+    <script>lucide.createIcons();</script>
 </div>
-<script>lucide.createIcons();</script>
