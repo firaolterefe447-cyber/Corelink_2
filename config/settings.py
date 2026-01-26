@@ -130,6 +130,12 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# ==============================================
+# 6. STATIC & MEDIA FILES (FIXED FOR DJANGO 6.0)
+# ==============================================
+
+# ... (keep your CLOUDINARY_STORAGE and path definitions as they are)
+
 # STORAGE CONFIGURATION
 if IS_RENDER:
     # PRODUCTION (Render)
@@ -138,10 +144,15 @@ if IS_RENDER:
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            # SAFETY FIX: Using CompressedStaticFilesStorage (No Manifest)
             "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
         },
     }
+
+    # 👇 ADD THESE TWO LINES TO FIX THE DJANGO 6.0 / CLOUDINARY BUG
+    # This satisfies the library's internal check for old Django settings
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+
 else:
     # LOCAL (PC)
     STORAGES = {
@@ -152,7 +163,6 @@ else:
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
-
 # ==============================================
 # 7. UNFOLD ADMIN THEME
 # ==============================================
