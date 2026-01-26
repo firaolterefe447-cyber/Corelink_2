@@ -553,10 +553,10 @@ def update_bio(request):
 
 
 def public_profile_view(request, identifier):
-    # Search for user by their CoreLink ID (Matches identifier in urls.py)
+    # Find user by corelink_id
     target_user = get_object_or_404(CustomUser, corelink_id=identifier)
 
-    # 1. HANDLE EXPERT ROLE
+    # 1. HANDLE EXPERT
     if hasattr(target_user, 'expert_profile'):
         profile = target_user.expert_profile
         context = {
@@ -572,32 +572,32 @@ def public_profile_view(request, identifier):
         }
         return render(request, 'profiles/public_expert.html', context)
 
-    # 2. HANDLE FOUNDER ROLE
+    # 2. HANDLE FOUNDER
     elif hasattr(target_user, 'founder_profile'):
         profile = target_user.founder_profile
         context = {
             'profile': profile,
             'user': target_user,
             'role_title': 'Founder',
-            'milestones': profile.milestones.all().order_by('-date'),
-            'services': profile.services.all(),
-            # Add social links if they are related to founder_profile
+            'milestones': profile.milestones.all().order_by('-year'),
+            'services': profile.services.all().order_by('order'),
         }
         return render(request, 'profiles/public_founder.html', context)
 
-    # 3. HANDLE VISIONARY ROLE
+    # 3. HANDLE VISIONARY (FIXED ATTRIBUTE NAMES)
     elif hasattr(target_user, 'visionary_profile'):
         profile = target_user.visionary_profile
         context = {
             'profile': profile,
             'user': target_user,
             'role_title': 'Visionary',
-            'targets': profile.targets.all(), # Learning Goals
-            'blocks': profile.blocks.all().order_by('order'), # Roadmap
-            'logs': profile.logs.all().order_by('-created_at'), # Progress Log
-            'requests': target_user.support_requests.all(), # Workspace
+            # Fixed from .targets to .learning_targets
+            'targets': profile.learning_targets.all(),
+            # Fixed from .blocks to .vision_blocks
+            'blocks': profile.vision_blocks.all().order_by('order'),
+            # Fixed from .logs to .growth_logs
+            'logs': profile.growth_logs.all().order_by('-date'),
         }
         return render(request, 'profiles/public_visionary.html', context)
 
-    # Fallback if user exists but has no profile assigned
-    raise Http404("This user does not have a public profile setup.")
+    raise Http404("Profile not found")
