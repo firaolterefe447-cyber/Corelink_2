@@ -132,29 +132,22 @@ STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
 
+# settings.py
+
 if IS_RENDER:
-    # 1. NEW WAY (For Django 4.2+)
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+            # FIX: Change from CompressedStaticFilesStorage to the standard StaticFilesStorage
+            # WhiteNoise will still serve files, but won't crash on missing Cloudinary assets
+            "BACKEND": "whitenoise.storage.StaticFilesStorage",
         },
     }
-    # 2. OLD WAY (Added back specifically to stop the Cloudinary AttributeError)
-    STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
+    # Legacy strings to satisfy the Cloudinary package
+    STATICFILES_STORAGE = "whitenoise.storage.StaticFilesStorage"
     DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
-else:
-    # Local Development
-    STORAGES = {
-        "default": {
-            "BACKEND": "django.core.files.storage.FileSystemStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-        },
-    }
 # ==============================================
 # 7. TAILWIND & UNFOLD ADMIN THEME
 # ==============================================
