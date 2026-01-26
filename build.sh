@@ -5,18 +5,18 @@ set -o errexit
 # 1. Install Python dependencies
 pip install -r requirements.txt
 
-# 2. Build Tailwind using NPM (Fixes Plugin & Version issues)
+# 2. Build Tailwind CSS via NPM (Fixes Permission Denied & Version issues)
 echo "🚀 Building Tailwind CSS via NPM..."
 
 # Go into the source folder where package.json lives
 cd theme/static_src
 
-# Install dependencies from package.json (Ensures Tailwind v3 + Plugins)
-# We use 'npm ci' for a clean, reliable install based on the lockfile
+# Install dependencies (Tailwind v3 + Plugins)
 npm install
 
-# Build the CSS using the script defined in package.json
-npm run build
+# FIX: Run 'tailwindcss' directly using npx.
+# This bypasses the broken "tailwind" command in your package.json
+npx tailwindcss -i ./src/input.css -o ../static/css/dist/styles.css --minify
 
 # Go back to the main folder
 cd ../..
