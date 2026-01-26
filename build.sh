@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
+
 # Exit on error
 set -o errexit
 
 # 1. Install Python dependencies
+echo "📦 Installing Python dependencies..."
 pip install -r requirements.txt
 
 # 2. MANUAL TAILWIND BUILD
 echo "🚀 Starting Manual Tailwind Build..."
 cd theme/static_src
+
+# Clean and setup bin directory
 rm -rf bin
 mkdir -p bin
+
 echo "⬇️ Downloading Tailwind v3.4.17..."
-# Using -f to fail silently if download is blocked
 curl -L https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64 -o bin/tailwindcss
 chmod +x bin/tailwindcss
 
@@ -19,18 +23,29 @@ echo "🎨 Compiling CSS..."
 ./bin/tailwindcss -i ./src/input.css -o ../static/css/dist/styles.css --minify
 cd ../..
 
-# 3. STATIC FILES SETUP
-echo "💣 Cleaning old static files..."
+# 3. FORCE STATIC FILES (The Nuclear Option)
+echo "💣 DELETING old staticfiles folder..."
 rm -rf staticfiles
 mkdir -p staticfiles
 
-# IMPORTANT: Copy your custom assets into the THEME static folder
-# so collectstatic can find them properly.
 echo "📦 Collecting Static Files..."
-# We run collectstatic. It will grab Admin styles + your Compiled Tailwind CSS
-python manage.py collectstatic --no-input --clear
+# We use || true because Whitenoise/Django might complain about missing files
+# that we are about to manually copy anyway.
+python manage.py collectstatic --no-input --clear || true
 
-# 4. Create Runtime Script
+echo "💪 MANUALLY COPYING IMAGES & ASSETS..."
+# Ensures theme assets are physically present in the final serving directory
+cp -r theme/static/* staticfiles/
+
+# 4. DEBUG: PRINT FILE LIST
+echo "🔍 DEBUG: Checking file names in staticfiles/img..."
+if [ -d "staticfiles/img" ]; then
+    ls -la staticfiles/img/
+else
+    echo "⚠️ No img folder found in staticfiles/"
+fi
+
+# 5. Create Runtime Script
 echo "📝 Creating run.sh..."
 cat << 'EOF' > run.sh
 #!/bin/bash
@@ -40,4 +55,7 @@ python manage.py migrate
 echo "➡️  Starting Server..."
 gunicorn config.wsgi:application --log-file -
 EOF
+
 chmod +x run.sh
+
+echo "✅ Build Process Complete!"

@@ -1,6 +1,6 @@
+from pathlib import Path
 import os
 import dj_database_url
-from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project
@@ -17,10 +17,11 @@ print(f"\n✅ ENVIRONMENT: {'RENDER (Production)' if IS_RENDER else 'LOCAL (Deve
 # ==============================================
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dev-key-change-me')
 
-# DEBUG: False on Render, True locally
+# DEBUG must be False on Render, but if things break, we can force it True temporarily
 DEBUG = not IS_RENDER
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "corelink-ethiopia.onrender.com"]
+
 if IS_RENDER:
     hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
     if hostname:
@@ -32,30 +33,24 @@ CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 # 3. APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
-    # Admin Theme (Must be at the top)
     "unfold",
     "unfold.contrib.filters",
     "unfold.contrib.forms",
-
-    # CLOUDINARY (Must be before staticfiles)
+    # CLOUDINARY (Must be at the TOP)
     "cloudinary_storage",
     "cloudinary",
-
-    # Django Core
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
     # Third-Party Tools
     "tailwind",
     "theme",
     "django_browser_reload",
     "imagekit",
     "django_htmx",
-
     # CoreLink Project Apps
     "core",
     "accounts",
@@ -96,8 +91,6 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "config.wsgi.application"
-
 # ==============================================
 # 4. DATABASE
 # ==============================================
@@ -120,36 +113,48 @@ USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# 6. STATIC & MEDIA FILES
+# 6. STATIC & MEDIA FILES (FIXED FOR 500 ERROR)
 # ==============================================
+
+# Cloudinary Keys
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'dzue3kgvs',
     'API_KEY': '689947836155241',
     'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
 }
 
+# Paths
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
-# settings.py
-
+# STORAGE CONFIGURATION
 if IS_RENDER:
+    # PRODUCTION (Render)
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            # FIX: Change from CompressedStaticFilesStorage to the standard StaticFilesStorage
-            # WhiteNoise will still serve files, but won't crash on missing Cloudinary assets
-            "BACKEND": "whitenoise.storage.StaticFilesStorage",
+            # SAFETY FIX: Using CompressedStaticFilesStorage (No Manifest)
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
         },
     }
-    # Legacy strings to satisfy the Cloudinary package
-    STATICFILES_STORAGE = "whitenoise.storage.StaticFilesStorage"
-    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+else:
+    # LOCAL (PC)
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+
 # ==============================================
-# 7. TAILWIND & UNFOLD ADMIN THEME
+# 7. UNFOLD ADMIN THEME
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
 NPM_BIN_PATH = None if IS_RENDER else r"C:\Program Files\nodejs\npm.cmd"
@@ -183,7 +188,6 @@ UNFOLD = {
     },
 }
 
-# Login/Logout URLs
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'dashboard'
-LOGOUT_REDIRECT_URL = 'home'
+LOGIN_URL = 'login'           # Points to path('login/', ...)
+LOGIN_REDIRECT_URL = 'dashboard' # Where to go after logging in
+LOGOUT_REDIRECT_URL = 'home'     # Where to go after logging out
