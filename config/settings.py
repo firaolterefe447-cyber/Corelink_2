@@ -162,9 +162,24 @@ UNFOLD = {
                 "title": _("Operations Command"),
                 "separator": True,
                 "items": [
-                    {"title": _("Expert Pool"), "icon": "engineering", "link": "/admin/operations/expert/"},
-                    {"title": _("Visionary Pool"), "icon": "auto_awesome", "link": "/admin/operations/visionary/"},
-                    {"title": _("Founder Pool"), "icon": "rocket_launch", "link": "/admin/operations/founder/"},
+                    # Fixed: Pointing to your custom template views instead of broken admin models
+                    {
+                        "title": _("Expert Pool"),
+                        "icon": "engineering",
+                        "link": "/ops/pool/EXPERT/",
+                        "badge": "verified"
+                    },
+                    {
+                        "title": _("Visionary Pool"),
+                        "icon": "auto_awesome",
+                        "link": "/ops/pool/VISIONARY/",
+                        "badge": "top tier"
+                    },
+                    {
+                        "title": _("Founder Pool"),
+                        "icon": "rocket_launch",
+                        "link": "/ops/pool/FOUNDER/"
+                    },
                 ],
             },
             {
@@ -173,6 +188,16 @@ UNFOLD = {
                 "items": [
                     {"title": _("Dashboard"), "icon": "dashboard", "link": "/admin/"},
                     {"title": _("Users & Access"), "icon": "verified_user", "link": "/admin/accounts/customuser/"},
+                    {"title": _("Groups & Perms"), "icon": "lock", "link": "/admin/auth/group/"},
+                ],
+            },
+            {
+                "title": _("Logs & Verification"),
+                "separator": True,
+                "items": [
+                    {"title": _("Achievement Claims"), "icon": "verified", "link": "/admin/operations/achievementclaim/"},
+                    {"title": _("Family Units"), "icon": "groups", "link": "/admin/operations/familyunit/"},
+                    {"title": _("Audit Logs"), "icon": "history_edu", "link": "/admin/operations/auditlog/"},
                 ],
             },
         ],
