@@ -32,7 +32,10 @@ from .forms import (
     FounderApplicationForm, CompanyServiceForm, CompanyMilestoneForm,
     ProjectGalleryImageForm, ServiceGalleryImageForm
 )
-
+from workspace.models import TeamFormationRequest, SupportRequest
+from workspace.forms import TeamFormationForm, SupportRequestForm
+from operations.models import AchievementClaim
+from operations.forms import AchievementClaimForm
 # ==========================================
 # 2. THE BRAIN: ENTITY CONFIGURATION
 # ==========================================
@@ -40,6 +43,31 @@ from .forms import (
 # It defines the Model, the Form, who owns it (User vs Profile), and where to render the list.
 
 ENTITY_CONFIG = {
+# --- OPERATIONS (User Owned) ---
+    'claim': {
+        'model': AchievementClaim,
+        'form': AchievementClaimForm,
+        'owner': 'user',
+        # Since your model didn't have related_name, Django calls it 'achievementclaim_set'
+        'related_name': 'achievementclaim_set',
+        'template': 'dashboard/partials/operations/claim_list.html',
+        'ctx_name': 'claims',
+        'is_user_ctx': False
+    },
+# --- WORKSPACE (User Owned) ---
+    'team_req': {
+        'model': TeamFormationRequest, 'form': TeamFormationForm,
+        'owner': 'initiator', # Maps to user
+        'related_name': 'team_requests', # You might need to add related_name='team_requests' to the model field in workspace/models.py or assume default
+        'template': 'dashboard/partials/workspace/request_list.html', 'ctx_name': 'requests',
+        'is_user_ctx': False # We will handle context manually
+    },
+    'support_req': {
+        'model': SupportRequest, 'form': SupportRequestForm,
+        'owner': 'user',
+        'related_name': 'support_requests',
+        'template': 'dashboard/partials/workspace/request_list.html', 'ctx_name': 'requests'
+    },
     # --- IDENTITY (User Owned) ---
     'social': {
         'model': UniversalSocialLink, 'form': UniversalSocialLinkForm,
@@ -348,7 +376,10 @@ def get_dashboard_form(request, model_name, item_id=None):
 
         # --- SHARED (All Roles) ---
         'social': '#social-contact-list',  # Updates Identity Card Links
-        'contact': '#social-contact-list'  # Updates Identity Card Contacts
+        'contact': '#social-contact-list' , # Updates Identity Card Contacts
+        'team_req': '#workspace-list',
+        'support_req': '#workspace-list',
+        'claim': '#claim-list',
     }
 
     # Determine the target ID (fallback to #modal-content if undefined to prevent crash)
@@ -377,7 +408,7 @@ def manage_entity_data(request, model_name, item_id=None):
     user = request.user
     profile = get_active_profile(user)
 
-    # 1. Special Handling for Project Images
+    # --- 1. SPECIAL HANDLING: IMAGES (PROJECTS/SERVICES) ---
     if model_name == 'project_image':
         project_id = request.GET.get('project_id') or request.POST.get('project_id')
         project = get_object_or_404(ExpertProject, id=project_id, profile=profile)
@@ -387,12 +418,9 @@ def manage_entity_data(request, model_name, item_id=None):
             img = form.save(commit=False)
             img.project = project
             img.save()
-            # Return updated Project List
             return render(request, config['template'], {'projects': profile.projects.all().order_by('order')})
-        else:
-            return HttpResponse(f"Error: {form.errors}", status=400)
+        return HttpResponse(f"Error: {form.errors}", status=400)
 
-    # 2. Special Handling for Service Images
     elif model_name == 'service_image':
         service_id = request.GET.get('service_id') or request.POST.get('service_id')
         service = get_object_or_404(CompanyService, id=service_id, founder=profile)
@@ -402,19 +430,47 @@ def manage_entity_data(request, model_name, item_id=None):
             img = form.save(commit=False)
             img.service = service
             img.save()
-            # Return updated Service List
             return render(request, config['template'], {'services': profile.services.all().order_by('order')})
-        else:
-            return HttpResponse(f"Error: {form.errors}", status=400)
+        return HttpResponse(f"Error: {form.errors}", status=400)
 
-    # 3. Standard Logic (Skills, Projects, etc.)
+    # --- SETUP FOR STANDARD & WORKSPACE LOGIC ---
     owner_obj = get_entity_owner(config, user, profile)
     instance = None
     if item_id:
         filter_kwargs = {'id': item_id}
-        filter_kwargs[config['owner']] = owner_obj
+        # Workspace models use 'user' or 'initiator' instead of profile-based owner
+        if model_name == 'team_req':
+            filter_kwargs['initiator'] = user
+        elif model_name == 'support_req':
+            filter_kwargs['user'] = user
+        else:
+            filter_kwargs[config['owner']] = owner_obj
+
         instance = get_object_or_404(config['model'], **filter_kwargs)
 
+    # --- 2. WORKSPACE HANDLING ---
+    if model_name == 'team_req':
+        form = config['form'](request.POST, instance=instance)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.initiator = user
+            obj.save()
+            requests = list(user.team_requests.all()) + list(user.support_requests.all())
+            return render(request, config['template'], {'requests': requests})
+        return HttpResponse(f"Error: {form.errors}", status=400)
+
+    if model_name == 'support_req':
+        form = config['form'](request.POST, instance=instance)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.user = user
+            obj.agreement_at = django.utils.timezone.now()
+            obj.save()
+            requests = list(user.team_requests.all()) + list(user.support_requests.all())
+            return render(request, config['template'], {'requests': requests})
+        return HttpResponse(f"Error: {form.errors}", status=400)
+
+    # --- 3. STANDARD LOGIC (SKILLS, PROJECTS, ETC.) ---
     form = config['form'](request.POST, request.FILES, instance=instance)
 
     if form.is_valid():
@@ -425,7 +481,8 @@ def manage_entity_data(request, model_name, item_id=None):
         # Fetch Fresh List
         related_mgr = getattr(owner_obj, config['related_name'])
         queryset = related_mgr.all()
-        if 'order_by' in config: queryset = queryset.order_by(config['order_by'])
+        if 'order_by' in config:
+            queryset = queryset.order_by(config['order_by'])
 
         context = {}
         if config.get('is_user_ctx'):
@@ -436,8 +493,6 @@ def manage_entity_data(request, model_name, item_id=None):
         return render(request, config['template'], context)
 
     return HttpResponse(f"<div class='text-red-600 font-bold'>Error: {form.errors.as_text()}</div>", status=400)
-
-
 @login_required
 @require_POST
 def delete_entity_item(request, model_name, item_id):

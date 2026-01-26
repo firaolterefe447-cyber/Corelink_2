@@ -7,38 +7,30 @@ from django.utils.translation import gettext_lazy as _
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ==============================================
-# 1. ROBUST ENVIRONMENT DETECTION
+# 1. ENVIRONMENT DETECTION
 # ==============================================
-# We check multiple variables to be 100% sure we are on Render
-IS_RENDER = False
-if 'RENDER' in os.environ:
-    IS_RENDER = True
-elif 'RENDER_EXTERNAL_HOSTNAME' in os.environ:
-    IS_RENDER = True
-elif 'onrender.com' in os.environ.get('RENDER_EXTERNAL_HOSTNAME', ''):
-    IS_RENDER = True
+IS_RENDER = 'RENDER' in os.environ or 'onrender' in os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
 
-print(f"\n✅ ENVIRONMENT CHECK: IS_RENDER = {IS_RENDER}")
-print(f"✅ DJANGO VERSION: 6.0+")
+print(f"\n✅ ENVIRONMENT: {'RENDER (Production)' if IS_RENDER else 'LOCAL (Development)'}")
 
 # ==============================================
-# SECURITY & DEBUG
+# 2. SECURITY
 # ==============================================
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-dev-key')
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dev-key-change-me')
 
+# DEBUG must be False on Render, but if things break, we can force it True temporarily
 DEBUG = not IS_RENDER
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "corelink-ethiopia.onrender.com"]
-
 if IS_RENDER:
-    RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-    if RENDER_EXTERNAL_HOSTNAME:
-        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+    if hostname:
+        ALLOWED_HOSTS.append(hostname)
 
 CSRF_TRUSTED_ORIGINS = ['https://corelink-ethiopia.onrender.com']
 
 # ==============================================
-# APPLICATIONS
+# 3. APPLICATIONS
 # ==============================================
 INSTALLED_APPS = [
     "unfold",
@@ -74,7 +66,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Handles Static Files
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -104,7 +96,7 @@ TEMPLATES = [
 ]
 
 # ==============================================
-# DATABASE
+# 4. DATABASE
 # ==============================================
 DATABASES = {
     'default': dj_database_url.config(
@@ -114,28 +106,27 @@ DATABASES = {
 }
 
 # ==============================================
-# AUTH & MODEL
+# 5. AUTH & CONFIG
 # ==============================================
 AUTH_PASSWORD_VALIDATORS = []
 AUTH_USER_MODEL = "accounts.CustomUser"
-
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
 # ==============================================
-# STATIC & MEDIA FILES (DJANGO 6.0 CONFIG)
+# 6. STATIC & MEDIA FILES (FIXED FOR 500 ERROR)
 # ==============================================
 
-# 1. Cloudinary Keys
+# Cloudinary Keys
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'dzue3kgvs',
     'API_KEY': '689947836155241',
     'API_SECRET': 'aGbVKQXU3B5po7V_B8AXsRM6WIc'
 }
 
-# 2. Paths
+# Paths
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
@@ -143,21 +134,21 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# 3. STORAGES (The Critical Fix)
+# STORAGE CONFIGURATION
 if IS_RENDER:
-    # --- PRODUCTION ---
-    print("🚀 STORAGE MODE: CLOUDINARY (Production)")
+    # PRODUCTION (Render)
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+            # SAFETY FIX: Using CompressedStaticFilesStorage (No Manifest)
+            # This prevents 500 errors if collectstatic fails to hash a file
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
         },
     }
 else:
-    # --- LOCAL ---
-    print("💻 STORAGE MODE: FILESYSTEM (Local)")
+    # LOCAL (PC)
     STORAGES = {
         "default": {
             "BACKEND": "django.core.files.storage.FileSystemStorage",
@@ -168,7 +159,7 @@ else:
     }
 
 # ==============================================
-# UNFOLD ADMIN THEME
+# 7. UNFOLD ADMIN THEME
 # ==============================================
 TAILWIND_APP_NAME = 'theme'
 NPM_BIN_PATH = None if IS_RENDER else r"C:\Program Files\nodejs\npm.cmd"
@@ -177,14 +168,6 @@ UNFOLD = {
     "SITE_TITLE": "CoreLink Nexus",
     "SITE_HEADER": "GOD MODE",
     "SITE_URL": "/",
-    "COLORS": {
-        "primary": {
-            "50": "238 242 255", "100": "224 231 255", "200": "199 210 254",
-            "300": "165 180 252", "400": "129 140 248", "500": "99 102 241",
-            "600": "79 70 229", "700": "67 56 202", "800": "55 48 163",
-            "900": "49 46 129", "950": "30 27 75",
-        },
-    },
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": True,

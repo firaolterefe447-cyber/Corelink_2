@@ -1,0 +1,56 @@
+{% if requests %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for req in requests %}
+    <div class="request-item p-6 bg-slate-50 rounded-2xl border border-slate-200 relative group">
+
+        <!-- Header -->
+        <div class="flex justify-between items-start mb-3">
+            <div class="flex items-center gap-2">
+                {% if req.objective_narrative %}
+                    <!-- Team Request -->
+                    <span class="px-2 py-1 bg-brand-900 text-white text-[10px] font-bold uppercase rounded-lg">Venture</span>
+                {% else %}
+                    <!-- Support Request -->
+                    <span class="px-2 py-1 bg-indigo-600 text-white text-[10px] font-bold uppercase rounded-lg">
+                        {% if req.request_type == 'FAMILY' %}Family{% else %}Mentor{% endif %}
+                    </span>
+                {% endif %}
+
+                <!-- Status -->
+                <span class="text-[10px] font-bold text-slate-400 uppercase">{{ req.status }}</span>
+            </div>
+
+            <!-- Delete -->
+            <button
+                hx-post="{% url 'delete_entity_item' 'team_req' req.id %}"
+                hx-target="closest .request-item"
+                hx-swap="outerHTML"
+                hx-confirm="Withdraw this request?"
+                class="text-slate-300 hover:text-red-500 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Content -->
+        <div class="prose prose-sm max-w-none">
+            <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                {{ req.objective_narrative|default:req.personal_narrative|truncatechars:120 }}
+            </p>
+        </div>
+
+        <div class="mt-4 text-[10px] text-slate-400 font-bold">
+            Submitted: {{ req.created_at|date:"M d, Y" }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-8 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white border border-slate-100 mb-3 shadow-sm">
+        <i data-lucide="inbox" class="w-5 h-5 text-slate-300"></i>
+    </div>
+    <p class="text-xs text-slate-500 font-bold">No Active Requests</p>
+    <p class="text-[10px] text-slate-400">Submit a proposal to get started.</p>
+</div>
+{% endif %}
+<script>lucide.createIcons();</script>
