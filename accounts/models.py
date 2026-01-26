@@ -79,22 +79,10 @@ class CustomUserManager(BaseUserManager):
 class CustomUser(AbstractUser, TimeStampedModel):
     """
     Table 1: CustomUser (The Genesis Block)
-    The central human entity. Optimized for <30ms authentication handshakes.
-    Visual-Agnostic and Rating-Agnostic.
-
-    Description:
-        This is the primary identity model replacing the default Django User.
-        It utilizes a UUID primary key for security and references a
-        'CoreLink ID' for public-facing identification.
+    The central human entity. Optimized for mobile-first authentication.
     """
 
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
-
     class Role(models.TextChoices):
-        """
-        Defines the governance hierarchy within the platform.
-        """
         FOUNDER = 'FOUNDER', _('Founder')
         EXPERT = 'EXPERT', _('Expert')
         VISIONARY = 'VISIONARY', _('Visionary')
@@ -105,70 +93,38 @@ class CustomUser(AbstractUser, TimeStampedModel):
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        help_text=_("The Cryptographic Soul. Global uniqueness guaranteed.")
+        help_text=_("The Cryptographic Soul.")
     )
 
-    # 2. Authentication Logic (Ethiopia-First Strategy)
-    username = None  # Removed standard username field
+    # 2. Authentication (Phone-First)
+    username = None
     phone_number = models.CharField(
         _('phone number'),
         max_length=15,
         unique=True,
         db_index=True,
-        validators=[RegexValidator(regex=PHONE_REGEX, message=_("Format: +251..."))],
-        help_text=_("E.164 format. The primary login key.")
+        validators=[RegexValidator(regex=PHONE_REGEX, message=_("Format: +251..."))]
     )
 
-    # 3. Public Identification
-    corelink_id = models.CharField(
-        _('Public Badge'),
-        max_length=20,
-        unique=True,
-        db_index=True,
-        null=True,
-        blank=True,
-        help_text=_("Atomic ID (e.g., EXP-26-001). Generated on signup.")
-    )
-
-    # 4. Role & Governance
-    role = models.CharField(
-        max_length=10,
-        choices=Role.choices,
-        default=Role.VISIONARY,
-        help_text=_("Dictates dashboard logic and profile linking.")
-    )
+    # 3. Public ID & Governance
+    corelink_id = models.CharField(_('Public Badge'), max_length=20, unique=True, null=True, blank=True)
+    role = models.CharField(max_length=10, choices=Role.choices, default=Role.VISIONARY)
     full_name = models.CharField(_('Legal Name'), max_length=150)
+    telegram_handle = models.CharField(_('Telegram Handle'), max_length=100, blank=True, null=True)
 
-    # NEW FIELD: Capture Telegram identity for admin contact and approval protocol
-    telegram_handle = models.CharField(
-        _('Telegram Handle'),
-        max_length=100,
-        blank=True,
-        null=True,
-        help_text=_("Required for admin contact and community verification.")
-    )
-
+    # 4. Media
     avatar = models.ImageField(
         _('Avatar'),
         upload_to='public/avatars/',
         null=True,
-        blank=True,
-        help_text=_("Optimized to 400x400px WebP by backend.")
+        blank=True
     )
 
-    # 5. Status Flags
-    is_verified = models.BooleanField(
-        _('Verification Status'),
-        default=False,
-        help_text=_("Badge of Truth. Toggled after manual Admin ID check.")
-    )
-    is_active = models.BooleanField(
-        _('Active Switch'),
-        default=True,
-        help_text=_("Soft-delete flag. Revokes login without data destruction.")
-    )
+    # 5. Status
+    is_verified = models.BooleanField(_('Verification Status'), default=False)
+    is_active = models.BooleanField(_('Active Switch'), default=True)
 
-    # Django Auth Configurations
+    # Auth Config
     USERNAME_FIELD = 'phone_number'
     REQUIRED_FIELDS = ['full_name']
 
@@ -182,46 +138,39 @@ class CustomUser(AbstractUser, TimeStampedModel):
     def __str__(self) -> str:
         return f"{self.full_name} ({self.corelink_id or self.phone_number})"
 
-    def save(self, *args, **kwargs):
-        """
-        Sovereign Lifecycle Hook:
-        1. Generates Atomic CoreLink ID for public identity.
-        2. Performs Image Optimization for local/Ethiopian bandwidth efficiency.
-        """
-        # --- ATOMIC ID GENERATION ---
-        if not self.corelink_id and self.role:
-            # Atomic generation from Table 29 via Service Layer
-            self.corelink_id = generate_corelink_id(self.role)
-
-        # --- IMAGE OPTIMIZATION LOGIC (PRODUCTION READY) ---
-        # Automatically square-crops and converts to WebP via Core Services.
-        # This reduces file size by ~80% while ensuring 1:1 aspect ratio.
-        if self.avatar and hasattr(self.avatar, 'file'):
-            try:
-                # Prevent recursive optimization loops by checking extension
-                if not self.avatar.name.lower().endswith('.webp'):
-                    optimized_avatar = optimize_avatar(self.avatar)
-                    if optimized_avatar:
-                        # save=False is critical to prevent infinite recursion in save()
-                        self.avatar.save(optimized_avatar.name, optimized_avatar, save=False)
-            except Exception as e:
-                # Fail-silent on optimization to ensure user creation/save isn't blocked
-                pass
-        # ----------------------------------------------------
-
-        super().save(*args, **kwargs)
-
+    # --- UPDATED CRASH-PROOF ACCESSOR ---
     @property
     def get_avatar_url(self):
         """
-        Safe accessor for avatar URL with fallback to default static asset.
-        Prevents ValueError when accessing .url on an empty ImageField.
+        Crash-Proof Accessor.
+        We strictly use a try-except block to prevent RecursionErrors.
         """
-        if self.avatar and hasattr(self.avatar, 'url'):
-            return self.avatar.url
+        try:
+            # Simply access the url attribute directly.
+            # If no image exists, this throws a ValueError/AttributeError, caught below.
+            if self.avatar:
+                return self.avatar.url
+        except Exception:
+            # If ANYTHING goes wrong (Recursion, Missing File, DB Error), return default.
+            pass
+
         return "/static/img/default-avatar.webp"
 
+    def save(self, *args, **kwargs):
+        """Sovereign Lifecycle: Generates CoreLink ID and optimizes images."""
+        if not self.corelink_id and self.role:
+            self.corelink_id = generate_corelink_id(self.role)
 
+        if self.avatar and hasattr(self.avatar, 'file'):
+            try:
+                if not self.avatar.name.lower().endswith('.webp'):
+                    optimized_avatar = optimize_avatar(self.avatar)
+                    if optimized_avatar:
+                        self.avatar.save(optimized_avatar.name, optimized_avatar, save=False)
+            except Exception:
+                pass  # Fail-silent to prevent blocking signup
+
+        super().save(*args, **kwargs)
 # ==============================================================================
 # SOCIAL LINKS MODEL
 # ==============================================================================

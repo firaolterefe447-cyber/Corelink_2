@@ -1,11 +1,12 @@
 <div class="space-y-6">
 
     <!-- 1. DIRECT CONTACT -->
-    {% if user.contact_methods.exists %}
+    <!-- Changed 'user.contact_methods.exists' to 'contact_methods' -->
+    {% if contact_methods %}
     <div>
         <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 pl-1">Direct Contact</h3>
         <div class="space-y-2">
-            {% for contact in user.contact_methods.all %}
+            {% for contact in contact_methods %}
             <div class="flex items-center justify-between group p-3 bg-slate-50 border border-slate-100 rounded-xl hover:bg-white hover:border-brand-200 hover:shadow-sm transition-all">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-brand-600 shadow-sm border border-slate-100">
@@ -29,11 +30,12 @@
     {% endif %}
 
     <!-- 2. ONLINE PRESENCE (Socials) -->
-    {% if user.social_links.exists %}
+    <!-- Changed 'user.social_links.exists' to 'social_links' -->
+    {% if social_links %}
     <div>
-        <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 pl-1 {% if user.contact_methods.exists %}mt-6 border-t border-slate-100 pt-6{% endif %}">Online Presence</h3>
+        <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 pl-1 {% if contact_methods %}mt-6 border-t border-slate-100 pt-6{% endif %}">Online Presence</h3>
         <div class="space-y-2">
-            {% for link in user.social_links.all %}
+            {% for link in social_links %}
             <div class="flex items-center justify-between group p-3 bg-slate-50 border border-slate-100 rounded-xl hover:bg-white hover:border-brand-200 hover:shadow-sm transition-all">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-brand-600 shadow-sm border border-slate-100">
@@ -57,7 +59,7 @@
     {% endif %}
 
     <!-- Empty State -->
-    {% if not user.social_links.exists and not user.contact_methods.exists %}
+    {% if not social_links and not contact_methods %}
     <div class="text-center py-8">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-50 mb-3">
             <i data-lucide="share-2" class="w-5 h-5 text-slate-300"></i>

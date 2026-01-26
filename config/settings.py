@@ -194,3 +194,6 @@ UNFOLD = {
         ],
     },
 }
+LOGIN_URL = 'login'           # Points to path('login/', ...)
+LOGIN_REDIRECT_URL = 'dashboard' # Where to go after logging in
+LOGOUT_REDIRECT_URL = 'home'     # Where to go after logging out
