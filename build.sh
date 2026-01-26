@@ -23,31 +23,22 @@ rm -rf staticfiles
 mkdir -p staticfiles
 
 echo "📦 Collecting Static Files..."
-# We allow this to fail slightly with '|| true' so the script continues
 python manage.py collectstatic --no-input --clear || true
 
 echo "💪 MANUALLY COPYING IMAGES..."
-# This forces the images from your theme folder into the server folder
 cp -r theme/static/* staticfiles/
 
-# 4. DEBUG: PRINT FILE LIST (Check logs for this!)
+# 4. DEBUG: PRINT FILE LIST
 echo "🔍 DEBUG: Checking file names in staticfiles/img..."
 ls -la staticfiles/img/ || echo "No img folder found"
 
-# 5. Create Runtime Script
+# 5. Create Runtime Script (Superuser logic removed)
 echo "📝 Creating run.sh..."
 cat << 'EOF' > run.sh
 #!/bin/bash
 set -e
 echo "➡️  Running Database Migrations..."
 python manage.py migrate
-echo "➡️  Creating Admin..."
-python manage.py shell << END
-from django.contrib.auth import get_user_model
-User = get_user_model()
-if not User.objects.filter(phone_number="911111111").exists():
-    User.objects.create_superuser("0911111111", "1234")
-END
 echo "➡️  Starting Server..."
 gunicorn config.wsgi:application --log-file -
 EOF
