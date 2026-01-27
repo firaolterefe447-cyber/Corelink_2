@@ -1,75 +1,175 @@
 {% load static %}
-<div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-slate-200/50 hover:border-slate-200">
+
+<!-- 1. Professional Cropper Styles -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<style>
+    /* Modern Emerald Theme - High Visibility Lines */
+    .cropper-line { background-color: #10b981 !important; height: 3px !important; }
+    .cropper-view-box { outline: 3px solid #10b981 !important; border-radius: 12px; }
+    .cropper-point { background-color: #10b981 !important; width: 12px !important; height: 12px !important; opacity: 1 !important; }
+    .cropper-bg { background-image: none !important; background-color: #f1f5f9 !important; }
+</style>
+
+<div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden transition-all duration-500 hover:shadow-2xl">
+
+    {% csrf_token %}
 
     <!-- Background Header -->
-    <!-- Using standard Slate-900 to ensure it renders dark if 'brand' is missing -->
     <div class="h-32 bg-slate-900 relative overflow-hidden">
         <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
     </div>
 
     <div class="px-8 pb-8 relative">
         <!-- Avatar Section -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
-            <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden group-hover:scale-105 transition-transform duration-500">
-                <!-- FIXED LOGIC: Uses profile.user to show the Target's photo -->
-                <img src="{% if profile.user.avatar %}{{ profile.user.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ profile.user.full_name }}&background=0f172a&color=fff{% endif %}"
-                     alt="{{ profile.user.full_name }}"
+            <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden transition-transform duration-500">
+                <!-- ID "main-avatar-img" is used by JS to force a refresh -->
+                <img id="main-avatar-img"
+                     src="{{ avatar_url }}?t={{ user.updated_at.timestamp }}"
+                     alt="{{ user.full_name }}"
                      class="w-full h-full object-cover">
             </div>
 
             {% if not is_inspector %}
-            <!-- Upload Button (Hidden for Admin) -->
             <button onclick="document.getElementById('avatar-input').click()"
-                    class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 transition-all transform hover:scale-110 active:scale-95 cursor-pointer">
+                    class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-emerald-600 transition-all transform hover:scale-110 active:scale-95">
                 <i data-lucide="camera" class="w-5 h-5"></i>
             </button>
-
-            <!-- Hidden Form for HTMX Upload -->
-            <form class="hidden" enctype="multipart/form-data">
-                <input type="file" id="avatar-input" name="avatar"
-                       hx-post="{% url 'update_avatar' %}"
-                       hx-encoding="multipart/form-data"
-                       hx-target="#identity-section"
-                       hx-swap="outerHTML"
-                       onchange="this.form.requestSubmit()">
-            </form>
+            <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="startProCropper(event)">
             {% endif %}
         </div>
 
-        <!-- User Details -->
+        <!-- Details -->
         <div class="text-center lg:text-left space-y-3">
-            <div>
-                <!-- FIXED LOGIC: profile.user -->
-                <h2 class="text-2xl font-display font-black text-slate-900 tracking-tight leading-tight">
-                    {{ profile.user.full_name }}
-                </h2>
-                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                        {{ profile.user.role }}
-                    </span>
-                    <!-- FIXED LOGIC: profile.user -->
-                    {% if profile.user.is_verified %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest text-emerald-600">
-                        <i data-lucide="shield-check" class="w-3 h-3 fill-current"></i> Verified
-                    </span>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- Meta Info -->
-            <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-50 mt-4">
-                <span class="flex items-center gap-1.5 hover:text-emerald-600 transition-colors cursor-default">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                    {{ profile.location|default:"Ethiopia" }}
-                </span>
-                <span class="flex items-center gap-1.5 hover:text-emerald-600 transition-colors cursor-default">
-                    <i data-lucide="hash" class="w-3.5 h-3.5"></i>
-                    <!-- FIXED LOGIC: profile.user -->
-                    {{ profile.user.corelink_id }}
+            <h2 class="text-2xl font-display font-black text-slate-900">{{ user.full_name }}</h2>
+            <div class="flex items-center justify-center lg:justify-start gap-2">
+                <span class="inline-flex px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                    {{ user.role }}
                 </span>
             </div>
         </div>
     </div>
+
+    <!-- HIGH-RES CROP MODAL -->
+    <div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-slate-900/98 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-[3rem] p-8 w-full max-w-xl shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-black text-slate-900">Professional Crop</h3>
+                <button onclick="closeProCropper()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+
+            <div class="w-full bg-slate-50 rounded-[2rem] overflow-hidden mb-8 flex items-center justify-center border border-slate-100" style="height: 400px;">
+                <img id="cropper-image" src="" style="display: block; max-width: 100%;">
+            </div>
+
+            <div class="flex gap-4">
+                <button type="button" onclick="closeProCropper()" class="flex-1 py-4 bg-slate-50 text-slate-500 font-bold rounded-2xl hover:bg-slate-100 transition-all">Cancel</button>
+                <button type="button" id="save-crop-btn" class="flex-1 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 shadow-xl shadow-emerald-600/30 transition-all">
+                    Update Photo
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
-<script>lucide.createIcons();</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+    let cropper;
+    const modal = document.getElementById('cropper-modal');
+    const image = document.getElementById('cropper-image');
+    const input = document.getElementById('avatar-input');
+
+    function startProCropper(event) {
+        const files = event.target.files;
+        if (files && files.length > 0) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                image.src = e.target.result;
+                modal.classList.remove('hidden');
+                if (cropper) cropper.destroy();
+
+                // Timeout ensures modal is rendered before cropper starts
+                setTimeout(() => {
+                    cropper = new Cropper(image, {
+                        aspectRatio: 1,
+                        viewMode: 1,
+                        autoCropArea: 1, // Start at max size
+                        responsive: true,
+                        restore: false,
+                        guides: true,
+                        center: true,
+                        highlight: false,
+                        cropBoxMovable: true,
+                        cropBoxResizable: true,
+                    });
+                }, 150);
+            };
+            reader.readAsDataURL(files[0]);
+        }
+    }
+
+    function closeProCropper() {
+        modal.classList.add('hidden');
+        input.value = "";
+        if (cropper) cropper.destroy();
+    }
+
+    document.getElementById('save-crop-btn').addEventListener('click', function() {
+        if (!cropper) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.innerText = "Processing...";
+
+        // ULTRA HIGH RESOLUTION SETTINGS
+        const canvas = cropper.getCroppedCanvas({
+            width: 1024,
+            height: 1024,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high',
+        });
+
+        canvas.toBlob((blob) => {
+            const formData = new FormData();
+            formData.append('avatar', blob, 'avatar.webp');
+
+            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            // Using standard Fetch to handle binary data reliably
+            fetch('{% url "update_avatar" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'HX-Request': 'true'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                // Replace the HTML
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+                const newContent = newDoc.getElementById('identity-section');
+                document.getElementById('identity-section').outerHTML = newContent.outerHTML;
+
+                // FORCE REFRESH: This logic tells the browser the image MUST be reloaded
+                const updatedImg = document.getElementById('main-avatar-img');
+                if (updatedImg) {
+                    const timestamp = new Date().getTime();
+                    // Append a unique time string to bypass ALL cache
+                    updatedImg.src = updatedImg.src.split('?')[0] + '?v=' + timestamp;
+                }
+
+                closeProCropper();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            })
+            .catch(error => {
+                console.error('Upload failed:', error);
+                btn.disabled = false;
+                btn.innerText = "Error - Try Again";
+            });
+        }, 'image/webp', 0.90); // 90% Quality = Pro Resolution
+    });
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+</script>

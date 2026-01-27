@@ -488,37 +488,32 @@ def delete_entity_item(request, model_name, item_id):
     return HttpResponse("")
 
 
+
+
 @login_required
 @require_POST
 def update_avatar(request):
-    """
-    Handles avatar update and returns the Identity Card.
-    SAFE VERSION: Pre-calculates URL to prevent recursion.
-    """
-    user = request.user._wrapped if hasattr(request.user, '_wrapped') else request.user
-
-    if request.FILES.get('avatar'):
+    user = request.user
+    if request.method == 'POST' and request.FILES.get('avatar'):
+        # 1. Update the avatar
         user.avatar = request.FILES['avatar']
         user.save()
 
+        # 2. Re-fetch profile to ensure data is fresh
         profile = get_active_profile(user)
 
-        # SAFE URL CALCULATION
-        try:
-            avatar_url = user.avatar.url
-        except Exception:
-            avatar_url = "/static/img/default-avatar.webp"
+        # 3. Get the absolute latest URL
+        avatar_url = user.avatar.url if user.avatar else "/static/img/default.webp"
 
         context = {
             'user': user,
             'profile': profile,
-            'avatar_url': avatar_url,  # <--- PASS STRING
-            'headlines': profile.headlines.all().order_by('-is_primary') if hasattr(profile, 'headlines') else None
+            'avatar_url': avatar_url,
         }
-
+        # Return the template fragment
         return render(request, 'dashboard/partials/identity/identity_card.html', context)
 
-    return HttpResponse("No image provided", status=400)
+    return HttpResponse(status=400)
 
 
 @login_required
