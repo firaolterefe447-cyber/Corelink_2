@@ -23,6 +23,7 @@ from profiles.views import (
 
     # Profile Specifics
     update_avatar,
+    update_cover,  # <--- ADDED IMPORT
     update_bio,
 )
 
@@ -48,7 +49,6 @@ urlpatterns = [
 
     # ====================================================
     # HTMX: THE UNIVERSAL ENGINE
-    # FIXED: Using <uuid:> to match your database IDs
     # ====================================================
 
     # 1. FORM LOADER (Modal)
@@ -60,7 +60,6 @@ urlpatterns = [
     path("dashboard/manage/<str:model_name>/<uuid:item_id>/", manage_entity_data, name="manage_entity_data_edit"),
 
     # 3. UNIVERSAL DELETE
-    # FIXED: This matches the UUID error you saw
     path("htmx/delete/<str:model_name>/<uuid:item_id>/", delete_entity_item, name="delete_entity_item"),
 
     # ====================================================
@@ -69,6 +68,9 @@ urlpatterns = [
 
     # Avatar Upload
     path("htmx/identity/avatar/", update_avatar, name="update_avatar"),
+
+    # Cover Image Upload (ADDED)
+    path("htmx/identity/cover/", update_cover, name="update_cover"),
 
     # Bio & Identity Updates
     path("htmx/profile/bio/", update_bio, name="update_bio"),
@@ -79,7 +81,6 @@ urlpatterns = [
     path('ops/pool/<str:role_type>/', ops_views.ops_pool_browser, name='ops_pool_browser'),
 
     # --- INSPECTION & ACTIONS ---
-    # FIXED: Users also use UUIDs
     path('ops/inspect/<uuid:user_id>/', ops_views.inspect_user, name='inspect_user'),
     path('ops/toggle-verify/<uuid:user_id>/', ops_views.toggle_verify, name='ops_toggle_verify'),
     path('ops/toggle-active/<uuid:user_id>/', ops_views.toggle_active, name='ops_toggle_active'),

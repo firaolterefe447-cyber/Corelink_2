@@ -8,17 +8,13 @@ from django.core.validators import RegexValidator
 # ==============================================================================
 # EXTERNAL DEPENDENCIES
 # ==============================================================================
-# Note: Ensure 'core.models.TimeStampedModel' and '.services.generate_corelink_id'
-# exist in your project. If not, see the mock implementations at the bottom of this file.
 from core.models import TimeStampedModel
 from .services import generate_corelink_id
-from core.services import optimize_avatar  # Strictly imported from core/services
+from core.services import optimize_avatar ,optimize_cover_image # Strictly imported from core/services
 
 # ==============================================================================
 # CONSTANTS
 # ==============================================================================
-# Constants
-# Regex ensures international E.164 format compatibility (e.g., +251 for Ethiopia)
 PHONE_REGEX: Final = r'^\+?1?\d{9,15}$'
 
 
@@ -29,39 +25,21 @@ PHONE_REGEX: Final = r'^\+?1?\d{9,15}$'
 class CustomUserManager(BaseUserManager):
     """
     Sovereign Manager: Enforces Phone Number as the unique identifier.
-    Rejects the traditional Django username-first approach.
-
-    Description:
-        This manager overrides the default Django user creation logic to support
-        mobile-first identity systems (Ethiopia-First Strategy). It handles the
-        normalization of permissions for Superusers vs regular Users.
     """
 
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
-
     def create_user(self, phone_number, password=None, **extra_fields):
-        """
-        Creates and saves a User with the given phone number and password.
-        """
         if not phone_number:
             raise ValueError(_('The Phone Number must be provided for authentication.'))
 
-        # Default active state for new users
         extra_fields.setdefault('is_active', True)
-
         user = self.model(phone_number=phone_number, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
         return user
 
     def create_superuser(self, phone_number, password=None, **extra_fields):
-        """
-        Creates and saves a Superuser with administrative privileges.
-        """
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
-        # defaulting role to ADMIN for superusers
         extra_fields.setdefault('role', 'ADMIN')
 
         if extra_fields.get('is_staff') is not True:
@@ -120,6 +98,14 @@ class CustomUser(AbstractUser, TimeStampedModel):
         blank=True
     )
 
+    # --- ADDED: Cover Image ---
+    cover_image = models.ImageField(
+        _('Cover Image'),
+        upload_to='public/covers/',
+        null=True,
+        blank=True
+    )
+
     # 5. Status
     is_verified = models.BooleanField(_('Verification Status'), default=False)
     is_active = models.BooleanField(_('Active Switch'), default=True)
@@ -138,37 +124,57 @@ class CustomUser(AbstractUser, TimeStampedModel):
     def __str__(self) -> str:
         return f"{self.full_name} ({self.corelink_id or self.phone_number})"
 
-    # --- UPDATED CRASH-PROOF ACCESSOR ---
+    # --- CRASH-PROOF ACCESSORS ---
     @property
     def get_avatar_url(self):
-        """
-        Crash-Proof Accessor.
-        We strictly use a try-except block to prevent RecursionErrors.
-        """
+        """Safely retrieve avatar URL."""
         try:
-            # Simply access the url attribute directly.
-            # If no image exists, this throws a ValueError/AttributeError, caught below.
             if self.avatar:
                 return self.avatar.url
         except Exception:
-            # If ANYTHING goes wrong (Recursion, Missing File, DB Error), return default.
             pass
-
         return "/static/img/default-avatar.webp"
+
+    @property
+    def get_cover_image_url(self):
+        """Safely retrieve cover image URL."""
+        try:
+            if self.cover_image:
+                return self.cover_image.url
+        except Exception:
+            pass
+        # Ensure you have a default cover in your static files
+        return "/static/img/default-cover.webp"
 
     def save(self, *args, **kwargs):
         """Sovereign Lifecycle: Generates CoreLink ID and optimizes images."""
+
+        # 1. Generate ID if missing
         if not self.corelink_id and self.role:
             self.corelink_id = generate_corelink_id(self.role)
 
+        # 2. Optimize Avatar (Standard Quality)
         if self.avatar and hasattr(self.avatar, 'file'):
             try:
+                # Only optimize if it's not already a webp (avoids recursion)
                 if not self.avatar.name.lower().endswith('.webp'):
                     optimized_avatar = optimize_avatar(self.avatar)
                     if optimized_avatar:
                         self.avatar.save(optimized_avatar.name, optimized_avatar, save=False)
             except Exception:
-                pass  # Fail-silent to prevent blocking signup
+                pass  # Fail-silent
+
+        # 3. Optimize Cover Image (High Resolution - 4K)
+        if self.cover_image and hasattr(self.cover_image, 'file'):
+            try:
+                # Only optimize if it's not already a webp
+                if not self.cover_image.name.lower().endswith('.webp'):
+                    # Use the HIGH RES optimizer here
+                    optimized_cover = optimize_cover_image(self.cover_image)
+                    if optimized_cover:
+                        self.cover_image.save(optimized_cover.name, optimized_cover, save=False)
+            except Exception:
+                pass  # Fail-silent
 
         super().save(*args, **kwargs)
 # ==============================================================================
@@ -176,27 +182,16 @@ class CustomUser(AbstractUser, TimeStampedModel):
 # ==============================================================================
 
 class UniversalSocialLink(TimeStampedModel):
-    """
-    Table 2: UniversalSocialLink
-    Normalized 'Link-in-Bio' hub for unlimited connectivity.
-
-    Description:
-        Allows users to attach multiple external profiles (GitHub, Behance, etc.)
-        to their identity. Ordered by the 'order' field.
-    """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
         CustomUser,
         on_delete=models.CASCADE,
         related_name='social_links'
     )
-    platform_name = models.CharField(('Platform'), max_length=50)  # GitHub, Behance
+    platform_name = models.CharField(('Platform'), max_length=50)
     url = models.URLField(('URL Payload'), max_length=500)
-    icon_slug = models.CharField(max_length=50, default="link")  # For FontAwesome
+    icon_slug = models.CharField(max_length=50, default="link")
     order = models.PositiveIntegerField(default=0)
-
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
 
     class Meta:
         ordering = ['order']
@@ -210,22 +205,9 @@ class UniversalSocialLink(TimeStampedModel):
 class UniversalContactMethod(TimeStampedModel):
     """
     Table 3: UniversalContactMethod
-    A Directory of Reachability for cross-departmental or multi-channel access.
-
-    Description:
-        Stores specific contact points (Phone, Email, Physical Address) separate
-        from the auth credentials, allowing for multiple contact avenues.
+    A Directory of Reachability.
+    Updated: Now allows free-text entry for the method name (e.g., "Signal", "Office Line").
     """
-
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
-
-    class ContactType(models.TextChoices):
-        PHONE = 'PHONE', _('Phone')
-        EMAIL = 'EMAIL', _('Email')
-        TELEGRAM = 'TELEGRAM', _('Telegram')
-        WHATSAPP = 'WHATSAPP', _('WhatsApp')
-        OFFICE = 'OFFICE_ADDR', _('Office Address')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
@@ -233,30 +215,50 @@ class UniversalContactMethod(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name='contact_methods'
     )
-    type = models.CharField(max_length=50, choices=ContactType.choices)
-    value = models.CharField(_('Contact Value'), max_length=255)  # Handle or Address
+
+    # CHANGED: Removed 'choices'. It is now a free text input.
+    type = models.CharField(
+        _('Platform / Method'),
+        max_length=50,
+        help_text=_("e.g., WhatsApp, Office Phone, Personal Email, Discord")
+    )
+
+    value = models.CharField(_('Contact Value'), max_length=255)
 
     class Meta:
         verbose_name = _("Contact Method")
+        ordering = ['-created_at']
 
+    def __str__(self):
+        return f"{self.type}: {self.value}"
+
+    # --- ADDED: Smart Icon Guesser ---
+    # This allows your templates to still show nice icons even with custom text
+    @property
+    def icon_name(self):
+        """Returns a Lucide icon name based on the text input."""
+        t = self.type.lower()
+
+        if 'mail' in t: return 'mail'
+        if 'phone' in t or 'mobile' in t or 'call' in t: return 'phone'
+        if 'telegram' in t: return 'send'
+        if 'whatsapp' in t: return 'message-circle'
+        if 'linkedin' in t: return 'linkedin'
+        if 'twitter' in t or 'x' in t: return 'twitter'
+        if 'github' in t: return 'github'
+        if 'web' in t or 'site' in t or 'portfolio' in t: return 'globe'
+        if 'location' in t or 'address' in t or 'office' in t: return 'map-pin'
+
+        # Default icon if no match found
+        return 'contact'
 
 # ==============================================================================
 # ATOMIC ID SEQUENCE MODEL
 # ==============================================================================
 
 class IDSequence(models.Model):
-    """
-    Table 29: IDSequence
-    Utility table for Atomic ID Generation logic.
-    Ensures zero collisions in sequential public IDs.
-
-    Description:
-        This table acts as a semaphore/counter. It tracks the last used number
-        for a specific Role Prefix and Year (e.g., 'EXP' in '26').
-        Used by 'generate_corelink_id' service.
-    """
     prefix = models.CharField(('Role Prefix'), max_length=10, primary_key=True)
-    year = models.IntegerField(('Year Code'))  # e.g., 26
+    year = models.IntegerField(('Year Code'))
     last_number = models.IntegerField(_('Last Sequence Number'), default=0)
 
     class Meta:

@@ -213,7 +213,7 @@ def submit_application(request):
 def dashboard_view(request):
     """
     Main Dashboard Router.
-    CRITICAL FIX: Pre-calculates avatar_url to prevent recursion in templates.
+    CRITICAL FIX: Pre-calculates avatar_url and cover_image_url to prevent recursion in templates.
     """
     # 1. Force Clean User Fetch
     try:
@@ -224,34 +224,48 @@ def dashboard_view(request):
     role = user.role
 
     # 2. CALCULATE AVATAR URL (SAFE)
-    # This block prevents the template from triggering the loop on user.avatar.url
     try:
-        if user.avatar and hasattr(user.avatar, 'url'):
+        # Use model property if available, otherwise manual check
+        if hasattr(user, 'get_avatar_url'):
+            avatar_url = user.get_avatar_url
+        elif user.avatar and hasattr(user.avatar, 'url'):
             avatar_url = user.avatar.url
         else:
             avatar_url = "/static/img/default-avatar.webp"
     except Exception:
         avatar_url = "/static/img/default-avatar.webp"
 
-    # 3. WORKSPACE REQUESTS
+    # 3. CALCULATE COVER URL (SAFE) - ADDED
+    try:
+        # Use model property if available, otherwise manual check
+        if hasattr(user, 'get_cover_image_url'):
+            cover_image_url = user.get_cover_image_url
+        elif user.cover_image and hasattr(user.cover_image, 'url'):
+            cover_image_url = user.cover_image.url
+        else:
+            cover_image_url = "/static/img/default-cover.webp"
+    except Exception:
+        cover_image_url = "/static/img/default-cover.webp"
+
+    # 4. WORKSPACE REQUESTS
     team_reqs = TeamFormationRequest.objects.filter(initiator=user)
     supp_reqs = SupportRequest.objects.filter(user=user)
     combined_requests = list(team_reqs) + list(supp_reqs)
     combined_requests.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
 
-    # 4. COMMON CONTEXT
+    # 5. COMMON CONTEXT
     common_context = {
         'user': user,
-        'avatar_url': avatar_url,  # <--- PASS THIS STRING TO TEMPLATE
+        'avatar_url': avatar_url,        # <--- PASS THIS STRING TO TEMPLATE
+        'cover_image_url': cover_image_url, # <--- ADDED THIS
         'social_links': user.social_links.all(),
         'contact_methods': user.contact_methods.all(),
         'requests': combined_requests,
     }
 
-    # 5. ROLE DISPATCH
+    # 6. ROLE DISPATCH
     if role == 'EXPERT':
         p, _ = ExpertProfile.objects.get_or_create(user=user)
-        # Prefetch gallery to avoid N+1 and potential recursion
         projects_qs = ExpertProject.objects.filter(profile=p).prefetch_related('gallery').order_by('order')
 
         context = {
@@ -492,6 +506,8 @@ def delete_entity_item(request, model_name, item_id):
 
 @login_required
 @require_POST
+@login_required
+@require_POST
 def update_avatar(request):
     user = request.user
     if request.method == 'POST' and request.FILES.get('avatar'):
@@ -502,19 +518,24 @@ def update_avatar(request):
         # 2. Re-fetch profile to ensure data is fresh
         profile = get_active_profile(user)
 
-        # 3. Get the absolute latest URL
-        avatar_url = user.avatar.url if user.avatar else "/static/img/default.webp"
+        # 3. Get the absolute latest URLs (using crash-proof logic)
+        avatar_url = user.get_avatar_url if hasattr(user, 'get_avatar_url') else (
+            "/static/img/default.webp" if not user.avatar else user.avatar.url)
+
+        # Ensure cover url is also passed so it doesn't disappear on re-render
+        cover_url = user.get_cover_image_url if hasattr(user, 'get_cover_image_url') else (
+            "/static/img/default-cover.webp")
 
         context = {
             'user': user,
             'profile': profile,
             'avatar_url': avatar_url,
+            'cover_image_url': cover_url,  # Added to context
         }
         # Return the template fragment
         return render(request, 'dashboard/partials/identity/identity_card.html', context)
 
     return HttpResponse(status=400)
-
 
 @login_required
 def update_bio(request):
@@ -596,3 +617,32 @@ def public_profile_view(request, identifier):
         return render(request, 'profiles/public_visionary.html', context)
 
     raise Http404("Profile not found")
+@login_required
+@require_POST
+def update_cover(request):
+    """
+    Handles Cover Image Updates via HTMX.
+    """
+    user = request.user
+    if request.method == 'POST' and request.FILES.get('cover_image'):
+        # 1. Update the cover image
+        user.cover_image = request.FILES['cover_image']
+        user.save()
+
+        # 2. Re-fetch profile
+        profile = get_active_profile(user)
+
+        # 3. Get the absolute latest URLs
+        avatar_url = user.get_avatar_url if hasattr(user, 'get_avatar_url') else ("/static/img/default.webp")
+        cover_url = user.get_cover_image_url if hasattr(user, 'get_cover_image_url') else ("/static/img/default-cover.webp" if not user.cover_image else user.cover_image.url)
+
+        context = {
+            'user': user,
+            'profile': profile,
+            'avatar_url': avatar_url,     # Needed for identity card
+            'cover_image_url': cover_url, # The updated value
+        }
+        # Return the template fragment (Identity Card contains both Avatar and Cover)
+        return render(request, 'dashboard/partials/identity/identity_card.html', context)
+
+    return HttpResponse(status=400)

@@ -66,17 +66,32 @@
 
         <div class="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden group">
 
-            <!-- Generative Gradient Banner (Taller on mobile now) -->
-            <div class="h-40 md:h-60 bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 relative">
-                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
-                <div class="absolute bottom-0 right-0 w-64 h-64 bg-brand-500/30 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
+            <!--
+                ==========================================================
+                COVER IMAGE LOGIC (UPDATED)
+                ==========================================================
+            -->
+            <div class="h-40 md:h-60 relative overflow-hidden bg-slate-900">
+                {% if profile.user.cover_image %}
+                    <!-- User Uploaded Cover -->
+                    <img src="{{ profile.user.cover_image.url }}"
+                         alt="Cover Image"
+                         class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-105">
+                    <!-- Subtle overlay for text readability if needed later -->
+                    <div class="absolute inset-0 bg-black/10"></div>
+                {% else %}
+                    <!-- Fallback Generative Gradient -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900">
+                        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+                        <div class="absolute bottom-0 right-0 w-64 h-64 bg-brand-500/30 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
+                    </div>
+                {% endif %}
             </div>
 
             <div class="px-4 md:px-10 pb-6 md:pb-8">
                 <div class="flex flex-col md:flex-row gap-4 md:gap-10">
 
                     <!-- Avatar Logic (BIGGER ON MOBILE) -->
-                    <!-- Changed: h-24 -> h-40, w-24 -> w-40, -mt-12 -> -mt-20 -->
                     <div class="-mt-20 md:-mt-24 shrink-0 relative mx-auto md:mx-0">
                         <div class="h-40 w-40 md:h-56 md:w-56 rounded-[2rem] p-1.5 bg-white shadow-2xl relative z-10">
                             {% if profile.user.avatar %}

@@ -14,16 +14,40 @@
 
     {% csrf_token %}
 
-    <!-- Background Header -->
-    <div class="h-32 bg-slate-900 relative overflow-hidden">
-        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
+    <!-- ==============================
+         COVER IMAGE SECTION
+         ============================== -->
+    <div class="h-40 bg-slate-900 relative overflow-hidden group/cover">
+        <!-- The Cover Image -->
+        <img id="main-cover-img"
+             src="{{ cover_image_url }}?t={{ user.updated_at.timestamp }}"
+             alt="Cover"
+             class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
+
+        <!-- Overlay for contrast -->
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+        <!--
+            ALWAYS VISIBLE EDIT BUTTON
+            Positioned bottom-right, White background, High Contrast
+        -->
+        {% if not is_inspector %}
+        <button onclick="document.getElementById('cover-input').click()"
+                class="absolute bottom-4 right-4 z-20 bg-white hover:bg-slate-50 text-slate-900 px-4 py-2 rounded-xl shadow-xl font-bold text-xs flex items-center gap-2 transition-all transform hover:scale-105 active:scale-95 border border-slate-100">
+            <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
+            <span>Edit Cover</span>
+        </button>
+        <input type="file" id="cover-input" class="hidden" accept="image/*" onchange="initCropper(event, 'cover')">
+        {% endif %}
     </div>
 
     <div class="px-8 pb-8 relative">
-        <!-- Avatar Section -->
-        <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
+        <!-- ==============================
+             AVATAR SECTION
+             ============================== -->
+        <div class="relative -mt-20 mb-5 w-32 h-32 mx-auto lg:mx-0">
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden transition-transform duration-500">
-                <!-- ID "main-avatar-img" is used by JS to force a refresh -->
                 <img id="main-avatar-img"
                      src="{{ avatar_url }}?t={{ user.updated_at.timestamp }}"
                      alt="{{ user.full_name }}"
@@ -35,7 +59,7 @@
                     class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-emerald-600 transition-all transform hover:scale-110 active:scale-95">
                 <i data-lucide="camera" class="w-5 h-5"></i>
             </button>
-            <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="startProCropper(event)">
+            <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="initCropper(event, 'avatar')">
             {% endif %}
         </div>
 
@@ -50,11 +74,13 @@
         </div>
     </div>
 
-    <!-- HIGH-RES CROP MODAL -->
+    <!-- ==============================
+         UNIVERSAL CROP MODAL
+         ============================== -->
     <div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-slate-900/98 backdrop-blur-md flex items-center justify-center p-4">
         <div class="bg-white rounded-[3rem] p-8 w-full max-w-xl shadow-2xl">
             <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-black text-slate-900">Professional Crop</h3>
+                <h3 class="text-xl font-black text-slate-900" id="cropper-title">Update Photo</h3>
                 <button onclick="closeProCropper()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-6 h-6"></i></button>
             </div>
 
@@ -65,7 +91,7 @@
             <div class="flex gap-4">
                 <button type="button" onclick="closeProCropper()" class="flex-1 py-4 bg-slate-50 text-slate-500 font-bold rounded-2xl hover:bg-slate-100 transition-all">Cancel</button>
                 <button type="button" id="save-crop-btn" class="flex-1 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 shadow-xl shadow-emerald-600/30 transition-all">
-                    Update Photo
+                    Save Changes
                 </button>
             </div>
         </div>
@@ -76,25 +102,37 @@
 
 <script>
     let cropper;
+    let currentMode = 'avatar'; // 'avatar' or 'cover'
+
     const modal = document.getElementById('cropper-modal');
     const image = document.getElementById('cropper-image');
-    const input = document.getElementById('avatar-input');
+    const modalTitle = document.getElementById('cropper-title');
 
-    function startProCropper(event) {
+    // 1. Initialize Cropper (Handles both Avatar and Cover)
+    function initCropper(event, mode) {
+        currentMode = mode;
         const files = event.target.files;
+
         if (files && files.length > 0) {
             const reader = new FileReader();
             reader.onload = function(e) {
                 image.src = e.target.result;
                 modal.classList.remove('hidden');
+
+                // Dynamic Title
+                modalTitle.innerText = mode === 'avatar' ? "Update Avatar" : "Update Cover Image";
+
                 if (cropper) cropper.destroy();
 
-                // Timeout ensures modal is rendered before cropper starts
                 setTimeout(() => {
+                    // Dynamic Aspect Ratio
+                    // Avatar = 1 (Square) | Cover = 3 (Matches 3840/1280 resolution)
+                    const ratio = mode === 'avatar' ? 1 : 3;
+
                     cropper = new Cropper(image, {
-                        aspectRatio: 1,
+                        aspectRatio: ratio,
                         viewMode: 1,
-                        autoCropArea: 1, // Start at max size
+                        autoCropArea: 1,
                         responsive: true,
                         restore: false,
                         guides: true,
@@ -109,34 +147,45 @@
         }
     }
 
+    // 2. Close Logic
     function closeProCropper() {
         modal.classList.add('hidden');
-        input.value = "";
+        document.getElementById('avatar-input').value = "";
+        document.getElementById('cover-input').value = "";
         if (cropper) cropper.destroy();
     }
 
+    // 3. Save Logic (Branches based on Mode)
     document.getElementById('save-crop-btn').addEventListener('click', function() {
         if (!cropper) return;
         const btn = this;
         btn.disabled = true;
         btn.innerText = "Processing...";
 
-        // ULTRA HIGH RESOLUTION SETTINGS
+        // Set resolution based on mode
+        // Avatar = 1024x1024 (High Quality Square)
+        // Cover  = 3840x1280 (4K Ultra Wide)
+        const width = currentMode === 'avatar' ? 1024 : 3840;
+        const height = currentMode === 'avatar' ? 1024 : 1280;
+
         const canvas = cropper.getCroppedCanvas({
-            width: 1024,
-            height: 1024,
+            width: width,
+            height: height,
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high',
         });
 
         canvas.toBlob((blob) => {
             const formData = new FormData();
-            formData.append('avatar', blob, 'avatar.webp');
+            const filename = currentMode === 'avatar' ? 'avatar.webp' : 'cover.webp';
+            const fieldName = currentMode === 'avatar' ? 'avatar' : 'cover_image';
+            const endpoint = currentMode === 'avatar' ? '{% url "update_avatar" %}' : '{% url "update_cover" %}';
+
+            formData.append(fieldName, blob, filename);
 
             const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-            // Using standard Fetch to handle binary data reliably
-            fetch('{% url "update_avatar" %}', {
+            fetch(endpoint, {
                 method: 'POST',
                 body: formData,
                 headers: {
@@ -146,19 +195,22 @@
             })
             .then(response => response.text())
             .then(html => {
-                // Replace the HTML
+                // Parse and Swap HTML
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
                 const newContent = newDoc.getElementById('identity-section');
                 document.getElementById('identity-section').outerHTML = newContent.outerHTML;
 
-                // FORCE REFRESH: This logic tells the browser the image MUST be reloaded
-                const updatedImg = document.getElementById('main-avatar-img');
-                if (updatedImg) {
-                    const timestamp = new Date().getTime();
-                    // Append a unique time string to bypass ALL cache
-                    updatedImg.src = updatedImg.src.split('?')[0] + '?v=' + timestamp;
-                }
+                // Force Cache Busting for Images
+                const timestamp = new Date().getTime();
+
+                // Refresh Avatar if present
+                const updatedAvatar = document.getElementById('main-avatar-img');
+                if (updatedAvatar) updatedAvatar.src = updatedAvatar.src.split('?')[0] + '?v=' + timestamp;
+
+                // Refresh Cover if present
+                const updatedCover = document.getElementById('main-cover-img');
+                if (updatedCover) updatedCover.src = updatedCover.src.split('?')[0] + '?v=' + timestamp;
 
                 closeProCropper();
                 if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -168,7 +220,7 @@
                 btn.disabled = false;
                 btn.innerText = "Error - Try Again";
             });
-        }, 'image/webp', 0.90); // 90% Quality = Pro Resolution
+        }, 'image/webp', 0.95); // High quality webp export
     });
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
