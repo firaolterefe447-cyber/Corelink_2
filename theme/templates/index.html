@@ -2,119 +2,265 @@
 {% load static %}
 {% block content %}
 
+<!-- 0. NAVIGATION BAR -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 transition-all duration-300" id="navbar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+
+            <!-- Logo -->
+            <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                <img src="{% static 'img/logo.png' %}" alt="CoreLink Logo" class="h-10 w-auto object-contain">
+                <span class="ml-3 font-bold text-xl tracking-tight text-slate-900 hidden sm:block">CoreLink</span>
+            </div>
+
+            <!-- Desktop Menu -->
+            <div class="hidden lg:flex items-center space-x-8">
+                <a href="#mission" class="text-sm font-medium text-slate-600 hover:text-brand-900 transition-colors">Mission</a>
+                <a href="#ecosystem" class="text-sm font-medium text-slate-600 hover:text-brand-900 transition-colors">Ecosystem</a>
+                <a href="#standards" class="text-sm font-medium text-slate-600 hover:text-brand-900 transition-colors">Standards</a>
+                <a href="#pathways" class="text-sm font-medium text-slate-600 hover:text-brand-900 transition-colors">Process</a>
+            </div>
+
+            <!-- CTA Button -->
+            <div class="hidden lg:flex items-center">
+                <a href="{% url 'join_gate' %}" class="px-6 py-2.5 bg-brand-900 hover:bg-brand-800 text-white text-sm font-bold rounded-lg shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+                    Join Now
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="flex items-center lg:hidden">
+                <button id="mobile-menu-btn" class="text-slate-600 hover:text-slate-900 p-2">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Dropdown -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-100 absolute w-full shadow-2xl">
+        <div class="px-4 pt-2 pb-6 space-y-2">
+            <a href="#mission" class="block px-3 py-3 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-900">Mission</a>
+            <a href="#ecosystem" class="block px-3 py-3 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-900">Ecosystem</a>
+            <a href="#standards" class="block px-3 py-3 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-900">Standards</a>
+            <a href="#pathways" class="block px-3 py-3 rounded-md text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-900">Process</a>
+            <div class="pt-4 mt-4 border-t border-slate-100">
+                <a href="{% url 'join_gate' %}" class="block w-full text-center px-4 py-3 bg-brand-900 text-white font-bold rounded-xl">Get Started</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
 <!-- 1. HERO SECTION -->
-<!-- Reduced bottom padding (lg:pb-12) to reveal the next section on PC -->
-<div class="relative bg-white overflow-hidden pt-12 pb-16 lg:pt-20 lg:pb-12">
-    <!-- Clean Background -->
+<div class="relative bg-white overflow-hidden pt-32 pb-12 lg:pt-40 lg:pb-24">
     <div class="absolute inset-0 z-0 pointer-events-none">
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-50 via-white to-white"></div>
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
 
             <!-- TEXT COLUMN -->
-            <div class="flex flex-col items-center lg:items-start text-center lg:text-left fade-in-up order-1">
-
-                <!-- Headline -->
+            <div class="flex flex-col items-center lg:items-start text-center lg:text-left fade-in-up">
                 <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl tracking-tight font-extrabold text-slate-900 mb-6 leading-[1.15] lg:leading-[1.1]">
-                    An Ethiopian community for <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-700 to-brand-500">high-level professional networking,</span> innovation, and problem-solving.
+                    CoreLink Ethiopia: The <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-700 to-brand-500">National Talent & Innovation Hub</span>
                 </h1>
-
-                <!-- Paragraph -->
                 <p class="text-lg sm:text-xl text-slate-600 leading-relaxed font-normal max-w-2xl lg:max-w-xl mb-10">
-                    CoreLink unites students, experts, and business owners to find valuable connections and turn ideas into reality. Professional growth happens here through collective action.
+                    Connecting Ethiopia’s most ambitious minds to the resources, teams, and opportunities for professional growth and career success.
                 </p>
-
-                <!-- Buttons -->
                 <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
                     <a href="{% url 'join_gate' %}" class="flex items-center justify-center px-8 py-4 bg-brand-900 hover:bg-brand-800 text-white text-base font-bold rounded-xl shadow-xl shadow-brand-900/20 hover:-translate-y-1 transition-all duration-300">
                         Get Started
                     </a>
-                    <a href="#ecosystem" class="flex items-center justify-center px-8 py-4 bg-white border border-slate-200 text-brand-900 text-base font-bold rounded-xl hover:bg-slate-50 hover:shadow-md transition-all duration-300">
+                    <a href="#mission" class="flex items-center justify-center px-8 py-4 bg-white border border-slate-200 text-brand-900 text-base font-bold rounded-xl hover:bg-slate-50 hover:shadow-md transition-all duration-300">
                         Learn More
                     </a>
                 </div>
             </div>
 
-            <!-- IMAGE COLUMN (Anchored Right with Style) -->
-            <div class="relative w-full flex lg:justify-end order-2 mt-8 lg:mt-0">
-                <!-- Back Glow -->
-                <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[120%] h-[120%] bg-brand-50/50 blur-3xl rounded-full -z-10 hidden lg:block"></div>
-
-                <!-- The Image Frame -->
-                <!-- lg:max-w-xl ensures it fits perfectly without pushing content down -->
-                <div class="relative w-full lg:max-w-xl rounded-2xl md:rounded-3xl bg-white p-2 md:p-3 shadow-2xl border border-slate-100 ring-1 ring-slate-900/5 rotate-0 lg:rotate-1 hover:rotate-0 transition-transform duration-500 ease-out">
-
-                    <div class="relative rounded-xl md:rounded-2xl overflow-hidden bg-slate-100">
-                        <!--
-                           ASPECT RATIO:
-                           - Mobile: 4/3 (Tall, visible details)
-                           - PC: 4/3 or 16/10 (Balanced, not too tall, allows next section to peek through)
-                        -->
-                        <div class="aspect-[4/3] lg:aspect-[16/11]">
-                            <img class="w-full h-full object-cover" src="{% static 'img/hero_image.jpg' %}" alt="Ethiopian Professional Community">
+            <!-- IMAGE COLUMN -->
+            <div class="relative w-full flex justify-center lg:justify-end mt-8 lg:mt-0">
+                <div class="relative w-full max-w-lg lg:max-w-xl group">
+                    <div class="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 lg:w-40 lg:h-40 opacity-20 hidden lg:block">
+                        <svg class="w-full h-full text-brand-900" fill="currentColor" viewBox="0 0 100 100">
+                            <pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <circle cx="2" cy="2" r="2"></circle>
+                            </pattern>
+                            <rect width="100" height="100" fill="url(#dots)"></rect>
+                        </svg>
+                    </div>
+                    <div class="relative rounded-[2rem] lg:rounded-[2.5rem] overflow-hidden bg-white shadow-2xl shadow-brand-900/20 border border-slate-100 transform transition-transform duration-500 hover:-translate-y-1 z-10">
+                        <div class="aspect-[4/3] lg:aspect-[5/4]">
+                            <img class="w-full h-full object-cover" src="{% static 'img/hero_image.jpg' %}" alt="Ethiopian Professionals Networking">
                         </div>
-
-                        <!-- Clean Gradient Overlay -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-brand-900/10 via-transparent to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-900/20 via-transparent to-transparent opacity-60"></div>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
 
+<!-- MISSION BRIDGE -->
+<section id="mission" class="py-16 bg-slate-50 border-y border-slate-100 scroll-mt-24">
+    <div class="max-w-5xl mx-auto px-6 text-center">
+        <div class="inline-block p-3 rounded-2xl bg-white shadow-sm mb-6 text-brand-700">
+            <i data-lucide="compass" class="w-8 h-8"></i>
+        </div>
+        <p class="text-xl md:text-2xl text-slate-700 font-medium leading-relaxed max-w-4xl mx-auto">
+            CoreLink operates as a structured ecosystem designed to bridge the gap between individual mastery and industrial opportunity. We provide the professional architecture necessary for ambitious talent, from visionary beginners to established experts, to converge in a high-trust environment. The objective is clear: to facilitate the formation of high-performance units that drive national innovation and individual career trajectory.
+        </p>
+    </div>
+</section>
+
 <!-- 2. THE CORELINK ECOSYSTEM -->
-<!-- Background is slate-50 (light gray), creating a visual line at the bottom of the screen on PC -->
-<section id="ecosystem" class="py-20 bg-slate-50 relative scroll-mt-20">
+<section id="ecosystem" class="py-24 bg-white relative scroll-mt-24">
     <div class="max-w-7xl mx-auto px-6">
 
         <div class="max-w-3xl mx-auto text-center mb-16">
             <h2 class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-3">Our Ecosystem</h2>
-            <h3 class="text-3xl md:text-4xl font-extrabold text-brand-900 mb-6">A national space for high-level networking.</h3>
+            <h3 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6">A unified environment for problem-solving.</h3>
             <p class="text-slate-500 text-lg leading-relaxed">
-                CoreLink is a unified environment for problem-solving. We merge different backgrounds to create a direct link between talent and opportunity.
+                 We merge different backgrounds to create a direct link between talent and opportunity.
             </p>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
-            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
-                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="users" class="w-7 h-7"></i>
+        <!-- BENTO GRID CARDS -->
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Card 1: Networking -->
+            <div class="bg-slate-50 rounded-[2rem] p-8 lg:p-10 shadow-sm border border-slate-100 hover:shadow-xl hover:bg-white hover:border-brand-100 transition-all duration-300 group">
+                <div class="flex items-start justify-between mb-8">
+                    <div class="w-16 h-16 rounded-2xl bg-white text-blue-600 shadow-sm flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+                        <i data-lucide="users" class="w-8 h-8"></i>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase">Connect</span>
                 </div>
-                <h4 class="text-xl font-bold mb-3 text-brand-900">High-Level Networking</h4>
-                <p class="text-slate-600 leading-relaxed">Facilitating direct connections between experts to drive innovation and meet like-minded peers.</p>
+                <h4 class="text-2xl font-bold text-slate-900 mb-3 group-hover:text-blue-700 transition-colors">High-Level Networking</h4>
+                <p class="text-slate-500 leading-relaxed text-base">
+                    Facilitating direct connections between experts. We bypass traditional barriers to drive innovation and help you meet like-minded peers in your specific vertical.
+                </p>
             </div>
-            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
-                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="zap" class="w-7 h-7"></i>
+
+            <!-- Card 2: Innovation -->
+            <div class="bg-slate-50 rounded-[2rem] p-8 lg:p-10 shadow-sm border border-slate-100 hover:shadow-xl hover:bg-white hover:border-brand-100 transition-all duration-300 group">
+                <div class="flex items-start justify-between mb-8">
+                    <div class="w-16 h-16 rounded-2xl bg-white text-amber-600 shadow-sm flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300">
+                        <i data-lucide="zap" class="w-8 h-8"></i>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold uppercase">Build</span>
                 </div>
-                <h4 class="text-xl font-bold mb-3 text-brand-900">Collaborative Innovation</h4>
-                <p class="text-slate-600 leading-relaxed">A space where different skill sets converge to solve real-world challenges.</p>
+                <h4 class="text-2xl font-bold text-slate-900 mb-3 group-hover:text-amber-600 transition-colors">Collaborative Innovation</h4>
+                <p class="text-slate-500 leading-relaxed text-base">
+                    A space where different skill sets converge. We don't just talk; we assemble high-performance teams to solve real-world challenges in the Ethiopian market.
+                </p>
             </div>
-            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
-                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="shield-check" class="w-7 h-7"></i>
+
+            <!-- Card 3: Security -->
+            <div class="bg-slate-50 rounded-[2rem] p-8 lg:p-10 shadow-sm border border-slate-100 hover:shadow-xl hover:bg-white hover:border-brand-100 transition-all duration-300 group">
+                <div class="flex items-start justify-between mb-8">
+                    <div class="w-16 h-16 rounded-2xl bg-white text-emerald-600 shadow-sm flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
+                        <i data-lucide="shield-check" class="w-8 h-8"></i>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold uppercase">Trust</span>
                 </div>
-                <h4 class="text-xl font-bold mb-3 text-brand-900">Professional Security</h4>
-                <p class="text-slate-600 leading-relaxed">Whether starting a career or growing a business, we provide the support to secure your path.</p>
+                <h4 class="text-2xl font-bold text-slate-900 mb-3 group-hover:text-emerald-700 transition-colors">Professional Security</h4>
+                <p class="text-slate-500 leading-relaxed text-base">
+                    Whether starting a career or growing a business, we provide the support to secure your path through mentorship, verification, and trusted partnerships.
+                </p>
             </div>
-            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
-                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="link" class="w-7 h-7"></i>
+
+            <!-- Card 4: Integration -->
+            <div class="bg-slate-50 rounded-[2rem] p-8 lg:p-10 shadow-sm border border-slate-100 hover:shadow-xl hover:bg-white hover:border-brand-100 transition-all duration-300 group">
+                <div class="flex items-start justify-between mb-8">
+                    <div class="w-16 h-16 rounded-2xl bg-white text-purple-600 shadow-sm flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors duration-300">
+                        <i data-lucide="link" class="w-8 h-8"></i>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase">Unite</span>
                 </div>
-                <h4 class="text-xl font-bold mb-3 text-brand-900">Diverse Integration</h4>
-                <p class="text-slate-600 leading-relaxed">Bringing together ambitious students and established workers to drive national progress.</p>
+                <h4 class="text-2xl font-bold text-slate-900 mb-3 group-hover:text-purple-700 transition-colors">Diverse Integration</h4>
+                <p class="text-slate-500 leading-relaxed text-base">
+                    Bringing together ambitious students and established workers. We bridge the generational gap to drive national progress through collective action.
+                </p>
             </div>
         </div>
+
+        <!-- ORGANIZATIONAL ARCHITECTURE -->
+        <div class="mt-24 border-t border-slate-100 pt-24">
+            <div class="max-w-3xl mx-auto text-center mb-12">
+                <h2 class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-3">Organizational Architecture</h2>
+                <h3 class="text-3xl font-extrabold text-brand-900">Distinguishing Between Professional Support and Project Execution.</h3>
+                <p class="text-slate-500 mt-4">To ensure both long-term stability and immediate professional output, the ecosystem is organized into two distinct structural units.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- 1. The Family System -->
+                <div class="relative bg-white p-8 lg:p-10 rounded-[2.5rem] border border-slate-200 shadow-lg hover:shadow-xl transition-shadow overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-amber-500"></div>
+                    <div class="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-6">
+                        <i data-lucide="home" class="w-7 h-7"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-slate-900 mb-3">The Family System</h4>
+                    <span class="inline-block px-3 py-1 bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider rounded-full mb-4">The Support Infrastructure</span>
+                    <p class="text-slate-600 leading-relaxed">
+                        Every member is assigned to a permanent, multi-generational unit of 5–10 individuals. This serves as a "Home Base" for voluntary mentorship and ethical development. Experts serve as anchors, providing guidance to students within a safe, non-competitive environment.
+                    </p>
+                </div>
+
+                <!-- 2. Innovation Teams -->
+                <div class="relative bg-brand-900 p-8 lg:p-10 rounded-[2.5rem] shadow-lg shadow-brand-900/20 overflow-hidden group text-white">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-700/30 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <div class="w-14 h-14 bg-white/10 text-brand-200 rounded-2xl flex items-center justify-center mb-6 relative z-10">
+                        <i data-lucide="rocket" class="w-7 h-7"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-white mb-3 relative z-10">Specialized Innovation Teams</h4>
+                    <span class="inline-block px-3 py-1 bg-brand-800 text-brand-100 border border-brand-700 text-xs font-bold uppercase tracking-wider rounded-full mb-4 relative z-10">The Execution Infrastructure</span>
+                    <p class="text-brand-100/90 leading-relaxed relative z-10">
+                        Unlike families, teams are temporary, high-performance units assembled for specific delivery. These are formed through precision skill-matching to address industrial gaps, launch startups, or execute complex projects. Every team incorporates a student apprentice to ensure practical knowledge transfer.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGIC OF ASSOCIATION -->
+        <div class="mt-24 max-w-5xl mx-auto">
+             <div class="max-w-3xl mx-auto text-center mb-12">
+                <h3 class="text-2xl md:text-3xl font-bold text-brand-900">Vertical Alignment and Mutual Willingness</h3>
+                <p class="text-slate-500 mt-4">CoreLink does not utilize arbitrary placement. The formation of these units is governed by professional logic and personal choice.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 hover:bg-white hover:border-brand-200 hover:shadow-lg transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="p-2 bg-white shadow-sm rounded-lg text-slate-700"><i data-lucide="layers" class="w-6 h-6"></i></div>
+                        <h4 class="text-xl font-bold text-slate-900">Sector-Specific Mapping</h4>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Members are grouped according to their specific industry verticals, such as Health-Tech, Manufacturing, or Commodity Trade. This ensures that students are learning directly from professionals who occupy the roles they intend to fill.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 hover:bg-white hover:border-brand-200 hover:shadow-lg transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="p-2 bg-white shadow-sm rounded-lg text-slate-700"><i data-lucide="handshake" class="w-6 h-6"></i></div>
+                        <h4 class="text-xl font-bold text-slate-900">The Principle of Mutual Willingness</h4>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        While CoreLink provides the data and the matching infrastructure, team formation is based on consensual collaboration. We believe high-impact work requires shared energy and professional respect, which can only be achieved through voluntary association.
+                    </p>
+                </div>
+            </div>
+        </div>
+
     </div>
 </section>
 
-<!-- 3. OUR STANDARDS -->
-<section id="standards" class="py-24 bg-brand-900 text-white relative overflow-hidden scroll-mt-20">
+<!-- 3. OUR STANDARDS (Original High-Contrast Design) -->
+<section id="standards" class="py-24 bg-brand-900 text-white relative overflow-hidden scroll-mt-24">
+    <!-- Clean Background Elements -->
     <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-brand-800/50 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
 
     <div class="max-w-7xl mx-auto px-6 relative z-10">
         <div class="grid lg:grid-cols-12 gap-16">
@@ -129,35 +275,35 @@
                 </div>
             </div>
             <div class="lg:col-span-7 space-y-4">
-                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm">
                     <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="user-check" class="w-6 h-6"></i></div>
                     <div>
                         <h4 class="text-xl font-bold mb-2">Profile Authenticity</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">We ensure realistic profiles to avoid fakeness. Every member provides a detailed and honest narrative.</p>
                     </div>
                 </div>
-                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm">
                     <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="award" class="w-6 h-6"></i></div>
                     <div>
                         <h4 class="text-xl font-bold mb-2">Verification Pathways</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">We evaluate members based on their field including academic credentials, technical tests, and portfolio reviews.</p>
                     </div>
                 </div>
-                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm">
                     <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
                     <div>
                         <h4 class="text-xl font-bold mb-2">Predictive Assessment</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">For students, we look at future potential and learning agility through profiles detailing long-term vision.</p>
                     </div>
                 </div>
-                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm">
                     <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="brain-circuit" class="w-6 h-6"></i></div>
                     <div>
                         <h4 class="text-xl font-bold mb-2">Human-Only Content</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">We prohibit AI-generated profiles to ensure every connection is with a real person committed to the community.</p>
                     </div>
                 </div>
-                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm">
                     <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="heart-handshake" class="w-6 h-6"></i></div>
                     <div>
                         <h4 class="text-xl font-bold mb-2">Ethics and Mindset</h4>
@@ -169,8 +315,258 @@
     </div>
 </section>
 
-<!-- 4. MEMBERSHIP PATHWAYS -->
-<section id="pathways" class="py-24 bg-white scroll-mt-20">
+<!-- PROTOCOLS OF ENTRY -->
+<section class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-3">Protocols of Entry</h2>
+            <h3 class="text-3xl font-extrabold text-slate-900 mb-6">A Multi-Stage Review of Mastery.</h3>
+            <p class="text-slate-500 max-w-2xl mx-auto text-lg">
+                To maintain the integrity of the national hub, admission is governed by a rigorous evaluation process. We check authority and competency through three distinct pathways.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Track 1: Credential -->
+            <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 flex flex-col items-start relative overflow-hidden group hover:bg-white hover:shadow-xl transition-all duration-300">
+                <div class="w-12 h-12 bg-white text-brand-600 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center mb-6">
+                    <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-900 mb-2">The Credential Track</h4>
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Regulated Authority</div>
+                <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                    For professions requiring formal licensure, such as Law, Engineering, and Medicine. We verify academic degrees and professional standing while assessing the candidate's ethical mindset.
+                </p>
+                <div class="mt-auto flex items-center gap-2 text-emerald-600 text-xs font-bold bg-emerald-50 px-3 py-1.5 rounded-full">
+                    <i data-lucide="check-circle" class="w-3 h-3"></i> Verified License
+                </div>
+            </div>
+
+            <!-- Track 2: Competency -->
+            <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 flex flex-col items-start relative overflow-hidden group hover:bg-white hover:shadow-xl transition-all duration-300">
+                <div class="w-12 h-12 bg-white text-blue-600 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center mb-6">
+                    <i data-lucide="code-2" class="w-6 h-6"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-900 mb-2">The Competency Track</h4>
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Applied Performance</div>
+                <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                    For technical sectors like Software Architecture and Data Science. We prioritize technical execution over formal titles, requiring candidates to pass practical assessments and problem-solving challenges.
+                </p>
+                <div class="mt-auto flex items-center gap-2 text-blue-600 text-xs font-bold bg-blue-50 px-3 py-1.5 rounded-full">
+                    <i data-lucide="check-circle" class="w-3 h-3"></i> Skill Assessment
+                </div>
+            </div>
+
+            <!-- Track 3: Portfolio -->
+            <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 flex flex-col items-start relative overflow-hidden group hover:bg-white hover:shadow-xl transition-all duration-300">
+                <div class="w-12 h-12 bg-white text-purple-600 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center mb-6">
+                    <i data-lucide="folder-search" class="w-6 h-6"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-900 mb-2">The Portfolio Track</h4>
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Strategic Evidence</div>
+                <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                    For Media, Strategy, and Creative fields. Admission is based on a documented "Proof of Work," reviewing the tangible results and measurable impact of past projects.
+                </p>
+                <div class="mt-auto flex items-center gap-2 text-purple-600 text-xs font-bold bg-purple-50 px-3 py-1.5 rounded-full">
+                    <i data-lucide="check-circle" class="w-3 h-3"></i> Impact Check
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- THE BEGINNER PATHWAY -->
+<section class="py-24 bg-slate-50 border-t border-slate-200">
+    <div class="max-w-4xl mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-3">The Beginner Pathway</h2>
+            <h3 class="text-3xl font-extrabold text-slate-900 mb-6">Reviewing Future Potential.</h3>
+            <p class="text-slate-500 text-lg">For students and early-stage talent without an established history, admission is based on a predictive review of their future capability.</p>
+        </div>
+
+        <div class="relative pl-8 border-l-2 border-brand-200 space-y-12">
+            <!-- Step 1 -->
+            <div class="relative">
+                <div class="absolute -left-[41px] top-1 w-6 h-6 rounded-full bg-brand-600 border-4 border-white shadow-sm"></div>
+                <h4 class="text-xl font-bold text-slate-900 mb-2">Narrative Authenticity</h4>
+                <p class="text-slate-600 leading-relaxed">
+                    Applicants must provide a detailed roadmap of their vision, their 5-year plan, and the specific national problems they are called to solve. We look at the depth and sincerity of this narrative to filter for high-potential individuals.
+                </p>
+            </div>
+            <!-- Step 2 -->
+             <div class="relative">
+                <div class="absolute -left-[41px] top-1 w-6 h-6 rounded-full bg-white border-4 border-brand-300 shadow-sm"></div>
+                <h4 class="text-xl font-bold text-slate-900 mb-2">Learning Agility and Contribution</h4>
+                <p class="text-slate-600 leading-relaxed">
+                    We assess a beginner’s capacity to acquire new skills and their willingness to contribute to the community. Once admitted, students are continuously monitored as they move from apprentices within Innovation Teams to becoming verified experts in the Talent Pool.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SYSTEM INTEGRITY (FIXED: Clean Trust Seal Design, No Dark Shadow Bar) -->
+<section class="py-16 bg-white border-t border-slate-200">
+    <div class="max-w-3xl mx-auto px-6">
+        <div class="bg-slate-50 rounded-3xl p-8 md:p-10 border border-slate-200 text-center relative overflow-hidden">
+            <!-- Subtle Texture -->
+            <div class="absolute top-0 left-0 w-full h-1 bg-brand-900"></div>
+
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-brand-900 mx-auto mb-6 shadow-sm border border-slate-100">
+                <i data-lucide="lock" class="w-8 h-8"></i>
+            </div>
+
+            <h3 class="text-2xl font-bold text-slate-900 mb-4">System Integrity: A Commitment to Quality</h3>
+            <p class="text-slate-600 text-sm leading-relaxed max-w-xl mx-auto">
+                The CoreLink verification system is intentionally strict. By maintaining a high barrier to entry, we ensure that every member of the "Inner Circle" is a real, verified, and committed professional. We prohibit AI-generated profiles and superficial submissions to preserve the human authenticity required for true national growth.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- 5. MEMBERSHIP PROFILES (Narrative Focus) -->
+<section id="join" class="py-24 bg-white scroll-mt-24">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+
+        <!-- Narrative Header (Indirect Value Proposition) -->
+        <div class="text-center mb-20 max-w-4xl mx-auto">
+             <div class="w-16 h-1 bg-brand-500 mx-auto rounded-full mb-8"></div>
+            <h3 class="text-3xl md:text-5xl font-black text-slate-900 mb-8 tracking-tight leading-tight">
+                A single ecosystem, three distinct horizons.
+            </h3>
+            <p class="text-lg md:text-xl text-slate-500 leading-relaxed font-normal">
+                We have designed a unified environment that serves the entire professional lifecycle. Whether you are seeking your first mentor, looking for high-level peers to challenge your thinking, or building a company that requires verified talent—CoreLink provides the specific architecture needed to advance your goals.
+            </p>
+        </div>
+
+        <!-- Horizontal Wide Cards -->
+        <div class="space-y-6">
+
+            <!-- 1. STUDENT / EARLY JOURNEY -->
+            <div class="group relative bg-white rounded-3xl border border-slate-200 p-6 md:p-8 hover:shadow-2xl hover:border-emerald-200 transition-all duration-300">
+                <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                    <!-- Icon Side -->
+                    <div class="flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left md:w-1/4">
+                        <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-4">
+                            <i data-lucide="sprout" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-slate-900">Early Journey</h4>
+                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider mt-1">Student / Intern</span>
+                    </div>
+                    <!-- Content Side -->
+                    <div class="md:w-3/4 flex flex-col md:flex-row gap-6 md:gap-10 border-t md:border-t-0 border-slate-100 pt-6 md:pt-0">
+                        <div class="flex-1">
+                            <p class="text-slate-600 text-base leading-relaxed mb-4">
+                                For ambitious university students and fresh graduates who are ready to build a serious career foundation. We help you move from theory to practice.
+                            </p>
+                            <a href="{% url 'join_gate' %}" class="inline-flex items-center text-sm font-bold text-emerald-700 hover:text-emerald-900">
+                                Apply as Student <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                            </a>
+                        </div>
+                        <!-- Features -->
+                        <div class="w-full md:w-auto flex-shrink-0 space-y-2 bg-emerald-50/50 p-4 rounded-xl">
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Access mentorship
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Find internships
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Skill verification
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PROFESSIONAL / EXPERT -->
+            <div class="group relative bg-white rounded-3xl border border-slate-200 p-6 md:p-8 hover:shadow-2xl hover:border-blue-200 transition-all duration-300">
+                <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                    <!-- Icon Side -->
+                    <div class="flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left md:w-1/4">
+                        <div class="w-16 h-16 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-4">
+                            <i data-lucide="briefcase" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-slate-900">Professional</h4>
+                        <span class="text-xs font-bold text-brand-600 uppercase tracking-wider mt-1">Expert / Specialist</span>
+                    </div>
+                    <!-- Content Side -->
+                    <div class="md:w-3/4 flex flex-col md:flex-row gap-6 md:gap-10 border-t md:border-t-0 border-slate-100 pt-6 md:pt-0">
+                        <div class="flex-1">
+                            <p class="text-slate-600 text-base leading-relaxed mb-4">
+                                For established experts seeking high-level connections. Escape the noise of general social media and connect with peers who match your caliber.
+                            </p>
+                            <a href="{% url 'join_gate' %}" class="inline-flex items-center text-sm font-bold text-brand-700 hover:text-brand-900">
+                                Apply as Professional <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                            </a>
+                        </div>
+                        <!-- Features -->
+                        <div class="w-full md:w-auto flex-shrink-0 space-y-2 bg-brand-50/50 p-4 rounded-xl">
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-brand-500"></i> Elite networking
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-brand-500"></i> Industry insights
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-brand-500"></i> Collaborative projects
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. FOUNDER / BUSINESS OWNER -->
+            <div class="group relative bg-white rounded-3xl border border-slate-200 p-6 md:p-8 hover:shadow-2xl hover:border-purple-200 transition-all duration-300">
+                <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                    <!-- Icon Side -->
+                    <div class="flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left md:w-1/4">
+                        <div class="w-16 h-16 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center mb-4">
+                            <i data-lucide="building-2" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-slate-900">Founder</h4>
+                        <span class="text-xs font-bold text-purple-600 uppercase tracking-wider mt-1">Business Owner</span>
+                    </div>
+                    <!-- Content Side -->
+                    <div class="md:w-3/4 flex flex-col md:flex-row gap-6 md:gap-10 border-t md:border-t-0 border-slate-100 pt-6 md:pt-0">
+                        <div class="flex-1">
+                            <p class="text-slate-600 text-base leading-relaxed mb-4">
+                                For business owners looking to recruit verified talent and find strategic partners. Build your team with confidence in our secure environment.
+                            </p>
+                            <a href="{% url 'join_gate' %}" class="inline-flex items-center text-sm font-bold text-purple-700 hover:text-purple-900">
+                                Apply as Founder <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                            </a>
+                        </div>
+                        <!-- Features -->
+                        <div class="w-full md:w-auto flex-shrink-0 space-y-2 bg-purple-50/50 p-4 rounded-xl">
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Recruit top talent
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Find partners
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-medium">
+                                <i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Business visibility
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- NEW CTA BUTTON -->
+        <div class="mt-16 text-center">
+            <a href="{% url 'join_gate' %}" class="inline-flex items-center justify-center px-12 py-5 bg-brand-900 hover:bg-brand-800 text-white text-lg font-bold rounded-2xl shadow-2xl shadow-brand-900/30 hover:-translate-y-1 transition-all duration-300">
+                Start Your Journey <i data-lucide="arrow-right" class="ml-3 w-5 h-5"></i>
+            </a>
+            <p class="mt-4 text-sm text-slate-400">Join the national node today.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ADMISSION JOURNEY / PATHWAYS -->
+<section id="pathways" class="py-24 bg-slate-50 border-t border-slate-200">
     <div class="max-w-4xl mx-auto px-6">
         <div class="text-center mb-16">
             <h2 class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-3">Admission Journey</h2>
@@ -179,7 +575,7 @@
                 Apply by selecting the specific section that best defines your professional background.
             </p>
         </div>
-        <div class="relative pl-8 md:pl-0 space-y-12 mb-24 before:content-[''] before:absolute before:left-3 md:before:left-1/2 before:top-0 before:bottom-0 before:w-0.5 before:bg-brand-200 md:before:-translate-x-1/2">
+        <div class="relative pl-8 md:pl-0 space-y-12 mb-12 before:content-[''] before:absolute before:left-3 md:before:left-1/2 before:top-0 before:bottom-0 before:w-0.5 before:bg-brand-200 md:before:-translate-x-1/2">
             <div class="relative flex flex-col md:flex-row items-center justify-between md:gap-8">
                 <div class="w-full md:w-1/2 md:text-right md:pr-12 mb-1 md:mb-0 pl-4 md:pl-0">
                     <h4 class="text-xl font-bold text-brand-900">1. Application Submission</h4>
@@ -206,134 +602,18 @@
             </div>
         </div>
     </div>
-
-    <!-- 5. MEMBERSHIP PROFILES (Informational Section) -->
-    <div id="join" class="max-w-7xl mx-auto px-4 sm:px-6 scroll-mt-24 mb-24">
-
-        <!-- Section Header -->
-        <div class="text-center mb-12 md:mb-16">
-            <h3 class="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Who Belongs Here</h3>
-            <p class="text-slate-500 text-lg max-w-2xl mx-auto">
-                Discover the communities within CoreLink and the value we provide for each stage.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
-
-            <!-- Card 1: Early Career / Student -->
-            <div class="group relative bg-white rounded-3xl p-2 border border-slate-100 hover:shadow-xl transition-all duration-300">
-                <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/0 to-emerald-500/0 group-hover:to-emerald-500/5 rounded-3xl transition-all"></div>
-                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors flex flex-col">
-                    <!-- Icon -->
-                    <div class="w-14 h-14 bg-white rounded-2xl shadow-sm border border-emerald-100 flex items-center justify-center text-emerald-600 mb-6 relative z-10">
-                        <i data-lucide="sprout" class="w-7 h-7"></i>
-                    </div>
-
-                    <h4 class="text-2xl font-bold text-slate-900 mb-2">Early Journey</h4>
-                    <p class="text-sm font-bold text-emerald-600 mb-4 uppercase tracking-wider text-[10px]">Student / Intern</p>
-
-                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
-                        For ambitious university students and fresh graduates who are ready to build a serious career foundation.
-                    </p>
-
-                    <!-- Benefits List -->
-                    <ul class="space-y-3 mt-auto pt-6 border-t border-slate-200">
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Access mentorship
-                        </li>
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Find internships
-                        </li>
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Skill verification
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Card 2: Professional -->
-            <div class="group relative bg-white rounded-3xl p-2 border border-slate-100 hover:shadow-xl transition-all duration-300">
-                 <div class="absolute inset-0 bg-gradient-to-b from-brand-500/0 to-brand-500/0 group-hover:to-brand-500/5 rounded-3xl transition-all"></div>
-                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors flex flex-col">
-                    <div class="w-14 h-14 bg-brand-600 rounded-2xl shadow-lg shadow-brand-600/20 border border-brand-500 flex items-center justify-center text-white mb-6 relative z-10">
-                        <i data-lucide="briefcase" class="w-7 h-7"></i>
-                    </div>
-
-                    <h4 class="text-2xl font-bold text-slate-900 mb-2">Professional</h4>
-                    <p class="text-sm font-bold text-brand-600 mb-4 uppercase tracking-wider text-[10px]">Expert / Specialist</p>
-
-                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
-                        For established experts and specialists seeking high-level connections and career advancement.
-                    </p>
-
-                    <ul class="space-y-3 mt-auto pt-6 border-t border-slate-200">
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i> Elite networking
-                        </li>
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i> Industry insights
-                        </li>
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i> Collaborative projects
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Card 3: Founder -->
-            <div class="group relative bg-white rounded-3xl p-2 border border-slate-100 hover:shadow-xl transition-all duration-300">
-                 <div class="absolute inset-0 bg-gradient-to-b from-purple-500/0 to-purple-500/0 group-hover:to-purple-500/5 rounded-3xl transition-all"></div>
-                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors flex flex-col">
-                    <div class="w-14 h-14 bg-white rounded-2xl shadow-sm border border-purple-100 flex items-center justify-center text-purple-600 mb-6 relative z-10">
-                        <i data-lucide="building-2" class="w-7 h-7"></i>
-                    </div>
-
-                    <h4 class="text-2xl font-bold text-slate-900 mb-2">Founder</h4>
-                    <p class="text-sm font-bold text-purple-600 mb-4 uppercase tracking-wider text-[10px]">Business Owner</p>
-
-                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
-                        For business owners and visionaries looking to recruit top talent and form strategic partnerships.
-                    </p>
-
-                    <ul class="space-y-3 mt-auto pt-6 border-t border-slate-200">
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-500"></i> Recruit top talent
-                        </li>
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-500"></i> Find partners
-                        </li>
-                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-500"></i> Business visibility
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- NEW CTA BUTTON -->
-        <div class="mt-16 text-center">
-            <a href="{% url 'join_gate' %}" class="inline-flex items-center justify-center px-12 py-5 bg-brand-900 hover:bg-brand-800 text-white text-lg font-bold rounded-2xl shadow-2xl shadow-brand-900/30 hover:-translate-y-1 transition-all duration-300">
-                Start Your Journey <i data-lucide="arrow-right" class="ml-3 w-5 h-5"></i>
-            </a>
-            <p class="mt-4 text-sm text-slate-400">Join the national node today.</p>
-        </div>
-    </div>
 </section>
 
-<!-- SILICON VALLEY STYLE FOOTER -->
+<!-- FOOTER -->
 <footer class="bg-slate-950 pt-20 pb-10 text-slate-400 border-t border-slate-900 font-sans">
     <div class="max-w-7xl mx-auto px-6">
 
         <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-10 md:gap-8 mb-16">
-
-            <!-- 1. Brand Column (Wider) -->
+            <!-- 1. Brand Column -->
             <div class="col-span-2 lg:col-span-2 space-y-6">
                 <a href="#" class="flex items-center gap-2 group w-fit">
-                    <!-- Minimal Logo -->
-                    <div class="w-8 h-8 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center text-white group-hover:bg-brand-600 group-hover:border-brand-600 transition-all duration-300">
-                        <i data-lucide="link-2" class="w-4 h-4"></i>
-                    </div>
+                    <!-- Image Logo for Footer as well -->
+                    <img src="{% static 'img/logo.png' %}" alt="CoreLink Logo" class="h-8 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity">
                     <span class="text-xl font-bold text-white tracking-tight">CoreLink.</span>
                 </a>
                 <p class="text-sm text-slate-500 leading-relaxed max-w-xs">
@@ -346,7 +626,7 @@
                 </div>
             </div>
 
-            <!-- 2. Platform Links -->
+            <!-- Links -->
             <div>
                 <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Platform</h4>
                 <ul class="space-y-4 text-sm">
@@ -355,8 +635,6 @@
                     <li><a href="#join" class="hover:text-brand-400 transition-colors">Membership</a></li>
                 </ul>
             </div>
-
-            <!-- 3. Membership Links -->
             <div>
                 <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Access</h4>
                 <ul class="space-y-4 text-sm">
@@ -365,8 +643,6 @@
                     <li><a href="{% url 'join_gate' %}" class="hover:text-brand-400 transition-colors">For Founders</a></li>
                 </ul>
             </div>
-
-            <!-- 4. Company Links -->
             <div>
                 <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Company</h4>
                 <ul class="space-y-4 text-sm">
@@ -375,8 +651,6 @@
                     <li><a href="#" class="hover:text-brand-400 transition-colors">Privacy Policy</a></li>
                 </ul>
             </div>
-
-             <!-- 5. Status -->
             <div class="hidden lg:block">
                  <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Status</h4>
                  <div class="flex items-center gap-2 text-xs text-green-500">
@@ -389,7 +663,6 @@
             </div>
         </div>
 
-        <!-- CLEAN BOTTOM BAR -->
         <div class="border-t border-slate-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p class="text-slate-600 text-xs">
                 &copy; 2026 CoreLink Ethiopia. All rights reserved.
@@ -404,6 +677,21 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('shadow-sm');
+            } else {
+                navbar.classList.remove('shadow-sm');
+            }
+        });
+
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
     });
 </script>
 {% endblock %}
