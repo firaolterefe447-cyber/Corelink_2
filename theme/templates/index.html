@@ -2,66 +2,63 @@
 {% load static %}
 {% block content %}
 
-<!-- 1. HERO SECTION (Side-by-Side PC / Stacked Mobile) -->
-<div class="relative bg-white overflow-hidden">
-    <!-- Clean Professional Background -->
+<!-- 1. HERO SECTION -->
+<!-- Reduced bottom padding (lg:pb-12) to reveal the next section on PC -->
+<div class="relative bg-white overflow-hidden pt-12 pb-16 lg:pt-20 lg:pb-12">
+    <!-- Clean Background -->
     <div class="absolute inset-0 z-0 pointer-events-none">
-        <div class="absolute inset-0 bg-gradient-to-b from-slate-50/80 to-white"></div>
-        <!-- Right side glow for the image area -->
-        <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[800px] h-[800px] bg-brand-50/40 blur-[120px] rounded-full opacity-60 hidden lg:block"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-50 via-white to-white"></div>
     </div>
 
-    <div class="max-w-[90rem] mx-auto relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
-        <!--
-           LAYOUT LOGIC:
-           - Mobile (Default): flex-col (Vertical Stack), Centered Text.
-           - Desktop (lg:): grid-cols-2 (Side-by-Side), Left Aligned Text.
-        -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center pt-12 pb-16 px-4 sm:px-6 lg:px-8 md:pt-20 lg:pt-32 lg:pb-32">
+            <!-- TEXT COLUMN -->
+            <div class="flex flex-col items-center lg:items-start text-center lg:text-left fade-in-up order-1">
 
-            <!-- TEXT CONTENT (Left on PC, Top on Mobile) -->
-            <div class="text-center lg:text-left fade-in-up order-1">
-
-                <!-- Heading -->
-                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl tracking-tight font-extrabold text-slate-900 mb-6 leading-[1.15] lg:leading-[1.1]">
+                <!-- Headline -->
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl tracking-tight font-extrabold text-slate-900 mb-6 leading-[1.15] lg:leading-[1.1]">
                     An Ethiopian community for <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-700 to-brand-500">high-level professional networking,</span> innovation, and problem-solving.
                 </h1>
 
                 <!-- Paragraph -->
-                <p class="mt-4 md:mt-6 text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto lg:mx-0">
+                <p class="text-lg sm:text-xl text-slate-600 leading-relaxed font-normal max-w-2xl lg:max-w-xl mb-10">
                     CoreLink unites students, experts, and business owners to find valuable connections and turn ideas into reality. Professional growth happens here through collective action.
                 </p>
 
-                <!-- Buttons (Center on Mobile, Start on PC) -->
-                <div class="mt-8 md:mt-10 flex flex-col sm:flex-row gap-3 md:gap-4 justify-center lg:justify-start w-full sm:w-auto">
-                    <a href="#join" class="w-full sm:w-auto flex items-center justify-center px-8 py-3.5 md:px-10 md:py-4 border border-transparent text-sm md:text-base font-bold rounded-xl md:rounded-2xl text-white bg-brand-900 hover:bg-brand-800 transition shadow-lg shadow-brand-900/20 active:scale-95 duration-200 transform hover:-translate-y-1">
+                <!-- Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <a href="{% url 'join_gate' %}" class="flex items-center justify-center px-8 py-4 bg-brand-900 hover:bg-brand-800 text-white text-base font-bold rounded-xl shadow-xl shadow-brand-900/20 hover:-translate-y-1 transition-all duration-300">
                         Get Started
                     </a>
-                    <a href="#ecosystem" class="w-full sm:w-auto flex items-center justify-center px-8 py-3.5 md:px-10 md:py-4 border border-slate-200 text-sm md:text-base font-bold rounded-xl md:rounded-2xl text-brand-800 bg-white hover:bg-slate-50 transition shadow-sm hover:shadow-md active:scale-95 duration-200">
+                    <a href="#ecosystem" class="flex items-center justify-center px-8 py-4 bg-white border border-slate-200 text-brand-900 text-base font-bold rounded-xl hover:bg-slate-50 hover:shadow-md transition-all duration-300">
                         Learn More
                     </a>
                 </div>
             </div>
 
-            <!-- HERO VISUAL (Right on PC, Bottom on Mobile) -->
-            <div class="relative w-full max-w-2xl mx-auto lg:max-w-none order-2 lg:pl-10">
-                <!-- Decorative Glow -->
-                <div class="absolute -inset-4 bg-gradient-to-r from-brand-500/10 to-purple-500/10 rounded-[3rem] blur-3xl opacity-50"></div>
+            <!-- IMAGE COLUMN (Anchored Right with Style) -->
+            <div class="relative w-full flex lg:justify-end order-2 mt-8 lg:mt-0">
+                <!-- Back Glow -->
+                <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[120%] h-[120%] bg-brand-50/50 blur-3xl rounded-full -z-10 hidden lg:block"></div>
 
-                <!-- Image Container -->
-                <div class="relative rounded-2xl md:rounded-[2.5rem] overflow-hidden border border-slate-100 shadow-2xl bg-white ring-1 ring-slate-900/5 rotate-0 lg:rotate-2 hover:rotate-0 transition-transform duration-700 ease-out">
-                    <!--
-                        ASPECT RATIO MAGIC:
-                        - Mobile: aspect-[4/3] (Standard rectangle)
-                        - PC: aspect-[6/5] (Squarer/Taller) to match the height of the text block perfectly.
-                    -->
-                    <div class="aspect-[4/3] sm:aspect-video lg:aspect-[6/5]">
-                        <img class="w-full h-full object-cover" src="{% static 'img/hero_image.jpg' %}" alt="Ethiopian Community Dashboard">
+                <!-- The Image Frame -->
+                <!-- lg:max-w-xl ensures it fits perfectly without pushing content down -->
+                <div class="relative w-full lg:max-w-xl rounded-2xl md:rounded-3xl bg-white p-2 md:p-3 shadow-2xl border border-slate-100 ring-1 ring-slate-900/5 rotate-0 lg:rotate-1 hover:rotate-0 transition-transform duration-500 ease-out">
+
+                    <div class="relative rounded-xl md:rounded-2xl overflow-hidden bg-slate-100">
+                        <!--
+                           ASPECT RATIO:
+                           - Mobile: 4/3 (Tall, visible details)
+                           - PC: 4/3 or 16/10 (Balanced, not too tall, allows next section to peek through)
+                        -->
+                        <div class="aspect-[4/3] lg:aspect-[16/11]">
+                            <img class="w-full h-full object-cover" src="{% static 'img/hero_image.jpg' %}" alt="Ethiopian Professional Community">
+                        </div>
+
+                        <!-- Clean Gradient Overlay -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-900/10 via-transparent to-transparent"></div>
                     </div>
-
-                    <!-- Clean Bottom Fade -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-white/10 via-transparent to-transparent"></div>
                 </div>
             </div>
 
@@ -70,289 +67,256 @@
 </div>
 
 <!-- 2. THE CORELINK ECOSYSTEM -->
-<section id="ecosystem" class="py-16 md:py-24 bg-white relative scroll-mt-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+<!-- Background is slate-50 (light gray), creating a visual line at the bottom of the screen on PC -->
+<section id="ecosystem" class="py-20 bg-slate-50 relative scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-6">
 
-        <!-- Header -->
-        <div class="max-w-3xl mx-auto text-center mb-10 md:mb-16">
-            <h2 class="text-[10px] md:text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-2 md:mb-3">Our Ecosystem</h2>
-            <h3 class="text-2xl md:text-4xl font-extrabold text-brand-900 mb-4 md:mb-6">A national space for high-level networking.</h3>
-            <p class="text-slate-500 text-base md:text-lg leading-relaxed">
+        <div class="max-w-3xl mx-auto text-center mb-16">
+            <h2 class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-3">Our Ecosystem</h2>
+            <h3 class="text-3xl md:text-4xl font-extrabold text-brand-900 mb-6">A national space for high-level networking.</h3>
+            <p class="text-slate-500 text-lg leading-relaxed">
                 CoreLink is a unified environment for problem-solving. We merge different backgrounds to create a direct link between talent and opportunity.
             </p>
         </div>
 
-        <!-- The 4 Cards Grid -->
-        <div class="grid md:grid-cols-2 gap-4 md:gap-8">
-
-            <!-- Card 1 -->
-            <div class="group p-6 md:p-8 bg-slate-50 rounded-2xl md:rounded-3xl border border-slate-100 hover:bg-white hover:shadow-xl hover:border-brand-100 hover:-translate-y-1 md:hover:-translate-y-2 transition-all duration-300">
-                <div class="w-12 h-12 md:w-14 md:h-14 bg-white text-brand-600 rounded-xl flex items-center justify-center mb-4 md:mb-6 shadow-sm group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="users" class="w-6 h-6 md:w-7 md:h-7"></i>
+        <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
+            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
+                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+                    <i data-lucide="users" class="w-7 h-7"></i>
                 </div>
-                <h4 class="text-lg md:text-xl font-bold mb-2 text-brand-900">High-Level Networking</h4>
-                <p class="text-slate-600 text-sm md:text-base leading-relaxed">Facilitating direct connections between experts to drive innovation and meet like-minded peers.</p>
+                <h4 class="text-xl font-bold mb-3 text-brand-900">High-Level Networking</h4>
+                <p class="text-slate-600 leading-relaxed">Facilitating direct connections between experts to drive innovation and meet like-minded peers.</p>
             </div>
-
-            <!-- Card 2 -->
-            <div class="group p-6 md:p-8 bg-slate-50 rounded-2xl md:rounded-3xl border border-slate-100 hover:bg-white hover:shadow-xl hover:border-brand-100 hover:-translate-y-1 md:hover:-translate-y-2 transition-all duration-300">
-                <div class="w-12 h-12 md:w-14 md:h-14 bg-white text-brand-600 rounded-xl flex items-center justify-center mb-4 md:mb-6 shadow-sm group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="zap" class="w-6 h-6 md:w-7 md:h-7"></i>
+            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
+                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+                    <i data-lucide="zap" class="w-7 h-7"></i>
                 </div>
-                <h4 class="text-lg md:text-xl font-bold mb-2 text-brand-900">Collaborative Innovation</h4>
-                <p class="text-slate-600 text-sm md:text-base leading-relaxed">A space where different skill sets converge to solve real-world challenges.</p>
+                <h4 class="text-xl font-bold mb-3 text-brand-900">Collaborative Innovation</h4>
+                <p class="text-slate-600 leading-relaxed">A space where different skill sets converge to solve real-world challenges.</p>
             </div>
-
-            <!-- Card 3 -->
-            <div class="group p-6 md:p-8 bg-slate-50 rounded-2xl md:rounded-3xl border border-slate-100 hover:bg-white hover:shadow-xl hover:border-brand-100 hover:-translate-y-1 md:hover:-translate-y-2 transition-all duration-300">
-                <div class="w-12 h-12 md:w-14 md:h-14 bg-white text-brand-600 rounded-xl flex items-center justify-center mb-4 md:mb-6 shadow-sm group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="shield-check" class="w-6 h-6 md:w-7 md:h-7"></i>
+            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
+                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
                 </div>
-                <h4 class="text-lg md:text-xl font-bold mb-2 text-brand-900">Professional Security</h4>
-                <p class="text-slate-600 text-sm md:text-base leading-relaxed">Whether starting a career or growing a business, we provide the support to secure your path.</p>
+                <h4 class="text-xl font-bold mb-3 text-brand-900">Professional Security</h4>
+                <p class="text-slate-600 leading-relaxed">Whether starting a career or growing a business, we provide the support to secure your path.</p>
             </div>
-
-            <!-- Card 4 -->
-            <div class="group p-6 md:p-8 bg-slate-50 rounded-2xl md:rounded-3xl border border-slate-100 hover:bg-white hover:shadow-xl hover:border-brand-100 hover:-translate-y-1 md:hover:-translate-y-2 transition-all duration-300">
-                <div class="w-12 h-12 md:w-14 md:h-14 bg-white text-brand-600 rounded-xl flex items-center justify-center mb-4 md:mb-6 shadow-sm group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                    <i data-lucide="link" class="w-6 h-6 md:w-7 md:h-7"></i>
+            <div class="group p-8 bg-white rounded-3xl border border-slate-100 hover:shadow-xl hover:border-brand-200 transition-all duration-300">
+                <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+                    <i data-lucide="link" class="w-7 h-7"></i>
                 </div>
-                <h4 class="text-lg md:text-xl font-bold mb-2 text-brand-900">Diverse Integration</h4>
-                <p class="text-slate-600 text-sm md:text-base leading-relaxed">Bringing together ambitious students and established workers to drive national progress.</p>
+                <h4 class="text-xl font-bold mb-3 text-brand-900">Diverse Integration</h4>
+                <p class="text-slate-600 leading-relaxed">Bringing together ambitious students and established workers to drive national progress.</p>
             </div>
-
         </div>
     </div>
 </section>
 
 <!-- 3. OUR STANDARDS -->
-<section id="standards" class="py-16 md:py-24 bg-brand-900 text-white relative overflow-hidden scroll-mt-20">
-    <!-- Decorative background -->
-    <div class="absolute top-0 right-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+<section id="standards" class="py-24 bg-brand-900 text-white relative overflow-hidden scroll-mt-20">
+    <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16">
-
-            <!-- Left: Headline & Intro -->
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-16">
             <div class="lg:col-span-5">
-                <div class="static lg:sticky lg:top-32">
-                    <h2 class="text-[10px] md:text-xs font-bold text-brand-200 uppercase tracking-[0.2em] mb-3">Our Standards</h2>
-                    <h3 class="text-3xl md:text-4xl font-extrabold mb-4 md:mb-6 leading-tight">A high-trust community.</h3>
-                    <p class="text-brand-100 text-base md:text-lg leading-relaxed mb-8">
+                <div class="lg:sticky lg:top-32">
+                    <h2 class="text-xs font-bold text-brand-200 uppercase tracking-[0.2em] mb-3">Our Standards</h2>
+                    <h3 class="text-4xl font-extrabold mb-6 leading-tight">A high-trust community.</h3>
+                    <p class="text-brand-100 text-lg leading-relaxed mb-8">
                         We evaluate every member before they join. We maintain quality through a process that prioritizes actual ability and professional integrity.
                     </p>
-                    <div class="h-1 w-16 md:w-20 bg-brand-500 rounded-full hidden lg:block"></div>
+                    <div class="h-1 w-20 bg-brand-500 rounded-full"></div>
                 </div>
             </div>
-
-            <!-- Right: The 5 Points List -->
-            <div class="lg:col-span-7 space-y-3 md:space-y-4">
-
-                <!-- Point 1 -->
-                <div class="flex gap-4 md:gap-6 p-5 md:p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="user-check" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="user-check" class="w-6 h-6"></i></div>
                     <div>
-                        <h4 class="text-lg md:text-xl font-bold mb-1 md:mb-2">Profile Authenticity</h4>
+                        <h4 class="text-xl font-bold mb-2">Profile Authenticity</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">We ensure realistic profiles to avoid fakeness. Every member provides a detailed and honest narrative.</p>
                     </div>
                 </div>
-
-                <!-- Point 2 -->
-                <div class="flex gap-4 md:gap-6 p-5 md:p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="award" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="award" class="w-6 h-6"></i></div>
                     <div>
-                        <h4 class="text-lg md:text-xl font-bold mb-1 md:mb-2">Verification Pathways</h4>
+                        <h4 class="text-xl font-bold mb-2">Verification Pathways</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">We evaluate members based on their field including academic credentials, technical tests, and portfolio reviews.</p>
                     </div>
                 </div>
-
-                <!-- Point 3 -->
-                <div class="flex gap-4 md:gap-6 p-5 md:p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="trending-up" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
                     <div>
-                        <h4 class="text-lg md:text-xl font-bold mb-1 md:mb-2">Predictive Assessment</h4>
+                        <h4 class="text-xl font-bold mb-2">Predictive Assessment</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">For students, we look at future potential and learning agility through profiles detailing long-term vision.</p>
                     </div>
                 </div>
-
-                <!-- Point 4 -->
-                <div class="flex gap-4 md:gap-6 p-5 md:p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="brain-circuit" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="brain-circuit" class="w-6 h-6"></i></div>
                     <div>
-                        <h4 class="text-lg md:text-xl font-bold mb-1 md:mb-2">Human-Only Content</h4>
+                        <h4 class="text-xl font-bold mb-2">Human-Only Content</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">We prohibit AI-generated profiles to ensure every connection is with a real person committed to the community.</p>
                     </div>
                 </div>
-
-                <!-- Point 5 -->
-                <div class="flex gap-4 md:gap-6 p-5 md:p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="heart-handshake" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                <div class="flex gap-6 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="shrink-0 pt-1 text-brand-400"><i data-lucide="heart-handshake" class="w-6 h-6"></i></div>
                     <div>
-                        <h4 class="text-lg md:text-xl font-bold mb-1 md:mb-2">Ethics and Mindset</h4>
+                        <h4 class="text-xl font-bold mb-2">Ethics and Mindset</h4>
                         <p class="text-brand-100/80 text-sm leading-relaxed">Beyond technical skill, we assess for a collaborative spirit and professional mindset.</p>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
 </section>
 
-<!-- 4. MEMBERSHIP PATHWAYS & SELECTION -->
-<section id="pathways" class="py-16 md:py-24 bg-slate-50 scroll-mt-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-
-        <div class="text-center mb-12 md:mb-16">
-            <h2 class="text-[10px] md:text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-2 md:mb-3">Admission Journey</h2>
-            <h3 class="text-2xl md:text-4xl font-extrabold text-brand-900 mb-4 md:mb-6">Structured professional entry.</h3>
-            <p class="text-slate-500 text-base md:text-lg leading-relaxed">
+<!-- 4. MEMBERSHIP PATHWAYS -->
+<section id="pathways" class="py-24 bg-white scroll-mt-20">
+    <div class="max-w-4xl mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-3">Admission Journey</h2>
+            <h3 class="text-3xl md:text-4xl font-extrabold text-brand-900 mb-6">Structured professional entry.</h3>
+            <p class="text-slate-500 text-lg leading-relaxed">
                 Apply by selecting the specific section that best defines your professional background.
             </p>
         </div>
-
-        <!-- Timeline Steps -->
-        <div class="relative pl-8 md:pl-0 space-y-10 md:space-y-12 mb-16 md:mb-24 before:content-[''] before:absolute before:left-3 md:before:left-1/2 before:top-0 before:bottom-0 before:w-0.5 before:bg-brand-200 md:before:-translate-x-1/2">
-
-            <!-- Step 1 -->
+        <div class="relative pl-8 md:pl-0 space-y-12 mb-24 before:content-[''] before:absolute before:left-3 md:before:left-1/2 before:top-0 before:bottom-0 before:w-0.5 before:bg-brand-200 md:before:-translate-x-1/2">
             <div class="relative flex flex-col md:flex-row items-center justify-between md:gap-8">
                 <div class="w-full md:w-1/2 md:text-right md:pr-12 mb-1 md:mb-0 pl-4 md:pl-0">
-                    <h4 class="text-lg md:text-xl font-bold text-brand-900">1. Application Submission</h4>
-                    <p class="text-slate-500 text-sm mt-1 md:mt-2">Provide required details and select the sector aligning with your work or studies.</p>
+                    <h4 class="text-xl font-bold text-brand-900">1. Application Submission</h4>
+                    <p class="text-slate-500 text-sm mt-2">Provide required details and select the sector aligning with your work or studies.</p>
                 </div>
-                <div class="absolute left-3 md:left-1/2 w-6 h-6 md:w-8 md:h-8 rounded-full bg-brand-600 border-[3px] md:border-4 border-white shadow-lg -translate-x-1/2 flex items-center justify-center text-white text-[10px] md:text-xs font-bold z-10">1</div>
+                <div class="absolute left-3 md:left-1/2 w-8 h-8 rounded-full bg-brand-600 border-4 border-white shadow-lg -translate-x-1/2 flex items-center justify-center text-white text-xs font-bold z-10">1</div>
                 <div class="w-full md:w-1/2 md:pl-12 hidden md:block"></div>
             </div>
-
-            <!-- Step 2 -->
             <div class="relative flex flex-col md:flex-row items-center justify-between md:gap-8">
                 <div class="w-full md:w-1/2 md:text-right md:pr-12 hidden md:block"></div>
-                <div class="absolute left-3 md:left-1/2 w-6 h-6 md:w-8 md:h-8 rounded-full bg-brand-600 border-[3px] md:border-4 border-white shadow-lg -translate-x-1/2 flex items-center justify-center text-white text-[10px] md:text-xs font-bold z-10">2</div>
+                <div class="absolute left-3 md:left-1/2 w-8 h-8 rounded-full bg-brand-600 border-4 border-white shadow-lg -translate-x-1/2 flex items-center justify-center text-white text-xs font-bold z-10">2</div>
                 <div class="w-full md:w-1/2 md:pl-12 mb-1 md:mb-0 pl-4 md:pl-0">
-                    <h4 class="text-lg md:text-xl font-bold text-brand-900">2. Review and Verification</h4>
-                    <p class="text-slate-500 text-sm mt-1 md:mt-2">CoreLink admission team reviews each application and checks for authenticity.</p>
+                    <h4 class="text-xl font-bold text-brand-900">2. Review and Verification</h4>
+                    <p class="text-slate-500 text-sm mt-2">CoreLink admission team reviews each application and checks for authenticity.</p>
                 </div>
             </div>
-
-            <!-- Step 3 -->
             <div class="relative flex flex-col md:flex-row items-center justify-between md:gap-8">
                 <div class="w-full md:w-1/2 md:text-right md:pr-12 mb-1 md:mb-0 pl-4 md:pl-0">
-                    <h4 class="text-lg md:text-xl font-bold text-brand-900">3. Access and Dashboard</h4>
-                    <p class="text-slate-500 text-sm mt-1 md:mt-2">After successful evaluation, members receive access to their personal dashboard.</p>
+                    <h4 class="text-xl font-bold text-brand-900">3. Access and Dashboard</h4>
+                    <p class="text-slate-500 text-sm mt-2">After successful evaluation, members receive access to their personal dashboard.</p>
                 </div>
-                <div class="absolute left-3 md:left-1/2 w-6 h-6 md:w-8 md:h-8 rounded-full bg-brand-600 border-[3px] md:border-4 border-white shadow-lg -translate-x-1/2 flex items-center justify-center text-white text-[10px] md:text-xs font-bold z-10">3</div>
+                <div class="absolute left-3 md:left-1/2 w-8 h-8 rounded-full bg-brand-600 border-4 border-white shadow-lg -translate-x-1/2 flex items-center justify-center text-white text-xs font-bold z-10">3</div>
                 <div class="w-full md:w-1/2 md:pl-12 hidden md:block"></div>
             </div>
-
         </div>
     </div>
 
-    <!-- 5. JOIN SECTION (Redesigned) -->
+    <!-- 5. MEMBERSHIP PROFILES (Informational Section) -->
     <div id="join" class="max-w-7xl mx-auto px-4 sm:px-6 scroll-mt-24 mb-24">
 
         <!-- Section Header -->
         <div class="text-center mb-12 md:mb-16">
-            <span class="inline-block py-1 px-3 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-[10px] font-bold uppercase tracking-wider mb-4">Get Started</span>
-            <h3 class="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Choose Your Path</h3>
+            <h3 class="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Who Belongs Here</h3>
             <p class="text-slate-500 text-lg max-w-2xl mx-auto">
-                Select the profile that best fits your current stage to begin your verification.
+                Discover the communities within CoreLink and the value we provide for each stage.
             </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
 
             <!-- Card 1: Early Career / Student -->
-            <div onclick="openModal('student')" class="group relative bg-white rounded-3xl p-2 cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-900/10 border border-slate-100 active:scale-[0.98]">
-                <!-- Hover Gradient Border Effect -->
+            <div class="group relative bg-white rounded-3xl p-2 border border-slate-100 hover:shadow-xl transition-all duration-300">
                 <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/0 to-emerald-500/0 group-hover:to-emerald-500/5 rounded-3xl transition-all"></div>
-
-                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors">
-                    <!-- Decorative Background Blob -->
-                    <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-emerald-400/10 rounded-full blur-2xl group-hover:bg-emerald-400/20 transition-all"></div>
-
+                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors flex flex-col">
                     <!-- Icon -->
-                    <div class="w-14 h-14 bg-white rounded-2xl shadow-sm border border-emerald-100 flex items-center justify-center text-emerald-600 mb-6 relative z-10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                    <div class="w-14 h-14 bg-white rounded-2xl shadow-sm border border-emerald-100 flex items-center justify-center text-emerald-600 mb-6 relative z-10">
                         <i data-lucide="sprout" class="w-7 h-7"></i>
                     </div>
 
                     <h4 class="text-2xl font-bold text-slate-900 mb-2">Early Journey</h4>
                     <p class="text-sm font-bold text-emerald-600 mb-4 uppercase tracking-wider text-[10px]">Student / Intern</p>
 
-                    <p class="text-slate-500 text-sm leading-relaxed mb-8">
-                        "I am early on my professional journey. I am learning new skills and discovering my potential."
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
+                        For ambitious university students and fresh graduates who are ready to build a serious career foundation.
                     </p>
 
-                    <!-- Bottom Action -->
-                    <div class="flex items-center justify-between border-t border-slate-200 pt-6 group-hover:border-emerald-100 transition-colors">
-                        <span class="font-bold text-slate-900 text-sm">Start Application</span>
-                        <div class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-all">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </div>
-                    </div>
+                    <!-- Benefits List -->
+                    <ul class="space-y-3 mt-auto pt-6 border-t border-slate-200">
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Access mentorship
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Find internships
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Skill verification
+                        </li>
+                    </ul>
                 </div>
             </div>
 
-            <!-- Card 2: Professional (Featured) -->
-            <div onclick="openModal('expert')" class="group relative bg-white rounded-3xl p-2 cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand-900/10 border border-slate-100 active:scale-[0.98]">
-                 <!-- Hover Gradient Border Effect -->
+            <!-- Card 2: Professional -->
+            <div class="group relative bg-white rounded-3xl p-2 border border-slate-100 hover:shadow-xl transition-all duration-300">
                  <div class="absolute inset-0 bg-gradient-to-b from-brand-500/0 to-brand-500/0 group-hover:to-brand-500/5 rounded-3xl transition-all"></div>
-
-                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors">
-                    <!-- Decorative Background Blob -->
-                    <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-brand-400/10 rounded-full blur-2xl group-hover:bg-brand-400/20 transition-all"></div>
-
-                    <!-- Icon -->
-                    <div class="w-14 h-14 bg-brand-600 rounded-2xl shadow-lg shadow-brand-600/20 border border-brand-500 flex items-center justify-center text-white mb-6 relative z-10 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300">
+                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors flex flex-col">
+                    <div class="w-14 h-14 bg-brand-600 rounded-2xl shadow-lg shadow-brand-600/20 border border-brand-500 flex items-center justify-center text-white mb-6 relative z-10">
                         <i data-lucide="briefcase" class="w-7 h-7"></i>
                     </div>
 
                     <h4 class="text-2xl font-bold text-slate-900 mb-2">Professional</h4>
                     <p class="text-sm font-bold text-brand-600 mb-4 uppercase tracking-wider text-[10px]">Expert / Specialist</p>
 
-                    <p class="text-slate-500 text-sm leading-relaxed mb-8">
-                        "I am a working professional. I have solid skills and practical experience in my field."
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
+                        For established experts and specialists seeking high-level connections and career advancement.
                     </p>
 
-                    <!-- Bottom Action -->
-                    <div class="flex items-center justify-between border-t border-slate-200 pt-6 group-hover:border-brand-100 transition-colors">
-                        <span class="font-bold text-slate-900 text-sm">Verify Expertise</span>
-                        <div class="w-8 h-8 rounded-full bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white group-hover:border-brand-600 transition-all">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </div>
-                    </div>
+                    <ul class="space-y-3 mt-auto pt-6 border-t border-slate-200">
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i> Elite networking
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i> Industry insights
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i> Collaborative projects
+                        </li>
+                    </ul>
                 </div>
             </div>
 
-            <!-- Card 3: Business / Founder -->
-            <div onclick="openModal('founder')" class="group relative bg-white rounded-3xl p-2 cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-purple-900/10 border border-slate-100 active:scale-[0.98]">
-                 <!-- Hover Gradient Border Effect -->
+            <!-- Card 3: Founder -->
+            <div class="group relative bg-white rounded-3xl p-2 border border-slate-100 hover:shadow-xl transition-all duration-300">
                  <div class="absolute inset-0 bg-gradient-to-b from-purple-500/0 to-purple-500/0 group-hover:to-purple-500/5 rounded-3xl transition-all"></div>
-
-                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors">
-                    <!-- Decorative Background Blob -->
-                    <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-purple-400/10 rounded-full blur-2xl group-hover:bg-purple-400/20 transition-all"></div>
-
-                    <!-- Icon -->
-                    <div class="w-14 h-14 bg-white rounded-2xl shadow-sm border border-purple-100 flex items-center justify-center text-purple-600 mb-6 relative z-10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                <div class="h-full bg-slate-50/50 rounded-[1.2rem] p-6 md:p-8 border border-slate-100 relative overflow-hidden group-hover:bg-white transition-colors flex flex-col">
+                    <div class="w-14 h-14 bg-white rounded-2xl shadow-sm border border-purple-100 flex items-center justify-center text-purple-600 mb-6 relative z-10">
                         <i data-lucide="building-2" class="w-7 h-7"></i>
                     </div>
 
                     <h4 class="text-2xl font-bold text-slate-900 mb-2">Founder</h4>
                     <p class="text-sm font-bold text-purple-600 mb-4 uppercase tracking-wider text-[10px]">Business Owner</p>
 
-                    <p class="text-slate-500 text-sm leading-relaxed mb-8">
-                        "I have a business or company. I am willing to join CoreLink to meet experts and collaborate."
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
+                        For business owners and visionaries looking to recruit top talent and form strategic partnerships.
                     </p>
 
-                    <!-- Bottom Action -->
-                    <div class="flex items-center justify-between border-t border-slate-200 pt-6 group-hover:border-purple-100 transition-colors">
-                        <span class="font-bold text-slate-900 text-sm">Join as Leader</span>
-                        <div class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600 transition-all">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </div>
-                    </div>
+                    <ul class="space-y-3 mt-auto pt-6 border-t border-slate-200">
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-500"></i> Recruit top talent
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-500"></i> Find partners
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-500"></i> Business visibility
+                        </li>
+                    </ul>
                 </div>
             </div>
 
+        </div>
+
+        <!-- NEW CTA BUTTON -->
+        <div class="mt-16 text-center">
+            <a href="{% url 'join_gate' %}" class="inline-flex items-center justify-center px-12 py-5 bg-brand-900 hover:bg-brand-800 text-white text-lg font-bold rounded-2xl shadow-2xl shadow-brand-900/30 hover:-translate-y-1 transition-all duration-300">
+                Start Your Journey <i data-lucide="arrow-right" class="ml-3 w-5 h-5"></i>
+            </a>
+            <p class="mt-4 text-sm text-slate-400">Join the national node today.</p>
         </div>
     </div>
 </section>
@@ -396,9 +360,9 @@
             <div>
                 <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Access</h4>
                 <ul class="space-y-4 text-sm">
-                    <li><button onclick="openModal('student')" class="hover:text-brand-400 transition-colors text-left">For Students</button></li>
-                    <li><button onclick="openModal('expert')" class="hover:text-brand-400 transition-colors text-left">For Professionals</button></li>
-                    <li><button onclick="openModal('founder')" class="hover:text-brand-400 transition-colors text-left">For Founders</button></li>
+                    <li><a href="{% url 'join_gate' %}" class="hover:text-brand-400 transition-colors">For Students</a></li>
+                    <li><a href="{% url 'join_gate' %}" class="hover:text-brand-400 transition-colors">For Professionals</a></li>
+                    <li><a href="{% url 'join_gate' %}" class="hover:text-brand-400 transition-colors">For Founders</a></li>
                 </ul>
             </div>
 
@@ -412,7 +376,7 @@
                 </ul>
             </div>
 
-             <!-- 5. Status (Hidden on mobile, minimal on desktop) -->
+             <!-- 5. Status -->
             <div class="hidden lg:block">
                  <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Status</h4>
                  <div class="flex items-center gap-2 text-xs text-green-500">
@@ -437,201 +401,9 @@
     </div>
 </footer>
 
-<!-- PROFESSIONAL REGISTRATION MODAL -->
-<div id="full-screen-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center sm:p-4 font-sans">
-
-    <!-- 1. Dark Backdrop (Blur + Dim) -->
-    <div onclick="closeModal()" class="absolute inset-0 bg-gray-900/70 backdrop-blur-sm transition-opacity"></div>
-
-    <!-- 2. Modal Card -->
-    <div class="relative w-full md:max-w-2xl h-full md:h-auto md:max-h-[90vh] bg-white md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-
-        <!-- Header -->
-        <div class="flex-none px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-white z-20">
-            <div>
-                <h3 id="dynamic-title" class="font-bold text-gray-900 text-xl tracking-tight">Create Account</h3>
-                <p class="text-sm text-gray-500 mt-0.5">Enter your details to join CoreLink.</p>
-            </div>
-            <button onclick="closeModal()" class="p-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-colors shadow-sm">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <!-- Scrollable Form Body -->
-        <div class="flex-grow overflow-y-auto p-6 md:p-8 custom-scrollbar bg-white">
-            <form id="app-form"
-                  hx-post="{% url 'submit_application' %}"
-                  hx-target="#app-form"
-                  hx-swap="outerHTML"
-                  class="space-y-8">
-                {% csrf_token %}
-                <input type="hidden" name="role" id="role-input">
-
-                <!-- SECTION 1: ACCOUNT CREDENTIALS -->
-                <div class="space-y-6">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-brand-600 border-b border-gray-100 pb-2">1. Account Information</h4>
-
-                    <!-- Name -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Full Legal Name</label>
-                        <input type="text" name="full_name" required placeholder="e.g. Abebe Kebede"
-                               class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition-all text-base shadow-sm">
-                    </div>
-
-                    <!-- Phone & PIN Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Phone Number</label>
-                            <div class="relative">
-                                <span class="absolute left-3 top-3.5 text-gray-500 font-medium select-none text-base border-r border-gray-200 pr-2">+251</span>
-                                <input type="tel" name="phone_number" required maxlength="9" placeholder="911 000 000"
-                                       class="w-full pl-16 pr-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition-all text-base shadow-sm font-medium">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Set PIN (4-Digits)</label>
-                            <input type="password" name="password" inputmode="numeric" required maxlength="4" placeholder="••••"
-                                   class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition-all text-base shadow-sm text-center tracking-[0.5em] font-bold">
-                        </div>
-                    </div>
-
-                    <!-- Telegram -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Telegram Username</label>
-                        <div class="relative">
-                            <span class="absolute left-4 top-3.5 text-gray-400"><i data-lucide="send" class="w-5 h-5"></i></span>
-                            <input type="text" name="telegram_handle" placeholder="username"
-                                   class="w-full pl-12 pr-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition-all text-base shadow-sm">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SECTION 2: DYNAMIC CONTENT -->
-                <div class="space-y-6">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-brand-600 border-b border-gray-100 pb-2">2. Professional Profile</h4>
-
-                    <!-- JS injects inputs here -->
-                    <div id="dynamic-fields" class="space-y-5"></div>
-                </div>
-
-                <!-- Spacer -->
-                <div class="h-2"></div>
-            </form>
-        </div>
-
-        <!-- Footer (Sticky Bottom) -->
-        <div class="flex-none p-5 border-t border-gray-100 bg-gray-50 z-20">
-            <button onclick="document.getElementById('app-form').requestSubmit()"
-                    class="w-full py-4 bg-brand-900 hover:bg-brand-800 text-white font-bold text-lg rounded-xl shadow-lg shadow-brand-900/10 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
-                Submit Application <i data-lucide="arrow-right" class="w-5 h-5"></i>
-            </button>
-        </div>
-    </div>
-</div>
-
 <script>
-const modal = document.getElementById('full-screen-modal');
-const roleInput = document.getElementById('role-input');
-const dynamicDiv = document.getElementById('dynamic-fields');
-const dynamicTitle = document.getElementById('dynamic-title');
-
-function openModal(role) {
-    roleInput.value = role;
-    let fields = "";
-
-    // STANDARD PROFESSIONAL STYLING CONSTANTS
-    const inputClass = "w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition-all text-base shadow-sm";
-    const labelClass = "block text-sm font-medium text-gray-700 mb-1.5";
-    // Larger text area class
-    const textAreaClass = "w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 transition-all text-base shadow-sm resize-none h-32 md:h-40 leading-relaxed";
-
-    if (role === 'student') {
-        dynamicTitle.innerText = "Student Application";
-        fields = `
-        <div>
-            <label class="${labelClass}">University / Educational Institution</label>
-            <input type="text" name="institution" required placeholder="e.g. Addis Ababa University" class="${inputClass}">
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-                <label class="${labelClass}">Field of Study</label>
-                <input type="text" name="current_title" required placeholder="e.g. Computer Science" class="${inputClass}">
-            </div>
-            <div>
-                <label class="${labelClass}">City / Location</label>
-                <input type="text" name="location" required placeholder="e.g. Addis Ababa" class="${inputClass}">
-            </div>
-        </div>
-        <div>
-            <label class="${labelClass}">Bio & Career Goals</label>
-            <p class="text-xs text-gray-500 mb-2">Tell us about yourself and what you want to achieve.</p>
-            <textarea name="bio_narrative" required class="${textAreaClass}"></textarea>
-        </div>`;
-    } else if (role === 'expert') {
-        dynamicTitle.innerText = "Professional Verification";
-        fields = `
-        <div>
-            <label class="${labelClass}">Current Job Title</label>
-            <input type="text" name="headline" placeholder="e.g. Senior Project Manager" required class="${inputClass}">
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-                <label class="${labelClass}">Years of Experience</label>
-                <input type="number" name="years_experience" required placeholder="e.g. 5" class="${inputClass}">
-            </div>
-            <div>
-                <label class="${labelClass}">Current Location</label>
-                <input type="text" name="location" required placeholder="e.g. Hawassa" class="${inputClass}">
-            </div>
-        </div>
-        <div>
-            <label class="${labelClass}">Professional Summary</label>
-            <p class="text-xs text-gray-500 mb-2">Highlight your key skills and past experiences.</p>
-            <textarea name="bio_narrative" required class="${textAreaClass}"></textarea>
-        </div>`;
-    } else {
-        dynamicTitle.innerText = "Company Registration";
-        fields = `
-        <div>
-            <label class="${labelClass}">Company / Startup Name</label>
-            <input type="text" name="company_name" required class="${inputClass}">
-        </div>
-        <div>
-             <label class="${labelClass}">Founder / Representative Name</label>
-            <input type="text" name="founder_name" required class="${inputClass}">
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-                <label class="${labelClass}">Industry Sector</label>
-                <input type="text" name="sector" required placeholder="e.g. Fintech" class="${inputClass}">
-            </div>
-            <div>
-                <label class="${labelClass}">HQ Location</label>
-                <input type="text" name="location" required class="${inputClass}">
-            </div>
-        </div>
-        <div>
-            <label class="${labelClass}">Company Mission</label>
-            <p class="text-xs text-gray-500 mb-2">What problem is your company solving?</p>
-            <textarea name="mission_stmt" required class="${textAreaClass}"></textarea>
-        </div>`;
-    }
-
-    dynamicDiv.innerHTML = fields;
-
-    // Remove 'hidden' and add flex to show
-    modal.classList.remove('hidden');
-
-    // Prevent background scrolling
-    document.body.style.overflow = "hidden";
-
-    // Refresh Icons
-    lucide.createIcons();
-}
-
-function closeModal() {
-    modal.classList.add('hidden');
-    document.body.style.overflow = "auto";
-}
+    document.addEventListener("DOMContentLoaded", function() {
+        lucide.createIcons();
+    });
 </script>
 {% endblock %}
