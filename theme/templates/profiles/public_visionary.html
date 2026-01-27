@@ -2,60 +2,48 @@
 {% load static %}
 
 <!-- ================================================================
-     1. NAVBAR OVERRIDE (Fixes Double Navigation)
+     1. NAVBAR (Sticky & Optimized - Same as Index)
 ================================================================= -->
 {% block navbar %}
-<nav class="bg-white border-b border-gray-200 sticky top-0 z-[100] shadow-sm">
+<nav class="bg-white/80 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-50 transition-all">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-20 items-center">
+        <div class="flex justify-between h-16 md:h-20 items-center">
 
             <!-- Brand -->
-            <a href="{% url 'home' %}" class="flex items-center gap-2 group">
-                <div class="bg-brand-50 p-2.5 rounded-xl border border-brand-100 group-hover:bg-brand-100 transition-colors">
-                    <img src="{% static 'img/logo.png' %}" class="w-6 h-6 object-contain" alt="CoreLink Logo">
+            <a href="{% url 'home' %}" class="flex items-center gap-3 group">
+                <div class="w-8 h-8 rounded-lg bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-all duration-300">
+                    <img src="{% static 'img/logo.png' %}" class="w-5 h-5 object-contain" alt="CoreLink Logo">
                 </div>
-                <span class="text-xl font-black text-brand-900 tracking-tight hidden md:block group-hover:text-brand-700 transition-colors">CoreLink</span>
+                <span class="text-lg md:text-xl font-display font-bold text-slate-900 tracking-tight hidden sm:block">
+                    CoreLink <span class="text-brand-600 font-medium">Community</span>
+                </span>
             </a>
 
-            <!-- Dynamic Actions -->
-            <div class="flex items-center gap-3 sm:gap-4">
-                {% if request.user.is_authenticated %}
-
-                    {% if request.user == profile.user %}
-                        <!-- SCENARIO A: OWNER -->
-
-                        <!-- 1. Dashboard (Action) -->
-                        <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-gray-100 text-slate-600 font-bold text-sm rounded-xl hover:border-brand-500 hover:text-brand-600 hover:bg-brand-50 transition-all duration-300">
-                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                            <span>Dashboard</span>
-                        </a>
-
-                        <!-- 2. My Profile (Active Badge) -->
-                        <a href="{{ request.path }}" class="flex items-center gap-2 px-5 py-2.5 bg-brand-900 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-900/20 cursor-default ring-2 ring-brand-900 ring-offset-2">
-                            <i data-lucide="user-check" class="w-4 h-4"></i>
-                            <span>My Profile</span>
-                        </a>
-
-                    {% else %}
-                        <!-- SCENARIO B: LOGGED IN VISITOR (NOT OWNER) -->
-                        <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-600/30 hover:shadow-brand-600/50 hover:-translate-y-0.5 hover:bg-brand-700 transition-all duration-300">
-                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                            <span>My Dashboard</span>
-                        </a>
-                    {% endif %}
-
-                {% else %}
-                    <!-- SCENARIO C: STRANGER (Not Logged In) -->
-
-                    <!-- Log In (Grey Text) -->
-                    <a href="{% url 'login' %}" class="px-4 py-2.5 text-sm font-bold text-slate-600 hover:text-brand-600 transition-colors">
-                        Log In
+            <!-- Actions -->
+            <div class="flex items-center gap-2 md:gap-4">
+                {% if request.user == profile.user %}
+                    <!-- OWNER LOGIC -->
+                    <button onclick="shareProfile()" class="hidden md:flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-600 font-bold text-sm rounded-xl hover:bg-slate-50 hover:text-brand-900 transition-all">
+                        <i data-lucide="share-2" class="w-4 h-4"></i> Share
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-4 py-2 md:px-6 md:py-2.5 bg-brand-900 text-white font-bold text-xs md:text-sm rounded-xl hover:bg-brand-800 shadow-xl shadow-brand-900/20 hover:-translate-y-0.5 transition-all">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> <span class="hidden md:inline">Dashboard</span>
                     </a>
 
-                    <!-- JOIN BUTTON (Visible Brand) -->
-                    <a href="{% url 'home' %}#join-section" class="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-600/20 hover:bg-brand-700 hover:shadow-brand-600/40 hover:-translate-y-0.5 transition-all duration-300">
-                        <span>Join Community</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                {% elif request.user.is_authenticated %}
+                    <!-- MEMBER LOGIC -->
+                    <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-4 py-2 bg-brand-50 text-brand-700 font-bold text-xs md:text-sm rounded-xl hover:bg-brand-100 transition-all border border-brand-100">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
+                    </a>
+
+                {% else %}
+                    <!-- STRANGER LOGIC -->
+                    <a href="{% url 'login' %}" class="px-3 py-2 text-xs md:text-sm font-bold text-slate-600 hover:text-brand-900 transition-colors">
+                        Login
+                    </a>
+                    <a href="{% url 'home' %}#join-section" class="flex items-center gap-2 px-4 py-2 md:px-6 md:py-3 bg-brand-600 text-white font-bold text-xs md:text-sm rounded-xl shadow-lg shadow-brand-600/30 hover:bg-brand-700 hover:-translate-y-0.5 transition-all">
+                        <span>Join</span>
+                        <i data-lucide="arrow-right" class="w-3 h-3 md:w-4 md:h-4"></i>
                     </a>
                 {% endif %}
             </div>
@@ -68,187 +56,364 @@
      2. MAIN CONTENT
 ================================================================= -->
 {% block content %}
-<body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-0 font-sans selection:bg-brand-600 selection:text-white">
+<div class="bg-slate-50 min-h-screen font-sans selection:bg-brand-600 selection:text-white relative">
 
-<!-- HERO HEADER -->
-<header class="bg-white border-b border-gray-200 pt-10 md:pt-14 pb-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10">
+    <!-- Background Texture -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-50/60 via-transparent to-transparent opacity-70 pointer-events-none"></div>
 
-        <!-- SMART AVATAR -->
-        <div class="flex-shrink-0 relative">
-            <div class="relative h-28 w-28 md:h-60 md:w-60 group">
-                {% if profile.user.avatar %}
-                    <img src="{{ profile.user.avatar.url }}" class="h-full w-full object-cover rounded-[2rem] shadow-xl border-[4px] border-white group-hover:scale-[1.01] transition-transform duration-500">
-                {% else %}
-                    <!-- FALLBACK: Brand Initials -->
-                    <div class="h-full w-full bg-gradient-to-br from-brand-400 to-brand-600 rounded-[2rem] flex items-center justify-center text-white border-[4px] border-white shadow-xl">
-                        <span class="text-5xl md:text-7xl font-black tracking-tighter">{{ profile.user.full_name|slice:":1" }}</span>
+    <!-- HEADER PROFILE CARD -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 md:pt-12 relative z-10">
+
+        <div class="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden group">
+
+            <!-- Generative Gradient Banner (Emerald/Brand Blend for Students) -->
+            <div class="h-32 md:h-60 bg-gradient-to-r from-emerald-900 via-brand-800 to-slate-900 relative">
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+                <div class="absolute bottom-0 right-0 w-64 h-64 bg-emerald-500/30 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
+            </div>
+
+            <div class="px-4 md:px-10 pb-6 md:pb-8">
+                <div class="flex flex-col md:flex-row gap-4 md:gap-10">
+
+                    <!-- Avatar Logic -->
+                    <div class="-mt-12 md:-mt-20 shrink-0 relative mx-auto md:mx-0">
+                        <div class="h-24 w-24 md:h-48 md:w-48 rounded-[1.5rem] md:rounded-[2rem] p-1 md:p-1.5 bg-white shadow-2xl relative">
+                            {% if profile.user.avatar %}
+                                <img src="{{ profile.user.avatar.url }}" class="h-full w-full object-cover rounded-[1.2rem] md:rounded-[1.7rem] bg-slate-100 border border-slate-100">
+                            {% else %}
+                                <div class="h-full w-full bg-gradient-to-br from-brand-400 to-brand-600 rounded-[1.2rem] md:rounded-[1.7rem] flex items-center justify-center text-white border border-slate-100">
+                                    <span class="text-3xl md:text-5xl font-display font-black tracking-tighter">{{ profile.user.full_name|slice:":1" }}</span>
+                                </div>
+                            {% endif %}
+
+                            <!-- Visionary Sparkle Badge -->
+                            <div class="absolute -bottom-2 -right-2 bg-white p-1.5 rounded-full shadow-lg border border-slate-100" title="Visionary Member">
+                                <div class="bg-brand-50 p-1 rounded-full text-brand-500"><i data-lucide="sparkles" class="w-4 h-4 md:w-5 md:h-5"></i></div>
+                            </div>
+                        </div>
                     </div>
-                {% endif %}
-                <div class="absolute -bottom-3 -right-3 z-20 bg-white p-2 rounded-full shadow-lg border border-brand-100">
-                    <div class="bg-brand-50 p-1.5 rounded-full text-brand-500"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
-                </div>
-            </div>
-        </div>
 
-        <div class="flex-1 text-center md:text-left pt-2">
-            <div class="flex flex-col md:flex-row items-center md:items-end gap-4 mb-2">
-                <h1 class="text-3xl md:text-5xl font-black text-brand-900 tracking-tight leading-tight">{{ profile.user.full_name }}</h1>
+                    <!-- Info Column -->
+                    <div class="pt-2 md:pt-6 flex-1 text-center md:text-left">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                            <div>
+                                <h1 class="text-2xl md:text-5xl font-display font-black text-slate-900 tracking-tight leading-tight mb-1 md:mb-2">
+                                    {{ profile.user.full_name }}
+                                </h1>
 
-                <!-- OWNER SHARE BUTTON -->
-                {% if request.user == profile.user %}
-                <button onclick="shareProfile()" class="mb-1.5 flex items-center gap-2 px-4 py-1.5 bg-brand-50 border border-brand-200 text-brand-700 font-bold text-xs rounded-lg hover:bg-white hover:shadow-md transition-all transform active:scale-95">
-                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share Profile
-                </button>
-                {% endif %}
-            </div>
+                                <!-- Headline/Title -->
+                                <p class="text-base md:text-xl text-brand-600 font-bold leading-relaxed mb-4">
+                                    {{ profile.current_title }}
+                                </p>
 
-            <div class="flex items-center justify-center md:justify-start gap-3 mt-2">
-                <span class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 border border-brand-100 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">Visionary</span>
-                <span class="text-gray-300">|</span>
-                <p class="text-sm md:text-lg text-slate-600 font-medium">{{ profile.current_title }}</p>
-            </div>
+                                <!-- Metadata Row -->
+                                <div class="flex flex-wrap justify-center md:justify-start items-center gap-2 md:gap-3">
 
-            <!-- TIER STARS -->
-            <div class="flex flex-wrap justify-center md:justify-start items-center gap-3 mt-5">
-                <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-gray-200 shadow-sm">
-                    <div class="flex -space-x-1">
-                        {% for i in "12345" %}
-                            <!-- Keep Star color consistent (Amber is standard for ratings) -->
-                            <i data-lucide="star" class="h-4 w-4 {% if forloop.counter <= profile.star_tier %}text-amber-400 fill-amber-400{% else %}text-gray-200 fill-gray-100{% endif %}"></i>
-                        {% endfor %}
+                                    <!-- Badge -->
+                                    <span class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 border border-brand-100 px-3 py-1 rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest">
+                                        Visionary
+                                    </span>
+
+                                    <!-- Tier Stars Logic -->
+                                    <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-1 md:px-3 md:py-1.5 rounded-full border border-slate-100">
+                                        <div class="flex gap-0.5">
+                                            {% for i in "12345" %}
+                                                <i data-lucide="star" class="h-3 w-3 md:h-3.5 md:w-3.5
+                                                    {% if forloop.counter <= profile.star_tier %}
+                                                        text-amber-500 fill-amber-500
+                                                    {% else %}
+                                                        text-slate-200 fill-slate-50
+                                                    {% endif %}">
+                                                </i>
+                                            {% endfor %}
+                                        </div>
+                                        <span class="text-[10px] md:text-xs font-bold text-slate-500 ml-1">Tier {{ profile.star_tier }}</span>
+                                    </div>
+
+                                    <!-- Institution Logic -->
+                                    <div class="flex items-center gap-1.5 text-[10px] md:text-xs text-slate-500 font-bold bg-slate-50 px-2 py-1 md:px-3 md:py-1.5 rounded-full border border-slate-100">
+                                        <i data-lucide="graduation-cap" class="h-3 w-3 md:h-3.5 md:w-3.5 text-slate-400"></i>
+                                        {{ profile.institution }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <span class="text-xs font-bold text-slate-500">Tier {{ profile.star_tier }}</span>
                 </div>
-                <div class="flex items-center gap-2 text-xs md:text-sm text-slate-600 font-semibold bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-100">
-                    <i data-lucide="graduation-cap" class="h-4 w-4 text-slate-400"></i> {{ profile.institution }}
+
+                <!-- Tab Bar -->
+                <div class="flex overflow-x-auto no-scrollbar gap-6 md:gap-8 mt-6 md:mt-10 pt-4 border-t border-slate-100 pb-1">
+                    <button onclick="switchTab('manifesto')" id="tab-btn-manifesto" class="pb-3 border-b-[3px] border-brand-900 text-brand-900 font-bold text-xs md:text-sm flex items-center gap-2 whitespace-nowrap transition-all flex-shrink-0">
+                        <i data-lucide="scroll" class="h-4 w-4"></i> Manifesto
+                    </button>
+                    <button onclick="switchTab('vision')" id="tab-btn-vision" class="pb-3 border-b-[3px] border-transparent text-slate-400 hover:text-brand-900 font-bold text-xs md:text-sm flex items-center gap-2 whitespace-nowrap transition-all flex-shrink-0">
+                        <i data-lucide="telescope" class="h-4 w-4"></i> Vision
+                    </button>
+                    <button onclick="switchTab('journal')" id="tab-btn-journal" class="pb-3 border-b-[3px] border-transparent text-slate-400 hover:text-brand-900 font-bold text-xs md:text-sm flex items-center gap-2 whitespace-nowrap transition-all flex-shrink-0">
+                        <i data-lucide="book-open" class="h-4 w-4"></i> Journal
+                    </button>
                 </div>
             </div>
         </div>
     </div>
-</header>
 
-<!-- MAIN CONTENT -->
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-10">
+    <!-- MAIN CONTAINER GRID -->
+    <main id="main-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-start relative z-10">
 
-    <!-- LEFT COLUMN -->
-    <div class="lg:col-span-2 space-y-10">
+        <!-- LEFT COLUMN (Content) -->
+        <div class="lg:col-span-2 space-y-6 md:space-y-8">
 
-        <!-- MANIFESTO -->
-        {% if profile.bio_narrative %}
-        <section class="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
-            <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-brand-400 to-brand-600"></div>
-            <h2 class="text-xs font-extrabold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-                <i data-lucide="scroll" class="h-4 w-4 text-brand-500"></i> The Manifesto
-            </h2>
-            <div class="text-lg text-slate-700 leading-relaxed font-medium">
-                {{ profile.bio_narrative|linebreaksbr }}
-            </div>
-        </section>
-        {% endif %}
+            <!-- MANIFESTO SECTION -->
+            {% if profile.bio_narrative %}
+            <section id="sec-manifesto" class="bg-white rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-10 border border-slate-100 shadow-sm relative overflow-hidden transition-all hover:shadow-md hover:border-brand-100">
+                <!-- Decorative Accent -->
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-brand-400 to-brand-600"></div>
 
-        <!-- VISION BLOCKS -->
-        {% if blocks %}
-        <section class="space-y-6">
-            <h2 class="text-2xl font-black text-brand-900">Vision Statement</h2>
-            {% for block in blocks %}
-            <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group hover:border-brand-200 transition-all duration-300">
-                <div class="absolute top-0 left-0 w-1 h-full bg-brand-400 group-hover:w-2 transition-all"></div>
-                <h3 class="text-lg font-bold text-brand-900 mb-2 group-hover:text-brand-600 transition-colors">{{ block.title }}</h3>
-                <p class="text-slate-600 leading-relaxed">{{ block.content }}</p>
-            </div>
-            {% endfor %}
-        </section>
-        {% endif %}
+                <h2 class="text-xs font-bold text-brand-600 uppercase tracking-widest mb-4 md:mb-6 flex items-center gap-2">
+                    <i data-lucide="scroll" class="h-5 w-5"></i> The Manifesto
+                </h2>
 
-        <!-- JOURNAL -->
-        {% if logs %}
-        <section class="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
-            <h3 class="text-lg font-black text-brand-900 mb-8 flex items-center gap-2"><i data-lucide="book-open" class="text-brand-500 w-5 h-5"></i> Journal</h3>
-            <div class="relative border-l-2 border-gray-100 ml-3 space-y-10">
-                {% for log in logs %}
-                <div class="relative pl-8">
-                    <div class="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full bg-brand-500 border-4 border-white shadow-sm"></div>
-                    <h4 class="text-lg font-bold text-brand-900 mb-2">{{ log.title }}</h4>
-                    <span class="text-xs font-bold text-slate-400 mb-3 block">{{ log.date }}</span>
-                    <div class="text-sm text-slate-600 leading-relaxed bg-gray-50 p-5 rounded-2xl border border-gray-100 italic">
-                        "{{ log.narrative }}"
-                    </div>
+                <div class="text-sm md:text-lg text-slate-600 leading-relaxed font-normal">
+                    {{ profile.bio_narrative|linebreaksbr }}
                 </div>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
-
-    </div>
-
-    <!-- SIDEBAR -->
-    <div class="space-y-8">
-
-        <!-- TARGETS -->
-        {% if targets %}
-        <section class="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
-            <h3 class="text-xs font-extrabold text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
-                <i data-lucide="target" class="w-4 h-4 text-brand-500"></i> Active Targets
-            </h3>
-            <div class="space-y-4">
-                {% for target in targets %}
-                <div class="p-4 rounded-2xl border border-gray-100 bg-white hover:border-brand-200 transition-colors">
-                    <div class="flex justify-between items-center mb-2">
-                        <h4 class="text-sm font-bold text-brand-900">{{ target.skill_name }}</h4>
-                        {% if target.status == 'READY' %}
-                            <i data-lucide="check-circle" class="h-4 w-4 text-green-500"></i>
-                        {% else %}
-                            <i data-lucide="loader" class="h-4 w-4 text-brand-500 animate-spin-slow"></i>
-                        {% endif %}
-                    </div>
-                    <p class="text-xs text-slate-500 leading-relaxed">{{ target.learning_motivation }}</p>
-                </div>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
-
-        <!-- CONNECT -->
-        <section class="bg-brand-900 rounded-[2rem] shadow-xl overflow-hidden text-white relative p-6">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-
-            <h2 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4">Connect</h2>
-
-            {% if request.user.is_authenticated %}
-                <button class="w-full py-3.5 bg-white text-brand-900 font-bold rounded-xl hover:bg-gray-100 transition-all flex items-center justify-center gap-2 shadow-lg">
-                    <i data-lucide="mail" class="w-4 h-4"></i> Send Message
-                </button>
-            {% else %}
-                <div class="bg-white/10 rounded-xl p-4 text-center border border-white/10 backdrop-blur-sm">
-                    <i data-lucide="lock" class="w-6 h-6 mx-auto mb-2 text-slate-400"></i>
-                    <p class="text-xs text-brand-200 font-medium mb-3">Login to connect with {{ profile.user.full_name }}.</p>
-                    <a href="{% url 'login' %}" class="block w-full py-2 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700 transition-all text-xs">
-                        Login Now
-                    </a>
-                </div>
+            </section>
             {% endif %}
-        </section>
 
-    </div>
+            <!-- VISION BLOCKS SECTION -->
+            {% if blocks %}
+            <section id="sec-vision" class="scroll-mt-24">
+                <h2 class="text-xl md:text-2xl font-display font-black text-slate-900 tracking-tight px-2 mb-6">Vision Statement</h2>
 
-</main>
+                <div class="space-y-4 md:space-y-6">
+                    {% for block in blocks %}
+                    <div class="group bg-white rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-brand-100 transition-all duration-300 relative">
+                        <!-- Left Accent -->
+                        <div class="absolute top-0 left-0 w-1 h-full bg-brand-200 group-hover:w-2 group-hover:bg-brand-500 transition-all duration-300"></div>
 
-<!-- TOAST -->
-<div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-brand-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 z-[60]">
-    <i data-lucide="check-circle" class="w-5 h-5 text-brand-500"></i>
-    <span class="font-bold text-sm">Profile link copied!</span>
+                        <h3 class="text-lg md:text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition-colors">{{ block.title }}</h3>
+                        <p class="text-sm md:text-base text-slate-600 leading-relaxed">{{ block.content }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- JOURNAL (TIMELINE STYLE) -->
+            {% if logs %}
+            <section id="sec-journal" class="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-slate-100 p-6 md:p-10 shadow-sm">
+                <h3 class="text-lg md:text-xl font-display font-black text-slate-900 mb-8 md:mb-10 flex items-center gap-3">
+                    <div class="p-2 bg-brand-50 rounded-lg text-brand-600"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+                    Growth Journal
+                </h3>
+
+                <div class="relative border-l-[2px] border-slate-100 ml-3 space-y-10 md:space-y-12">
+                    {% for log in logs %}
+                    <div class="relative pl-8 md:pl-10 group">
+                        <!-- Timeline Dot -->
+                        <div class="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full bg-white border-[3px] border-slate-200 group-hover:border-brand-600 group-hover:scale-110 transition-all shadow-sm"></div>
+
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2">
+                            <div>
+                                <h4 class="text-base md:text-lg font-bold text-slate-900 leading-tight">{{ log.title }}</h4>
+                            </div>
+                            <span class="text-[10px] md:text-xs font-bold text-slate-400 bg-slate-50 px-3 py-1 rounded-lg border border-slate-100 mt-2 sm:mt-0 inline-block">
+                                {{ log.date }}
+                            </span>
+                        </div>
+
+                        <div class="mt-3 bg-slate-50/50 p-4 rounded-2xl border border-slate-50">
+                            <p class="text-xs md:text-sm text-slate-600 leading-relaxed italic">
+                                "{{ log.narrative }}"
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+        </div>
+
+        <!-- RIGHT COLUMN (Sidebar) -->
+        <div class="space-y-6">
+
+            <!-- TARGETS SECTION (Active Learning) -->
+            {% if targets %}
+            <section class="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-slate-100 p-6 md:p-8 shadow-sm">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4 md:mb-6">
+                    <i data-lucide="target" class="h-4 w-4 text-brand-600"></i> Active Targets
+                </h3>
+                <div class="space-y-3">
+                    {% for target in targets %}
+                    <div class="p-4 rounded-2xl border transition-all duration-300 bg-slate-50 border-slate-100 hover:bg-white hover:shadow-md hover:border-brand-200 group">
+
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="text-sm font-bold text-slate-900 group-hover:text-brand-700">{{ target.skill_name }}</h4>
+                            <!-- Status Logic -->
+                            {% if target.status == 'READY' %}
+                                <div class="bg-emerald-50 text-emerald-600 p-1 rounded-full"><i data-lucide="check-circle" class="h-3.5 w-3.5"></i></div>
+                            {% else %}
+                                <div class="bg-brand-50 text-brand-600 p-1 rounded-full"><i data-lucide="loader" class="h-3.5 w-3.5 animate-spin-slow"></i></div>
+                            {% endif %}
+                        </div>
+
+                        <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                            {{ target.learning_motivation }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- CONTACT SECTION (Clean Dark Card) -->
+            <section class="bg-brand-900 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl overflow-hidden text-white relative group">
+                 <!-- Background FX -->
+                 <div class="absolute top-0 right-0 w-48 h-48 bg-brand-500/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 transition-transform duration-700 group-hover:scale-125"></div>
+
+                 <div class="p-6 md:p-8 relative z-10">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-white/10 rounded-lg"><i data-lucide="send" class="w-4 h-4 md:w-5 md:h-5 text-white"></i></div>
+                        <h2 class="text-base md:text-lg font-bold">Connect</h2>
+                    </div>
+
+                    {% if request.user.is_authenticated %}
+                        <p class="text-brand-100/80 text-xs md:text-sm mb-6 leading-relaxed">Encourage {{ profile.user.full_name }} on their journey.</p>
+                        <button class="w-full py-3 md:py-4 bg-white text-brand-900 font-bold rounded-xl md:rounded-2xl hover:bg-brand-50 transition-all flex items-center justify-center gap-2 shadow-xl transform hover:-translate-y-0.5 active:scale-95 text-sm md:text-base">
+                            <i data-lucide="mail" class="w-4 h-4"></i> Send Message
+                        </button>
+                    {% else %}
+                        <p class="text-brand-100/80 text-xs md:text-sm mb-6 leading-relaxed">Log in to view student details and connect.</p>
+                        <div class="bg-white/5 rounded-2xl p-5 md:p-6 text-center border border-white/10 backdrop-blur-md">
+                            <div class="mb-3 flex justify-center">
+                                <div class="p-2.5 bg-white/10 rounded-full text-brand-200"><i data-lucide="lock" class="w-5 h-5"></i></div>
+                            </div>
+                            <a href="{% url 'login' %}" class="block w-full py-3 md:py-3.5 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-500 transition-all text-xs md:text-sm shadow-lg border border-brand-500 hover:border-brand-400 active:scale-95">
+                                Login to View
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+        </div>
+
+    </main>
 </div>
 
+<!-- ================================================================
+     FOOTER (Consistent with Index & Expert Page)
+================================================================= -->
+<footer class="bg-slate-950 pt-16 md:pt-20 pb-10 text-slate-400 border-t border-slate-900 font-sans relative z-10">
+    <div class="max-w-7xl mx-auto px-6">
+
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-10 md:gap-8 mb-16">
+
+            <!-- 1. Brand Column -->
+            <div class="col-span-2 lg:col-span-2 space-y-6">
+                <a href="{% url 'home' %}" class="flex items-center gap-2 group w-fit">
+                    <div class="w-8 h-8 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center text-white group-hover:bg-brand-600 group-hover:border-brand-600 transition-all duration-300">
+                        <i data-lucide="link-2" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white tracking-tight">CoreLink.</span>
+                </a>
+                <p class="text-sm text-slate-500 leading-relaxed max-w-xs">
+                    The operating system for professional growth. We connect talent and opportunity in one unified ecosystem.
+                </p>
+                <div class="flex gap-4">
+                    <a href="https://t.me/CoreLinkEthiopia" target="_blank" class="text-slate-500 hover:text-white transition-colors"><i data-lucide="send" class="w-5 h-5"></i></a>
+                    <a href="#" class="text-slate-500 hover:text-white transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+
+            <!-- 2. Platform Links -->
+            <div>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Platform</h4>
+                <ul class="space-y-4 text-sm">
+                    <li><a href="{% url 'home' %}#ecosystem" class="hover:text-brand-400 transition-colors">The Ecosystem</a></li>
+                    <li><a href="{% url 'home' %}#standards" class="hover:text-brand-400 transition-colors">Our Standards</a></li>
+                    <li><a href="{% url 'home' %}#join" class="hover:text-brand-400 transition-colors">Membership</a></li>
+                </ul>
+            </div>
+
+            <!-- 3. Access Links -->
+            <div>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Access</h4>
+                <ul class="space-y-4 text-sm">
+                    <li><a href="{% url 'home' %}#join" class="hover:text-brand-400 transition-colors text-left">For Students</a></li>
+                    <li><a href="{% url 'home' %}#join" class="hover:text-brand-400 transition-colors text-left">For Professionals</a></li>
+                    <li><a href="{% url 'home' %}#join" class="hover:text-brand-400 transition-colors text-left">For Founders</a></li>
+                </ul>
+            </div>
+
+            <!-- 4. Company Links -->
+            <div>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Company</h4>
+                <ul class="space-y-4 text-sm">
+                    <li><a href="#" class="hover:text-brand-400 transition-colors">About Us</a></li>
+                    <li><a href="mailto:corelinkethiopia@gmail.com" class="hover:text-brand-400 transition-colors">Contact</a></li>
+                </ul>
+            </div>
+
+             <!-- 5. Status -->
+            <div class="hidden lg:block">
+                 <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-6">Status</h4>
+                 <div class="flex items-center gap-2 text-xs text-green-500">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    Operational
+                 </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM BAR -->
+        <div class="border-t border-slate-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-slate-600 text-xs">
+                &copy; 2026 CoreLink Ethiopia. All rights reserved.
+            </p>
+            <p class="text-slate-600 text-xs hidden md:block">
+                Addis Ababa
+            </p>
+        </div>
+    </div>
+</footer>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-brand-900 text-white px-8 py-4 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-500 transform translate-y-32 opacity-0 z-[100] border border-brand-700">
+    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+    <span class="font-bold text-sm tracking-wide">Link copied to clipboard!</span>
+</div>
+
+<!-- SCRIPTS -->
 <script>
     lucide.createIcons();
 
     function shareProfile() {
         navigator.clipboard.writeText(window.location.href);
         const toast = document.getElementById('toast');
-        toast.classList.remove('translate-y-20', 'opacity-0');
-        setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        toast.classList.remove('translate-y-32', 'opacity-0');
+        setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
+    }
+
+    function switchTab(tabId) {
+        if (tabId === 'vision') {
+            document.getElementById('sec-vision').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (tabId === 'journal') {
+            document.getElementById('sec-journal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Visual Feedback for tabs
+        document.querySelectorAll('[id^="tab-btn-"]').forEach(btn => {
+            btn.classList.remove('border-brand-900', 'text-brand-900');
+            btn.classList.add('border-transparent', 'text-slate-400');
+        });
+        const activeBtn = document.getElementById('tab-btn-' + tabId);
+        activeBtn.classList.remove('border-transparent', 'text-slate-400');
+        activeBtn.classList.add('border-brand-900', 'text-brand-900');
     }
 </script>
-</body>
 {% endblock %}

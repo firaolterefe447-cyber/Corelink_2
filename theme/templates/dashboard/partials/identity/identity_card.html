@@ -1,67 +1,55 @@
 {% load static %}
+<div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-slate-200/50 hover:border-slate-200">
 
-<!-- IDENTITY SECTION WRAPPER -->
-<div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-200 overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-brand-900/10 hover:border-brand-100">
-
-    <!-- COVER IMAGE -->
-    <div class="h-32 bg-brand-900 relative overflow-hidden">
+    <!-- Background Header -->
+    <!-- Using standard Slate-900 to ensure it renders dark if 'brand' is missing -->
+    <div class="h-32 bg-slate-900 relative overflow-hidden">
         <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
     </div>
 
     <div class="px-8 pb-8 relative">
-
-        <!-- AVATAR CONTAINER -->
+        <!-- Avatar Section -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden group-hover:scale-105 transition-transform duration-500">
-                <!--
-                    SAFE IMAGE LOADING:
-                    1. Uses 'avatar_url' string passed from view.
-                    2. Appends timestamp (?t=...) to bust browser cache immediately after update.
-                -->
-                <img src="{{ avatar_url }}?t={% now 'U' %}"
-                     alt="{{ user.full_name }}"
+                <!-- FIXED LOGIC: Uses profile.user to show the Target's photo -->
+                <img src="{% if profile.user.avatar %}{{ profile.user.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ profile.user.full_name }}&background=0f172a&color=fff{% endif %}"
+                     alt="{{ profile.user.full_name }}"
                      class="w-full h-full object-cover">
             </div>
 
-            <!-- BUTTONS & INPUTS -->
             {% if not is_inspector %}
+            <!-- Upload Button (Hidden for Admin) -->
+            <button onclick="document.getElementById('avatar-input').click()"
+                    class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-emerald-600 hover:border-emerald-200 transition-all transform hover:scale-110 active:scale-95 cursor-pointer">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+            </button>
 
-                <!-- Trigger Button -->
-                <button onclick="document.getElementById('avatar-input').click()"
-                        class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
-                        title="Change Profile Photo">
-                    <i data-lucide="camera" class="w-5 h-5"></i>
-                </button>
-
-                <!--
-                   CRITICAL FIX FOR CROPPER:
-                   1. REMOVED 'name' attribute (prevents auto-form submission).
-                   2. REMOVED 'hx-post' (prevents HTMX from grabbing the raw file).
-                   3. ADDED 'onclick="event.stopPropagation()"' (prevents bubbling).
-                   4. ADDED 'onchange="initCropper(event)"' (triggers your JS modal).
-                -->
-                <input type="file"
-                       id="avatar-input"
-                       accept="image/*"
-                       style="display: none;"
-                       onclick="event.stopPropagation()"
-                       onchange="initCropper(event)">
-
+            <!-- Hidden Form for HTMX Upload -->
+            <form class="hidden" enctype="multipart/form-data">
+                <input type="file" id="avatar-input" name="avatar"
+                       hx-post="{% url 'update_avatar' %}"
+                       hx-encoding="multipart/form-data"
+                       hx-target="#identity-section"
+                       hx-swap="outerHTML"
+                       onchange="this.form.requestSubmit()">
+            </form>
             {% endif %}
         </div>
 
-        <!-- USER DETAILS -->
+        <!-- User Details -->
         <div class="text-center lg:text-left space-y-3">
             <div>
-                <h2 class="text-2xl font-display font-black text-brand-900 tracking-tight leading-tight">
-                    {{ user.full_name }}
+                <!-- FIXED LOGIC: profile.user -->
+                <h2 class="text-2xl font-display font-black text-slate-900 tracking-tight leading-tight">
+                    {{ profile.user.full_name }}
                 </h2>
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                        {{ user.role }}
+                        {{ profile.user.role }}
                     </span>
-                    {% if user.is_verified %}
+                    <!-- FIXED LOGIC: profile.user -->
+                    {% if profile.user.is_verified %}
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest text-emerald-600">
                         <i data-lucide="shield-check" class="w-3 h-3 fill-current"></i> Verified
                     </span>
@@ -69,33 +57,19 @@
                 </div>
             </div>
 
-            <!-- HEADLINES (If available) -->
-            {% if headlines %}
-            <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
-                {% for headline in headlines %}
-                    {% if headline.is_primary %}
-                    <span class="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-bold rounded-full border border-brand-100 shadow-sm">
-                        {{ headline.title }}
-                    </span>
-                    {% endif %}
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            <!-- LOCATION & ID -->
+            <!-- Meta Info -->
             <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-50 mt-4">
-                <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
+                <span class="flex items-center gap-1.5 hover:text-emerald-600 transition-colors cursor-default">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                     {{ profile.location|default:"Ethiopia" }}
                 </span>
-                <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
+                <span class="flex items-center gap-1.5 hover:text-emerald-600 transition-colors cursor-default">
                     <i data-lucide="hash" class="w-3.5 h-3.5"></i>
-                    {{ user.corelink_id|default:"Generating..." }}
+                    <!-- FIXED LOGIC: profile.user -->
+                    {{ profile.user.corelink_id }}
                 </span>
             </div>
         </div>
     </div>
-
-    <!-- RE-INIT ICONS AFTER SWAP -->
-    <script>lucide.createIcons();</script>
 </div>
+<script>lucide.createIcons();</script>
