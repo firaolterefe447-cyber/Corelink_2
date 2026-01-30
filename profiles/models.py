@@ -17,7 +17,7 @@ from core.services import optimize_standard_image
 
 # ==============================================================================
 # DOMAIN CONSTANTS
-# ==============================================================================
+# ================================================================================
 # --- DOMAIN CONSTANTS ---
 # Constraints for data integrity and logic boundaries
 MIN_RATING: Final = 0

@@ -5,26 +5,35 @@ from django.conf.urls.static import static
 
 # --- VIEW IMPORTS ---
 from core.views import index_view
-from accounts.views import login_view, logout_view
+from content import views as content_views
 from operations import views as ops_views
 from profiles.views import (
-    # Public & Onboarding
-    join_gate_view,
-    submit_application,
+    # Public Profile
     public_profile_view,
 
     # Main Dashboard
     dashboard_view,
 
-    # Universal Engines
+    # Universal Engines (HTMX)
     get_dashboard_form,
     manage_entity_data,
     delete_entity_item,
 
-    # Profile Specifics
+    # Profile Specifics (HTMX)
     update_avatar,
-    update_cover,  # <--- ADDED IMPORT
+    update_cover,
     update_bio,
+)
+
+# --- IMPORT NEW ACCOUNTS VIEWS ---
+from accounts.views import (
+    login_view,join_gate_view,
+    logout_view,
+    apply_expert_view,
+    apply_visionary_view,
+    apply_founder_view,
+    apply_contributor_view,
+    application_success_view
 )
 
 urlpatterns = [
@@ -34,15 +43,21 @@ urlpatterns = [
 
     # --- Public Pages ---
     path("", index_view, name="home"),
-    path("join/", join_gate_view, name="join_gate"),
-    path("apply/", submit_application, name="submit_application"),
 
-    # Public Profile (Matches ID or Name)
-    path("p/<str:identifier>/", public_profile_view, name="public_profile"),
+    # --- NEW ONBOARDING (The Airlock) ---
+    # We replaced 'join_gate' and 'submit_application' with these specific routes:
+    path('join/expert/', apply_expert_view, name='apply_expert'),
+    path('join/visionary/', apply_visionary_view, name='apply_visionary'),
+    path('join/founder/', apply_founder_view, name='apply_founder'),
+    path('join/volunteer/', apply_contributor_view, name='apply_contributor'),
+    path('join/success/', application_success_view, name='application_success'),
 
     # --- Authentication ---
     path("login/", login_view, name="login"),
     path("logout/", logout_view, name="logout"),
+
+    # --- Public Profile (Matches ID) ---
+    path("p/<str:identifier>/", public_profile_view, name="public_profile"),
 
     # --- Main Dashboard ---
     path("dashboard/", dashboard_view, name="dashboard"),
@@ -66,10 +81,8 @@ urlpatterns = [
     # HTMX: PROFILE SPECIFICS
     # ====================================================
 
-    # Avatar Upload
+    # Media Updates
     path("htmx/identity/avatar/", update_avatar, name="update_avatar"),
-
-    # Cover Image Upload (ADDED)
     path("htmx/identity/cover/", update_cover, name="update_cover"),
 
     # Bio & Identity Updates
@@ -90,6 +103,7 @@ urlpatterns = [
     path('ops/approve/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status, name='ops_approve_item'),
     path('ops/toggle-status/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status,
          name='ops_toggle_item_status'),
+path('join/', join_gate_view, name='join_gate'),
 ]
 
 # --- Static & Media (Dev Mode) ---

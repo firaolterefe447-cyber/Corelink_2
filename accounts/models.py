@@ -89,6 +89,7 @@ class CustomUser(AbstractUser, TimeStampedModel):
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.VISIONARY)
     full_name = models.CharField(_('Legal Name'), max_length=150)
     telegram_handle = models.CharField(_('Telegram Handle'), max_length=100, blank=True, null=True)
+    current_location = models.CharField(_('Current Location'), max_length=100, blank=True, null=True)
 
     # 4. Media
     avatar = models.ImageField(
@@ -267,3 +268,85 @@ class IDSequence(models.Model):
 
     def __str__(self) -> str:
         return f"{self.prefix}-{self.year}: {self.last_number}"
+
+
+# ==============================================================================
+# ONBOARDING SYSTEM
+# ==============================================================================
+
+def application_cv_path(instance, filename):
+    # Saves CVs to a private folder: private/applications/user_id/filename
+    ext = filename.split('.')[-1]
+    return f"private/applications/{instance.user.id}/{uuid.uuid4().hex[:8]}.{ext}"
+
+
+class ApplicationRequest(TimeStampedModel):
+    """
+    FOR MEMBERS (Expert, Visionary, Founder).
+    Links to a CustomUser account.
+    """
+
+    class RoleType(models.TextChoices):
+        EXPERT = "EXPERT", _("Expert")
+        VISIONARY = "VISIONARY", _("Visionary")
+        FOUNDER = "FOUNDER", _("Founder")
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", _("🟡 Pending Review")
+        APPROVED = "APPROVED", _("🟢 Approved")
+        REJECTED = "REJECTED", _("🔴 Rejected")
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    # 1. LINK TO USER (The Account)
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='application_requests')
+
+    # 2. ROLE & STATUS
+    role_type = models.CharField(max_length=20, choices=RoleType.choices)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+
+    # 3. PHYSICAL FILES (Only for Expert CVs)
+    # Text data goes in JSON, but Files must have their own field.
+    cv_file = models.FileField(upload_to=application_cv_path, null=True, blank=True)
+
+    # 4. THE "SMART CONTAINER" (Stores all specific text fields)
+    # This automatically stores the fields you defined:
+    # EXPERT: { "headline": "...", "skills": "...", "narrative": "..." }
+    # VISIONARY: { "institution": "...", "vision_essay": "...", "journey_essay": "..." }
+    # FOUNDER: { "company_name": "...", "industry": "...", "pitch": "..." }
+    submission_data = models.JSONField(default=dict)
+
+    admin_notes = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name = "Member Application"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.role_type}: {self.user.full_name}"
+
+
+class CommunityContributor(TimeStampedModel):
+    """
+    FOR VOLUNTEERS (The "Ultra-Minimalist" Form).
+    Does NOT require a User Account.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    full_name = models.CharField(max_length=150)
+    telegram_username = models.CharField(max_length=100)
+
+    # "How do you want to help?"
+    contribution_area = models.CharField(max_length=200, help_text="e.g. Tech Support, Events")
+
+    # "Why CoreLink?"
+    message = models.TextField(verbose_name="Why CoreLink?")
+
+    is_contacted = models.BooleanField(default=False, help_text="Checked when Admin has replied on Telegram")
+
+    class Meta:
+        verbose_name = "Community Volunteer"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Volunteer: {self.full_name} ({self.contribution_area})"

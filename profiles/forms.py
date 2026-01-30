@@ -20,88 +20,63 @@ from .models import (
 # ==========================================
 class TailwindFormMixin:
     """
-    Automatically applies professional Tailwind CSS classes to all form widgets.
-    Ensures a consistent, modern UI across the entire dashboard.
+    Supercharged Mixin: Adds Icons, Hover Effects, and Pro Typography.
     """
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # --- CSS CLASSES ---
-        # Inputs (Text, Email, URL, Number, Date)
-        input_css = (
-            "w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg "
-            "focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-transparent "
-            "outline-none transition-all text-sm font-semibold text-slate-800 placeholder-slate-400"
-        )
+        # --- ICON ASSETS (Encoded SVGs for CSS) ---
+        ICONS = {
+            'user': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' /%3E%3C/svg%3E",
+            'mail': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E",
+            'lock': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' /%3E%3C/svg%3E",
+            'calendar': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' /%3E%3C/svg%3E",
+            'link': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1' /%3E%3C/svg%3E",
+            'chevron': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E"
+        }
 
-        # Textareas (Bio, Descriptions)
-        textarea_css = (
-            "w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg "
-            "focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-transparent "
-            "outline-none transition-all text-sm text-slate-600 leading-relaxed resize-none"
-        )
-
-        # Select Dropdowns
-        select_css = (
-            "w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg "
-            "focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none "
-            "text-sm font-bold text-slate-700 cursor-pointer"
-        )
-
-        # File Inputs
-        file_css = (
-            "w-full text-sm text-slate-500 "
-            "file:mr-4 file:py-2 file:px-4 "
-            "file:rounded-full file:border-0 "
-            "file:text-xs file:font-bold "
-            "file:bg-slate-100 file:text-slate-700 "
-            "hover:file:bg-slate-200 cursor-pointer"
-        )
-
-        # Checkboxes
-        checkbox_css = (
-            "w-5 h-5 text-emerald-600 rounded border-gray-300 "
-            "focus:ring-emerald-500 focus:ring-2 cursor-pointer"
-        )
-
-        # --- APPLY LOOP ---
+        # Loop through fields
         for field_name, field in self.fields.items():
-            w = field.widget
+            css_class = (
+                "w-full bg-slate-50 border border-slate-200 rounded-xl "
+                "text-sm font-bold text-slate-800 placeholder-slate-400 "
+                "focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 "
+                "outline-none transition-all duration-200 ease-in-out "
+                "shadow-sm hover:border-slate-300"
+            )
 
-            # Map widgets to CSS
-            if isinstance(w, (forms.TextInput, forms.URLInput, forms.NumberInput, forms.EmailInput)):
-                w.attrs['class'] = input_css
+            # --- SMART ICON LOGIC ---
+            if isinstance(field.widget, forms.EmailInput) or 'email' in field_name:
+                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['mail']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(field.widget, forms.URLInput) or 'url' in field_name or 'link' in field_name:
+                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['link']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(field.widget, forms.DateInput) or 'date' in field_name:
+                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['calendar']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(field.widget, forms.PasswordInput):
+                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['lock']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(field.widget, forms.Select):
+                css_class += f" px-4 py-3 appearance-none bg-[url('data:image/svg+xml,{ICONS['chevron']}')] bg-no-repeat bg-[right_1rem_center] bg-[length:1.2rem] cursor-pointer"
+            elif isinstance(field.widget, forms.CheckboxInput):
+                css_class = "w-5 h-5 text-emerald-600 bg-slate-100 border-slate-300 rounded focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer"
+            elif isinstance(field.widget, forms.Textarea):
+                css_class += " px-4 py-3 h-32 resize-none leading-relaxed"
+            else:
+                css_class += " px-4 py-3"
 
-            elif isinstance(w, forms.DateInput):
-                w.attrs['class'] = input_css
-                # Force browser date picker
-                if 'type' not in w.attrs: w.attrs['type'] = 'date'
-
-            elif isinstance(w, forms.Textarea):
-                w.attrs['class'] = textarea_css
-                # Default row count if not specified in Meta
-                if 'rows' not in w.attrs: w.attrs['rows'] = 4
-
-            elif isinstance(w, forms.Select):
-                w.attrs['class'] = select_css
-
-            elif isinstance(w, (forms.FileInput, forms.ClearableFileInput)):
-                w.attrs['class'] = file_css
-
-            elif isinstance(w, forms.CheckboxInput):
-                w.attrs['class'] = checkbox_css
+            existing_classes = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = f"{existing_classes} {css_class}".strip()
 
 
 # ==============================================================================
-# 2. ONBOARDING & BIO FORMS (Used in submit_application & update_bio)
+# 2. BIO UPDATE FORMS (RENAMED - ONLY FOR DASHBOARD EDITING)
 # ==============================================================================
 
-class ExpertApplicationForm(TailwindFormMixin, forms.ModelForm):
-    """Used for Signup AND Bio Update."""
-    # Virtual field for signup (handled in view)
-    headline = forms.CharField(required=False, widget=forms.TextInput(attrs={'placeholder': 'Professional Title'}))
-
+class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Renamed from ExpertApplicationForm.
+    Strictly for editing the Bio/Location in the Dashboard.
+    """
     class Meta:
         model = ExpertProfile
         fields = ['years_experience', 'location', 'bio_narrative']
@@ -111,7 +86,11 @@ class ExpertApplicationForm(TailwindFormMixin, forms.ModelForm):
         }
 
 
-class VisionaryApplicationForm(TailwindFormMixin, forms.ModelForm):
+class VisionaryBioForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Renamed from VisionaryApplicationForm.
+    Strictly for editing the Bio/Institution in the Dashboard.
+    """
     class Meta:
         model = VisionaryProfile
         fields = ['institution', 'current_title', 'location', 'bio_narrative']
@@ -121,7 +100,11 @@ class VisionaryApplicationForm(TailwindFormMixin, forms.ModelForm):
         }
 
 
-class FounderApplicationForm(TailwindFormMixin, forms.ModelForm):
+class FounderBioForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Renamed from FounderApplicationForm.
+    Strictly for editing the Company Info in the Dashboard.
+    """
     class Meta:
         model = FounderProfile
         fields = ['company_name', 'founder_name', 'sector', 'location', 'mission_stmt']
@@ -134,7 +117,6 @@ class FounderApplicationForm(TailwindFormMixin, forms.ModelForm):
 # 3. EXPERT DASHBOARD FORMS (Matches ENTITY_CONFIG)
 # ==============================================================================
 
-# --- [CRITICAL FIX] Added ExpertHeadlineForm ---
 class ExpertHeadlineForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = ExpertHeadline
@@ -199,7 +181,6 @@ class JobPreferenceForm(TailwindFormMixin, forms.ModelForm):
 class ExpertThoughtForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = ExpertThought
-        # Removed 'tags' from this list
         fields = ['title', 'content', 'visibility']
         widgets = {
             'content': forms.Textarea(attrs={
@@ -210,7 +191,6 @@ class ExpertThoughtForm(TailwindFormMixin, forms.ModelForm):
             'visibility': forms.Select(attrs={
                 'class': 'w-full bg-white border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5'
             }),
-            # Removed 'tags' widget configuration
         }
 
 

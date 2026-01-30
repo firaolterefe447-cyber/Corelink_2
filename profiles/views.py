@@ -14,7 +14,7 @@ from django.template.loader import render_to_string
 # --- ACCOUNTS DOMAIN ---
 from accounts.models import CustomUser, UniversalSocialLink, UniversalContactMethod
 from accounts.forms import UniversalSocialLinkForm, UniversalContactMethodForm
-from accounts.services import generate_corelink_id
+
 
 # --- PROFILES DOMAIN (Models) ---
 from .models import (
@@ -27,13 +27,12 @@ from .models import (
 
 # --- PROFILES DOMAIN (Forms) ---
 from .forms import (
-    ExpertApplicationForm, ExpertHeadlineForm, ExpertSkillForm, ExperienceForm,
+    ExpertBioForm, ExpertHeadlineForm, ExpertSkillForm, ExperienceForm, # <--- Changed
     ProjectForm, JobPreferenceForm, ExpertCredentialForm, ExpertThoughtForm,
-    VisionaryApplicationForm, LearningTargetForm, GrowthLogForm, VisionBlockForm,
-    FounderApplicationForm, CompanyServiceForm, CompanyMilestoneForm,
+    VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm, # <--- Changed
+    FounderBioForm, CompanyServiceForm, CompanyMilestoneForm, # <--- Changed
     ProjectGalleryImageForm, ServiceGalleryImageForm
 )
-
 # --- WORKSPACE DOMAIN ---
 from workspace.models import TeamFormationRequest, SupportRequest
 from workspace.forms import TeamFormationForm, SupportRequestForm
@@ -130,84 +129,6 @@ def get_entity_owner(config, user, profile):
 # ==========================================
 # 4. DASHBOARD & ONBOARDING VIEWS
 # ==========================================
-
-def join_gate_view(request):
-    """Renders the entry gate."""
-    return render(request, 'profiles/join_gate.html')
-
-
-@require_POST
-def submit_application(request):
-    """Atomic Onboarding Transaction."""
-    role_raw = request.POST.get('role', '').lower()
-    phone_raw = request.POST.get('phone_number', '').strip()
-
-    if phone_raw.startswith('9') and len(phone_raw) == 9:
-        phone = f"+251{phone_raw}"
-    elif phone_raw.startswith('251') and len(phone_raw) == 12:
-        phone = f"+{phone_raw}"
-    else:
-        phone = phone_raw
-
-    full_name = request.POST.get('full_name')
-    password = request.POST.get('password')
-    telegram_handle = request.POST.get('telegram_handle', '')
-
-    role_map = {'student': 'VISIONARY', 'expert': 'EXPERT', 'founder': 'FOUNDER'}
-    db_role = role_map.get(role_raw)
-
-    if not all([phone, full_name, password, db_role]):
-        return HttpResponse('<div class="text-red-600">Missing fields</div>', status=400)
-
-    try:
-        with transaction.atomic():
-            if CustomUser.objects.filter(phone_number=phone).exists():
-                return HttpResponse('<div class="text-amber-600">Number already exists</div>', status=400)
-
-            new_id = generate_corelink_id(db_role)
-            user = CustomUser.objects.create_user(
-                phone_number=phone,
-                password=password,
-                role=db_role,
-                full_name=full_name,
-                corelink_id=new_id,
-                telegram_handle=telegram_handle
-            )
-
-            if db_role == 'EXPERT':
-                form = ExpertApplicationForm(request.POST)
-            elif db_role == 'VISIONARY':
-                form = VisionaryApplicationForm(request.POST)
-            else:
-                form = FounderApplicationForm(request.POST)
-
-            if form.is_valid():
-                profile = form.save(commit=False)
-                profile.user = user
-                profile.save()
-
-                if db_role == 'EXPERT':
-                    ExpertHeadline.objects.create(
-                        profile=profile,
-                        title=request.POST.get('headline', 'Expert'),
-                        is_primary=True
-                    )
-
-                return HttpResponse(f"""
-                    <div class='text-center p-6 bg-white rounded-3xl border border-emerald-100'>
-                        <h2 class='text-2xl font-black text-slate-900'>Success!</h2>
-                        <p class='text-slate-500 mt-2'>Public ID: <span class='font-mono font-bold text-emerald-600'>{new_id}</span></p>
-                        <div class='mt-6'>
-                            <a href='/login/' class='px-8 py-3 bg-slate-900 text-white font-bold rounded-xl'>Login Now</a>
-                        </div>
-                    </div>
-                """)
-            else:
-                return HttpResponse(f"<div class='text-red-600'>{form.errors.as_text()}</div>", status=400)
-
-    except Exception as e:
-        return HttpResponse(f"Error: {str(e)}", status=500)
-
 
 @login_required
 def dashboard_view(request):
@@ -546,15 +467,14 @@ def update_bio(request):
     profile = get_active_profile(user)
 
     if user.role == 'EXPERT':
-        FormClass = ExpertApplicationForm
+        FormClass = ExpertBioForm  # <--- Updated
         template = 'dashboard/partials/expert/bio_section.html'
     elif user.role == 'VISIONARY':
-        FormClass = VisionaryApplicationForm
+        FormClass = VisionaryBioForm  # <--- Updated
         template = 'dashboard/partials/visionary/bio_section.html'
     else:
-        FormClass = FounderApplicationForm
+        FormClass = FounderBioForm  # <--- Updated
         template = 'dashboard/partials/founder/bio_section.html'
-
     if request.method == 'GET' and request.GET.get('mode') == 'edit':
         form = FormClass(instance=profile)
         return render(request, template, {'profile': profile, 'form': form, 'edit_mode': True})
