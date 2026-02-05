@@ -43,3 +43,5 @@ class AuditLog(models.Model):
     target_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='audit_records')
     action = models.CharField(max_length=200)
     timestamp = models.DateTimeField(auto_now_add=True)
+
+

@@ -2,6 +2,7 @@ from pathlib import Path
 import os
 import dj_database_url
 from django.utils.translation import gettext_lazy as _
+from django.templatetags.static import static
 
 # Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -169,35 +170,113 @@ else:
 TAILWIND_APP_NAME = 'theme'
 NPM_BIN_PATH = None if IS_RENDER else r"C:\Program Files\nodejs\npm.cmd"
 
+# settings.py
+
+# settings.py
+
 UNFOLD = {
+    "DASHBOARD_CALLBACK": "core.dashboard.dashboard_callback",
     "SITE_TITLE": "CoreLink Nexus",
-    "SITE_HEADER": "GOD MODE",
+    "SITE_HEADER": "CORE.LINK",
     "SITE_URL": "/",
+    # SITE_ICON is removed so it shows text only (Fixes broken image)
+
+    # 1. THEME COLORS (Nexus Teal Palette)
+    "COLORS": {
+        "primary": {
+            "50": "236 253 245",
+            "100": "209 250 229",
+            "200": "167 243 208",
+            "300": "110 231 183",
+            "400": "52 211 153",
+            "500": "16 185 129",
+            "600": "5 150 105",
+            "700": "4 120 87",
+            "800": "6 95 70",
+            "900": "6 78 59",
+            "950": "2 44 34",
+        },
+    },
+
+    # 2. SIDEBAR NAVIGATION
     "SIDEBAR": {
         "show_search": True,
-        "show_all_applications": True,
+        "show_all_applications": False,
         "navigation": [
+            # --- SECTION 1: SYSTEM ADMIN (Database Edit Mode) ---
             {
-                "title": _("Operations Command"),
-                "separator": True,
-                "items": [
-                    {"title": _("Expert Pool"), "icon": "engineering", "link": "/ops/pool/EXPERT/", "badge": "verified"},
-                    {"title": _("Visionary Pool"), "icon": "auto_awesome", "link": "/ops/pool/VISIONARY/", "badge": "top tier"},
-                    {"title": _("Founder Pool"), "icon": "rocket_launch", "link": "/ops/pool/FOUNDER/"},
-                ],
-            },
-            {
-                "title": _("System Intelligence"),
+                "title": _("Global Command"),
                 "separator": True,
                 "items": [
                     {"title": _("Dashboard"), "icon": "dashboard", "link": "/admin/"},
-                    {"title": _("Users & Access"), "icon": "verified_user", "link": "/admin/accounts/customuser/"},
+                    {"title": _("User Registry"), "icon": "group", "link": "/admin/accounts/customuser/"},
+                ],
+            },
+            {
+                "title": _("Talent Ecosystem"),
+                "separator": True,
+                "items": [
+                    {"title": _("Expert Profiles"), "icon": "engineering", "link": "/admin/profiles/expertprofile/"},
+                    {"title": _("Visionary Profiles"), "icon": "school", "link": "/admin/profiles/visionaryprofile/"},
+                    {"title": _("Founder Profiles"), "icon": "business", "link": "/admin/profiles/founderprofile/"},
+                ],
+            },
+            {
+                "title": _("Inbound Streams"),
+                "separator": True,
+                "items": [
+                    {"title": _("Applications"), "icon": "approval", "link": "/admin/accounts/applicationrequest/", "badge": "action"},
+                    {"title": _("Volunteers"), "icon": "volunteer_activism", "link": "/admin/accounts/communitycontributor/"},
+                ],
+            },
+
+            # --- SECTION 2: SPECIAL BROWSERS (Your Custom Views) ---
+            {
+                "title": _("Live Operations View"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": _("Browse Expert Pool"),
+                        "icon": "manage_search",
+                        "link": "/ops/pool/EXPERT/",
+                        "badge": "View Mode"
+                    },
+                    {
+                        "title": _("Browse Visionary Pool"),
+                        "icon": "manage_search",
+                        "link": "/ops/pool/VISIONARY/",
+                    },
+                    {
+                        "title": _("Browse Founder Pool"),
+                        "icon": "manage_search",
+                        "link": "/ops/pool/FOUNDER/",
+                    },
                 ],
             },
         ],
     },
-}
 
+    # 3. TABS CONFIGURATION
+    "TABS": [
+        {
+            "models": ["accounts.customuser"],
+            "items": [
+                {"title": _("Identity & Role"), "link": "#identity"},
+                {"title": _("Security & Access"), "link": "#security"},
+                {"title": _("Associations"), "link": "#associations"},
+            ],
+        },
+        {
+            "models": ["profiles.expertprofile"],
+            "items": [
+                {"title": _("Profile Overview"), "link": "#overview"},
+                {"title": _("Professional Details"), "link": "#details"},
+                {"title": _("Vetting & Skills"), "link": "#vetting"},
+            ],
+        },
+    ],
+}
 LOGIN_URL = 'login'           # Points to path('login/', ...)
 LOGIN_REDIRECT_URL = 'dashboard' # Where to go after logging in
 LOGOUT_REDIRECT_URL = 'home'     # Where to go after logging out
