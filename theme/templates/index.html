@@ -9,17 +9,6 @@
 <style>
     html { scroll-behavior: smooth; }
 
-    /* Clean Navbar Logic */
-    .nav-transparent {
-        background-color: transparent;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .nav-solid {
-        background-color: #ffffff;
-        border-bottom: 1px solid #f1f5f9;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-
     /* Hero Animation */
     @keyframes slow-pan {
         0% { transform: scale(1); }
@@ -30,201 +19,183 @@
     }
 </style>
 
-<!-- 1. NAVIGATION -->
-<nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out" id="navbar" x-data="{ mobileOpen: false }">
-    <div class="max-w-7xl mx-auto px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20 md:h-24">
+<!-- 1. NAVIGATION (Compact & Professional) -->
+<!-- Reduced height to h-16 (64px) for a sleeker look -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 h-16 flex items-center"
+     id="navbar"
+     x-data="{ mobileOpen: false }">
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 w-full">
+        <div class="flex justify-between items-center">
+
             <!-- Logo -->
             <div class="flex items-center cursor-pointer gap-3" onclick="window.scrollTo(0,0)">
-                <img src="{% static 'img/logo.png' %}" alt="CoreLink" class="h-8 md:h-10 w-auto">
-                <span class="font-bold text-lg md:text-xl tracking-tight text-white transition-colors" id="nav-text">CoreLink.</span>
+                <img src="{% static 'img/logo.png' %}" alt="CoreLink" class="h-8 w-auto">
+                <span class="font-bold text-lg tracking-tight text-slate-900">CoreLink.</span>
             </div>
 
             <!-- Desktop Menu -->
             <div class="hidden md:flex items-center gap-8">
-                <a href="{% url 'login' %}" class="text-sm font-semibold text-white hover:opacity-80 transition-opacity" id="nav-login">Log In</a>
-                <a href="{% url 'join_gate' %}" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold rounded-lg hover:-translate-y-0.5 transition-transform shadow-sm">Join Now</a>
+                <a href="{% url 'login' %}" class="text-sm font-medium text-slate-600 hover:text-black transition-colors">Log In</a>
+                <a href="{% url 'join_gate' %}" class="px-5 py-2 bg-slate-900 hover:bg-black text-white text-sm font-bold rounded-md transition-colors">Join Now</a>
             </div>
 
             <!-- Mobile Toggle -->
-            <button @click="mobileOpen = !mobileOpen" class="md:hidden text-white focus:outline-none transition-colors" id="mobile-toggle">
-                <i data-lucide="menu" class="w-7 h-7"></i>
+            <button @click="mobileOpen = !mobileOpen" class="md:hidden text-slate-900 font-bold text-sm uppercase">
+                Menu
             </button>
         </div>
     </div>
 
     <!-- Mobile Menu -->
-    <div x-show="mobileOpen" x-transition.opacity @click.away="mobileOpen = false" class="absolute top-20 left-0 w-full bg-white border-b border-gray-100 shadow-xl md:hidden flex flex-col p-6 gap-4 z-40">
-        <a href="{% url 'login' %}" class="text-base font-semibold text-slate-800 py-2 border-b border-slate-50">Log In</a>
-        <a href="{% url 'join_gate' %}" class="text-center w-full py-3 bg-slate-900 text-white font-bold rounded-lg">Join Now</a>
+    <div x-show="mobileOpen" x-transition.opacity @click.away="mobileOpen = false" class="absolute top-full left-0 w-full bg-white border-b border-gray-200 shadow-xl md:hidden flex flex-col p-6 gap-4">
+        <a href="{% url 'login' %}" class="text-base font-medium text-slate-800 py-2 border-b border-slate-50">Log In</a>
+        <a href="{% url 'join_gate' %}" class="text-center w-full py-3 bg-slate-900 text-white font-bold rounded-md">Join Now</a>
     </div>
 </nav>
 
 <!-- 2. HERO SECTION -->
-<div class="relative w-full h-[100dvh] min-h-[600px] flex items-center justify-center bg-slate-950 overflow-hidden">
+<!-- Added pt-16 to account for the fixed navbar height -->
+<div class="relative w-full h-[100dvh] min-h-[500px] flex items-center justify-center bg-slate-950 overflow-hidden pt-16">
+    <!-- Background -->
     <div class="absolute inset-0 z-0">
         <img src="{% static 'img/hero_image.jpg' %}" alt="Background" class="w-full h-full object-cover hero-animate opacity-60">
-        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-slate-950"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-900/80 via-black/40 to-slate-950"></div>
     </div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center pt-10">
+    <!-- Content -->
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center">
         <h1 class="font-extrabold tracking-tight text-white drop-shadow-lg">
             <span class="block text-4xl sm:text-5xl md:text-7xl mb-2 md:mb-4">CoreLink Ethiopia</span>
-            <span class="block text-2xl sm:text-3xl md:text-5xl lg:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-white to-blue-200 opacity-95">
+            <span class="block text-2xl sm:text-3xl md:text-5xl lg:text-6xl text-slate-200">
                 National Innovation, Start Up <br class="hidden sm:block" /> and Talent Hub
             </span>
         </h1>
-        <p class="mt-8 text-base md:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-light">
-            The operating system for professional growth. We merge different backgrounds to create a direct link between talent and opportunity.
+
+        <p class="mt-8 text-base md:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed font-light">
+            An Ethiopian community dedicated to <strong class="text-white font-medium">national growth</strong> and <strong class="text-white font-medium">professional excellence</strong>. We are fueling opportunity by connecting you with <strong class="text-white font-medium">like-minded innovators</strong> to team up for projects, secure your journey early, and build the future together.
         </p>
+
         <div class="mt-12 flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            <a href="{% url 'join_gate' %}" class="px-8 py-4 bg-white text-slate-950 text-base md:text-lg font-bold rounded-lg hover:bg-slate-100 transition-all shadow-xl w-full sm:w-auto flex justify-center items-center gap-2">
-                Start Your Journey <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            <a href="{% url 'join_gate' %}" class="px-8 py-3 bg-white text-slate-950 text-base font-bold rounded-md hover:bg-gray-100 transition-colors shadow-lg w-full sm:w-auto flex justify-center items-center">
+                Start Your Journey
             </a>
-            <a href="#system-core" class="px-8 py-4 bg-transparent border border-white/20 text-white text-base md:text-lg font-medium rounded-lg hover:bg-white/10 transition-colors w-full sm:w-auto">
+            <a href="#system-core" class="px-8 py-3 bg-transparent border border-white/30 text-white text-base font-medium rounded-md hover:bg-white/10 transition-colors w-full sm:w-auto">
                 Explore System
             </a>
         </div>
     </div>
 </div>
 
-<!-- 3. THE SYSTEM CORE (Merged Section) -->
+<!-- 3. THE SYSTEM CORE -->
 <section id="system-core" class="bg-white">
 
-    <!-- A. National Space (The "What") -->
-    <div class="py-24 md:py-32 max-w-7xl mx-auto px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row gap-16 items-start">
-            <div class="md:w-1/3 sticky top-32">
-                <h2 class="text-sm font-bold text-brand-600 tracking-widest uppercase mb-3">National Space</h2>
-                <h3 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">A Unified Environment</h3>
-                <p class="text-slate-500 leading-relaxed text-lg">
+    <!-- A. National Space -->
+    <div class="py-20 md:py-28 max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row gap-12 items-start">
+
+            <!-- Description Side -->
+            <!-- Changed 'sticky' to 'md:sticky' so it DOES NOT stick/overlap on phones -->
+            <div class="w-full md:w-1/3 md:sticky md:top-24">
+                <h2 class="text-lg font-bold text-slate-900 mb-2">National Space</h2>
+                <h3 class="text-3xl font-bold text-slate-900 mb-4">A Unified Environment</h3>
+                <p class="text-slate-600 leading-relaxed text-base">
                     CoreLink is a unified environment for problem-solving. We merge different backgrounds to create a direct link between talent and opportunity.
                 </p>
             </div>
 
-            <div class="md:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16">
-                <!-- No Cards - Just Icon + Text Layout -->
-                <div>
-                    <i data-lucide="network" class="w-8 h-8 text-blue-600 mb-4"></i>
-                    <h4 class="text-xl font-bold text-slate-900 mb-2">High-Level Networking</h4>
-                    <p class="text-slate-600 leading-relaxed">Facilitating direct connections between experts to drive innovation and meet like-minded peers.</p>
+            <!-- List Side -->
+            <div class="w-full md:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-12">
+                <div class="pl-4 border-l-2 border-slate-200">
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">High-Level Networking</h4>
+                    <p class="text-slate-600 leading-relaxed text-sm">Facilitating direct connections between experts to drive innovation and meet like-minded peers.</p>
                 </div>
-                <div>
-                    <i data-lucide="zap" class="w-8 h-8 text-blue-600 mb-4"></i>
-                    <h4 class="text-xl font-bold text-slate-900 mb-2">Collaborative Innovation</h4>
-                    <p class="text-slate-600 leading-relaxed">A space where different skill sets converge to solve real-world challenges.</p>
+                <div class="pl-4 border-l-2 border-slate-200">
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Collaborative Innovation</h4>
+                    <p class="text-slate-600 leading-relaxed text-sm">A space where different skill sets converge to solve real-world challenges.</p>
                 </div>
-                <div>
-                    <i data-lucide="shield" class="w-8 h-8 text-blue-600 mb-4"></i>
-                    <h4 class="text-xl font-bold text-slate-900 mb-2">Professional Security</h4>
-                    <p class="text-slate-600 leading-relaxed">Whether starting a career or growing a business, we provide the support to secure your path.</p>
+                <div class="pl-4 border-l-2 border-slate-200">
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Professional Security</h4>
+                    <p class="text-slate-600 leading-relaxed text-sm">Whether starting a career or growing a business, we provide the support to secure your path.</p>
                 </div>
-                <div>
-                    <i data-lucide="users" class="w-8 h-8 text-blue-600 mb-4"></i>
-                    <h4 class="text-xl font-bold text-slate-900 mb-2">Diverse Integration</h4>
-                    <p class="text-slate-600 leading-relaxed">Bringing together ambitious students and established workers to drive national progress.</p>
+                <div class="pl-4 border-l-2 border-slate-200">
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Diverse Integration</h4>
+                    <p class="text-slate-600 leading-relaxed text-sm">Bringing together ambitious students and established workers to drive national progress.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- B. Our Standards (The "Why") - Dark Strip -->
-    <div class="bg-slate-950 py-24 md:py-32 text-white">
+    <!-- B. Our Standards -->
+    <div class="bg-slate-950 py-20 md:py-28 text-white">
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
             <div class="mb-16 md:text-center max-w-3xl md:mx-auto">
-                <h2 class="text-sm font-bold text-blue-400 tracking-widest uppercase mb-3">Our Standards</h2>
-                <h3 class="text-3xl md:text-4xl font-bold">A High-Trust Community</h3>
-                <p class="mt-4 text-slate-400 text-lg">
+                <h2 class="text-lg font-bold text-white mb-2">Our Standards</h2>
+                <h3 class="text-3xl font-bold mb-4">A High-Trust Community</h3>
+                <p class="text-slate-400 text-base">
                     We evaluate every member before they join. We prioritize actual ability and professional integrity.
                 </p>
             </div>
 
-            <!-- List Layout (No Boxes) -->
-            <div class="space-y-12 md:space-y-0 md:grid md:grid-cols-3 md:gap-12">
-                <div class="flex flex-col md:items-center md:text-center">
-                    <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-6 text-blue-400">
-                        <i data-lucide="user-check" class="w-5 h-5"></i>
-                    </div>
-                    <h4 class="text-xl font-bold mb-3">Profile Authenticity</h4>
-                    <p class="text-slate-400 leading-relaxed">We ensure realistic profiles to avoid fakeness. Every member provides a detailed and honest narrative.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="md:text-center">
+                    <h4 class="text-lg font-bold mb-3 text-white">Profile Authenticity</h4>
+                    <p class="text-slate-400 leading-relaxed text-sm">We ensure realistic profiles to avoid fakeness. Every member provides a detailed and honest narrative.</p>
                 </div>
 
-                <div class="flex flex-col md:items-center md:text-center">
-                    <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-6 text-blue-400">
-                        <i data-lucide="award" class="w-5 h-5"></i>
-                    </div>
-                    <h4 class="text-xl font-bold mb-3">Verification Pathways</h4>
-                    <p class="text-slate-400 leading-relaxed">We evaluate members based on their field including academic credentials, technical tests, and portfolio reviews.</p>
+                <div class="md:text-center">
+                    <h4 class="text-lg font-bold mb-3 text-white">Verification Pathways</h4>
+                    <p class="text-slate-400 leading-relaxed text-sm">We evaluate members based on their field including academic credentials, technical tests, and portfolio reviews.</p>
                 </div>
 
-                <div class="flex flex-col md:items-center md:text-center">
-                    <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-6 text-blue-400">
-                        <i data-lucide="trending-up" class="w-5 h-5"></i>
-                    </div>
-                    <h4 class="text-xl font-bold mb-3">Predictive Assessment</h4>
-                    <p class="text-slate-400 leading-relaxed">For students, we look at future potential and learning agility through profiles detailing long-term vision.</p>
+                <div class="md:text-center">
+                    <h4 class="text-lg font-bold mb-3 text-white">Predictive Assessment</h4>
+                    <p class="text-slate-400 leading-relaxed text-sm">For students, we look at future potential and learning agility through profiles detailing long-term vision.</p>
                 </div>
             </div>
 
-            <!-- Secondary Row (Centered) -->
-            <div class="mt-12 md:mt-16 space-y-12 md:space-y-0 md:flex md:justify-center md:gap-16 border-t border-slate-900 pt-12">
-                 <div class="flex gap-4 md:max-w-sm">
-                    <i data-lucide="fingerprint" class="w-6 h-6 text-blue-500 flex-shrink-0 mt-1"></i>
-                    <div>
-                        <h4 class="text-lg font-bold mb-2">Human-Only Content</h4>
-                        <p class="text-slate-400 text-sm">We prohibit AI-generated profiles to ensure every connection is with a real person.</p>
-                    </div>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-10 pt-10 border-t border-slate-900 max-w-4xl mx-auto">
+                 <div class="md:text-center">
+                    <h4 class="text-base font-bold mb-2 text-white">Human-Only Content</h4>
+                    <p class="text-slate-400 text-sm">We prohibit AI-generated profiles to ensure every connection is with a real person.</p>
                 </div>
-                <div class="flex gap-4 md:max-w-sm">
-                    <i data-lucide="heart-handshake" class="w-6 h-6 text-blue-500 flex-shrink-0 mt-1"></i>
-                    <div>
-                        <h4 class="text-lg font-bold mb-2">Ethics and Mindset</h4>
-                        <p class="text-slate-400 text-sm">Beyond technical skill, we assess for a collaborative spirit and professional attitude.</p>
-                    </div>
+                <div class="md:text-center">
+                    <h4 class="text-base font-bold mb-2 text-white">Ethics and Mindset</h4>
+                    <p class="text-slate-400 text-sm">Beyond technical skill, we assess for a collaborative spirit and professional attitude.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- C. Admission Journey (The "How") -->
-    <div class="py-24 md:py-32 max-w-7xl mx-auto px-6 lg:px-8 bg-slate-50">
+    <!-- C. Admission Journey -->
+    <div class="py-20 md:py-28 max-w-7xl mx-auto px-6 lg:px-8 bg-slate-50">
         <div class="text-center mb-16">
-            <h2 class="text-sm font-bold text-brand-600 tracking-widest uppercase mb-3">Admission Journey</h2>
-            <h3 class="text-3xl md:text-4xl font-bold text-slate-900">Structured Professional Entry</h3>
+            <h2 class="text-lg font-bold text-slate-900 mb-2">Admission Journey</h2>
+            <h3 class="text-3xl font-bold text-slate-900">Structured Professional Entry</h3>
         </div>
 
-        <!-- Clean Step Layout (No Cards) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
-            <!-- Line connector for desktop -->
-            <div class="hidden md:block absolute top-6 left-0 w-full h-px bg-slate-200"></div>
-
-            <!-- Step 1 -->
-            <div class="relative pt-4 md:pt-12 text-center group">
-                <div class="w-4 h-4 bg-brand-600 rounded-full mx-auto mb-6 relative z-10 ring-4 ring-white"></div>
-                <div class="text-5xl font-bold text-slate-100 absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 select-none z-0 group-hover:text-brand-100 transition-colors">1</div>
-                <h4 class="relative z-10 text-xl font-bold text-slate-900 mb-3">Application Submission</h4>
-                <p class="relative z-10 text-slate-500 leading-relaxed">Provide required details and select the specific section aligning with your work or studies.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="text-center">
+                <div class="text-5xl font-bold text-slate-200 mb-4">01</div>
+                <h4 class="text-lg font-bold text-slate-900 mb-2">Application Submission</h4>
+                <p class="text-slate-500 leading-relaxed px-2 text-sm">Provide required details and select the specific section aligning with your work or studies.</p>
             </div>
 
-            <!-- Step 2 -->
-            <div class="relative pt-4 md:pt-12 text-center group">
-                <div class="w-4 h-4 bg-brand-600 rounded-full mx-auto mb-6 relative z-10 ring-4 ring-white"></div>
-                <div class="text-5xl font-bold text-slate-100 absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 select-none z-0 group-hover:text-brand-100 transition-colors">2</div>
-                <h4 class="relative z-10 text-xl font-bold text-slate-900 mb-3">Review & Verification</h4>
-                <p class="relative z-10 text-slate-500 leading-relaxed">CoreLink admission team reviews each application and checks for authenticity.</p>
+            <div class="text-center">
+                <div class="text-5xl font-bold text-slate-200 mb-4">02</div>
+                <h4 class="text-lg font-bold text-slate-900 mb-2">Review & Verification</h4>
+                <p class="text-slate-500 leading-relaxed px-2 text-sm">CoreLink admission team reviews each application and checks for authenticity.</p>
             </div>
 
-            <!-- Step 3 -->
-            <div class="relative pt-4 md:pt-12 text-center group">
-                <div class="w-4 h-4 bg-brand-600 rounded-full mx-auto mb-6 relative z-10 ring-4 ring-white"></div>
-                <div class="text-5xl font-bold text-slate-100 absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 select-none z-0 group-hover:text-brand-100 transition-colors">3</div>
-                <h4 class="relative z-10 text-xl font-bold text-slate-900 mb-3">Access & Dashboard</h4>
-                <p class="relative z-10 text-slate-500 leading-relaxed">After successful evaluation, members receive access to their personal dashboard.</p>
+            <div class="text-center">
+                <div class="text-5xl font-bold text-slate-200 mb-4">03</div>
+                <h4 class="text-lg font-bold text-slate-900 mb-2">Access & Dashboard</h4>
+                <p class="text-slate-500 leading-relaxed px-2 text-sm">After successful evaluation, members receive access to their personal dashboard.</p>
             </div>
         </div>
 
-        <div class="mt-20 text-center">
-            <a href="{% url 'join_gate' %}" class="inline-flex items-center justify-center px-12 py-4 bg-brand-600 text-white font-bold rounded-lg shadow-lg hover:bg-brand-700 transition-all hover:-translate-y-1">
+        <div class="mt-16 text-center">
+            <a href="{% url 'join_gate' %}" class="inline-block px-10 py-3 bg-slate-900 text-white font-bold rounded-md hover:bg-black transition-colors">
                 Begin Application
             </a>
         </div>
@@ -232,34 +203,32 @@
 </section>
 
 <!-- 4. FOOTER -->
-<footer class="bg-white border-t border-slate-100 py-16">
+<footer class="bg-white border-t border-slate-100 py-12">
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 mb-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
 
             <!-- Brand -->
             <div class="space-y-4">
                 <div class="flex items-center gap-2">
-                    <img src="{% static 'img/logo.png' %}" alt="Logo" class="h-8 w-auto grayscale hover:grayscale-0 transition-all">
-                    <span class="font-bold text-slate-900 text-xl">CoreLink.</span>
+                    <img src="{% static 'img/logo.png' %}" alt="Logo" class="h-6 w-auto grayscale opacity-80">
+                    <span class="font-bold text-slate-900 text-lg">CoreLink.</span>
                 </div>
-                <p class="text-slate-500 text-sm leading-relaxed max-w-xs">Building the digital infrastructure for Ethiopia's professional future.</p>
+                <p class="text-slate-500 text-sm leading-relaxed">Connecting Ethiopia's talent to secure the nation's future.</p>
                 <div class="text-sm font-semibold text-slate-400">&copy; 2026 CoreLink Ethiopia.</div>
             </div>
 
             <!-- Contact -->
             <div>
-                <h4 class="font-bold text-slate-900 mb-6">Contact Us</h4>
-                <ul class="space-y-4">
+                <h4 class="font-bold text-slate-900 mb-4 text-sm">Contact</h4>
+                <ul class="space-y-2 text-sm">
                     <li>
-                        <a href="tel:+251963062789" class="group flex items-center gap-3 text-slate-600 hover:text-brand-600 transition-colors">
-                            <i data-lucide="phone" class="w-5 h-5 text-slate-400 group-hover:text-brand-600"></i>
-                            <span class="font-medium">+251 963 062 789</span>
+                        <a href="tel:+251963062789" class="text-slate-500 hover:text-black transition-colors">
+                            +251 963 062 789
                         </a>
                     </li>
                     <li>
-                        <a href="mailto:corelinkethiopia@gmail.com" class="group flex items-center gap-3 text-slate-600 hover:text-brand-600 transition-colors">
-                            <i data-lucide="mail" class="w-5 h-5 text-slate-400 group-hover:text-brand-600"></i>
-                            <span class="font-medium break-all">corelinkethiopia@gmail.com</span>
+                        <a href="mailto:corelinkethiopia@gmail.com" class="text-slate-500 hover:text-black transition-colors">
+                            corelinkethiopia@gmail.com
                         </a>
                     </li>
                 </ul>
@@ -267,17 +236,19 @@
 
             <!-- Community -->
             <div>
-                <h4 class="font-bold text-slate-900 mb-6">Join Community</h4>
-                <div class="flex flex-col gap-3">
-                    <a href="https://t.me/corelinkofficial" target="_blank" class="flex items-center gap-3 text-slate-600 hover:text-blue-600 transition-colors group">
-                        <i data-lucide="send" class="w-5 h-5 text-blue-400 group-hover:text-blue-600"></i>
-                        <span class="font-medium">Official Channel</span>
-                    </a>
-                    <a href="https://t.me/CoreLinkEthiopia" target="_blank" class="flex items-center gap-3 text-slate-600 hover:text-blue-600 transition-colors group">
-                        <i data-lucide="users" class="w-5 h-5 text-blue-400 group-hover:text-blue-600"></i>
-                        <span class="font-medium">Community Group</span>
-                    </a>
-                </div>
+                <h4 class="font-bold text-slate-900 mb-4 text-sm">Community</h4>
+                <ul class="space-y-2 text-sm">
+                    <li>
+                        <a href="https://t.me/corelinkofficial" target="_blank" class="text-slate-500 hover:text-black transition-colors">
+                            Telegram Official Channel
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://t.me/CoreLinkEthiopia" target="_blank" class="text-slate-500 hover:text-black transition-colors">
+                            Telegram Community Group
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
     </div>
@@ -286,29 +257,6 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
-
-        const navbar = document.getElementById('navbar');
-        const navText = document.getElementById('nav-text');
-        const navLogin = document.getElementById('nav-login');
-        const mobileToggle = document.getElementById('mobile-toggle');
-
-        navbar.classList.add('nav-transparent');
-
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 20) {
-                navbar.classList.remove('nav-transparent');
-                navbar.classList.add('nav-solid');
-                navText.classList.replace('text-white', 'text-slate-900');
-                if(navLogin) navLogin.classList.replace('text-white', 'text-slate-700');
-                if(mobileToggle) mobileToggle.classList.replace('text-white', 'text-slate-900');
-            } else {
-                navbar.classList.add('nav-transparent');
-                navbar.classList.remove('nav-solid');
-                navText.classList.replace('text-slate-900', 'text-white');
-                if(navLogin) navLogin.classList.replace('text-slate-700', 'text-white');
-                if(mobileToggle) mobileToggle.classList.replace('text-slate-900', 'text-white');
-            }
-        });
     });
 </script>
 {% endblock %}
