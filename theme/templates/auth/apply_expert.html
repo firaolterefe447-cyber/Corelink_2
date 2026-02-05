@@ -1,144 +1,217 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block navbar %}{% endblock %}
+
 {% block content %}
-<div class="min-h-screen bg-slate-50 flex flex-col font-sans relative">
 
-    <!-- Navbar -->
-    <nav class="absolute top-0 w-full p-6 flex justify-between items-center z-20">
-        <a href="{% url 'join_gate' %}" class="flex items-center gap-2 text-slate-500 hover:text-slate-900 font-bold transition-colors">
-            <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
-        </a>
-    </nav>
+<!-- FORM STYLING AUTOMATION -->
+<style>
+    /* Modern Input Styling */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    input[type="tel"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background-color: #f8fafc; /* bg-slate-50 */
+        border: 1px solid #e2e8f0; /* border-slate-200 */
+        border-radius: 0.75rem; /* rounded-xl */
+        font-size: 0.875rem; /* text-sm */
+        color: #0f172a; /* text-slate-900 */
+        transition: all 0.2s;
+        outline: none;
+    }
 
-    <main class="flex-grow flex items-center justify-center p-4 py-20 relative z-10">
-        <div class="max-w-2xl w-full bg-white rounded-[2.5rem] shadow-2xl shadow-blue-900/10 border border-slate-200 overflow-hidden animate-in fade-in zoom-in duration-500">
-            
-            <!-- Header -->
-            <div class="bg-slate-50 px-8 py-10 border-b border-slate-100 relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-6 opacity-10">
-                    <i data-lucide="medal" class="w-32 h-32 text-blue-600"></i>
+    input:focus, select:focus, textarea:focus {
+        background-color: #ffffff;
+        border-color: #0f172a; /* Focus: Slate-900 (Brand) */
+        box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Label Styling */
+    label {
+        display: block;
+        font-size: 0.75rem; /* text-xs */
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b; /* text-slate-500 */
+        margin-bottom: 0.5rem;
+    }
+
+    /* File Input Styling */
+    input[type="file"] {
+        font-size: 0.875rem;
+        padding: 0.5rem;
+        background: white;
+    }
+    input[type="file"]::file-selector-button {
+        margin-right: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid #e2e8f0;
+        background-color: #f1f5f9;
+        color: #0f172a;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .2s;
+    }
+    input[type="file"]::file-selector-button:hover {
+        background-color: #e2e8f0;
+    }
+
+    html { scroll-behavior: smooth; }
+</style>
+
+<!-- 1. NAVIGATION -->
+<nav class="fixed top-0 left-0 w-full z-50 p-6">
+    <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-white/70 hover:text-white font-bold transition-colors bg-black/20 hover:bg-black/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+    </a>
+</nav>
+
+<!-- 2. HEADER -->
+<div class="bg-slate-950 pt-32 pb-32 px-6 relative overflow-hidden">
+    <!-- Subtle Background -->
+    <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#334155 1px, transparent 1px); background-size: 32px 32px;"></div>
+
+    <div class="relative z-10 max-w-2xl mx-auto text-center">
+        <h1 class="text-3xl md:text-5xl font-bold text-white tracking-tight mb-4">
+            Professional Application
+        </h1>
+        <p class="text-slate-400 text-lg font-light">
+            Please complete your profile details below.
+        </p>
+    </div>
+</div>
+
+<!-- 3. MAIN FORM -->
+<div class="bg-slate-100 min-h-screen px-4 pb-20 -mt-20 relative z-20">
+    <div class="max-w-3xl w-full mx-auto bg-white rounded-3xl shadow-xl shadow-slate-200 border border-slate-200 overflow-hidden">
+
+        <form method="POST" enctype="multipart/form-data" class="divide-y divide-slate-100">
+            {% csrf_token %}
+
+            <!-- Global Errors -->
+            {% if form.non_field_errors %}
+            <div class="p-6 bg-red-50 text-red-600 text-sm font-bold flex gap-3 items-start border-l-4 border-red-500">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
+                <div>{{ form.non_field_errors }}</div>
+            </div>
+            {% endif %}
+
+            <!-- SECTION 1: IDENTITY -->
+            <div class="p-8 md:p-10 space-y-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">1</div>
+                    <h3 class="text-lg font-bold text-slate-900">Personal Information</h3>
                 </div>
-                <div class="relative z-10">
-                    <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
-                        <i data-lucide="medal" class="w-7 h-7"></i>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label>Full Name</label>
+                        {{ form.full_name }}
+                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.full_name.errors }}</div>
                     </div>
-                    <h1 class="text-3xl font-black text-slate-900 mb-2 tracking-tight">Expert Verification</h1>
-                    <p class="text-slate-500 font-medium">Join the elite network of verified professionals.</p>
+                    <div class="space-y-1">
+                        <label>Phone Number</label>
+                        {{ form.phone_number }}
+                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.phone_number.errors }}</div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label>Current City</label>
+                        {{ form.current_location }}
+                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.current_location.errors }}</div>
+                    </div>
+                    <div class="space-y-1">
+                        <label>Telegram Username</label>
+                        {{ form.telegram_handle }}
+                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.telegram_handle.errors }}</div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label>Create Password</label>
+                        {{ form.password }}
+                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.password.errors }}</div>
+                    </div>
+                    <div class="space-y-1">
+                        <label>Confirm Password</label>
+                        {{ form.confirm_password }}
+                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.confirm_password.errors }}</div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Form -->
-            <form method="POST" enctype="multipart/form-data" class="p-8 md:p-10 space-y-6">
-                {% csrf_token %}
-                
-                <!-- Global Errors -->
-                {% if form.non_field_errors %}
-                <div class="p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm font-bold">
-                    {{ form.non_field_errors }}
-                </div>
-                {% endif %}
-
-                <!-- Section 1: Account -->
-                <div class="space-y-4">
-                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2 mb-4">1. Identity</h3>
-                    
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <div class="space-y-1">
-                            <label class="text-sm font-bold text-slate-700">Full Name</label>
-                            {{ form.full_name }}
-                            <div class="text-red-500 text-xs font-bold">{{ form.full_name.errors }}</div>
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-bold text-slate-700">Phone Number</label>
-                            {{ form.phone_number }}
-                            <div class="text-red-500 text-xs font-bold">{{ form.phone_number.errors }}</div>
-                        </div>
-                    </div>
-
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <div class="space-y-1">
-                            <label class="text-sm font-bold text-slate-700">Current City</label>
-                            {{ form.current_location }}
-                            <div class="text-red-500 text-xs font-bold">{{ form.current_location.errors }}</div>
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-bold text-slate-700">Telegram Username</label>
-                            {{ form.telegram_handle }}
-                            <div class="text-red-500 text-xs font-bold">{{ form.telegram_handle.errors }}</div>
-                        </div>
-                    </div>
-
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <div class="space-y-1">
-                            <label class="text-sm font-bold text-slate-700">Password</label>
-                            {{ form.password }}
-                            <div class="text-red-500 text-xs font-bold">{{ form.password.errors }}</div>
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-bold text-slate-700">Confirm Password</label>
-                            {{ form.confirm_password }}
-                            <div class="text-red-500 text-xs font-bold">{{ form.confirm_password.errors }}</div>
-                        </div>
-                    </div>
+            <!-- SECTION 2: EXPERIENCE -->
+            <div class="p-8 md:p-10 space-y-8 bg-slate-50/50">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm">2</div>
+                    <h3 class="text-lg font-bold text-slate-900">Experience</h3>
                 </div>
 
-                <!-- Section 2: Professional -->
-                <div class="space-y-4 pt-4">
-                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2 mb-4">2. Expertise</h3>
-                    
-                    <div class="space-y-1">
-                        <label class="text-sm font-bold text-slate-700">Professional Headline</label>
-                        {{ form.current_role }}
-                        <div class="text-red-500 text-xs font-bold">{{ form.current_role.errors }}</div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-bold text-slate-700">Key Skills (Comma separated)</label>
-                        {{ form.key_skills }}
-                        <div class="text-red-500 text-xs font-bold">{{ form.key_skills.errors }}</div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-bold text-slate-700">Professional Narrative</label>
-                        {{ form.professional_narrative }}
-                        <div class="text-red-500 text-xs font-bold">{{ form.professional_narrative.errors }}</div>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label class="text-sm font-bold text-slate-700">Why CoreLink?</label>
-                        {{ form.why_corelink }}
-                        <div class="text-red-500 text-xs font-bold">{{ form.why_corelink.errors }}</div>
-                    </div>
+                <div class="space-y-1">
+                    <label>Current Role / Headline</label>
+                    {{ form.current_role }}
+                    <div class="text-red-500 text-xs font-bold mt-1">{{ form.current_role.errors }}</div>
                 </div>
 
-                <!-- Section 3: Evidence -->
-                <div class="pt-4">
-                    <div class="p-6 bg-blue-50 border border-blue-100 rounded-xl flex items-center gap-4">
-                        <div class="p-3 bg-white rounded-lg shadow-sm text-blue-600">
-                            <i data-lucide="file-up" class="w-6 h-6"></i>
-                        </div>
-                        <div class="flex-grow">
-                            <label class="block text-sm font-bold text-blue-900 mb-1">Upload CV / Resume (PDF)</label>
-                            <div class="text-xs text-blue-600 mb-2">Required for verification. Max 5MB.</div>
-                            {{ form.cv_file }}
-                            <div class="text-red-500 text-xs font-bold mt-1">{{ form.cv_file.errors }}</div>
-                        </div>
-                    </div>
+                <div class="space-y-1">
+                    <label>Key Skills (Comma Separated)</label>
+                    {{ form.key_skills }}
+                    <div class="text-red-500 text-xs font-bold mt-1">{{ form.key_skills.errors }}</div>
                 </div>
 
-                <!-- Submit -->
-                <div class="pt-6">
-                    <button type="submit" class="w-full py-4 bg-slate-900 text-white font-bold rounded-xl shadow-xl shadow-slate-900/10 hover:bg-blue-700 hover:shadow-blue-900/20 transition-all flex items-center justify-center gap-2">
-                        Submit Application <i data-lucide="arrow-right" class="w-5 h-5"></i>
-                    </button>
-                    <p class="text-center text-xs text-slate-400 mt-4 font-bold flex items-center justify-center gap-1">
-                        <i data-lucide="lock" class="w-3 h-3"></i> Encrypted & Secure
-                    </p>
+                <div class="space-y-1">
+                    <label>Professional Narrative / Bio</label>
+                    {{ form.professional_narrative }}
+                    <div class="text-red-500 text-xs font-bold mt-1">{{ form.professional_narrative.errors }}</div>
                 </div>
-            </form>
-        </div>
-    </main>
+
+                <div class="space-y-1">
+                    <label>Why do you want to join?</label>
+                    {{ form.why_corelink }}
+                    <div class="text-red-500 text-xs font-bold mt-1">{{ form.why_corelink.errors }}</div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: UPLOAD -->
+            <div class="p-8 md:p-10 bg-white">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-sm">3</div>
+                    <h3 class="text-lg font-bold text-slate-900">Documentation</h3>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+                    <label class="mb-2 block">Upload Resume / CV (PDF)</label>
+                    {{ form.cv_file }}
+                    <div class="text-red-500 text-xs font-bold mt-2">{{ form.cv_file.errors }}</div>
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="p-8 md:p-10 bg-slate-50 border-t border-slate-100">
+                <button type="submit" class="w-full py-4 bg-slate-900 text-white font-bold text-base rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 flex items-center justify-center gap-2">
+                    Submit Application <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
-<script>lucide.createIcons();</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        lucide.createIcons();
+    });
+</script>
+
 {% endblock %}
