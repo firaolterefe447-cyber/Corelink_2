@@ -181,12 +181,20 @@ UNFOLD = {
     "SITE_TITLE": "CoreLink Nexus",
     "SITE_HEADER": "CORE.LINK",
     "SITE_URL": "/",
+    # SITE_ICON is omitted to favor text-based branding
     "COLORS": {
         "primary": {
-            "50": "236 253 245", "100": "209 250 229", "200": "167 243 208",
-            "300": "110 231 183", "400": "52 211 153", "500": "16 185 129",
-            "600": "5 150 105", "700": "4 120 87", "800": "6 95 70",
-            "900": "6 78 59", "950": "2 44 34",
+            "50": "236 253 245",
+            "100": "209 250 229",
+            "200": "167 243 208",
+            "300": "110 231 183",
+            "400": "52 211 153",
+            "500": "16 185 129",
+            "600": "5 150 105",
+            "700": "4 120 87",
+            "800": "6 95 70",
+            "900": "6 78 59",
+            "950": "2 44 34",
         },
     },
     "SIDEBAR": {
@@ -214,10 +222,18 @@ UNFOLD = {
                 "title": _("Inbound Streams"),
                 "separator": True,
                 "items": [
-                    {"title": _("Applications"), "icon": "approval", "link": "/admin/accounts/applicationrequest/",
-                     "badge": "action"},
-                    {"title": _("Volunteers"), "icon": "volunteer_activism",
-                     "link": "/admin/accounts/communitycontributor/"},
+                    {"title": _("Applications"), "icon": "approval", "link": "/admin/accounts/applicationrequest/", "badge": "action"},
+                    {"title": _("Volunteers"), "icon": "volunteer_activism", "link": "/admin/accounts/communitycontributor/"},
+                ],
+            },
+            {
+                "title": _("Live Operations View"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {"title": _("Browse Expert Pool"), "icon": "manage_search", "link": "/ops/pool/EXPERT/", "badge": "View Mode"},
+                    {"title": _("Browse Visionary Pool"), "icon": "manage_search", "link": "/ops/pool/VISIONARY/"},
+                    {"title": _("Browse Founder Pool"), "icon": "manage_search", "link": "/ops/pool/FOUNDER/"},
                 ],
             },
             {
@@ -232,12 +248,35 @@ UNFOLD = {
                         "badge": "Top Secret",
                         "permission": lambda request: request.user.is_superuser,
                     },
+                    {
+                        "title": _("Staff Control"),
+                        "icon": "admin_panel_settings",
+                        "link": "/admin/accounts/customuser/?is_staff__exact=1",
+                    },
                 ],
             },
         ],
     },
+    "TABS": [
+        {
+            "models": ["accounts.customuser"],
+            "items": [
+                {"title": _("Identity & Role"), "link": "#identity"},
+                {"title": _("Security & Access"), "link": "#security"},
+                {"title": _("Permissions"), "link": "#permissions"},
+                {"title": _("Associations"), "link": "#associations"},
+            ],
+        },
+        {
+            "models": ["profiles.expertprofile"],
+            "items": [
+                {"title": _("Profile Overview"), "link": "#overview"},
+                {"title": _("Professional Details"), "link": "#details"},
+                {"title": _("Vetting & Skills"), "link": "#vetting"},
+            ],
+        },
+    ],
 }
-
 # ==============================================
 # 8. ACCESS CONTROL REDIRECTS
 # ==============================================
