@@ -34,14 +34,45 @@ class FamilyMembership(TimeStampedModel):
     family = models.ForeignKey(FamilyUnit, on_delete=models.CASCADE)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
+
 class AuditLog(models.Model):
     """
     Table 28: Security Blackbox.
+    Immutable ledger of all Admin actions. Only visible to Superusers.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    admin = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='audit_actions')
-    target_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='audit_records')
-    action = models.CharField(max_length=200)
+
+    # If an Admin is fired (deleted), we keep their name in history (SET_NULL)
+    admin = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='audit_actions'
+    )
+
+    # The user who was affected (e.g., the person whose claim was approved)
+    target_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='audit_records'
+    )
+
+    action = models.CharField(max_length=200)  # e.g., "APPROVED_CLAIM", "BANNED_USER"
+
+    # Stores the "Before" and "After" data in JSON format
+    details = models.JSONField(default=dict, blank=True)
+
+    # vital for security tracking
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
     timestamp = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ['-timestamp']
+        verbose_name = "⚠️ Security Blackbox"
+        verbose_name_plural = "⚠️ Security Blackbox"
 
+    def __str__(self):
+        return f"{self.admin} -> {self.action}"

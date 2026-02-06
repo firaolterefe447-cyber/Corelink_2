@@ -404,3 +404,45 @@ class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
             'contribution_area': forms.TextInput(attrs={'placeholder': 'e.g. Tech Support, Event Organizing'}),
             'message': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Why do you want to help the hub?'}),
         }
+from django.contrib.auth.forms import UserCreationForm
+
+class CustomUserAdminCreationForm(UserCreationForm):
+    """
+    Specifically for the Django Admin "Add User" page.
+    Uses phone_number instead of username.
+    """
+    class Meta:
+        model = CustomUser
+        fields = ("phone_number", "full_name", "role", "is_staff", "is_superuser")
+
+    def clean_phone_number(self):
+        # You can reuse your normalization logic here if needed
+        return self.cleaned_data.get("phone_number")
+class CustomUserAdminCreationForm(forms.ModelForm):
+    password = forms.CharField(
+        label=_("Password"),
+        widget=forms.PasswordInput(attrs={'placeholder': '••••••••'}),
+    )
+    confirm_password = forms.CharField(
+        label=_("Confirm Password"),
+        widget=forms.PasswordInput(attrs={'placeholder': '••••••••'}),
+    )
+
+    class Meta:
+        model = CustomUser
+        fields = ("phone_number", "full_name", "role")
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        confirm_password = cleaned_data.get("confirm_password")
+        if password != confirm_password:
+            raise ValidationError(_("Passwords do not match."))
+        return cleaned_data
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data["password"])
+        if commit:
+            user.save()
+        return user
