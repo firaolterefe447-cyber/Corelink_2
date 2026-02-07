@@ -5,157 +5,145 @@
 
 {% block content %}
 
+<!-- GOOGLE FONTS (Inter for Professional Look) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <!-- PAGE SPECIFIC STYLES -->
 <style>
-    html { scroll-behavior: smooth; }
+    html {
+        scroll-behavior: smooth;
+    }
 
-    /* Navbar States */
-    .nav-transparent { background-color: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-    .nav-solid { background-color: #ffffff; border-bottom: 1px solid #f1f5f9; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8fafc; /* Slate-50 */
+    }
 
-    /* Card Hover Logic */
-    .selection-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-    .selection-card:hover { transform: translateY(-4px); }
+    /* Card Interaction */
+    .selection-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .selection-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        border-color: #cbd5e1; /* slate-300 */
+    }
+
+    /* Button Hover */
+    .action-btn {
+        transition: all 0.2s ease;
+    }
+    .selection-card:hover .action-btn {
+        background-color: #0f172a; /* slate-900 */
+        color: white;
+    }
 </style>
 
-<!-- 1. NAVIGATION -->
-<nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out" id="navbar" x-data="{ mobileOpen: false }">
-    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20 md:h-24">
-            <!-- Logo -->
-            <a href="/" class="flex items-center gap-3" onclick="window.scrollTo(0,0)">
-                <img src="{% static 'img/logo.png' %}" alt="CoreLink" class="h-8 md:h-10 w-auto">
-                <span class="font-bold text-lg md:text-xl tracking-tight text-white transition-colors" id="nav-text">CoreLink.</span>
-            </a>
+<!-- 1. HEADER & INTRO -->
+<div class="bg-white pt-12 pb-12 px-6 border-b border-slate-200">
+    <div class="max-w-5xl mx-auto">
 
-            <!-- Desktop Menu -->
-            <div class="hidden md:flex items-center gap-8">
-                <a href="{% url 'login' %}" class="text-sm font-semibold text-white hover:opacity-80 transition-opacity" id="nav-login">
-                    Log In
-                </a>
-            </div>
+        <!-- Back Button -->
+        <a href="/" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-10 font-medium text-sm uppercase tracking-wide">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Back to Home
+        </a>
 
-            <!-- Mobile Toggle -->
-            <button @click="mobileOpen = !mobileOpen" class="md:hidden text-white focus:outline-none transition-colors" id="mobile-toggle">
-                <i data-lucide="menu" class="w-7 h-7"></i>
-            </button>
+        <!-- Instructional Text -->
+        <div class="max-w-3xl">
+            <h1 class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 tracking-tight leading-tight">
+                Choose your path.
+            </h1>
+            <p class="text-lg md:text-xl text-slate-600 leading-relaxed font-light">
+                To join our community and secure the right opportunities, please review the sections below carefully. Your selection determines your path in the ecosystem, so choose the statement that most accurately reflects your current professional journey and goals.
+            </p>
         </div>
-    </div>
-
-    <!-- Mobile Dropdown -->
-    <div x-show="mobileOpen" x-transition.opacity @click.away="mobileOpen = false"
-         class="absolute top-20 left-0 w-full bg-white border-b border-gray-100 shadow-xl md:hidden flex flex-col p-6 gap-4 z-40">
-        <a href="{% url 'login' %}" class="text-base font-semibold text-slate-800 py-2">Log In</a>
-        <a href="/" class="text-base font-semibold text-slate-500 py-2">Back Home</a>
-    </div>
-</nav>
-
-<!-- 2. HERO HEADER -->
-<div class="bg-slate-950 pt-40 pb-20 md:pt-48 md:pb-32 px-6 relative overflow-hidden">
-    <!-- Background Decor -->
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl opacity-30 pointer-events-none">
-        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-900/20 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-900/20 rounded-full blur-3xl"></div>
-    </div>
-
-    <div class="relative z-10 max-w-4xl mx-auto text-center">
-        <h1 class="text-3xl md:text-5xl lg:text-6xl font-bold text-white tracking-tight mb-6">
-            Where do you stand today?
-        </h1>
-        <p class="text-lg text-slate-400 font-light leading-relaxed max-w-xl mx-auto">
-            Select the statement that best describes your current professional situation.
-        </p>
     </div>
 </div>
 
-<!-- 3. SELECTION GRID -->
-<div class="bg-slate-50 min-h-screen py-20 px-6 -mt-10 rounded-t-[3rem] relative z-20">
-    <div class="max-w-7xl mx-auto">
+<!-- 2. SELECTION GRID -->
+<div class="bg-slate-50 min-h-screen py-16 px-6">
+    <div class="max-w-5xl mx-auto">
 
-        <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
+        <div class="grid md:grid-cols-2 gap-6 lg:gap-10">
 
-            <!-- OPTION A: Student/Learner -->
-            <a href="{% url 'apply_visionary' %}" class="group selection-card bg-white rounded-2xl p-8 md:p-12 border border-slate-200 hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-900/5 relative overflow-hidden flex flex-col h-full">
-                <!-- Icon Top -->
-                <div class="w-12 h-12 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-8 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                    <i data-lucide="book-open" class="w-6 h-6"></i>
-                </div>
-
-                <!-- The Statement -->
-                <h3 class="text-2xl md:text-3xl font-medium text-slate-900 leading-snug mb-8">
-                    "I am early in my journey. I have ambition, but I need mentorship and a structured roadmap to build my future."
+            <!-- OPTION A: Learner -->
+            <a href="{% url 'apply_visionary' %}" class="selection-card bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
+                <h3 class="text-lg md:text-xl font-medium text-slate-800 leading-relaxed mb-8 flex-grow">
+                    "I am early in my journey, learning skills and developing my mindset. I want to join this ecosystem to grow with like-minded people, learn from those where I want to be, and confidently secure my career and future opportunities."
                 </h3>
 
-                <!-- Action Bottom -->
-                <div class="mt-auto flex items-center text-sm font-bold text-slate-400 group-hover:text-emerald-700 transition-colors uppercase tracking-widest">
-                    Select this path <span class="ml-2 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                <div class="pt-6 border-t border-slate-100">
+                    <button class="action-btn w-full py-4 px-6 rounded-lg bg-slate-100 text-slate-900 font-bold text-sm uppercase tracking-wider hover:shadow-lg flex items-center justify-center gap-2">
+                        Select This Path
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </a>
 
             <!-- OPTION B: Professional -->
-            <a href="{% url 'apply_expert' %}" class="group selection-card bg-white rounded-2xl p-8 md:p-12 border border-slate-200 hover:border-blue-500 hover:shadow-xl hover:shadow-blue-900/5 relative overflow-hidden flex flex-col h-full">
-                <!-- Icon Top -->
-                <div class="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-8 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                    <i data-lucide="briefcase" class="w-6 h-6"></i>
-                </div>
-
-                <!-- The Statement -->
-                <h3 class="text-2xl md:text-3xl font-medium text-slate-900 leading-snug mb-8">
-                    "I have established skills and experience. I want to monetize my expertise and access high-level contracts."
+            <a href="{% url 'apply_expert' %}" class="selection-card bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
+                <h3 class="text-lg md:text-xl font-medium text-slate-800 leading-relaxed mb-8 flex-grow">
+                    "I have a profession and skills in my field that I have spent years developing. I want to join this healthy ecosystem to meet other evaluated professionals, form teams for new projects or startups, and find better career opportunities that match my level."
                 </h3>
 
-                <!-- Action Bottom -->
-                <div class="mt-auto flex items-center text-sm font-bold text-slate-400 group-hover:text-blue-700 transition-colors uppercase tracking-widest">
-                    Select this path <span class="ml-2 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                <div class="pt-6 border-t border-slate-100">
+                    <button class="action-btn w-full py-4 px-6 rounded-lg bg-slate-100 text-slate-900 font-bold text-sm uppercase tracking-wider hover:shadow-lg flex items-center justify-center gap-2">
+                        Select This Path
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </a>
 
-            <!-- OPTION C: Business Owner -->
-            <a href="{% url 'apply_founder' %}" class="group selection-card bg-white rounded-2xl p-8 md:p-12 border border-slate-200 hover:border-purple-500 hover:shadow-xl hover:shadow-purple-900/5 relative overflow-hidden flex flex-col h-full">
-                <!-- Icon Top -->
-                <div class="w-12 h-12 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mb-8 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                    <i data-lucide="building-2" class="w-6 h-6"></i>
-                </div>
-
-                <!-- The Statement -->
-                <h3 class="text-2xl md:text-3xl font-medium text-slate-900 leading-snug mb-8">
-                    "I am building an organization. I need to hire verified talent, find co-founders, or register my company."
+            <!-- OPTION C: Founder/Business -->
+            <a href="{% url 'apply_founder' %}" class="selection-card bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
+                <h3 class="text-lg md:text-xl font-medium text-slate-800 leading-relaxed mb-8 flex-grow">
+                    "I have a business or a company or an early startup, whether it is a tech project, a small trade, or a health service. I want to join CoreLink to meet verified talent, collaborate with others to grow my business and company, establish a verified online presence, and transition my work into a professional organization."
                 </h3>
 
-                <!-- Action Bottom -->
-                <div class="mt-auto flex items-center text-sm font-bold text-slate-400 group-hover:text-purple-700 transition-colors uppercase tracking-widest">
-                    Select this path <span class="ml-2 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                <div class="pt-6 border-t border-slate-100">
+                    <button class="action-btn w-full py-4 px-6 rounded-lg bg-slate-100 text-slate-900 font-bold text-sm uppercase tracking-wider hover:shadow-lg flex items-center justify-center gap-2">
+                        Select This Path
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </a>
 
-            <!-- OPTION D: Volunteer -->
-            <a href="{% url 'apply_contributor' %}" class="group selection-card bg-white rounded-2xl p-8 md:p-12 border border-slate-200 hover:border-amber-500 hover:shadow-xl hover:shadow-amber-900/5 relative overflow-hidden flex flex-col h-full">
-                <!-- Icon Top -->
-                <div class="w-12 h-12 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-8 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                    <i data-lucide="heart" class="w-6 h-6"></i>
-                </div>
-
-                <!-- The Statement -->
-                <h3 class="text-2xl md:text-3xl font-medium text-slate-900 leading-snug mb-8">
-                    "I want to support the community. I'd like to help with events and logistics without a full career profile."
+            <!-- OPTION D: Team/Contributor -->
+            <a href="{% url 'apply_contributor' %}" class="selection-card bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
+                <h3 class="text-lg md:text-xl font-medium text-slate-800 leading-relaxed mb-8 flex-grow">
+                    "I want to join the CoreLink team to work together on building this ecosystem. I am looking to collaborate with others, contribute my time, and stay connected to a network of people who are shaping the future together."
                 </h3>
 
-                <!-- Action Bottom -->
-                <div class="mt-auto flex items-center text-sm font-bold text-slate-400 group-hover:text-amber-700 transition-colors uppercase tracking-widest">
-                    Select this path <span class="ml-2 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                <div class="pt-6 border-t border-slate-100">
+                    <button class="action-btn w-full py-4 px-6 rounded-lg bg-slate-100 text-slate-900 font-bold text-sm uppercase tracking-wider hover:shadow-lg flex items-center justify-center gap-2">
+                        Select This Path
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </a>
 
         </div>
 
-        <div class="mt-16 text-center">
-            <p class="text-slate-400 text-sm">Need help choosing? <a href="#" class="text-slate-900 underline hover:text-brand-600">Contact Support</a></p>
+        <div class="mt-20 text-center border-t border-slate-200 pt-10">
+            <p class="text-slate-500 text-base">
+                Need help choosing?
+                <a href="https://t.me/corelinkteam" target="_blank" class="text-slate-900 font-semibold underline hover:text-blue-600 transition-colors ml-1">
+                    Contact Support
+                </a>
+            </p>
         </div>
     </div>
 </div>
 
-<!-- 4. FOOTER -->
-<footer class="bg-white border-t border-slate-100 py-12">
+<!-- 3. FOOTER -->
+<footer class="bg-white border-t border-slate-200 py-12">
     <div class="max-w-7xl mx-auto px-6 text-center text-slate-400 text-sm">
         &copy; 2026 CoreLink Ethiopia.
     </div>
@@ -164,47 +152,6 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
-
-        const navbar = document.getElementById('navbar');
-        const navText = document.getElementById('nav-text');
-        const navLogin = document.getElementById('nav-login');
-        const mobileToggle = document.getElementById('mobile-toggle');
-
-        // Initial State
-        navbar.classList.add('nav-transparent');
-
-        // Scroll Logic
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                // Scrolled
-                navbar.classList.remove('nav-transparent');
-                navbar.classList.add('nav-solid');
-                navText.classList.remove('text-white');
-                navText.classList.add('text-slate-900');
-                if(navLogin) {
-                    navLogin.classList.remove('text-white');
-                    navLogin.classList.add('text-slate-700');
-                }
-                if(mobileToggle) {
-                    mobileToggle.classList.remove('text-white');
-                    mobileToggle.classList.add('text-slate-900');
-                }
-            } else {
-                // Top
-                navbar.classList.add('nav-transparent');
-                navbar.classList.remove('nav-solid');
-                navText.classList.add('text-white');
-                navText.classList.remove('text-slate-900');
-                if(navLogin) {
-                    navLogin.classList.add('text-white');
-                    navLogin.classList.remove('text-slate-700');
-                }
-                if(mobileToggle) {
-                    mobileToggle.classList.add('text-white');
-                    mobileToggle.classList.remove('text-slate-900');
-                }
-            }
-        });
     });
 </script>
 
