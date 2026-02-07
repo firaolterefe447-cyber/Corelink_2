@@ -84,14 +84,13 @@ def apply_contributor_view(request):
         form = CommunityContributorForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, "Thank you for volunteering! We will contact you on Telegram.")
-            return redirect('home')  # Redirect to home since they don't have an account
+            # CHANGE THIS LINE BELOW:
+            return redirect('application_success')
+
     else:
         form = CommunityContributorForm()
 
     return render(request, 'auth/apply_contributor.html', {'form': form})
-
-
 # ==========================================
 # AUTHENTICATION CONTROLLERS
 # ==========================================

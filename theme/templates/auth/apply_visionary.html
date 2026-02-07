@@ -5,8 +5,22 @@
 
 {% block content %}
 
-<!-- FORM STYLING AUTOMATION -->
+<!-- GOOGLE FONTS (Inter) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- PAGE SPECIFIC STYLES -->
 <style>
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8fafc; /* Slate-50 */
+    }
+
     /* Modern Input Styling */
     input[type="text"],
     input[type="email"],
@@ -17,182 +31,258 @@
     select,
     textarea {
         width: 100%;
-        padding: 0.875rem 1rem;
-        background-color: #f8fafc; /* bg-slate-50 */
-        border: 1px solid #e2e8f0; /* border-slate-200 */
-        border-radius: 0.75rem; /* rounded-xl */
-        font-size: 0.875rem; /* text-sm */
-        color: #0f172a; /* text-slate-900 */
-        transition: all 0.2s;
+        padding: 1rem 1.25rem;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0; /* slate-200 */
+        border-radius: 0.5rem; /* rounded-lg */
+        font-size: 0.95rem;
+        color: #0f172a; /* slate-900 */
+        transition: all 0.2s ease-in-out;
         outline: none;
     }
 
+    /* EXPANDED TEXTAREAS */
+    textarea {
+        min-height: 240px; /* Generous space for narrative and vision */
+        resize: vertical;
+        line-height: 1.6;
+    }
+
     input:focus, select:focus, textarea:focus {
-        background-color: #ffffff;
-        border-color: #10b981; /* Focus: Emerald-500 */
-        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.05);
+        border-color: #0f172a; /* Slate-900 */
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
+    }
+
+    input::placeholder, textarea::placeholder {
+        color: #94a3b8;
+        opacity: 0.7;
     }
 
     /* Label Styling */
     label {
         display: block;
-        font-size: 0.75rem; /* text-xs */
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #64748b; /* text-slate-500 */
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #334155; /* slate-700 */
         margin-bottom: 0.5rem;
     }
 
-    html { scroll-behavior: smooth; }
+    /* Button Styling */
+    .submit-btn {
+        background-color: #0f172a;
+        color: white;
+        transition: all 0.2s ease;
+    }
+    .submit-btn:hover {
+        background-color: #1e293b;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Subtle highlight for Vision Section */
+    .vision-highlight {
+        background-color: #f0fdf4; /* emerald-50 */
+        border: 1px solid #dcfce7; /* emerald-100 */
+    }
 </style>
 
-<!-- 1. NAVIGATION -->
-<nav class="fixed top-0 left-0 w-full z-50 p-6">
-    <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-white/70 hover:text-white font-bold transition-colors bg-black/20 hover:bg-black/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
-    </a>
-</nav>
+<!-- 1. HEADER & INTRO -->
+<div class="bg-white pt-10 pb-12 px-6 border-b border-slate-200">
+    <div class="max-w-4xl mx-auto">
 
-<!-- 2. HEADER -->
-<div class="bg-slate-950 pt-32 pb-32 px-6 relative overflow-hidden">
-    <!-- Abstract Background (Green Tint for Growth) -->
-    <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-emerald-900/10 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3"></div>
-    <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-slate-800/20 rounded-full blur-3xl -translate-x-1/4 translate-y-1/4"></div>
+        <!-- Back Button -->
+        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-10 font-medium text-sm uppercase tracking-wide">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Back to Selection
+        </a>
 
-    <div class="relative z-10 max-w-2xl mx-auto text-center">
-        <h1 class="text-3xl md:text-5xl font-bold text-white tracking-tight mb-4">
-            Academic & Career Path
-        </h1>
-        <p class="text-slate-400 text-lg font-light">
-            Tell us what you are learning today and where you want to lead tomorrow.
-        </p>
+        <!-- Title & Description -->
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6 tracking-tight">
+                Early Journey Application
+            </h1>
+            <p class="text-lg text-slate-600 leading-relaxed font-light">
+                To apply for membership as you begin your early journey, please fill out the form below. We are looking for individuals who are serious about learning and developing their mindset. By providing honest details about your current skills and goals, you help us ensure you are placed in the right environment to grow alongside like-minded people and secure your future opportunities.
+            </p>
+        </div>
     </div>
 </div>
 
-<!-- 3. MAIN FORM -->
-<div class="bg-slate-100 min-h-screen px-4 pb-20 -mt-20 relative z-20">
-    <div class="max-w-3xl w-full mx-auto bg-white rounded-3xl shadow-xl shadow-slate-200 border border-slate-200 overflow-hidden">
+<!-- 2. MAIN FORM -->
+<div class="bg-slate-50 min-h-screen py-12 px-6">
+    <div class="max-w-4xl mx-auto">
 
-        <form method="POST" class="divide-y divide-slate-100">
+        <form method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             {% csrf_token %}
 
             <!-- Global Errors -->
             {% if form.non_field_errors %}
-            <div class="p-6 bg-red-50 text-red-600 text-sm font-bold flex gap-3 items-start border-l-4 border-red-500">
-                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
+            <div class="p-6 bg-red-50 text-red-600 text-sm font-medium flex gap-3 items-start border-b border-red-100">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
                 <div>{{ form.non_field_errors }}</div>
             </div>
             {% endif %}
 
-            <!-- SECTION 1: IDENTITY -->
-            <div class="p-8 md:p-10 space-y-8">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">1</div>
-                    <h3 class="text-lg font-bold text-slate-900">Personal Information</h3>
-                </div>
+            <!-- SECTION 1: Personal Details -->
+            <div class="p-8 md:p-12 border-b border-slate-100">
+                <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">1</span>
+                    Personal Information
+                </h3>
 
-                <div class="grid md:grid-cols-2 gap-6">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Full Name -->
                     <div class="space-y-1">
-                        <label>Full Name</label>
+                        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
                         {{ form.full_name }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.full_name.errors }}</div>
+                        {% if form.full_name.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.full_name.errors }}</div>
+                        {% endif %}
                     </div>
+
+                    <!-- Phone -->
                     <div class="space-y-1">
-                        <label>Phone Number</label>
+                        <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
                         {{ form.phone_number }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.phone_number.errors }}</div>
+                        {% if form.phone_number.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.phone_number.errors }}</div>
+                        {% endif %}
                     </div>
-                </div>
 
-                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Location -->
                     <div class="space-y-1">
-                        <label>Current City</label>
+                        <label for="{{ form.current_location.id_for_label }}">Current City</label>
                         {{ form.current_location }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.current_location.errors }}</div>
+                        {% if form.current_location.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.current_location.errors }}</div>
+                        {% endif %}
                     </div>
+
+                    <!-- Telegram -->
                     <div class="space-y-1">
-                        <label>Telegram Username</label>
+                        <label for="{{ form.telegram_handle.id_for_label }}">Telegram Username</label>
                         {{ form.telegram_handle }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.telegram_handle.errors }}</div>
+                        {% if form.telegram_handle.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.telegram_handle.errors }}</div>
+                        {% endif %}
                     </div>
                 </div>
+            </div>
 
-                <div class="grid md:grid-cols-2 gap-6">
+            <!-- SECTION 2: Education & Status -->
+            <div class="p-8 md:p-12 border-b border-slate-100 bg-slate-50/30">
+                <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">2</span>
+                    Education & Current Status
+                </h3>
+
+                <div class="space-y-8">
+                    <!-- Institution -->
                     <div class="space-y-1">
-                        <label>Create Password</label>
+                        <label for="{{ form.institution.id_for_label }}">Institution / University</label>
+                        {{ form.institution }}
+                        {% if form.institution.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.institution.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Field of Study -->
+                        <div class="space-y-1">
+                            <label for="{{ form.field_of_interest.id_for_label }}">Field of Study / Interest</label>
+                            {{ form.field_of_interest }}
+                            {% if form.field_of_interest.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ form.field_of_interest.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Current Status -->
+                        <div class="space-y-1">
+                            <label for="{{ form.current_status.id_for_label }}">Current Status</label>
+                            {{ form.current_status }}
+                            {% if form.current_status.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ form.current_status.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Ambition & Vision -->
+            <div class="p-8 md:p-12 border-b border-slate-100">
+                <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">3</span>
+                    Ambition & Vision
+                </h3>
+
+                <div class="space-y-10">
+
+                    <!-- Journey Narrative -->
+                    <div class="space-y-1">
+                        <label for="{{ form.journey_narrative.id_for_label }}">Your Journey Narrative</label>
+                        <p class="text-slate-400 text-xs mb-3">Describe your background, what drives you, and what you are currently learning.</p>
+                        {{ form.journey_narrative }}
+                        {% if form.journey_narrative.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.journey_narrative.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Vision & Goals (Personalized) -->
+                    <div class="p-6 rounded-xl vision-highlight">
+                        <div class="space-y-1">
+                            <label for="{{ form.vision_2030.id_for_label }}" class="text-emerald-900">Future Vision & Goals</label>
+                            <p class="text-emerald-800/70 text-xs mb-3 leading-relaxed">
+                                Tell us about your long-term vision. What do you want to achieve, who do you want to become, and what are the key goals driving you forward?
+                            </p>
+                            {{ form.vision_2030 }}
+                            {% if form.vision_2030.errors %}
+                                <div class="text-red-500 text-sm mt-1">{{ form.vision_2030.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 4: Security -->
+            <div class="p-8 md:p-12 border-b border-slate-100 bg-slate-50/30">
+                <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">4</span>
+                    Account Security
+                </h3>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Password -->
+                    <div class="space-y-1">
+                        <label for="{{ form.password.id_for_label }}">Create Password</label>
                         {{ form.password }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.password.errors }}</div>
+                        {% if form.password.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.password.errors }}</div>
+                        {% endif %}
                     </div>
+
+                    <!-- Confirm Password -->
                     <div class="space-y-1">
-                        <label>Confirm Password</label>
+                        <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
                         {{ form.confirm_password }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.confirm_password.errors }}</div>
+                        {% if form.confirm_password.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.confirm_password.errors }}</div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
 
-            <!-- SECTION 2: ACADEMIC PROFILE -->
-            <div class="p-8 md:p-10 space-y-8 bg-slate-50/50">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">2</div>
-                    <h3 class="text-lg font-bold text-slate-900">Education & Status</h3>
-                </div>
-
-                <div class="space-y-1">
-                    <label>Institution / University</label>
-                    {{ form.institution }}
-                    <div class="text-red-500 text-xs font-bold mt-1">{{ form.institution.errors }}</div>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-6">
-                    <div class="space-y-1">
-                        <label>Field of Study / Interest</label>
-                        {{ form.field_of_interest }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.field_of_interest.errors }}</div>
-                    </div>
-                    <div class="space-y-1">
-                        <label>Current Status</label>
-                        {{ form.current_status }}
-                        <div class="text-red-500 text-xs font-bold mt-1">{{ form.current_status.errors }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 3: FUTURE VISION -->
-            <div class="p-8 md:p-10 space-y-8 bg-white">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">3</div>
-                    <h3 class="text-lg font-bold text-slate-900">Ambition & Vision</h3>
-                </div>
-
-                <div class="space-y-1">
-                    <label>Your Journey Narrative</label>
-                    <p class="text-xs text-slate-400 mb-2">Describe your background and what drives you.</p>
-                    {{ form.journey_narrative }}
-                    <div class="text-red-500 text-xs font-bold mt-1">{{ form.journey_narrative.errors }}</div>
-                </div>
-
-                <!-- Highlighted Box for Vision 2030 -->
-                <div class="bg-emerald-50/50 rounded-xl border border-emerald-100 p-6">
-                    <div class="flex items-center gap-2 mb-3">
-                        <i data-lucide="target" class="w-4 h-4 text-emerald-600"></i>
-                        <span class="text-sm font-bold text-emerald-900 uppercase tracking-wide">Vision 2030 Statement</span>
-                    </div>
-                    <p class="text-sm text-slate-600 mb-4 leading-relaxed">
-                        Where do you see yourself in 2030? Please describe the specific problem in Ethiopia you are committed to solving.
-                    </p>
-                    {{ form.vision_2030 }}
-                    <div class="text-red-500 text-xs font-bold mt-1">{{ form.vision_2030.errors }}</div>
-                </div>
-            </div>
-
-            <!-- SUBMIT -->
-            <div class="p-8 md:p-10 bg-slate-50 border-t border-slate-100">
-                <button type="submit" class="w-full py-4 bg-slate-900 text-white font-bold text-base rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-slate-900/10 flex items-center justify-center gap-2">
-                    Submit Application <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            <!-- Submit Action -->
+            <div class="p-8 md:p-12 bg-slate-50 border-t border-slate-100">
+                <button type="submit" class="submit-btn w-full py-4 px-6 rounded-xl font-bold text-lg uppercase tracking-wide flex items-center justify-center gap-3">
+                    Submit Application
+                    <i data-lucide="send" class="w-5 h-5"></i>
                 </button>
+                <p class="text-center text-slate-400 text-sm mt-6">
+                    Your data is secure and will only be used for evaluation purposes.
+                </p>
             </div>
+
         </form>
     </div>
 </div>
@@ -200,6 +290,19 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
+
+        // 1. Force remove placeholder for Full Name
+        const fullNameInput = document.getElementById('id_full_name');
+        if(fullNameInput) {
+            fullNameInput.placeholder = "";
+        }
+
+        // 2. Force remove placeholder for Vision 2030 Field
+        // Django often names ID as 'id_' + field_name
+        const visionInput = document.getElementById('id_vision_2030');
+        if(visionInput) {
+            visionInput.placeholder = "";
+        }
     });
 </script>
 
