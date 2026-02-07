@@ -13,6 +13,13 @@ from .models import (
     CommunityContributor
 )
 
+# --- PROFILE IMPORTS ---
+from profiles.models import (
+    ExpertProfile, ExpertHeadline, ExpertSkill,
+    VisionaryProfile, VisionBlock, LearningTarget,
+    FounderProfile
+)
+
 
 # ==========================================
 # 0. TAILWIND STYLING MIXIN
@@ -28,8 +35,8 @@ class TailwindFormMixin:
         # --- ICON ASSETS (Encoded SVGs for CSS) ---
         ICONS = {
             'user': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' /%3E%3C/svg%3E",
-            'mail': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E",
-            'lock': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' /%3E%3C/svg%3E",
+            'mail': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E",
+            'lock': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' /%3E%3C/svg%3E",
             'calendar': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' /%3E%3C/svg%3E",
             'link': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1' /%3E%3C/svg%3E",
             'chevron': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E"
@@ -271,7 +278,7 @@ class ExpertApplicationForm(BaseRegistrationForm):
     why_corelink = forms.CharField(
         widget=forms.Textarea(
             attrs={'rows': 3, 'placeholder': 'Are you looking to mentor, join a startup, or consult?'}),
-        label="Why CoreLink?"
+        label="Why CoreLink? (Private)"
     )
     cv_file = forms.FileField(label="Upload CV (PDF)", required=True)
 
@@ -280,20 +287,48 @@ class ExpertApplicationForm(BaseRegistrationForm):
             # 1. Create User (Generates EXP-26-XXXX ID)
             user = self.save_user(role_type=CustomUser.Role.EXPERT)
 
-            # 2. Package JSON Data
-            evidence_data = {
+            # 2. Create PUBLIC Profile (Saved Immediately to DB)
+            profile = ExpertProfile.objects.create(
+                user=user,
+                location=self.cleaned_data['current_location'],
+                bio_narrative=self.cleaned_data['professional_narrative'],
+                cv_file=self.cleaned_data['cv_file'],
+                years_experience=1
+            )
+
+            # 3. Create Specifics (Headline & Skills)
+            ExpertHeadline.objects.create(
+                profile=profile, title=self.cleaned_data['current_role'], is_primary=True
+            )
+
+            if self.cleaned_data['key_skills']:
+                for skill in self.cleaned_data['key_skills'].split(','):
+                    ExpertSkill.objects.create(
+                        profile=profile, name=skill.strip(), level='SENIOR', admin_status='PENDING'
+                    )
+
+            # 4. PREPARE FULL SNAPSHOT (User Data + Form Data)
+            # This ensures EVERY piece of info (name, phone, role, bio) is in the JSON
+            snapshot_data = {
+                # --- User Identity ---
+                "full_name": user.full_name,
+                "phone_number": user.phone_number,
+                "telegram_handle": user.telegram_handle,
+                "location": user.current_location,
+                # --- Expert Specifics ---
                 "current_role": self.cleaned_data['current_role'],
                 "key_skills": self.cleaned_data['key_skills'],
                 "professional_narrative": self.cleaned_data['professional_narrative'],
-                "why_corelink": self.cleaned_data['why_corelink']
+                "why_corelink": self.cleaned_data['why_corelink'],  # Private Field
+                "cv_filename": self.cleaned_data['cv_file'].name
             }
 
-            # 3. Create Application Request
+            # 5. Create Application Request (With Full Snapshot)
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.EXPERT,
                 cv_file=self.cleaned_data['cv_file'],
-                submission_data=evidence_data
+                submission_data=snapshot_data  # <--- FULL DATA HERE
             )
             return user
 
@@ -326,11 +361,36 @@ class VisionaryApplicationForm(BaseRegistrationForm):
 
     def save(self, commit=True):
         with transaction.atomic():
-            # 1. Create User (Generates VIS-26-XXXX ID)
+            # 1. Create User
             user = self.save_user(role_type=CustomUser.Role.VISIONARY)
 
-            # 2. Package JSON Data
-            evidence_data = {
+            # 2. Create Public Profile
+            profile = VisionaryProfile.objects.create(
+                user=user,
+                institution=self.cleaned_data['institution'],
+                current_title=self.cleaned_data['current_status'],
+                location=self.cleaned_data['current_location'],
+                bio_narrative=self.cleaned_data['journey_narrative']
+            )
+
+            # 3. Create Vision Block & Target
+            VisionBlock.objects.create(
+                profile=profile, title="My 2030 Vision",
+                content=self.cleaned_data['vision_2030'], order=1
+            )
+            LearningTarget.objects.create(
+                profile=profile, skill_name=self.cleaned_data['field_of_interest'],
+                learning_motivation="Primary Application Interest", status='INTERESTED'
+            )
+
+            # 4. PREPARE FULL SNAPSHOT
+            snapshot_data = {
+                # --- User Identity ---
+                "full_name": user.full_name,
+                "phone_number": user.phone_number,
+                "telegram_handle": user.telegram_handle,
+                "location": user.current_location,
+                # --- Visionary Specifics ---
                 "institution": self.cleaned_data['institution'],
                 "field_of_interest": self.cleaned_data['field_of_interest'],
                 "current_status": self.cleaned_data['current_status'],
@@ -338,24 +398,30 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 "vision_2030": self.cleaned_data['vision_2030']
             }
 
+            # 5. Create Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.VISIONARY,
-                submission_data=evidence_data
+                submission_data=snapshot_data  # <--- FULL DATA HERE
             )
             return user
 
 
 # --- ROLE C: FOUNDER FORM ---
+# --- ROLE C: FOUNDER FORM ---
 class FounderApplicationForm(BaseRegistrationForm):
-    FOUNDER_ROLES = [('FOUNDER', 'Founder'), ('CO_FOUNDER', 'Co-Founder'), ('CEO', 'CEO'), ('GM', 'General Manager')]
+    FOUNDER_ROLES = [
+        ('FOUNDER', 'Founder'),
+        ('CO_FOUNDER', 'Co-Founder'),
+        ('CEO', 'CEO'),
+        ('GM', 'General Manager')
+    ]
 
     founder_role = forms.ChoiceField(choices=FOUNDER_ROLES, label="Your Role")
     company_name = forms.CharField(label="Company / Project Name")
     company_location = forms.CharField(label="Company Location")
     industry = forms.CharField(label="Industry")
 
-    # Changed to CharField to make it truly optional and error-free
     website = forms.CharField(
         label="Website / Social Link",
         required=False,
@@ -375,22 +441,58 @@ class FounderApplicationForm(BaseRegistrationForm):
 
     def save(self, commit=True):
         with transaction.atomic():
+            # 1. Create User (Standard BaseRegistrationForm logic)
             user = self.save_user(role_type=CustomUser.Role.FOUNDER)
-            evidence_data = {
-                "founder_role": self.cleaned_data['founder_role'],
+
+            # --- FIX: Get human-readable role label manually ---
+            # We convert the choices list to a dict to look up the display name
+            raw_role_value = self.cleaned_data.get('founder_role')
+            role_display_name = dict(self.FOUNDER_ROLES).get(raw_role_value, raw_role_value)
+
+            # 2. Create Public Profile
+            FounderProfile.objects.create(
+                user=user,
+                company_name=self.cleaned_data['company_name'],
+                founder_name=user.full_name,
+                sector=self.cleaned_data['industry'],
+                location=self.cleaned_data['company_location'],
+                # Fixed: Using role_display_name instead of self.get_founder_role_display()
+                mission_stmt=f"Role: {role_display_name}"
+            )
+
+            # 3. Create Social Link
+            if self.cleaned_data.get('website'):
+                UniversalSocialLink.objects.create(
+                    user=user,
+                    platform_name="Website",
+                    url=self.cleaned_data['website'],
+                    icon_slug="globe"
+                )
+
+            # 4. PREPARE FULL SNAPSHOT
+            snapshot_data = {
+                # --- User Identity ---
+                "full_name": user.full_name,
+                "phone_number": user.phone_number,
+                "telegram_handle": user.telegram_handle,
+                "location": user.current_location,
+                # --- Founder Specifics ---
+                "founder_role": role_display_name,  # Storing the readable label
                 "company_name": self.cleaned_data['company_name'],
                 "company_location": self.cleaned_data['company_location'],
                 "industry": self.cleaned_data['industry'],
                 "website": self.cleaned_data['website'],
                 "reason_for_joining": self.cleaned_data['reason_for_joining']
             }
+
+            # 5. Create Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.FOUNDER,
-                submission_data=evidence_data
+                submission_data=snapshot_data
             )
-            return user
 
+            return user
 
 # --- ROLE D: COMMUNITY CONTRIBUTOR FORM (Standalone) ---
 class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
@@ -407,20 +509,10 @@ class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
             'contribution_area': forms.TextInput(attrs={'placeholder': 'e.g. Tech Support, Event Organizing'}),
             'message': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Why do you want to help the hub?'}),
         }
-from django.contrib.auth.forms import UserCreationForm
 
-class CustomUserAdminCreationForm(UserCreationForm):
-    """
-    Specifically for the Django Admin "Add User" page.
-    Uses phone_number instead of username.
-    """
-    class Meta:
-        model = CustomUser
-        fields = ("phone_number", "full_name", "role", "is_staff", "is_superuser")
 
-    def clean_phone_number(self):
-        # You can reuse your normalization logic here if needed
-        return self.cleaned_data.get("phone_number")
+# --- ADMIN FORMS ---
+
 class CustomUserAdminCreationForm(forms.ModelForm):
     password = forms.CharField(
         label=_("Password"),

@@ -8,6 +8,9 @@
     .cropper-view-box { outline: 3px solid #10b981 !important; border-radius: 12px; }
     .cropper-point { background-color: #10b981 !important; width: 12px !important; height: 12px !important; opacity: 1 !important; }
     .cropper-bg { background-image: none !important; background-color: #f1f5f9 !important; }
+
+    /* Loading State */
+    .loading-overlay { cursor: wait; opacity: 0.7; pointer-events: none; }
 </style>
 
 <div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden transition-all duration-500 hover:shadow-2xl">
@@ -18,15 +21,22 @@
          COVER IMAGE SECTION
          ============================== -->
     <div class="h-40 bg-slate-900 relative overflow-hidden group/cover">
-        <!-- The Cover Image -->
-        <img id="main-cover-img"
-             src="{{ cover_image_url }}?t={{ user.updated_at.timestamp }}"
-             alt="Cover"
-             class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
 
-        <!-- Overlay for contrast -->
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
-        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
+        {% if user.cover_image %}
+            <!-- User Uploaded Cover -->
+            <img id="main-cover-img"
+                 src="{{ user.cover_image.url }}?t={{ user.updated_at.timestamp }}"
+                 alt="Cover"
+                 class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
+            <!-- Overlay for contrast -->
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+        {% else %}
+            <!-- Fallback Generative Gradient -->
+            <div class="w-full h-full bg-gradient-to-r from-emerald-900 via-slate-800 to-slate-900 relative">
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+                <div class="absolute bottom-0 right-0 w-64 h-64 bg-emerald-500/30 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
+            </div>
+        {% endif %}
 
         <!--
             ALWAYS VISIBLE EDIT BUTTON
@@ -48,10 +58,20 @@
              ============================== -->
         <div class="relative -mt-20 mb-5 w-32 h-32 mx-auto lg:mx-0">
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden transition-transform duration-500">
-                <img id="main-avatar-img"
-                     src="{{ avatar_url }}?t={{ user.updated_at.timestamp }}"
-                     alt="{{ user.full_name }}"
-                     class="w-full h-full object-cover">
+
+                {% if user.avatar %}
+                    <!-- User Uploaded Avatar -->
+                    <img id="main-avatar-img"
+                         src="{{ user.avatar.url }}?t={{ user.updated_at.timestamp }}"
+                         alt="{{ user.full_name }}"
+                         class="w-full h-full object-cover">
+                {% else %}
+                    <!-- Fallback: First Letter Gradient -->
+                    <div class="h-full w-full bg-gradient-to-br from-emerald-50 to-slate-100 flex items-center justify-center text-emerald-200">
+                        <span class="text-5xl font-display font-black">{{ user.full_name|slice:":1" }}</span>
+                    </div>
+                {% endif %}
+
             </div>
 
             {% if not is_inspector %}
@@ -66,10 +86,40 @@
         <!-- Details -->
         <div class="text-center lg:text-left space-y-3">
             <h2 class="text-2xl font-display font-black text-slate-900">{{ user.full_name }}</h2>
-            <div class="flex items-center justify-center lg:justify-start gap-2">
-                <span class="inline-flex px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+
+            <!-- Badges Row -->
+            <div class="flex items-center justify-center lg:justify-start gap-3 flex-wrap">
+
+                <!-- Role Badge -->
+                <span class="inline-flex px-2.5 py-1 rounded-lg bg-slate-100 text-[10px] font-bold uppercase tracking-widest text-slate-500 border border-slate-200">
                     {{ user.role }}
                 </span>
+
+                <!-- Verified Badge -->
+                {% if user.is_verified %}
+                <span class="inline-flex px-2.5 py-1 rounded-lg bg-emerald-50 text-[10px] font-bold uppercase tracking-widest text-emerald-600 border border-emerald-100">
+                    Verified
+                </span>
+                {% endif %}
+
+                <!-- Rating Badge (Exact Copy from Public Profile) -->
+                {% if user.profile.admin_rating > 0 %}
+                <div class="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-100">
+                    <div class="flex gap-0.5">
+                        {% for i in "12345" %}
+                            <i data-lucide="star" class="h-3.5 w-3.5
+                                {% if forloop.counter <= user.profile.admin_rating %}
+                                    text-amber-500 fill-amber-500
+                                {% else %}
+                                    text-slate-200 fill-slate-50
+                                {% endif %}">
+                            </i>
+                        {% endfor %}
+                    </div>
+                    <span class="text-xs font-bold text-amber-700 ml-1">{{ user.profile.admin_rating }}.0</span>
+                </div>
+                {% endif %}
+
             </div>
         </div>
     </div>
@@ -107,6 +157,7 @@
     const modal = document.getElementById('cropper-modal');
     const image = document.getElementById('cropper-image');
     const modalTitle = document.getElementById('cropper-title');
+    const identitySection = document.getElementById('identity-section');
 
     // 1. Initialize Cropper (Handles both Avatar and Cover)
     function initCropper(event, mode) {
@@ -126,7 +177,7 @@
 
                 setTimeout(() => {
                     // Dynamic Aspect Ratio
-                    // Avatar = 1 (Square) | Cover = 3 (Matches 3840/1280 resolution)
+                    // Avatar = 1 (Square) | Cover = 3 (Matches standard banner resolution)
                     const ratio = mode === 'avatar' ? 1 : 3;
 
                     cropper = new Cropper(image, {
@@ -158,13 +209,14 @@
     // 3. Save Logic (Branches based on Mode)
     document.getElementById('save-crop-btn').addEventListener('click', function() {
         if (!cropper) return;
+
         const btn = this;
+        const originalText = btn.innerText;
         btn.disabled = true;
         btn.innerText = "Processing...";
+        identitySection.classList.add('loading-overlay');
 
         // Set resolution based on mode
-        // Avatar = 1024x1024 (High Quality Square)
-        // Cover  = 3840x1280 (4K Ultra Wide)
         const width = currentMode === 'avatar' ? 1024 : 3840;
         const height = currentMode === 'avatar' ? 1024 : 1280;
 
@@ -179,10 +231,11 @@
             const formData = new FormData();
             const filename = currentMode === 'avatar' ? 'avatar.webp' : 'cover.webp';
             const fieldName = currentMode === 'avatar' ? 'avatar' : 'cover_image';
+
+            // NOTE: Ensure your views.py defines these names for URLs
             const endpoint = currentMode === 'avatar' ? '{% url "update_avatar" %}' : '{% url "update_cover" %}';
 
             formData.append(fieldName, blob, filename);
-
             const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
             fetch(endpoint, {
@@ -195,32 +248,25 @@
             })
             .then(response => response.text())
             .then(html => {
-                // Parse and Swap HTML
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
                 const newContent = newDoc.getElementById('identity-section');
-                document.getElementById('identity-section').outerHTML = newContent.outerHTML;
 
-                // Force Cache Busting for Images
-                const timestamp = new Date().getTime();
-
-                // Refresh Avatar if present
-                const updatedAvatar = document.getElementById('main-avatar-img');
-                if (updatedAvatar) updatedAvatar.src = updatedAvatar.src.split('?')[0] + '?v=' + timestamp;
-
-                // Refresh Cover if present
-                const updatedCover = document.getElementById('main-cover-img');
-                if (updatedCover) updatedCover.src = updatedCover.src.split('?')[0] + '?v=' + timestamp;
-
+                if (newContent) {
+                    identitySection.outerHTML = newContent.outerHTML;
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                } else {
+                    window.location.reload();
+                }
                 closeProCropper();
-                if (typeof lucide !== 'undefined') lucide.createIcons();
             })
             .catch(error => {
                 console.error('Upload failed:', error);
                 btn.disabled = false;
                 btn.innerText = "Error - Try Again";
+                identitySection.classList.remove('loading-overlay');
             });
-        }, 'image/webp', 0.95); // High quality webp export
+        }, 'image/webp', 0.95);
     });
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
