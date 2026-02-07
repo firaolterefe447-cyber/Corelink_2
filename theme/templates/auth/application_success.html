@@ -1,82 +1,141 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load i18n %}
 
 <!-- OVERRIDE NAVBAR: Hide global menu to keep user focused on the confirmation -->
 {% block navbar %}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen w-full flex items-center justify-center bg-slate-50 relative overflow-hidden font-sans">
 
-    <!-- Decorative Background (Subtle) -->
-    <div class="absolute inset-0 pointer-events-none opacity-40"
-         style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px;">
-    </div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+<!-- FONTS: Inter + JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <div class="relative z-10 max-w-lg w-full text-center px-6 animate-in fade-in zoom-in duration-500">
+<style>
+    :root {
+        --bg-color: #F8FAFC;
+        --card-bg: #FFFFFF;
+        --border-color: #CBD5E1;
+        --text-primary: #0F172A;
+        --text-secondary: #475569;
+    }
 
-        <!-- Success Icon Card -->
-        <div class="bg-white rounded-[2rem] shadow-2xl shadow-slate-900/5 border border-slate-100 p-8 md:p-10">
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+    }
+
+    /* SYSTEM CARD STYLE */
+    .sim-card {
+        background-color: #FFFFFF;
+        border: 2px solid #E2E8F0;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        text-align: center;
+    }
+
+    /* SYSTEM BUTTONS */
+    .sim-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.9rem;
+        padding: 1rem 2rem;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        width: 100%;
+    }
+
+    .sim-btn-primary {
+        background-color: #0F172A;
+        color: white;
+        border: 2px solid #0F172A;
+    }
+    .sim-btn-primary:hover {
+        background-color: #334155;
+        border-color: #334155;
+        transform: translateY(-2px);
+    }
+
+    .sim-btn-secondary {
+        background-color: #FFFFFF;
+        color: #0F172A;
+        border: 2px solid #E2E8F0;
+    }
+    .sim-btn-secondary:hover {
+        border-color: #94A3B8;
+        background-color: #F1F5F9;
+    }
+
+    /* SUCCESS ICON */
+    .success-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        background-color: #ECFDF5; /* emerald-50 */
+        border: 2px solid #A7F3D0; /* emerald-200 */
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem auto;
+        color: #059669; /* emerald-600 */
+    }
+</style>
+
+<div class="min-h-screen w-full flex items-center justify-center bg-slate-50 p-6">
+
+    <!-- Main Card Container -->
+    <div class="max-w-lg w-full">
+
+        <!-- Success Card -->
+        <div class="sim-card">
 
             <!-- Icon -->
-            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-inner ring-4 ring-emerald-50">
-                <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+            <div class="success-icon-wrapper">
+                <i data-lucide="check" class="w-10 h-10 stroke-[3]"></i>
             </div>
 
             <!-- Headline -->
-            <h1 class="text-2xl md:text-3xl font-black text-slate-900 mb-6 tracking-tight">
-                Application Successfully Submitted
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6 tracking-tight">
+                {% trans "Application Successfully Submitted" %}
             </h1>
 
             <!-- Body Text -->
-            <p class="text-slate-600 text-base md:text-lg leading-relaxed mb-8 font-light">
-                Thank you for your interest in CoreLink. After reviewing your application, our team will contact you for further evaluation and official acceptance into the community. We take this process seriously to ensure every member is placed where they can grow and collaborate most effectively.
+            <p class="text-slate-600 text-base leading-relaxed mb-10 font-normal">
+                {% trans "Thank you for your interest in CoreLink. After reviewing your application, our team will contact you for further evaluation and official acceptance into the community. We take this process seriously to ensure every member is placed where they can grow and collaborate most effectively." %}
             </p>
-
-            <!-- Status Timeline (Visual Aid) -->
-            <div class="bg-slate-50 border border-slate-100 rounded-xl p-5 mb-8 text-left space-y-3">
-                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Current Status</h3>
-
-                <!-- Step 1: Done -->
-                <div class="flex items-center gap-3 opacity-50">
-                    <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                    <span class="text-sm text-slate-500 font-medium line-through">Form Submission</span>
-                </div>
-
-                <!-- Step 2: Active -->
-                <div class="flex items-center gap-3">
-                    <div class="w-4 h-4 rounded-full border-2 border-emerald-500 flex items-center justify-center shrink-0">
-                        <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                    </div>
-                    <span class="text-sm text-slate-900 font-bold">Team Evaluation</span>
-                </div>
-
-                <!-- Step 3: Future -->
-                <div class="flex items-center gap-3 opacity-40">
-                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></div>
-                    <span class="text-sm text-slate-500 font-medium">Official Acceptance</span>
-                </div>
-            </div>
 
             <!-- Action Buttons -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Return Home -->
-                <a href="/" class="flex items-center justify-center py-3.5 px-6 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all">
-                    <i data-lucide="home" class="w-4 h-4 mr-2"></i> Home
+                <a href="/" class="sim-btn sim-btn-secondary">
+                    <i data-lucide="home" class="w-4 h-4 mr-2"></i>
+                    {% trans "Home" %}
                 </a>
 
                 <!-- Login -->
-                <a href="{% url 'login' %}" class="flex items-center justify-center py-3.5 px-6 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10">
-                    Login <i data-lucide="log-in" class="w-4 h-4 ml-2"></i>
+                <a href="{% url 'login' %}" class="sim-btn sim-btn-primary">
+                    {% trans "Login" %}
+                    <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
                 </a>
             </div>
 
         </div>
 
         <!-- Footer Note -->
-        <p class="mt-8 text-xs text-slate-400 font-medium">
-            Need help? <a href="#" class="underline hover:text-slate-600">Contact Support</a>
-        </p>
+        <div class="mt-8 text-center">
+            <p class="text-xs text-slate-400 font-mono uppercase tracking-wide">
+                {% trans "Need help?" %}
+                <a href="#" class="underline hover:text-slate-600 transition-colors">{% trans "Contact Support" %}</a>
+            </p>
+        </div>
 
     </div>
 </div>

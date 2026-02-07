@@ -1,27 +1,34 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load i18n %}
 
 {% block navbar %}{% endblock %}
 
 {% block content %}
 
-<!-- GOOGLE FONTS (Inter) -->
+<!-- FONTS: Inter + JetBrains Mono (For the System/Simulation look) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-<!-- PAGE SPECIFIC STYLES -->
 <style>
-    html {
-        scroll-behavior: smooth;
+    :root {
+        --bg-color: #F8FAFC;
+        --card-bg: #FFFFFF;
+        --border-color: #CBD5E1;
+        --border-focus: #0F172A;
+        --text-primary: #0F172A;
+        --text-secondary: #475569;
     }
 
     body {
         font-family: 'Inter', sans-serif;
-        background-color: #f8fafc; /* Slate-50 */
+        background-color: var(--bg-color);
+        color: var(--text-primary);
     }
 
-    /* Modern Input Styling */
+    /* SOLID "SIMULATION" INPUTS */
+    /* Highly visible, boxy, technical look */
     input[type="text"],
     input[type="email"],
     input[type="password"],
@@ -32,87 +39,133 @@
     textarea {
         width: 100%;
         padding: 1rem 1.25rem;
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0; /* slate-200 */
-        border-radius: 0.5rem; /* rounded-lg */
-        font-size: 0.95rem;
-        color: #0f172a; /* slate-900 */
-        transition: all 0.2s ease-in-out;
-        outline: none;
+        background-color: #FFFFFF;
+        border: 2px solid #E2E8F0; /* Thicker border for visibility */
+        border-radius: 4px; /* Square/Tech look */
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #0F172A;
+        transition: all 0.2s ease;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.02); /* Subtle depth */
     }
 
     /* EXPANDED TEXTAREAS */
     textarea {
-        min-height: 240px; /* Generous space for narrative and vision */
+        min-height: 240px;
         resize: vertical;
         line-height: 1.6;
     }
 
+    /* FOCUS STATE: HIGH CONTRAST */
     input:focus, select:focus, textarea:focus {
-        border-color: #0f172a; /* Slate-900 */
-        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
+        border-color: #0F172A; /* Solid Black Border */
+        background-color: #F8FAFC;
+        outline: none;
+        box-shadow: 4px 4px 0px rgba(15, 23, 42, 0.1); /* Simulation "Pop" effect */
     }
 
+    /* Placeholder Styling */
     input::placeholder, textarea::placeholder {
         color: #94a3b8;
-        opacity: 0.7;
+        font-style: italic;
     }
 
-    /* Label Styling */
+    /* LABELS: TECHNICAL STYLE */
     label {
         display: block;
-        font-size: 0.85rem;
+        font-family: 'JetBrains Mono', monospace; /* Tech font for labels */
+        font-size: 0.8rem;
         font-weight: 600;
-        color: #334155; /* slate-700 */
-        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 0.6rem;
+        letter-spacing: 0.02em;
     }
 
-    /* Button Styling */
+    /* BUTTONS */
     .submit-btn {
-        background-color: #0f172a;
+        background-color: #0F172A;
         color: white;
+        border: 2px solid #0F172A;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
         transition: all 0.2s ease;
     }
     .submit-btn:hover {
-        background-color: #1e293b;
-        transform: translateY(-1px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        background-color: #334155;
+        transform: translateY(-2px);
+        box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
     }
 
-    /* Subtle highlight for Vision Section */
-    .vision-highlight {
-        background-color: #f0fdf4; /* emerald-50 */
-        border: 1px solid #dcfce7; /* emerald-100 */
+    /* HEADER STYLING */
+    .page-header {
+        background: #FFFFFF;
+        border-bottom: 1px solid #CBD5E1;
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+    }
+
+    /* SECTION DIVIDERS */
+    .form-section {
+        border-bottom: 1px solid #E2E8F0;
+        padding: 3rem 2rem;
+    }
+    .form-section:last-child {
+        border-bottom: none;
+    }
+    .section-number {
+        font-family: 'JetBrains Mono', monospace;
+        background: #0F172A;
+        color: white;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+
+    /* Vision Highlight Box */
+    .vision-box {
+        background-color: #F0FDF4;
+        border: 2px dashed #86EFAC;
+        border-radius: 4px;
+        padding: 1.5rem;
     }
 </style>
 
 <!-- 1. HEADER & INTRO -->
-<div class="bg-white pt-10 pb-12 px-6 border-b border-slate-200">
+<div class="page-header px-6">
     <div class="max-w-4xl mx-auto">
 
         <!-- Back Button -->
-        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-10 font-medium text-sm uppercase tracking-wide">
+        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-8 font-medium text-sm uppercase tracking-wide">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Back to Selection
+            {% trans "Back to Selection" %}
         </a>
 
         <!-- Title & Description -->
         <div>
             <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6 tracking-tight">
-                Early Journey Application
+                {% trans "Early Journey Application" %}
             </h1>
             <p class="text-lg text-slate-600 leading-relaxed font-light">
-                To apply for membership as you begin your early journey, please fill out the form below. We are looking for individuals who are serious about learning and developing their mindset. By providing honest details about your current skills and goals, you help us ensure you are placed in the right environment to grow alongside like-minded people and secure your future opportunities.
+                {% trans "To apply for membership as you begin your early journey, please fill out the form below. We are looking for individuals who are serious about learning and developing their mindset. By providing honest details about your current skills and goals, you help us ensure you are placed in the right environment to grow alongside like-minded people and secure your future opportunities." %}
             </p>
         </div>
     </div>
 </div>
 
 <!-- 2. MAIN FORM -->
-<div class="bg-slate-50 min-h-screen py-12 px-6">
+<div class="min-h-screen py-12 px-6">
     <div class="max-w-4xl mx-auto">
 
-        <form method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <form method="POST" class="bg-white rounded-lg shadow-lg border border-slate-300 overflow-hidden">
             {% csrf_token %}
 
             <!-- Global Errors -->
@@ -124,84 +177,84 @@
             {% endif %}
 
             <!-- SECTION 1: Personal Details -->
-            <div class="p-8 md:p-12 border-b border-slate-100">
+            <div class="form-section">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">1</span>
-                    Personal Information
+                    <span class="section-number">1</span>
+                    {% trans "Personal Information" %}
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8">
                     <!-- Full Name -->
                     <div class="space-y-1">
-                        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                        <label for="{{ form.full_name.id_for_label }}">{% trans "Full Name" %}</label>
                         {{ form.full_name }}
                         {% if form.full_name.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.full_name.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.full_name.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Phone -->
                     <div class="space-y-1">
-                        <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+                        <label for="{{ form.phone_number.id_for_label }}">{% trans "Phone Number" %}</label>
                         {{ form.phone_number }}
                         {% if form.phone_number.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.phone_number.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.phone_number.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Location -->
                     <div class="space-y-1">
-                        <label for="{{ form.current_location.id_for_label }}">Current City</label>
+                        <label for="{{ form.current_location.id_for_label }}">{% trans "Current City" %}</label>
                         {{ form.current_location }}
                         {% if form.current_location.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.current_location.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.current_location.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Telegram -->
                     <div class="space-y-1">
-                        <label for="{{ form.telegram_handle.id_for_label }}">Telegram Username</label>
+                        <label for="{{ form.telegram_handle.id_for_label }}">{% trans "Telegram Username" %}</label>
                         {{ form.telegram_handle }}
                         {% if form.telegram_handle.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.telegram_handle.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.telegram_handle.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
             <!-- SECTION 2: Education & Status -->
-            <div class="p-8 md:p-12 border-b border-slate-100 bg-slate-50/30">
+            <div class="form-section bg-slate-50">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">2</span>
-                    Education & Current Status
+                    <span class="section-number">2</span>
+                    {% trans "Education & Current Status" %}
                 </h3>
 
                 <div class="space-y-8">
                     <!-- Institution -->
                     <div class="space-y-1">
-                        <label for="{{ form.institution.id_for_label }}">Institution / University</label>
+                        <label for="{{ form.institution.id_for_label }}">{% trans "Institution / University" %}</label>
                         {{ form.institution }}
                         {% if form.institution.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.institution.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.institution.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="grid md:grid-cols-2 gap-8">
                         <!-- Field of Study -->
                         <div class="space-y-1">
-                            <label for="{{ form.field_of_interest.id_for_label }}">Field of Study / Interest</label>
+                            <label for="{{ form.field_of_interest.id_for_label }}">{% trans "Field of Study / Interest" %}</label>
                             {{ form.field_of_interest }}
                             {% if form.field_of_interest.errors %}
-                                <div class="text-red-500 text-sm mt-1">{{ form.field_of_interest.errors }}</div>
+                                <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.field_of_interest.errors }}</div>
                             {% endif %}
                         </div>
 
                         <!-- Current Status -->
                         <div class="space-y-1">
-                            <label for="{{ form.current_status.id_for_label }}">Current Status</label>
+                            <label for="{{ form.current_status.id_for_label }}">{% trans "Current Status" %}</label>
                             {{ form.current_status }}
                             {% if form.current_status.errors %}
-                                <div class="text-red-500 text-sm mt-1">{{ form.current_status.errors }}</div>
+                                <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.current_status.errors }}</div>
                             {% endif %}
                         </div>
                     </div>
@@ -209,34 +262,34 @@
             </div>
 
             <!-- SECTION 3: Ambition & Vision -->
-            <div class="p-8 md:p-12 border-b border-slate-100">
+            <div class="form-section">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">3</span>
-                    Ambition & Vision
+                    <span class="section-number">3</span>
+                    {% trans "Ambition & Vision" %}
                 </h3>
 
                 <div class="space-y-10">
 
                     <!-- Journey Narrative -->
                     <div class="space-y-1">
-                        <label for="{{ form.journey_narrative.id_for_label }}">Your Journey Narrative</label>
-                        <p class="text-slate-400 text-xs mb-3">Describe your background, what drives you, and what you are currently learning.</p>
+                        <label for="{{ form.journey_narrative.id_for_label }}">{% trans "Your Journey Narrative" %}</label>
+                        <p class="text-slate-500 text-xs mb-3 font-mono">{% trans "Describe your background, what drives you, and what you are currently learning." %}</p>
                         {{ form.journey_narrative }}
                         {% if form.journey_narrative.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.journey_narrative.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.journey_narrative.errors }}</div>
                         {% endif %}
                     </div>
 
-                    <!-- Vision & Goals (Personalized) -->
-                    <div class="p-6 rounded-xl vision-highlight">
+                    <!-- Vision & Goals -->
+                    <div class="vision-box">
                         <div class="space-y-1">
-                            <label for="{{ form.vision_2030.id_for_label }}" class="text-emerald-900">Future Vision & Goals</label>
-                            <p class="text-emerald-800/70 text-xs mb-3 leading-relaxed">
-                                Tell us about your long-term vision. What do you want to achieve, who do you want to become, and what are the key goals driving you forward?
+                            <label for="{{ form.vision_2030.id_for_label }}" class="text-emerald-900">{% trans "Future Vision & Goals" %}</label>
+                            <p class="text-emerald-800 text-xs mb-3 leading-relaxed font-mono">
+                                {% trans "Tell us about your long-term vision. What do you want to achieve, who do you want to become, and what are the key goals driving you forward?" %}
                             </p>
                             {{ form.vision_2030 }}
                             {% if form.vision_2030.errors %}
-                                <div class="text-red-500 text-sm mt-1">{{ form.vision_2030.errors }}</div>
+                                <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.vision_2030.errors }}</div>
                             {% endif %}
                         </div>
                     </div>
@@ -245,41 +298,48 @@
             </div>
 
             <!-- SECTION 4: Security -->
-            <div class="p-8 md:p-12 border-b border-slate-100 bg-slate-50/30">
+            <div class="form-section bg-slate-50">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">4</span>
-                    Account Security
+                    <span class="section-number">4</span>
+                    {% trans "Account Security" %}
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8">
                     <!-- Password -->
                     <div class="space-y-1">
-                        <label for="{{ form.password.id_for_label }}">Create Password</label>
+                        <label for="{{ form.password.id_for_label }}">{% trans "Create Password" %}</label>
                         {{ form.password }}
+
+                        <!-- STRICT PASSWORD INSTRUCTION -->
+                        <div class="flex items-center gap-2 mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-yellow-800">
+                             <i data-lucide="lock" class="w-3 h-3"></i>
+                             <span class="text-xs font-bold font-mono">{% trans "Password is four digit number" %}</span>
+                        </div>
+
                         {% if form.password.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.password.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.password.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Confirm Password -->
                     <div class="space-y-1">
-                        <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+                        <label for="{{ form.confirm_password.id_for_label }}">{% trans "Confirm Password" %}</label>
                         {{ form.confirm_password }}
                         {% if form.confirm_password.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.confirm_password.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.confirm_password.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
             <!-- Submit Action -->
-            <div class="p-8 md:p-12 bg-slate-50 border-t border-slate-100">
-                <button type="submit" class="submit-btn w-full py-4 px-6 rounded-xl font-bold text-lg uppercase tracking-wide flex items-center justify-center gap-3">
-                    Submit Application
+            <div class="p-8 md:p-12 bg-slate-100 border-t border-slate-300">
+                <button type="submit" class="submit-btn w-full py-5 px-6 rounded text-lg uppercase tracking-wide flex items-center justify-center gap-3">
+                    {% trans "Submit Application" %}
                     <i data-lucide="send" class="w-5 h-5"></i>
                 </button>
-                <p class="text-center text-slate-400 text-sm mt-6">
-                    Your data is secure and will only be used for evaluation purposes.
+                <p class="text-center text-slate-500 text-sm mt-6 font-mono">
+                    {% trans "Your data is secure and will only be used for evaluation purposes." %}
                 </p>
             </div>
 
@@ -291,14 +351,13 @@
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
 
-        // 1. Force remove placeholder for Full Name
+        // 1. Force placeholder for Full Name with translation support (rendered server side or JS)
         const fullNameInput = document.getElementById('id_full_name');
         if(fullNameInput) {
-            fullNameInput.placeholder = "";
+            fullNameInput.placeholder = "{% trans 'your actual name' %}";
         }
 
-        // 2. Force remove placeholder for Vision 2030 Field
-        // Django often names ID as 'id_' + field_name
+        // 2. Clean Vision placeholder if needed
         const visionInput = document.getElementById('id_vision_2030');
         if(visionInput) {
             visionInput.placeholder = "";

@@ -1,25 +1,34 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load i18n %}
 
 {% block navbar %}{% endblock %}
 
 {% block content %}
 
+<!-- FONTS: Inter + JetBrains Mono (For the System/Simulation look) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
-    html {
-        scroll-behavior: smooth;
+    :root {
+        --bg-color: #F8FAFC;
+        --card-bg: #FFFFFF;
+        --border-color: #CBD5E1;
+        --border-focus: #0F172A;
+        --text-primary: #0F172A;
+        --text-secondary: #475569;
     }
 
     body {
         font-family: 'Inter', sans-serif;
-        background-color: #f8fafc; /* Slate-50 */
+        background-color: var(--bg-color);
+        color: var(--text-primary);
     }
 
-    /* Modern Input Styling */
+    /* SOLID "SIMULATION" INPUTS */
+    /* Highly visible, boxy, technical look */
     input[type="text"],
     input[type="email"],
     input[type="password"],
@@ -30,79 +39,128 @@
     textarea {
         width: 100%;
         padding: 1rem 1.25rem;
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0; /* slate-200 */
-        border-radius: 0.5rem; /* rounded-lg */
-        font-size: 0.95rem;
-        color: #0f172a; /* slate-900 */
-        transition: all 0.2s ease-in-out;
-        outline: none;
+        background-color: #FFFFFF;
+        border: 2px solid #E2E8F0; /* Thicker border for visibility */
+        border-radius: 4px; /* Square/Tech look */
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #0F172A;
+        transition: all 0.2s ease;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.02); /* Subtle depth */
     }
 
     /* EXPANDED TEXTAREAS */
     textarea {
-        min-height: 240px; /* Consistent height with other pages */
+        min-height: 240px;
         resize: vertical;
         line-height: 1.6;
     }
 
+    /* FOCUS STATE: HIGH CONTRAST */
     input:focus, select:focus, textarea:focus {
-        border-color: #0f172a; /* Slate-900 */
-        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
+        border-color: #0F172A; /* Solid Black Border */
+        background-color: #F8FAFC;
+        outline: none;
+        box-shadow: 4px 4px 0px rgba(15, 23, 42, 0.1); /* Simulation "Pop" effect */
     }
 
+    /* Placeholder Styling */
     input::placeholder, textarea::placeholder {
         color: #94a3b8;
-        opacity: 0.7;
+        font-style: italic;
     }
 
-    /* Label Styling */
+    /* LABELS: TECHNICAL STYLE */
     label {
         display: block;
-        font-size: 0.85rem;
+        font-family: 'JetBrains Mono', monospace; /* Tech font for labels */
+        font-size: 0.8rem;
         font-weight: 600;
-        color: #334155; /* slate-700 */
-        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 0.6rem;
+        letter-spacing: 0.02em;
     }
 
-    /* Button Styling */
+    /* BUTTONS */
     .submit-btn {
-        background-color: #0f172a;
+        background-color: #0F172A;
         color: white;
+        border: 2px solid #0F172A;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
         transition: all 0.2s ease;
     }
     .submit-btn:hover {
-        background-color: #1e293b;
-        transform: translateY(-1px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        background-color: #334155;
+        transform: translateY(-2px);
+        box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+    }
+
+    /* HEADER STYLING */
+    .page-header {
+        background: #FFFFFF;
+        border-bottom: 1px solid #CBD5E1;
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+    }
+
+    /* SECTION DIVIDERS */
+    .form-section {
+        border-bottom: 1px solid #E2E8F0;
+        padding: 3rem 2rem;
+    }
+    .form-section:last-child {
+        border-bottom: none;
+    }
+    .section-number {
+        font-family: 'JetBrains Mono', monospace;
+        background: #0F172A;
+        color: white;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-size: 0.9rem;
     }
 </style>
 
-<div class="bg-white pt-10 pb-12 px-6 border-b border-slate-200">
+<!-- 1. HEADER & INTRO -->
+<div class="page-header px-6">
     <div class="max-w-4xl mx-auto">
 
-        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-10 font-medium text-sm uppercase tracking-wide">
+        <!-- Back Button -->
+        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-8 font-medium text-sm uppercase tracking-wide">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Back to Selection
+            {% trans "Back to Selection" %}
         </a>
 
+        <!-- Title & Description -->
         <div>
             <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6 tracking-tight">
-                Business & Founder Application
+                {% trans "Business & Founder Application" %}
             </h1>
             <p class="text-lg text-slate-600 leading-relaxed font-light">
-                To apply for membership as a business owner or founder, please fill out the form below. Whether you are leading a tech project, a small trade, or a health service, we need accurate details to help establish your verified online presence. This information allows us to connect your organization with the right talent and partners to help you transition to the next level and grow professionally.
+                {% trans "To apply for membership as a business owner or founder, please fill out the form below. Whether you are leading a tech project, a small trade, or a health service, we need accurate details to help establish your verified online presence. This information allows us to connect your organization with the right talent and partners to help you transition to the next level and grow professionally." %}
             </p>
         </div>
     </div>
 </div>
 
-<div class="bg-slate-50 min-h-screen py-12 px-6">
+<!-- 2. MAIN FORM -->
+<div class="min-h-screen py-12 px-6">
     <div class="max-w-4xl mx-auto">
 
-        <form method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <form method="POST" class="bg-white rounded-lg shadow-lg border border-slate-300 overflow-hidden">
             {% csrf_token %}
 
+            <!-- Global Errors -->
             {% if form.non_field_errors %}
             <div class="p-6 bg-red-50 text-red-600 text-sm font-medium flex gap-3 items-start border-b border-red-100">
                 <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
@@ -110,139 +168,152 @@
             </div>
             {% endif %}
 
-            <div class="p-8 md:p-12 border-b border-slate-100">
+            <!-- SECTION 1: Founder Identity -->
+            <div class="form-section">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">1</span>
-                    Founder Identity
+                    <span class="section-number">1</span>
+                    {% trans "Founder Identity" %}
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8">
                     <div class="space-y-1">
-                        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                        <label for="{{ form.full_name.id_for_label }}">{% trans "Full Name" %}</label>
                         {{ form.full_name }}
                         {% if form.full_name.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.full_name.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.full_name.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="space-y-1">
-                        <label for="{{ form.founder_role.id_for_label }}">Your Role</label>
+                        <label for="{{ form.founder_role.id_for_label }}">{% trans "Your Role" %}</label>
                         {{ form.founder_role }}
                         {% if form.founder_role.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.founder_role.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.founder_role.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="space-y-1">
-                        <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+                        <label for="{{ form.phone_number.id_for_label }}">{% trans "Phone Number" %}</label>
                         {{ form.phone_number }}
                         {% if form.phone_number.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.phone_number.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.phone_number.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="space-y-1">
-                        <label for="{{ form.telegram_handle.id_for_label }}">Telegram Username</label>
+                        <label for="{{ form.telegram_handle.id_for_label }}">{% trans "Telegram Username" %}</label>
                         {{ form.telegram_handle }}
                         {% if form.telegram_handle.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.telegram_handle.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.telegram_handle.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="space-y-1 md:col-span-2">
-                        <label for="{{ form.current_location.id_for_label }}">Current City (Personal)</label>
+                        <label for="{{ form.current_location.id_for_label }}">{% trans "Current City (Personal)" %}</label>
                         {{ form.current_location }}
                         {% if form.current_location.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.current_location.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.current_location.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
-            <div class="p-8 md:p-12 border-b border-slate-100 bg-slate-50/30">
+            <!-- SECTION 2: Organization Profile -->
+            <div class="form-section bg-slate-50">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">2</span>
-                    Organization Profile
+                    <span class="section-number">2</span>
+                    {% trans "Organization Profile" %}
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8 mb-8">
                     <div class="space-y-1">
-                        <label for="{{ form.company_name.id_for_label }}">Organization / Venture Name</label>
+                        <label for="{{ form.company_name.id_for_label }}">{% trans "Organization / Venture Name" %}</label>
                         {{ form.company_name }}
                         {% if form.company_name.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.company_name.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.company_name.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="space-y-1">
-                        <label for="{{ form.industry.id_for_label }}">Industry / Sector</label>
+                        <label for="{{ form.industry.id_for_label }}">{% trans "Industry / Sector" %}</label>
                         {{ form.industry }}
                         {% if form.industry.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.industry.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.industry.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="space-y-1">
-                        <label for="{{ form.website.id_for_label }}">Website / Portfolio (Optional)</label>
+                        <label for="{{ form.website.id_for_label }}">{% trans "Website / Portfolio (Optional)" %}</label>
                         {{ form.website }}
                         {% if form.website.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.website.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.website.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="space-y-1">
-                        <label for="{{ form.company_location.id_for_label }}">Office Location</label>
+                        <label for="{{ form.company_location.id_for_label }}">{% trans "Office Location" %}</label>
                         {{ form.company_location }}
                         {% if form.company_location.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.company_location.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.company_location.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
-            <div class="p-8 md:p-12 border-b border-slate-100">
+            <!-- SECTION 3: Objectives & Security -->
+            <div class="form-section">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">3</span>
-                    Objectives & Security
+                    <span class="section-number">3</span>
+                    {% trans "Objectives & Security" %}
                 </h3>
 
                 <div class="space-y-8">
                     <div class="space-y-1">
-                        <label for="{{ form.reason_for_joining.id_for_label }}">Primary Goals</label>
-                        <p class="text-slate-400 text-xs mb-3">Tell us about your organization's goals. Are you looking to hire talent, find partners, or expand your network?</p>
+                        <label for="{{ form.reason_for_joining.id_for_label }}">{% trans "Primary Goals" %}</label>
+                        <p class="text-slate-500 text-xs mb-3 font-mono">
+                            {% trans "Tell us about your organization's goals. Are you looking to hire talent, find partners, or expand your network?" %}
+                        </p>
                         {{ form.reason_for_joining }}
                         {% if form.reason_for_joining.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.reason_for_joining.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.reason_for_joining.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="grid md:grid-cols-2 gap-8 pt-4">
                         <div class="space-y-1">
-                            <label for="{{ form.password.id_for_label }}">Create Password</label>
+                            <label for="{{ form.password.id_for_label }}">{% trans "Create Password" %}</label>
                             {{ form.password }}
+
+                            <!-- STRICT PASSWORD INSTRUCTION -->
+                            <div class="flex items-center gap-2 mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-yellow-800">
+                                 <i data-lucide="lock" class="w-3 h-3"></i>
+                                 <span class="text-xs font-bold font-mono">{% trans "Password is four digit number" %}</span>
+                            </div>
+
                             {% if form.password.errors %}
-                                <div class="text-red-500 text-sm mt-1">{{ form.password.errors }}</div>
+                                <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.password.errors }}</div>
                             {% endif %}
                         </div>
 
                         <div class="space-y-1">
-                            <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+                            <label for="{{ form.confirm_password.id_for_label }}">{% trans "Confirm Password" %}</label>
                             {{ form.confirm_password }}
                             {% if form.confirm_password.errors %}
-                                <div class="text-red-500 text-sm mt-1">{{ form.confirm_password.errors }}</div>
+                                <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.confirm_password.errors }}</div>
                             {% endif %}
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="p-8 md:p-12 bg-slate-50 border-t border-slate-100">
-                <button type="submit" class="submit-btn w-full py-4 px-6 rounded-xl font-bold text-lg uppercase tracking-wide flex items-center justify-center gap-3">
-                    Submit Application
+            <!-- Submit Action -->
+            <div class="p-8 md:p-12 bg-slate-100 border-t border-slate-300">
+                <button type="submit" class="submit-btn w-full py-5 px-6 rounded text-lg uppercase tracking-wide flex items-center justify-center gap-3">
+                    {% trans "Submit Application" %}
                     <i data-lucide="send" class="w-5 h-5"></i>
                 </button>
-                <p class="text-center text-slate-400 text-sm mt-6">
-                    Your organization's data is verified securely.
+                <p class="text-center text-slate-500 text-sm mt-6 font-mono">
+                    {% trans "Your organization's data is verified securely." %}
                 </p>
             </div>
 
@@ -254,11 +325,11 @@
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
 
-        // Force remove placeholders if necessary to match other pages
-        const inputs = document.querySelectorAll('input, textarea');
-        inputs.forEach(input => {
-           // input.placeholder = "";
-        });
+        // 1. Force placeholder for Full Name with translation support
+        const fullNameInput = document.getElementById('id_full_name');
+        if(fullNameInput) {
+            fullNameInput.placeholder = "{% trans 'your actual name' %}";
+        }
     });
 </script>
 

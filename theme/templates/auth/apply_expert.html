@@ -1,27 +1,35 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load i18n %}
 
 {% block navbar %}{% endblock %}
 
 {% block content %}
 
-<!-- GOOGLE FONTS (Inter) -->
+<!-- FONTS: Inter (Clean) and JetBrains Mono (For that 'System' look on inputs) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-<!-- PAGE SPECIFIC STYLES -->
 <style>
-    html {
-        scroll-behavior: smooth;
+    /* SYSTEM UI VARIABLES */
+    :root {
+        --bg-color: #F8FAFC;
+        --card-bg: #FFFFFF;
+        --border-color: #CBD5E1;
+        --border-focus: #0F172A;
+        --text-primary: #0F172A;
+        --text-secondary: #475569;
     }
 
     body {
         font-family: 'Inter', sans-serif;
-        background-color: #f8fafc; /* Slate-50 */
+        background-color: var(--bg-color);
+        color: var(--text-primary);
     }
 
-    /* Modern Input Styling */
+    /* SOLID "SIMULATION" INPUTS */
+    /* Making fields highly visible with strong borders and boxy shape */
     input[type="text"],
     input[type="email"],
     input[type="password"],
@@ -32,95 +40,139 @@
     textarea {
         width: 100%;
         padding: 1rem 1.25rem;
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0; /* slate-200 */
-        border-radius: 0.5rem; /* rounded-lg */
-        font-size: 0.95rem;
-        color: #0f172a; /* slate-900 */
-        transition: all 0.2s ease-in-out;
-        outline: none;
+        background-color: #FFFFFF;
+        border: 2px solid #E2E8F0; /* Thicker border for visibility */
+        border-radius: 4px; /* Square/Tech look */
+        font-family: 'Inter', sans-serif; /* Readable */
+        font-size: 1rem;
+        font-weight: 500;
+        color: #0F172A;
+        transition: all 0.2s ease;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.02); /* Subtle depth */
     }
 
     /* EXPANDED TEXTAREAS */
     textarea {
-        min-height: 240px; /* Increased height for lots of writing space */
+        min-height: 200px;
         resize: vertical;
         line-height: 1.6;
     }
 
+    /* FOCUS STATE: HIGH CONTRAST */
     input:focus, select:focus, textarea:focus {
-        border-color: #0f172a; /* Slate-900 */
-        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
+        border-color: #0F172A; /* Solid Black Border */
+        background-color: #F8FAFC;
+        outline: none;
+        box-shadow: 4px 4px 0px rgba(15, 23, 42, 0.1); /* Simulation "Pop" effect */
     }
 
+    /* Placeholder Styling */
     input::placeholder, textarea::placeholder {
         color: #94a3b8;
-        opacity: 0.7;
+        font-style: italic;
     }
 
-    /* Label Styling */
+    /* LABELS */
     label {
         display: block;
-        font-size: 0.85rem;
+        font-family: 'JetBrains Mono', monospace; /* Tech font for labels */
+        font-size: 0.8rem;
         font-weight: 600;
-        color: #334155; /* slate-700 */
-        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 0.6rem;
+        letter-spacing: 0.02em;
     }
 
-    /* File Input Styling */
+    /* FILE UPLOAD */
     .file-upload-wrapper {
-        border: 2px dashed #cbd5e1;
-        border-radius: 0.75rem;
-        padding: 1.5rem;
+        border: 2px dashed #94A3B8;
+        background-color: #F1F5F9;
+        border-radius: 4px;
+        padding: 2rem;
         text-align: center;
-        background-color: #f8fafc;
         transition: all 0.2s;
     }
     .file-upload-wrapper:hover {
-        border-color: #94a3b8;
-        background-color: #f1f5f9;
+        border-color: #0F172A;
+        background-color: #E2E8F0;
     }
 
-    /* Button Styling */
+    /* BUTTONS */
     .submit-btn {
-        background-color: #0f172a;
+        background-color: #0F172A;
         color: white;
+        border: 2px solid #0F172A;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
         transition: all 0.2s ease;
     }
     .submit-btn:hover {
-        background-color: #1e293b;
-        transform: translateY(-1px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        background-color: #334155;
+        transform: translateY(-2px);
+        box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+    }
+
+    /* HEADER STYLING */
+    .page-header {
+        background: #FFFFFF;
+        border-bottom: 1px solid #CBD5E1;
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+    }
+
+    /* SECTION DIVIDERS */
+    .form-section {
+        border-bottom: 1px solid #E2E8F0;
+        padding: 3rem 2rem;
+    }
+    .form-section:last-child {
+        border-bottom: none;
+    }
+    .section-number {
+        font-family: 'JetBrains Mono', monospace;
+        background: #0F172A;
+        color: white;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-size: 0.9rem;
     }
 </style>
 
 <!-- 1. HEADER & INTRO -->
-<div class="bg-white pt-10 pb-12 px-6 border-b border-slate-200">
+<div class="page-header px-6">
     <div class="max-w-4xl mx-auto">
 
         <!-- Back Button -->
-        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-10 font-medium text-sm uppercase tracking-wide">
+        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-8 font-medium text-sm uppercase tracking-wide">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Back to Selection
+            {% trans "Back to Selection" %}
         </a>
 
         <!-- Title & Description -->
         <div>
             <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6 tracking-tight">
-                Professional Application
+                {% trans "Professional Application" %}
             </h1>
             <p class="text-lg text-slate-600 leading-relaxed font-light">
-                To apply for membership as a professional, please fill out the form below with accuracy and care. Our team evaluates every application to ensure we maintain a healthy ecosystem of high-level talent. Providing clear details about your expertise will help us place you in the correct network and connect you with the right projects, team formations, and career opportunities.
+                {% trans "To apply for membership as a professional, please fill out the form below with accuracy and care. Our team evaluates every application to ensure we maintain a healthy ecosystem of high-level talent. Providing clear details about your expertise will help us place you in the correct network and connect you with the right projects, team formations, and career opportunities." %}
             </p>
         </div>
     </div>
 </div>
 
 <!-- 2. MAIN FORM -->
-<div class="bg-slate-50 min-h-screen py-12 px-6">
+<div class="min-h-screen py-12 px-6">
     <div class="max-w-4xl mx-auto">
 
-        <form method="POST" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <form method="POST" enctype="multipart/form-data" class="bg-white rounded-lg shadow-lg border border-slate-300 overflow-hidden">
             {% csrf_token %}
 
             <!-- Global Errors -->
@@ -132,147 +184,154 @@
             {% endif %}
 
             <!-- SECTION 1: Personal Details -->
-            <div class="p-8 md:p-12 border-b border-slate-100">
+            <div class="form-section">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">1</span>
-                    Personal Information
+                    <span class="section-number">1</span>
+                    {% trans "Personal Information" %}
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8">
                     <!-- Full Name -->
                     <div class="space-y-1">
-                        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                        <label for="{{ form.full_name.id_for_label }}">{% trans "Full Name" %}</label>
                         {{ form.full_name }}
                         {% if form.full_name.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.full_name.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.full_name.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Phone -->
                     <div class="space-y-1">
-                        <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+                        <label for="{{ form.phone_number.id_for_label }}">{% trans "Phone Number" %}</label>
                         {{ form.phone_number }}
                         {% if form.phone_number.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.phone_number.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.phone_number.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Location -->
                     <div class="space-y-1">
-                        <label for="{{ form.current_location.id_for_label }}">Current City</label>
+                        <label for="{{ form.current_location.id_for_label }}">{% trans "Current City" %}</label>
                         {{ form.current_location }}
                         {% if form.current_location.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.current_location.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.current_location.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Telegram -->
                     <div class="space-y-1">
-                        <label for="{{ form.telegram_handle.id_for_label }}">Telegram Username</label>
+                        <label for="{{ form.telegram_handle.id_for_label }}">{% trans "Telegram Username" %}</label>
                         {{ form.telegram_handle }}
                         {% if form.telegram_handle.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.telegram_handle.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.telegram_handle.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
             <!-- SECTION 2: Professional Profile -->
-            <div class="p-8 md:p-12 border-b border-slate-100 bg-slate-50/30">
+            <div class="form-section bg-slate-50">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">2</span>
-                    Professional Profile
+                    <span class="section-number">2</span>
+                    {% trans "Professional Profile" %}
                 </h3>
 
                 <div class="space-y-8">
                     <!-- Role -->
                     <div class="space-y-1">
-                        <label for="{{ form.current_role.id_for_label }}">Current Professional Role / Headline</label>
+                        <label for="{{ form.current_role.id_for_label }}">{% trans "Current Professional Role / Headline" %}</label>
                         {{ form.current_role }}
-                        <p class="text-slate-400 text-xs mt-1">Example: Senior Backend Engineer, Architect, Financial Analyst</p>
+                        <p class="text-slate-500 text-xs mt-1 font-mono">{% trans "Example: Senior Backend Engineer, Architect, Financial Analyst" %}</p>
                         {% if form.current_role.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.current_role.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.current_role.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Skills -->
                     <div class="space-y-1">
-                        <label for="{{ form.key_skills.id_for_label }}">Key Skills (Comma Separated)</label>
+                        <label for="{{ form.key_skills.id_for_label }}">{% trans "Key Skills (Comma Separated)" %}</label>
                         {{ form.key_skills }}
                         {% if form.key_skills.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.key_skills.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.key_skills.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Narrative (Expanded Space) -->
                     <div class="space-y-1">
-                        <label for="{{ form.professional_narrative.id_for_label }}">Professional Narrative / Bio</label>
+                        <label for="{{ form.professional_narrative.id_for_label }}">{% trans "Professional Narrative / Bio" %}</label>
                         {{ form.professional_narrative }}
-                        <p class="text-slate-400 text-xs mt-2">Describe your experience and career highlights in detail.</p>
+                        <p class="text-slate-500 text-xs mt-2 font-mono">{% trans "Describe your experience and career highlights in detail." %}</p>
                         {% if form.professional_narrative.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.professional_narrative.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.professional_narrative.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Motivation (Expanded Space) -->
                     <div class="space-y-1">
-                        <label for="{{ form.why_corelink.id_for_label }}">Why do you want to join CoreLink?</label>
+                        <label for="{{ form.why_corelink.id_for_label }}">{% trans "Why do you want to join CoreLink?" %}</label>
                         {{ form.why_corelink }}
-                        <p class="text-slate-400 text-xs mt-2">Explain your goals and what you hope to achieve here.</p>
+                        <p class="text-slate-500 text-xs mt-2 font-mono">{% trans "Explain your goals and what you hope to achieve here." %}</p>
                         {% if form.why_corelink.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.why_corelink.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.why_corelink.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
             </div>
 
             <!-- SECTION 3: Security & Documents -->
-            <div class="p-8 md:p-12 border-b border-slate-100">
+            <div class="form-section">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">3</span>
-                    Account Security & Documents
+                    <span class="section-number">3</span>
+                    {% trans "Account Security & Documents" %}
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8 mb-8">
                     <!-- Password -->
                     <div class="space-y-1">
-                        <label for="{{ form.password.id_for_label }}">Create Password</label>
+                        <label for="{{ form.password.id_for_label }}">{% trans "Create Password" %}</label>
                         {{ form.password }}
+
+                        <!-- STRICT PASSWORD INSTRUCTION -->
+                        <div class="flex items-center gap-2 mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-yellow-800">
+                             <i data-lucide="lock" class="w-3 h-3"></i>
+                             <span class="text-xs font-bold font-mono">{% trans "Password is four digit number" %}</span>
+                        </div>
+
                         {% if form.password.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.password.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.password.errors }}</div>
                         {% endif %}
                     </div>
 
                     <!-- Confirm Password -->
                     <div class="space-y-1">
-                        <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+                        <label for="{{ form.confirm_password.id_for_label }}">{% trans "Confirm Password" %}</label>
                         {{ form.confirm_password }}
                         {% if form.confirm_password.errors %}
-                            <div class="text-red-500 text-sm mt-1">{{ form.confirm_password.errors }}</div>
+                            <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.confirm_password.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
 
                 <!-- CV Upload -->
                 <div class="space-y-2">
-                    <label>Upload Resume / CV (PDF)</label>
+                    <label>{% trans "Upload Resume / CV (PDF)" %}</label>
                     <div class="file-upload-wrapper">
                         {{ form.cv_file }}
                     </div>
                     {% if form.cv_file.errors %}
-                        <div class="text-red-500 text-sm mt-1">{{ form.cv_file.errors }}</div>
+                        <div class="text-red-500 text-sm mt-1 font-mono uppercase">{{ form.cv_file.errors }}</div>
                     {% endif %}
                 </div>
             </div>
 
             <!-- Submit Action -->
-            <div class="p-8 md:p-12 bg-slate-50 border-t border-slate-100">
-                <button type="submit" class="submit-btn w-full py-4 px-6 rounded-xl font-bold text-lg uppercase tracking-wide flex items-center justify-center gap-3">
-                    Submit Application
+            <div class="p-8 md:p-12 bg-slate-100 border-t border-slate-300">
+                <button type="submit" class="submit-btn w-full py-5 px-6 rounded text-lg uppercase tracking-wide flex items-center justify-center gap-3">
+                    {% trans "Submit Application" %}
                     <i data-lucide="send" class="w-5 h-5"></i>
                 </button>
-                <p class="text-center text-slate-400 text-sm mt-6">
-                    Your data is secure and will only be used for evaluation purposes.
+                <p class="text-center text-slate-500 text-sm mt-6 font-mono">
+                    {% trans "Your data is secure and will only be used for evaluation purposes." %}
                 </p>
             </div>
 
@@ -284,10 +343,10 @@
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
 
-        // 1. Force remove placeholder for Full Name (overriding backend default)
+        // INJECT FULL NAME PLACEHOLDER EXACTLY
         const fullNameInput = document.getElementById('id_full_name');
         if(fullNameInput) {
-            fullNameInput.placeholder = "";
+            fullNameInput.placeholder = "{% trans 'your actual name' %}";
         }
     });
 </script>

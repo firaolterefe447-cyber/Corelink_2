@@ -49,7 +49,8 @@ urlpatterns = [
 # 2. TRANSLATED PATTERNS (User Facing Content)
 # ====================================================
 urlpatterns += i18n_patterns(
-path('i18n/', include('django.conf.urls.i18n')),
+    path('i18n/', include('django.conf.urls.i18n')),
+
     # --- System ---
     path("admin/", admin.site.urls),
 
@@ -113,7 +114,10 @@ path('i18n/', include('django.conf.urls.i18n')),
 
     # Generic Ops Items
     path('ops/approve/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status, name='ops_approve_item'),
-    path('ops/toggle-status/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status, name='ops_toggle_item_status'),
+    path('ops/toggle-status/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status,
+         name='ops_toggle_item_status'),
+
+    prefix_default_language=False  # <--- Strictly added to maintain language persistence
 )
 
 # --- Static & Media (Dev Mode) ---
