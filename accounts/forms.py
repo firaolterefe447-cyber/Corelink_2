@@ -351,27 +351,31 @@ class FounderApplicationForm(BaseRegistrationForm):
     FOUNDER_ROLES = [('FOUNDER', 'Founder'), ('CO_FOUNDER', 'Co-Founder'), ('CEO', 'CEO'), ('GM', 'General Manager')]
 
     founder_role = forms.ChoiceField(choices=FOUNDER_ROLES, label="Your Role")
-    company_name = forms.CharField(label="Company / Project Name",
-                                   widget=forms.TextInput(attrs={'placeholder': 'e.g. Ride Ethiopia'}))
-    company_location = forms.CharField(label="Company Location",
-                                       widget=forms.TextInput(attrs={'placeholder': 'Where is HQ?'}))
-    industry = forms.CharField(label="Industry",
-                               widget=forms.TextInput(attrs={'placeholder': 'e.g. AgriTech, Fintech'}))
-    website = forms.URLField(label="Website / Social Link", required=False,
-                             widget=forms.TextInput(attrs={'placeholder': 'https://...'}))
+    company_name = forms.CharField(label="Company / Project Name")
+    company_location = forms.CharField(label="Company Location")
+    industry = forms.CharField(label="Industry")
+
+    # Changed to CharField to make it truly optional and error-free
+    website = forms.CharField(
+        label="Website / Social Link",
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. www.company.com'})
+    )
 
     reason_for_joining = forms.CharField(
-        widget=forms.Textarea(
-            attrs={'rows': 4, 'placeholder': 'Why are you joining? Hiring? Fundraising? Modernizing?'}),
+        widget=forms.Textarea(attrs={'rows': 4}),
         label="CoreLink Intent"
     )
 
+    def clean_website(self):
+        url = self.cleaned_data.get('website')
+        if url and not url.startswith(('http://', 'https://')):
+            url = 'https://' + url
+        return url
+
     def save(self, commit=True):
         with transaction.atomic():
-            # 1. Create User (Generates FND-26-XXXX ID)
             user = self.save_user(role_type=CustomUser.Role.FOUNDER)
-
-            # 2. Package JSON Data
             evidence_data = {
                 "founder_role": self.cleaned_data['founder_role'],
                 "company_name": self.cleaned_data['company_name'],
@@ -380,7 +384,6 @@ class FounderApplicationForm(BaseRegistrationForm):
                 "website": self.cleaned_data['website'],
                 "reason_for_joining": self.cleaned_data['reason_for_joining']
             }
-
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.FOUNDER,

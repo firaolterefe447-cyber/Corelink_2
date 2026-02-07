@@ -5,12 +5,10 @@
 
 {% block content %}
 
-<!-- GOOGLE FONTS (Inter) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- PAGE SPECIFIC STYLES -->
 <style>
     html {
         scroll-behavior: smooth;
@@ -80,17 +78,14 @@
     }
 </style>
 
-<!-- 1. HEADER & INTRO -->
 <div class="bg-white pt-10 pb-12 px-6 border-b border-slate-200">
     <div class="max-w-4xl mx-auto">
 
-        <!-- Back Button -->
         <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-10 font-medium text-sm uppercase tracking-wide">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             Back to Selection
         </a>
 
-        <!-- Title & Description -->
         <div>
             <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6 tracking-tight">
                 Business & Founder Application
@@ -102,14 +97,12 @@
     </div>
 </div>
 
-<!-- 2. MAIN FORM -->
 <div class="bg-slate-50 min-h-screen py-12 px-6">
     <div class="max-w-4xl mx-auto">
 
         <form method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             {% csrf_token %}
 
-            <!-- Global Errors -->
             {% if form.non_field_errors %}
             <div class="p-6 bg-red-50 text-red-600 text-sm font-medium flex gap-3 items-start border-b border-red-100">
                 <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
@@ -117,7 +110,6 @@
             </div>
             {% endif %}
 
-            <!-- SECTION 1: Founder Identity -->
             <div class="p-8 md:p-12 border-b border-slate-100">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
                     <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">1</span>
@@ -125,7 +117,6 @@
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8">
-                    <!-- Full Name -->
                     <div class="space-y-1">
                         <label for="{{ form.full_name.id_for_label }}">Full Name</label>
                         {{ form.full_name }}
@@ -134,16 +125,14 @@
                         {% endif %}
                     </div>
 
-                    <!-- Role -->
                     <div class="space-y-1">
-                        <label for="{{ form.founder_role.id_for_label }}">Your Role (e.g., CEO, Co-Founder)</label>
+                        <label for="{{ form.founder_role.id_for_label }}">Your Role</label>
                         {{ form.founder_role }}
                         {% if form.founder_role.errors %}
                             <div class="text-red-500 text-sm mt-1">{{ form.founder_role.errors }}</div>
                         {% endif %}
                     </div>
 
-                    <!-- Phone -->
                     <div class="space-y-1">
                         <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
                         {{ form.phone_number }}
@@ -152,7 +141,6 @@
                         {% endif %}
                     </div>
 
-                    <!-- Telegram -->
                     <div class="space-y-1">
                         <label for="{{ form.telegram_handle.id_for_label }}">Telegram Username</label>
                         {{ form.telegram_handle }}
@@ -160,10 +148,17 @@
                             <div class="text-red-500 text-sm mt-1">{{ form.telegram_handle.errors }}</div>
                         {% endif %}
                     </div>
+
+                    <div class="space-y-1 md:col-span-2">
+                        <label for="{{ form.current_location.id_for_label }}">Current City (Personal)</label>
+                        {{ form.current_location }}
+                        {% if form.current_location.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.current_location.errors }}</div>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
 
-            <!-- SECTION 2: Organization Profile -->
             <div class="p-8 md:p-12 border-b border-slate-100 bg-slate-50/30">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
                     <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">2</span>
@@ -171,7 +166,6 @@
                 </h3>
 
                 <div class="grid md:grid-cols-2 gap-8 mb-8">
-                    <!-- Company Name -->
                     <div class="space-y-1">
                         <label for="{{ form.company_name.id_for_label }}">Organization / Venture Name</label>
                         {{ form.company_name }}
@@ -180,7 +174,6 @@
                         {% endif %}
                     </div>
 
-                    <!-- Industry -->
                     <div class="space-y-1">
                         <label for="{{ form.industry.id_for_label }}">Industry / Sector</label>
                         {{ form.industry }}
@@ -189,7 +182,6 @@
                         {% endif %}
                     </div>
 
-                    <!-- Website -->
                     <div class="space-y-1">
                         <label for="{{ form.website.id_for_label }}">Website / Portfolio (Optional)</label>
                         {{ form.website }}
@@ -198,7 +190,6 @@
                         {% endif %}
                     </div>
 
-                    <!-- Location -->
                     <div class="space-y-1">
                         <label for="{{ form.company_location.id_for_label }}">Office Location</label>
                         {{ form.company_location }}
@@ -209,7 +200,6 @@
                 </div>
             </div>
 
-            <!-- SECTION 3: Objectives & Security -->
             <div class="p-8 md:p-12 border-b border-slate-100">
                 <h3 class="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
                     <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">3</span>
@@ -217,7 +207,6 @@
                 </h3>
 
                 <div class="space-y-8">
-                    <!-- Objectives -->
                     <div class="space-y-1">
                         <label for="{{ form.reason_for_joining.id_for_label }}">Primary Goals</label>
                         <p class="text-slate-400 text-xs mb-3">Tell us about your organization's goals. Are you looking to hire talent, find partners, or expand your network?</p>
@@ -227,7 +216,6 @@
                         {% endif %}
                     </div>
 
-                    <!-- Password Grid -->
                     <div class="grid md:grid-cols-2 gap-8 pt-4">
                         <div class="space-y-1">
                             <label for="{{ form.password.id_for_label }}">Create Password</label>
@@ -248,7 +236,6 @@
                 </div>
             </div>
 
-            <!-- Submit Action -->
             <div class="p-8 md:p-12 bg-slate-50 border-t border-slate-100">
                 <button type="submit" class="submit-btn w-full py-4 px-6 rounded-xl font-bold text-lg uppercase tracking-wide flex items-center justify-center gap-3">
                     Submit Application
@@ -270,7 +257,6 @@
         // Force remove placeholders if necessary to match other pages
         const inputs = document.querySelectorAll('input, textarea');
         inputs.forEach(input => {
-           // Optional: You can clear backend placeholders here if you want a cleaner look
            // input.placeholder = "";
         });
     });

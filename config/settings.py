@@ -1,7 +1,7 @@
 from pathlib import Path
 import os
 from django.utils.translation import gettext_lazy as _
-
+import django.conf.locale
 # ==============================================
 # 0. BASE DIRECTORY SETUP
 # ==============================================
@@ -78,6 +78,7 @@ MIDDLEWARE = [
     # Whitenoise handles static file compression and caching for fast loading
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    'django.middleware.locale.LocaleMiddleware',
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -139,7 +140,24 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+LANGUAGES = [
+    ('en', _('English')),
+    ('am', _('Amharic')),
+]
 
+# 3. Create a folder path for translation files
+LOCALE_PATHS = [
+    os.path.join(BASE_DIR, 'locale'),
+]
+EXTRA_LANG_INFO = {
+    'am': {
+        'bidi': False, # Amharic is Left-to-Right
+        'code': 'am',
+        'name': 'Amharic',
+        'name_local': 'አማርኛ',
+    },
+}
+django.conf.locale.LANG_INFO.update(EXTRA_LANG_INFO)
 # ==============================================
 # 6. STATIC AND MEDIA ASSETS (HAHU NATIVE)
 # ==============================================

@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.conf.urls.i18n import i18n_patterns  # <--- IMPORTANT IMPORT
 
 # --- VIEW IMPORTS ---
 from core.views import index_view
@@ -27,7 +28,8 @@ from profiles.views import (
 
 # --- IMPORT NEW ACCOUNTS VIEWS ---
 from accounts.views import (
-    login_view,join_gate_view,
+    login_view,
+    join_gate_view,
     logout_view,
     apply_expert_view,
     apply_visionary_view,
@@ -36,16 +38,26 @@ from accounts.views import (
     application_success_view
 )
 
+# ====================================================
+# 1. NON-TRANSLATED PATTERNS (System Tools)
+# ====================================================
 urlpatterns = [
+    path("reload/", include("django_browser_reload.urls")),
+]
+
+# ====================================================
+# 2. TRANSLATED PATTERNS (User Facing Content)
+# ====================================================
+urlpatterns += i18n_patterns(
+path('i18n/', include('django.conf.urls.i18n')),
     # --- System ---
     path("admin/", admin.site.urls),
-    path("reload/", include("django_browser_reload.urls")),
 
     # --- Public Pages ---
     path("", index_view, name="home"),
 
     # --- NEW ONBOARDING (The Airlock) ---
-    # We replaced 'join_gate' and 'submit_application' with these specific routes:
+    path('join/', join_gate_view, name='join_gate'),
     path('join/expert/', apply_expert_view, name='apply_expert'),
     path('join/visionary/', apply_visionary_view, name='apply_visionary'),
     path('join/founder/', apply_founder_view, name='apply_founder'),
@@ -101,10 +113,8 @@ urlpatterns = [
 
     # Generic Ops Items
     path('ops/approve/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status, name='ops_approve_item'),
-    path('ops/toggle-status/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status,
-         name='ops_toggle_item_status'),
-path('join/', join_gate_view, name='join_gate'),
-]
+    path('ops/toggle-status/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status, name='ops_toggle_item_status'),
+)
 
 # --- Static & Media (Dev Mode) ---
 if settings.DEBUG:
