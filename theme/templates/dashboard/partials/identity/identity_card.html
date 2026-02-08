@@ -30,10 +30,10 @@
             <div class="absolute bottom-0 right-0 w-64 h-64 bg-brand-500/20 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
         {% endif %}
 
-        <!-- Edit Cover Button (Static) -->
+        <!-- Edit Cover Button (TEXT VISIBLE ON MOBILE) -->
         {% if not is_inspector %}
         <button onclick="document.getElementById('cover-input').click()"
-                class="absolute bottom-4 right-4 z-20 bg-brand-900 text-white px-4 py-2 rounded-md shadow-lg border border-white/10 font-bold text-[10px] flex items-center gap-2 uppercase tracking-widest cursor-pointer hover:bg-brand-800">
+                class="absolute top-3 right-3 md:top-auto md:bottom-4 md:right-4 z-20 bg-brand-900/80 backdrop-blur-sm md:bg-brand-900 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-md shadow-lg border border-white/10 font-bold text-[10px] flex items-center gap-2 uppercase tracking-widest cursor-pointer hover:bg-brand-800 transition-all active:scale-95">
             <i data-lucide="image" class="w-3.5 h-3.5"></i>
             <span>Edit Cover</span>
         </button>
@@ -47,7 +47,8 @@
              2. AVATAR
              ============================== -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
-            <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-slate-50 shadow-2xl bg-white relative z-10 overflow-hidden transition-transform duration-500 group-hover:scale-105">
+            <!-- z-30 ensures avatar stays above background elements -->
+            <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-slate-50 shadow-2xl bg-white relative z-30 overflow-hidden transition-transform duration-500 group-hover:scale-105">
                 <img id="main-avatar-img"
                      src="{{ profile.user.get_avatar_url }}"
                      alt="{{ profile.user.full_name }}"
@@ -56,7 +57,7 @@
 
             {% if not is_inspector %}
             <button onclick="document.getElementById('avatar-input').click()"
-                    class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
+                    class="absolute -bottom-2 -right-2 z-40 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
                     title="Change Profile Photo">
                 <i data-lucide="camera" class="w-5 h-5"></i>
             </button>
@@ -137,7 +138,6 @@
          UNIVERSAL CROPPER MODAL
          ============================== -->
     <div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-brand-900/90 backdrop-blur-sm flex items-center justify-center p-4">
-        <!-- MODIFIED: max-w-5xl for wide edit mode -->
         <div class="bg-white rounded-[2.5rem] p-6 md:p-8 w-full max-w-5xl shadow-2xl animate-in fade-in zoom-in duration-300">
 
             <div class="flex justify-between items-center mb-6">
@@ -150,7 +150,6 @@
                 </button>
             </div>
 
-            <!-- MODIFIED: 60vh height for large vertical space -->
             <div class="w-full bg-slate-100 rounded-2xl overflow-hidden mb-8 border-2 border-dashed border-slate-200 flex items-center justify-center relative" style="height: 60vh;">
                 <img id="cropper-image" src="" style="display: block; max-width: 100%; max-height: 100%;">
             </div>
@@ -176,9 +175,6 @@
     let cropper;
     let currentMode = 'avatar';
 
-    // FIX: Removed global element constants that become stale after reload.
-    // We now fetch elements dynamically inside functions.
-
     function initCropper(event, mode) {
         currentMode = mode;
         const files = event.target.files;
@@ -186,7 +182,6 @@
         if (files && files.length > 0) {
             const reader = new FileReader();
             reader.onload = function(e) {
-                // Fetch elements dynamically
                 const cropperImg = document.getElementById('cropper-image');
                 const cropperModal = document.getElementById('cropper-modal');
                 const cropperTitle = document.getElementById('cropper-title');
@@ -222,7 +217,6 @@
         const cropperModal = document.getElementById('cropper-modal');
         cropperModal.classList.add('hidden');
 
-        // Reset inputs
         const avatarInput = document.getElementById('avatar-input');
         if(avatarInput) avatarInput.value = "";
 
@@ -232,11 +226,9 @@
         if (cropper) cropper.destroy();
     }
 
-    // FIX: Use Event Delegation for the Save Button
-    // This allows the button to work even after the HTML is replaced by the fetch call
     document.addEventListener('click', function(e) {
         const btn = e.target.closest('#save-crop-btn');
-        if (!btn) return; // Exit if not the save button
+        if (!btn) return;
 
         if (!cropper) return;
 
