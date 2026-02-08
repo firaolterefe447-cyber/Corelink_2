@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth.forms import UserChangeForm  # <--- ADDED THIS IMPORT
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
@@ -44,7 +45,7 @@ class ApplicationRequestInline(TabularInline):
 @admin.register(CustomUser)
 class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     add_form = CustomUserAdminCreationForm
-    form = CustomUserAdminCreationForm
+    form = UserChangeForm  # <--- CHANGED FROM CustomUserAdminCreationForm TO UserChangeForm
     ordering = ('-date_joined',)
 
     list_display = [
@@ -52,9 +53,9 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         'role',
         'phone_number',
         'is_verified',
-        'profile_completeness',  # <--- NEW: Visual Bar
-        'has_cv',  # <--- NEW: Paperclip Icon
-        'last_login_display',  # <--- NEW: "2 hours ago"
+        # 'profile_completeness',  <--- REMOVED
+        'has_cv',
+        'last_login_display',
         'is_active',
     ]
 
@@ -115,36 +116,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             image_url,
             obj.full_name,
             obj.telegram_handle or obj.phone_number
-        )
-
-    @display(description=_("Profile"), label=True)
-    def profile_completeness(self, obj):
-        # Calculate a simple score
-        score = 0
-        if obj.full_name: score += 20
-        if obj.avatar: score += 20
-        if obj.email: score += 10
-        if obj.phone_number: score += 20
-        if obj.current_location: score += 10
-        # Check if they have a CV (assuming the field is named 'cv_file' or similar)
-        # If specific field doesn't exist, remove this line
-        if hasattr(obj, 'cv_file') and obj.cv_file: score += 20
-
-        # Determine Color
-        color = "#ef4444"  # Red (Low)
-        if score > 50: color = "#eab308"  # Yellow (Medium)
-        if score > 80: color = "#22c55e"  # Green (High)
-
-        return format_html(
-            '''
-            <div style="width: 100px; background-color: #e5e7eb; border-radius: 9999px; height: 8px;">
-                <div style="width: {}%; background-color: {}; height: 8px; border-radius: 9999px;"></div>
-            </div>
-            <div style="font-size: 10px; color: #6b7280; margin-top: 4px;">{}% Complete</div>
-            ''',
-            score,
-            color,
-            score
         )
 
     # --- 2. CV INDICATOR ---
