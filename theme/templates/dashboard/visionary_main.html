@@ -61,13 +61,14 @@
 {% endblock navbar %}
 
 {% block content %}
+<!-- Custom CSS for smooth scrolling and hiding scrollbars -->
 <style>
-    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    html { scroll-behavior: smooth; scroll-padding-top: 180px; } /* Increased padding for fixed headers */
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
 
-<div class="min-h-screen bg-slate-50 pb-28 md:pb-12 font-sans text-slate-800 relative">
+<div class="min-h-screen bg-slate-50 pb-28 md:pb-12 font-sans text-slate-800 relative overflow-x-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12">
 
         <div class="flex flex-col lg:grid lg:grid-cols-12 gap-5 md:gap-8 items-start">
@@ -91,29 +92,35 @@
                     </div>
 
                     <!-- ==============================================
-                         NEW: SECTION NAVIGATION (Sticky on Mobile)
+                         MOBILE QUICK NAVIGATION (Sticky Horizontal Scroll)
                          ============================================== -->
-                    <div class="sticky top-16 md:top-24 z-40 bg-slate-50/95 backdrop-blur-sm py-2 -mx-4 px-4 md:static md:bg-transparent md:p-0 md:mx-0 md:mb-0 border-b border-slate-200/50 md:border-0 overflow-hidden">
-                        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide">
-                            <a href="#contact-group" class="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full shadow-sm text-xs font-bold text-slate-600 whitespace-nowrap hover:bg-slate-100 hover:text-slate-900 active:scale-95 transition-all">
-                                <i data-lucide="user" class="w-3.5 h-3.5"></i> Skills & Info
+                    <div class="md:hidden sticky top-16 z-40 bg-slate-50/95 backdrop-blur-md py-3 -mx-4 px-4 border-b border-slate-200/60 shadow-sm">
+                        <!-- Only this inner container scrolls horizontally -->
+                        <div class="flex items-center gap-3 overflow-x-auto scrollbar-hide whitespace-nowrap pr-4">
+
+                            <a href="#contact-group" class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-xs font-bold text-slate-700 active:bg-slate-100 active:scale-95 transition-all">
+                                <i data-lucide="user" class="w-4 h-4 text-slate-400"></i> Info & Skills
                             </a>
-                            <a href="#vision-section" class="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full shadow-sm text-xs font-bold text-slate-600 whitespace-nowrap hover:bg-slate-100 hover:text-slate-900 active:scale-95 transition-all">
-                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Vision
+
+                            <a href="#vision-section" class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-xs font-bold text-slate-700 active:bg-slate-100 active:scale-95 transition-all">
+                                <i data-lucide="eye" class="w-4 h-4 text-slate-400"></i> Vision
                             </a>
-                            <a href="#workspace-section" class="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full shadow-sm text-xs font-bold text-slate-600 whitespace-nowrap hover:bg-slate-100 hover:text-slate-900 active:scale-95 transition-all">
-                                <i data-lucide="rocket" class="w-3.5 h-3.5"></i> Workspace
+
+                            <a href="#workspace-section" class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-xs font-bold text-slate-700 active:bg-slate-100 active:scale-95 transition-all">
+                                <i data-lucide="rocket" class="w-4 h-4 text-slate-400"></i> Workspace
                             </a>
-                            <a href="#log-section" class="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full shadow-sm text-xs font-bold text-slate-600 whitespace-nowrap hover:bg-slate-100 hover:text-slate-900 active:scale-95 transition-all">
-                                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Logs
+
+                            <a href="#log-section" class="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-xs font-bold text-slate-700 active:bg-slate-100 active:scale-95 transition-all">
+                                <i data-lucide="pen-tool" class="w-4 h-4 text-slate-400"></i> Logs
                             </a>
+
                         </div>
                     </div>
 
                 </div>
 
                 <!-- 2. Targets, Contact, Achievements Group -->
-                <div id="contact-group" class="order-3 space-y-5 md:space-y-8 scroll-mt-24">
+                <div id="contact-group" class="order-3 space-y-5 md:space-y-8">
 
                     <!-- Contact Information -->
                     <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
@@ -198,12 +205,12 @@
             <div class="order-2 lg:col-span-8 space-y-5 md:space-y-8 w-full">
 
                 <!-- 1. Bio Section -->
-                <div id="bio-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 relative scroll-mt-24">
+                <div id="bio-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 relative">
                     {% include 'dashboard/partials/visionary/bio_section.html' %}
                 </div>
 
                 <!-- 2. Vision Blocks -->
-                <div id="vision-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group scroll-mt-24">
+                <div id="vision-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
                     <!-- Optimized Header Layout -->
                     <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 bg-white">
                         <div class="flex flex-col gap-3">
@@ -236,7 +243,7 @@
                 </div>
 
                 <!-- 3. Workspace / Family -->
-                <div id="workspace-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group scroll-mt-24">
+                <div id="workspace-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
                     <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 bg-slate-900 text-white">
                         <div class="flex flex-col gap-4">
                             <!-- Title -->
@@ -296,7 +303,7 @@
                 </div>
 
                 <!-- 4. Growth Logs -->
-                <div id="log-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group scroll-mt-24">
+                <div id="log-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
                     <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 bg-white">
                         <div class="flex flex-col gap-3">
 
