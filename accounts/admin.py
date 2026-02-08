@@ -1,5 +1,4 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
@@ -8,14 +7,12 @@ from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 
-# 1. IMPORT THE MIXIN & MODELS
+# 1. IMPORT MIXINS & MODELS
 from operations.mixins import SecurityAuditMixin
 from .models import (
     CustomUser, UniversalSocialLink, UniversalContactMethod,
     IDSequence, ApplicationRequest, CommunityContributor
 )
-
-# 2. IMPORT THE DEDICATED ADMIN FORM
 from .forms import CustomUserAdminCreationForm
 
 # =========================================================
@@ -41,38 +38,37 @@ class ApplicationRequestInline(TabularInline):
     can_delete = False
 
 # =========================================================
-# 2. CUSTOM USER ADMIN
+# CUSTOM USER ADMIN
 # =========================================================
 
 @admin.register(CustomUser)
-class CustomUserAdmin(SecurityAuditMixin, BaseUserAdmin, ModelAdmin):
-    """
-    Custom User Admin. Uses CustomUserAdminCreationForm to fix
-    the silent validation errors on creation.
-    """
-
-    # FIXED: Using the dedicated Admin form instead of BaseRegistrationForm
+class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     add_form = CustomUserAdminCreationForm
+    form = CustomUserAdminCreationForm
+    ordering = ('-date_joined',)
 
-    ordering = ['-date_joined']
+    list_display = [
+        'display_header',
+        'role',
+        'phone_number',
+        'is_verified',
+        'profile_completeness',  # <--- NEW: Visual Bar
+        'has_cv',  # <--- NEW: Paperclip Icon
+        'last_login_display',  # <--- NEW: "2 hours ago"
+        'is_active',
+    ]
+
+    list_filter = ['role', 'is_verified', 'is_staff', 'is_active', 'date_joined']
+    search_fields = ['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
+    inlines = [ContactMethodInline, SocialLinkInline, ApplicationRequestInline]
     filter_horizontal = ('groups', 'user_permissions')
 
-    # FIXED: Matching fields to CustomUserAdminCreationForm
     add_fieldsets = (
         (None, {
             "classes": ("wide",),
             "fields": ("phone_number", "full_name", "role", "password", "confirm_password"),
         }),
     )
-
-    list_display = [
-        'display_header', 'display_role_badge', 'phone_number',
-        'is_verified', 'current_location', 'is_active'
-    ]
-    list_filter = ['role', 'is_verified', 'is_staff', 'current_location']
-    search_fields = ['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
-
-    inlines = [ContactMethodInline, SocialLinkInline, ApplicationRequestInline]
 
     fieldsets = (
         (_("Identity & Role"), {
@@ -86,31 +82,117 @@ class CustomUserAdmin(SecurityAuditMixin, BaseUserAdmin, ModelAdmin):
             "fields": ('phone_number', 'password', 'is_active', 'is_staff', 'is_superuser'),
             "classes": ["tab-security"]
         }),
-        # 👇 NEW DEDICATED SECTION FOR PERMISSIONS
         (_("Permissions & Groups"), {
             "fields": ('groups', 'user_permissions'),
             "classes": ["tab-permissions"]
         }),
+        (_("Timestamps"), {
+            "fields": ('date_joined', 'last_login'),
+            "classes": ["collapse"]
+        }),
     )
 
-    @display(description=_("User Identity"), header=True)
+    # --- FIXED HEADER (Inline CSS) ---
+    @display(description=_("User Identity"))
     def display_header(self, obj):
-        avatar_url = obj.avatar.url if obj.avatar else None
-        return [obj.full_name, obj.telegram_handle or obj.phone_number, avatar_url]
+        if obj.avatar:
+            image_url = obj.avatar.url
+        else:
+            image_url = f"https://ui-avatars.com/api/?name={obj.full_name}&background=EBF4FF&color=7F9CF5"
 
-    @display(description=_("Role"), label=True)
-    def display_role_badge(self, obj):
-        colors = {"FOUNDER": "purple", "EXPERT": "emerald", "VISIONARY": "blue", "ADMIN": "red"}
-        return obj.role, colors.get(obj.role, "gray")
+        return format_html(
+            '''
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 50%; overflow: hidden; border: 1px solid #e5e7eb;">
+                    <img src="{}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+                </div>
+                <div style="display: flex; flex-direction: column; line-height: 1.2;">
+                    <span style="font-weight: 600; font-size: 14px; color: #374151;">{}</span>
+                    <span style="font-size: 12px; color: #6b7280;">{}</span>
+                </div>
+            </div>
+            ''',
+            image_url,
+            obj.full_name,
+            obj.telegram_handle or obj.phone_number
+        )
+
+    @display(description=_("Profile"), label=True)
+    def profile_completeness(self, obj):
+        # Calculate a simple score
+        score = 0
+        if obj.full_name: score += 20
+        if obj.avatar: score += 20
+        if obj.email: score += 10
+        if obj.phone_number: score += 20
+        if obj.current_location: score += 10
+        # Check if they have a CV (assuming the field is named 'cv_file' or similar)
+        # If specific field doesn't exist, remove this line
+        if hasattr(obj, 'cv_file') and obj.cv_file: score += 20
+
+        # Determine Color
+        color = "#ef4444"  # Red (Low)
+        if score > 50: color = "#eab308"  # Yellow (Medium)
+        if score > 80: color = "#22c55e"  # Green (High)
+
+        return format_html(
+            '''
+            <div style="width: 100px; background-color: #e5e7eb; border-radius: 9999px; height: 8px;">
+                <div style="width: {}%; background-color: {}; height: 8px; border-radius: 9999px;"></div>
+            </div>
+            <div style="font-size: 10px; color: #6b7280; margin-top: 4px;">{}% Complete</div>
+            ''',
+            score,
+            color,
+            score
+        )
+
+    # --- 2. CV INDICATOR ---
+    @display(description=_("CV"), label=True)
+    def has_cv(self, obj):
+        # Change 'cv_file' to whatever your model field is named
+        if hasattr(obj, 'cv_file') and obj.cv_file:
+            return format_html(
+                '<a href="{}" target="_blank" style="display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: #dbeafe; color: #1e40af; border-radius: 50%; font-size: 14px; text-decoration: none;" title="Download CV">📎</a>',
+                obj.cv_file.url
+            )
+        return format_html('<span style="color: #d1d5db; font-size: 18px;">&times;</span>')  # Gray X
+
+    # --- 3. LAST SEEN (Human Readable) ---
+    @display(description=_("Last Seen"), ordering="last_login")
+    def last_login_display(self, obj):
+        if not obj.last_login:
+            return format_html('<span style="color: #d1d5db;">Never</span>')
+
+        from django.utils.timesince import timesince
+        from django.utils import timezone
+
+        # Calculate time difference
+        now = timezone.now()
+        diff = now - obj.last_login
+
+        # Color coding logic
+        color = "#111827"  # Default Black
+        if diff.days > 30:
+            color = "#ef4444"  # Red (Inactive > 30 days)
+        elif diff.days < 7:
+            color = "#16a34a"  # Green (Active this week)
+
+        return format_html(
+            '<span style="color: {}; font-weight: 500;">{} ago</span>',
+            color,
+            timesince(obj.last_login).split(",")[0]  # Keep it short "2 days"
+        )
 
 # =========================================================
-# 3. APPLICATIONS & CONTRIBUTORS
+# OTHER ADMINS
 # =========================================================
 
 @admin.register(ApplicationRequest)
 class ApplicationRequestAdmin(SecurityAuditMixin, ModelAdmin):
+    ordering = ('-created_at',)
     list_display = ['user', 'role_type', 'status_badge', 'display_cv', 'created_at']
-    list_filter = ['status', 'role_type']
+    list_filter = ['status', 'role_type', 'created_at']
     search_fields = ['user__full_name', 'user__phone_number']
     readonly_fields = ['submission_data']
 
@@ -122,17 +204,17 @@ class ApplicationRequestAdmin(SecurityAuditMixin, ModelAdmin):
     def display_cv(self, obj):
         if obj.cv_file:
             return format_html(
-                '<a href="{}" target="_blank" class="font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1"><span>📄</span> Download CV</a>',
+                '<a href="{}" target="_blank" style="color: #2563eb; font-weight: bold; display: flex; align-items: center; gap: 4px;"><span>📄</span> Download CV</a>',
                 obj.cv_file.url
             )
-        return mark_safe('<span class="text-gray-400">No CV Attached</span>')
+        return mark_safe('<span style="color: #9ca3af;">No CV Attached</span>')
     display_cv.short_description = "Evidence"
 
 @admin.register(CommunityContributor)
 class CommunityContributorAdmin(SecurityAuditMixin, ModelAdmin):
-    list_display = ['full_name', 'telegram_username', 'contribution_area', 'is_contacted', 'contact_status_badge',
-                    'created_at']
-    list_filter = ['is_contacted']
+    ordering = ('-created_at',)
+    list_display = ['full_name', 'telegram_username', 'contribution_area', 'is_contacted', 'contact_status_badge', 'created_at']
+    list_filter = ['is_contacted', 'created_at']
     search_fields = ['full_name', 'telegram_username', 'contribution_area']
     list_editable = ['is_contacted']
 

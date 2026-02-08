@@ -7,14 +7,13 @@ from django.http import HttpResponse, HttpResponseForbidden, Http404
 from django.db import transaction
 from django.template.loader import render_to_string
 
-# ==========================================
+# ==============================================================================
 # 1. IMPORTS & DEPENDENCIES
-# ==========================================
+# ==============================================================================
 
 # --- ACCOUNTS DOMAIN ---
 from accounts.models import CustomUser, UniversalSocialLink, UniversalContactMethod
 from accounts.forms import UniversalSocialLinkForm, UniversalContactMethodForm
-
 
 # --- PROFILES DOMAIN (Models) ---
 from .models import (
@@ -27,12 +26,13 @@ from .models import (
 
 # --- PROFILES DOMAIN (Forms) ---
 from .forms import (
-    ExpertBioForm, ExpertHeadlineForm, ExpertSkillForm, ExperienceForm, # <--- Changed
+    ExpertBioForm, ExpertHeadlineForm, ExpertSkillForm, ExperienceForm,
     ProjectForm, JobPreferenceForm, ExpertCredentialForm, ExpertThoughtForm,
-    VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm, # <--- Changed
-    FounderBioForm, CompanyServiceForm, CompanyMilestoneForm, # <--- Changed
+    VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm,
+    FounderBioForm, CompanyServiceForm, CompanyMilestoneForm,
     ProjectGalleryImageForm, ServiceGalleryImageForm
 )
+
 # --- WORKSPACE DOMAIN ---
 from workspace.models import TeamFormationRequest, SupportRequest
 from workspace.forms import TeamFormationForm, SupportRequestForm
@@ -41,81 +41,126 @@ from workspace.forms import TeamFormationForm, SupportRequestForm
 from operations.models import AchievementClaim
 from operations.forms import AchievementClaimForm
 
-# ==========================================
-# 2. ENTITY CONFIGURATION
-# ==========================================
+# Logger setup for production debugging
+logger = logging.getLogger(__name__)
+
+# ==============================================================================
+# 2. ENTITY CONFIGURATION (GENERIC CONTROLLER MAP)
+# Warning: Do not change keys or ctx_names as templates rely on them.
+# ==============================================================================
 ENTITY_CONFIG = {
     # --- OPERATIONS ---
-    'claim': {'model': AchievementClaim, 'form': AchievementClaimForm, 'owner': 'user',
-              'related_name': 'achievementclaim_set', 'template': 'dashboard/partials/operations/claim_list.html',
-              'ctx_name': 'claims', 'is_user_ctx': False},
+    'claim': {
+        'model': AchievementClaim, 'form': AchievementClaimForm, 'owner': 'user',
+        'related_name': 'achievementclaim_set', 'template': 'dashboard/partials/operations/claim_list.html',
+        'ctx_name': 'claims', 'is_user_ctx': False
+    },
 
     # --- WORKSPACE ---
-    'team_req': {'model': TeamFormationRequest, 'form': TeamFormationForm, 'owner': 'initiator',
-                 'template': 'dashboard/partials/workspace/request_list.html', 'is_user_ctx': False},
-    'support_req': {'model': SupportRequest, 'form': SupportRequestForm, 'owner': 'user',
-                    'template': 'dashboard/partials/workspace/request_list.html', 'is_user_ctx': False},
+    'team_req': {
+        'model': TeamFormationRequest, 'form': TeamFormationForm, 'owner': 'initiator',
+        'template': 'dashboard/partials/workspace/request_list.html', 'is_user_ctx': False
+    },
+    'support_req': {
+        'model': SupportRequest, 'form': SupportRequestForm, 'owner': 'user',
+        'template': 'dashboard/partials/workspace/request_list.html', 'is_user_ctx': False
+    },
 
     # --- IDENTITY ---
-    'social': {'model': UniversalSocialLink, 'form': UniversalSocialLinkForm, 'owner': 'user',
-               'related_name': 'social_links', 'template': 'dashboard/partials/identity/social_contact_list.html',
-               'ctx_name': 'social_links', 'is_user_ctx': False},
-    'contact': {'model': UniversalContactMethod, 'form': UniversalContactMethodForm, 'owner': 'user',
-                'related_name': 'contact_methods', 'template': 'dashboard/partials/identity/social_contact_list.html',
-                'ctx_name': 'contact_methods', 'is_user_ctx': False},
+    'social': {
+        'model': UniversalSocialLink, 'form': UniversalSocialLinkForm, 'owner': 'user',
+        'related_name': 'social_links', 'template': 'dashboard/partials/identity/social_contact_list.html',
+        'ctx_name': 'social_links', 'is_user_ctx': False
+    },
+    'contact': {
+        'model': UniversalContactMethod, 'form': UniversalContactMethodForm, 'owner': 'user',
+        'related_name': 'contact_methods', 'template': 'dashboard/partials/identity/social_contact_list.html',
+        'ctx_name': 'contact_methods', 'is_user_ctx': False
+    },
 
     # --- EXPERT ---
-    'headline': {'model': ExpertHeadline, 'form': ExpertHeadlineForm, 'owner': 'profile', 'related_name': 'headlines',
-                 'template': 'dashboard/partials/identity/identity_card.html', 'ctx_name': 'headlines'},
-    'skill': {'model': ExpertSkill, 'form': ExpertSkillForm, 'owner': 'profile', 'related_name': 'skills',
-              'template': 'dashboard/partials/expert/skills_list.html', 'ctx_name': 'skills'},
-    'project': {'model': ExpertProject, 'form': ProjectForm, 'owner': 'profile', 'related_name': 'projects',
-                'template': 'dashboard/partials/expert/project_list.html', 'ctx_name': 'projects', 'order_by': 'order'},
-    'project_image': {'model': ProjectGalleryImage, 'form': ProjectGalleryImageForm, 'owner': 'project__profile',
-                      'related_name': None, 'template': 'dashboard/partials/expert/project_list.html'},
-    'exp': {'model': ExpertExperience, 'form': ExperienceForm, 'owner': 'profile', 'related_name': 'experiences',
-            'template': 'dashboard/partials/expert/experience_list.html', 'ctx_name': 'experiences',
-            'order_by': '-start_date'},
-    'cred': {'model': ExpertCredential, 'form': ExpertCredentialForm, 'owner': 'profile', 'related_name': 'credentials',
-             'template': 'dashboard/partials/expert/credential_list.html', 'ctx_name': 'credentials'},
-    'thought': {'model': ExpertThought, 'form': ExpertThoughtForm, 'owner': 'profile', 'related_name': 'thoughts',
-                'template': 'dashboard/partials/expert/thought_list.html', 'ctx_name': 'thoughts',
-                'order_by': '-created_at'},
-    'pref': {'model': JobPreference, 'form': JobPreferenceForm, 'owner': 'expert', 'related_name': 'job_preferences',
-             'template': 'dashboard/partials/expert/preference_list.html', 'ctx_name': 'preferences'},
+    'headline': {
+        'model': ExpertHeadline, 'form': ExpertHeadlineForm, 'owner': 'profile', 'related_name': 'headlines',
+        'template': 'dashboard/partials/identity/identity_card.html', 'ctx_name': 'headlines'
+    },
+    'skill': {
+        'model': ExpertSkill, 'form': ExpertSkillForm, 'owner': 'profile', 'related_name': 'skills',
+        'template': 'dashboard/partials/expert/skills_list.html', 'ctx_name': 'skills'
+    },
+    'project': {
+        'model': ExpertProject, 'form': ProjectForm, 'owner': 'profile', 'related_name': 'projects',
+        'template': 'dashboard/partials/expert/project_list.html', 'ctx_name': 'projects', 'order_by': 'order'
+    },
+    'project_image': {
+        'model': ProjectGalleryImage, 'form': ProjectGalleryImageForm, 'owner': 'project__profile',
+        'related_name': None, 'template': 'dashboard/partials/expert/project_list.html'
+    },
+    'exp': {
+        'model': ExpertExperience, 'form': ExperienceForm, 'owner': 'profile', 'related_name': 'experiences',
+        'template': 'dashboard/partials/expert/experience_list.html', 'ctx_name': 'experiences',
+        'order_by': '-start_date'
+    },
+    'cred': {
+        'model': ExpertCredential, 'form': ExpertCredentialForm, 'owner': 'profile', 'related_name': 'credentials',
+        'template': 'dashboard/partials/expert/credential_list.html', 'ctx_name': 'credentials'
+    },
+    'thought': {
+        'model': ExpertThought, 'form': ExpertThoughtForm, 'owner': 'profile', 'related_name': 'thoughts',
+        'template': 'dashboard/partials/expert/thought_list.html', 'ctx_name': 'thoughts',
+        'order_by': '-created_at'
+    },
+    'pref': {
+        'model': JobPreference, 'form': JobPreferenceForm, 'owner': 'expert', 'related_name': 'job_preferences',
+        'template': 'dashboard/partials/expert/preference_list.html', 'ctx_name': 'preferences'
+    },
 
     # --- VISIONARY ---
-    'target': {'model': LearningTarget, 'form': LearningTargetForm, 'owner': 'profile',
-               'related_name': 'learning_targets', 'template': 'dashboard/partials/visionary/target_list.html',
-               'ctx_name': 'targets'},
-    'log': {'model': GrowthLog, 'form': GrowthLogForm, 'owner': 'profile', 'related_name': 'growth_logs',
-            'template': 'dashboard/partials/visionary/log_list.html', 'ctx_name': 'logs', 'order_by': '-date'},
-    'block': {'model': VisionBlock, 'form': VisionBlockForm, 'owner': 'profile', 'related_name': 'vision_blocks',
-              'template': 'dashboard/partials/visionary/vision_blocks.html', 'ctx_name': 'blocks', 'order_by': 'order'},
+    'target': {
+        'model': LearningTarget, 'form': LearningTargetForm, 'owner': 'profile',
+        'related_name': 'learning_targets', 'template': 'dashboard/partials/visionary/target_list.html',
+        'ctx_name': 'targets'
+    },
+    'log': {
+        'model': GrowthLog, 'form': GrowthLogForm, 'owner': 'profile', 'related_name': 'growth_logs',
+        'template': 'dashboard/partials/visionary/log_list.html', 'ctx_name': 'logs', 'order_by': '-date'
+    },
+    'block': {
+        'model': VisionBlock, 'form': VisionBlockForm, 'owner': 'profile', 'related_name': 'vision_blocks',
+        'template': 'dashboard/partials/visionary/vision_blocks.html', 'ctx_name': 'blocks', 'order_by': 'order'
+    },
 
     # --- FOUNDER ---
-    'service': {'model': CompanyService, 'form': CompanyServiceForm, 'owner': 'founder', 'related_name': 'services',
-                'template': 'dashboard/partials/founder/service_list.html', 'ctx_name': 'services'},
-    'service_image': {'model': ServiceGalleryImage, 'form': ServiceGalleryImageForm, 'owner': 'service__founder',
-                      'related_name': None, 'template': 'dashboard/partials/founder/service_list.html'},
-    'milestone': {'model': CompanyMilestone, 'form': CompanyMilestoneForm, 'owner': 'profile',
-                  'related_name': 'milestones', 'template': 'dashboard/partials/founder/milestone_list.html',
-                  'ctx_name': 'milestones', 'order_by': '-year'},
+    'service': {
+        'model': CompanyService, 'form': CompanyServiceForm, 'owner': 'founder', 'related_name': 'services',
+        'template': 'dashboard/partials/founder/service_list.html', 'ctx_name': 'services'
+    },
+    'service_image': {
+        'model': ServiceGalleryImage, 'form': ServiceGalleryImageForm, 'owner': 'service__founder',
+        'related_name': None, 'template': 'dashboard/partials/founder/service_list.html'
+    },
+    'milestone': {
+        'model': CompanyMilestone, 'form': CompanyMilestoneForm, 'owner': 'profile',
+        'related_name': 'milestones', 'template': 'dashboard/partials/founder/milestone_list.html',
+        'ctx_name': 'milestones', 'order_by': '-year'
+    },
 }
 
 
-# ==========================================
+# ==============================================================================
 # 3. HELPER UTILITIES
-# ==========================================
+# ==============================================================================
 
 def get_active_profile(user):
-    """Retrieves the correct profile object based on the user's role."""
-    if user.role == 'EXPERT':
-        return getattr(user, 'expert_profile', None)
-    elif user.role == 'VISIONARY':
-        return getattr(user, 'visionary_profile', None)
-    elif user.role == 'FOUNDER':
-        return getattr(user, 'founder_profile', None)
+    """Retrieves the correct profile object based on the user's role safely."""
+    try:
+        if user.role == 'EXPERT':
+            return getattr(user, 'expert_profile', None)
+        elif user.role == 'VISIONARY':
+            return getattr(user, 'visionary_profile', None)
+        elif user.role == 'FOUNDER':
+            return getattr(user, 'founder_profile', None)
+    except Exception:
+        return None
     return None
 
 
@@ -126,17 +171,17 @@ def get_entity_owner(config, user, profile):
     return profile
 
 
-# ==========================================
+# ==============================================================================
 # 4. DASHBOARD & ONBOARDING VIEWS
-# ==========================================
+# ==============================================================================
 
 @login_required
 def dashboard_view(request):
     """
     Main Dashboard Router.
-    CRITICAL FIX: Pre-calculates avatar_url and cover_image_url to prevent recursion in templates.
+    Pre-calculates secure URLs for Avatar and Cover images to prevent template recursion crashes.
     """
-    # 1. Force Clean User Fetch
+    # 1. Force Clean User Fetch to ensure session sync
     try:
         user = CustomUser.objects.get(pk=request.user.pk)
     except CustomUser.DoesNotExist:
@@ -144,47 +189,30 @@ def dashboard_view(request):
 
     role = user.role
 
-    # 2. CALCULATE AVATAR URL (SAFE)
-    try:
-        # Use model property if available, otherwise manual check
-        if hasattr(user, 'get_avatar_url'):
-            avatar_url = user.get_avatar_url
-        elif user.avatar and hasattr(user.avatar, 'url'):
-            avatar_url = user.avatar.url
-        else:
-            avatar_url = "/static/img/default-avatar.webp"
-    except Exception:
-        avatar_url = "/static/img/default-avatar.webp"
+    # 2. CRASH-PROOF MEDIA URL RESOLUTION
+    # We use the @property getters defined in models.py which handle exceptions internally
+    avatar_url = getattr(user, 'get_avatar_url', "/static/img/defaults/avatar_placeholder.webp")
+    cover_image_url = getattr(user, 'get_cover_image_url', "/static/img/defaults/cover_placeholder.webp")
 
-    # 3. CALCULATE COVER URL (SAFE) - ADDED
-    try:
-        # Use model property if available, otherwise manual check
-        if hasattr(user, 'get_cover_image_url'):
-            cover_image_url = user.get_cover_image_url
-        elif user.cover_image and hasattr(user.cover_image, 'url'):
-            cover_image_url = user.cover_image.url
-        else:
-            cover_image_url = "/static/img/default-cover.webp"
-    except Exception:
-        cover_image_url = "/static/img/default-cover.webp"
-
-    # 4. WORKSPACE REQUESTS
+    # 3. WORKSPACE REQUESTS (Aggregated)
     team_reqs = TeamFormationRequest.objects.filter(initiator=user)
     supp_reqs = SupportRequest.objects.filter(user=user)
+
+    # Merge and Sort (Newest first)
     combined_requests = list(team_reqs) + list(supp_reqs)
     combined_requests.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
 
-    # 5. COMMON CONTEXT
+    # 4. COMMON CONTEXT
     common_context = {
         'user': user,
-        'avatar_url': avatar_url,        # <--- PASS THIS STRING TO TEMPLATE
-        'cover_image_url': cover_image_url, # <--- ADDED THIS
+        'avatar_url': avatar_url,  # Pre-calculated string
+        'cover_image_url': cover_image_url,  # Pre-calculated string
         'social_links': user.social_links.all(),
         'contact_methods': user.contact_methods.all(),
         'requests': combined_requests,
     }
 
-    # 6. ROLE DISPATCH
+    # 5. ROLE DISPATCH
     if role == 'EXPERT':
         p, _ = ExpertProfile.objects.get_or_create(user=user)
         projects_qs = ExpertProject.objects.filter(profile=p).prefetch_related('gallery').order_by('order')
@@ -225,16 +253,21 @@ def dashboard_view(request):
         }
         return render(request, 'dashboard/founder_main.html', context)
 
+    # Fallback if role is undefined or Admin
     return redirect('/admin/')
 
 
-# ==========================================
-# 5. DATA MANAGEMENT & FORMS
-# ==========================================
+# ==============================================================================
+# 5. DATA MANAGEMENT & FORMS (GENERIC CONTROLLER)
+# ==============================================================================
 
 @login_required
 @require_POST
 def manage_entity_data(request, model_name, item_id=None):
+    """
+    Universal POST handler for Creating/Updating dashboard items.
+    Handles standard forms, image uploads, and workspace requests.
+    """
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Configuration Error", status=400)
 
@@ -242,27 +275,28 @@ def manage_entity_data(request, model_name, item_id=None):
     user = request.user
     profile = get_active_profile(user)
 
-    # --- 1. SPECIAL HANDLING: IMAGES ---
+    # --- 1. SPECIAL HANDLING: IMAGE GALLERIES ---
     if model_name in ['project_image', 'service_image']:
-        parent_id = request.GET.get('project_id') if model_name == 'project_image' else request.GET.get('service_id')
-        parent_model = ExpertProject if model_name == 'project_image' else CompanyService
-        parent_field = 'profile' if model_name == 'project_image' else 'founder'
+        is_project = (model_name == 'project_image')
+        parent_id = request.GET.get('project_id') if is_project else request.GET.get('service_id')
+        parent_model = ExpertProject if is_project else CompanyService
+        parent_field = 'profile' if is_project else 'founder'
 
-        # Secure fetch ensuring ownership
+        # Secure fetch: Ensure the logged-in user actually owns the parent project/service
         kwargs = {'id': parent_id, parent_field: profile}
         parent_obj = get_object_or_404(parent_model, **kwargs)
 
         form = config['form'](request.POST, request.FILES)
         if form.is_valid():
             img = form.save(commit=False)
-            if model_name == 'project_image':
+            if is_project:
                 img.project = parent_obj
             else:
                 img.service = parent_obj
             img.save()
 
-            # Return fresh list
-            if model_name == 'project_image':
+            # Return fresh list HTMX fragment
+            if is_project:
                 return render(request, config['template'],
                               {'projects': profile.projects.all().prefetch_related('gallery').order_by('order')})
             else:
@@ -273,6 +307,8 @@ def manage_entity_data(request, model_name, item_id=None):
     # --- SETUP FOR STANDARD & WORKSPACE LOGIC ---
     owner_obj = get_entity_owner(config, user, profile)
     instance = None
+
+    # Resolve Instance for Editing
     if item_id:
         filter_kwargs = {'id': item_id}
         if model_name == 'team_req':
@@ -283,7 +319,7 @@ def manage_entity_data(request, model_name, item_id=None):
             filter_kwargs[config['owner']] = owner_obj
         instance = get_object_or_404(config['model'], **filter_kwargs)
 
-    # --- 2. WORKSPACE HANDLING ---
+    # --- 2. WORKSPACE HANDLING (Team/Support Requests) ---
     if model_name == 'team_req':
         form = config['form'](request.POST, instance=instance)
         if form.is_valid():
@@ -309,18 +345,21 @@ def manage_entity_data(request, model_name, item_id=None):
             return render(request, config['template'], {'requests': reqs})
         return HttpResponse(f"Error: {form.errors}", status=400)
 
-    # --- 3. STANDARD LOGIC ---
+    # --- 3. STANDARD LOGIC (Profile Items) ---
     form = config['form'](request.POST, request.FILES, instance=instance)
 
     if form.is_valid():
         obj = form.save(commit=False)
+
+        # Assign ownership dynamically
         if model_name == 'claim':
             obj.user = user
         else:
             setattr(obj, config['owner'], owner_obj)
+
         obj.save()
 
-        # Fetch Fresh List
+        # Fetch Fresh List for HTMX Swap
         context = {}
         if config['template'] == 'dashboard/partials/identity/social_contact_list.html':
             context['social_links'] = user.social_links.all()
@@ -345,6 +384,7 @@ def manage_entity_data(request, model_name, item_id=None):
 def get_dashboard_form(request, model_name, item_id=None):
     """
     Renders the Modal Form with the correct HTMX Target ID.
+    Used for both 'Add' and 'Edit' actions.
     """
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Invalid Request", status=400)
@@ -358,7 +398,7 @@ def get_dashboard_form(request, model_name, item_id=None):
     FormClass = config['form']
     form = FormClass(instance=instance)
 
-    # THE CRITICAL MAP (Matches HTML IDs)
+    # HTMX TARGET MAP (Matches HTML IDs in Dashboard Templates)
     target_map = {
         'skill': '#skill-list',
         'project': '#project-list',
@@ -397,7 +437,10 @@ def get_dashboard_form(request, model_name, item_id=None):
 @login_required
 @require_POST
 def delete_entity_item(request, model_name, item_id):
-    """Universal Deletion Handler."""
+    """
+    Universal Deletion Handler.
+    Returns empty 200 OK so HTMX removes the element from DOM.
+    """
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Invalid", status=400)
 
@@ -407,6 +450,7 @@ def delete_entity_item(request, model_name, item_id):
 
     filter_kwargs = {'id': item_id}
 
+    # Security: Ensure user owns the item being deleted
     if model_name == 'team_req':
         filter_kwargs['initiator'] = user
     elif model_name == 'support_req':
@@ -423,13 +467,17 @@ def delete_entity_item(request, model_name, item_id):
     return HttpResponse("")
 
 
+# ==============================================================================
+# 6. IDENTITY & BIO UPDATES
+# ==============================================================================
 
-
-@login_required
-@require_POST
 @login_required
 @require_POST
 def update_avatar(request):
+    """
+    Updates the Avatar via HTMX.
+    Returns the 'Identity Card' partial which includes both Avatar and Cover.
+    """
     user = request.user
     if request.method == 'POST' and request.FILES.get('avatar'):
         # 1. Update the avatar
@@ -440,56 +488,96 @@ def update_avatar(request):
         profile = get_active_profile(user)
 
         # 3. Get the absolute latest URLs (using crash-proof logic)
-        avatar_url = user.get_avatar_url if hasattr(user, 'get_avatar_url') else (
-            "/static/img/default.webp" if not user.avatar else user.avatar.url)
-
-        # Ensure cover url is also passed so it doesn't disappear on re-render
-        cover_url = user.get_cover_image_url if hasattr(user, 'get_cover_image_url') else (
-            "/static/img/default-cover.webp")
+        avatar_url = getattr(user, 'get_avatar_url', "/static/img/defaults/avatar_placeholder.webp")
+        cover_url = getattr(user, 'get_cover_image_url', "/static/img/defaults/cover_placeholder.webp")
 
         context = {
             'user': user,
             'profile': profile,
             'avatar_url': avatar_url,
-            'cover_image_url': cover_url,  # Added to context
+            'cover_image_url': cover_url,
         }
-        # Return the template fragment
         return render(request, 'dashboard/partials/identity/identity_card.html', context)
 
     return HttpResponse(status=400)
 
+
+@login_required
+@require_POST
+def update_cover(request):
+    """
+    Updates the Cover Image via HTMX.
+    Returns the 'Identity Card' partial.
+    """
+    user = request.user
+    if request.method == 'POST' and request.FILES.get('cover_image'):
+        # 1. Update the cover image
+        user.cover_image = request.FILES['cover_image']
+        user.save()
+
+        # 2. Re-fetch profile
+        profile = get_active_profile(user)
+
+        # 3. Get the absolute latest URLs
+        avatar_url = getattr(user, 'get_avatar_url', "/static/img/defaults/avatar_placeholder.webp")
+        cover_url = getattr(user, 'get_cover_image_url', "/static/img/defaults/cover_placeholder.webp")
+
+        context = {
+            'user': user,
+            'profile': profile,
+            'avatar_url': avatar_url,
+            'cover_image_url': cover_url,
+        }
+        return render(request, 'dashboard/partials/identity/identity_card.html', context)
+
+    return HttpResponse(status=400)
+
+
 @login_required
 def update_bio(request):
     """
-    Handles Bio/About Section Updates.
+    Handles Bio/About Section Updates (Inline Editing).
     """
     user = request.user
     profile = get_active_profile(user)
 
+    # Determine Form and Template based on Role
     if user.role == 'EXPERT':
-        FormClass = ExpertBioForm  # <--- Updated
+        FormClass = ExpertBioForm
         template = 'dashboard/partials/expert/bio_section.html'
     elif user.role == 'VISIONARY':
-        FormClass = VisionaryBioForm  # <--- Updated
+        FormClass = VisionaryBioForm
         template = 'dashboard/partials/visionary/bio_section.html'
     else:
-        FormClass = FounderBioForm  # <--- Updated
+        FormClass = FounderBioForm
         template = 'dashboard/partials/founder/bio_section.html'
+
+    # GET Request: Enter Edit Mode
     if request.method == 'GET' and request.GET.get('mode') == 'edit':
         form = FormClass(instance=profile)
         return render(request, template, {'profile': profile, 'form': form, 'edit_mode': True})
 
+    # POST Request: Save and Return Read-Only View
     if request.method == 'POST':
         form = FormClass(request.POST, instance=profile)
         if form.is_valid():
             form.save()
             return render(request, template, {'profile': profile, 'edit_mode': False})
 
+    # Default: Return Read-Only View
     return render(request, template, {'profile': profile, 'edit_mode': False})
 
 
+# ==============================================================================
+# 7. PUBLIC PROFILES
+# ==============================================================================
+
 def public_profile_view(request, identifier):
-    # Find user by corelink_id
+    """
+    Renders public profiles based on CoreLink ID.
+    Maps database relations to template context variables.
+    """
+    # Find user by corelink_id (Public Badge)
     target_user = get_object_or_404(CustomUser, corelink_id=identifier)
 
     # 1. HANDLE EXPERT
@@ -504,6 +592,7 @@ def public_profile_view(request, identifier):
             'experiences': profile.experiences.all().order_by('-start_date'),
             'projects': profile.projects.all().order_by('order'),
             'credentials': profile.credentials.all().order_by('-year'),
+            # Filter for public thoughts only
             'thoughts': profile.thoughts.filter(visibility='PUBLIC').order_by('-created_at'),
         }
         return render(request, 'profiles/public_expert.html', context)
@@ -520,49 +609,17 @@ def public_profile_view(request, identifier):
         }
         return render(request, 'profiles/public_founder.html', context)
 
-    # 3. HANDLE VISIONARY (FIXED ATTRIBUTE NAMES)
+    # 3. HANDLE VISIONARY
     elif hasattr(target_user, 'visionary_profile'):
         profile = target_user.visionary_profile
         context = {
             'profile': profile,
             'user': target_user,
             'role_title': 'Visionary',
-            # Fixed from .targets to .learning_targets
             'targets': profile.learning_targets.all(),
-            # Fixed from .blocks to .vision_blocks
             'blocks': profile.vision_blocks.all().order_by('order'),
-            # Fixed from .logs to .growth_logs
             'logs': profile.growth_logs.all().order_by('-date'),
         }
         return render(request, 'profiles/public_visionary.html', context)
 
     raise Http404("Profile not found")
-@login_required
-@require_POST
-def update_cover(request):
-    """
-    Handles Cover Image Updates via HTMX.
-    """
-    user = request.user
-    if request.method == 'POST' and request.FILES.get('cover_image'):
-        # 1. Update the cover image
-        user.cover_image = request.FILES['cover_image']
-        user.save()
-
-        # 2. Re-fetch profile
-        profile = get_active_profile(user)
-
-        # 3. Get the absolute latest URLs
-        avatar_url = user.get_avatar_url if hasattr(user, 'get_avatar_url') else ("/static/img/default.webp")
-        cover_url = user.get_cover_image_url if hasattr(user, 'get_cover_image_url') else ("/static/img/default-cover.webp" if not user.cover_image else user.cover_image.url)
-
-        context = {
-            'user': user,
-            'profile': profile,
-            'avatar_url': avatar_url,     # Needed for identity card
-            'cover_image_url': cover_url, # The updated value
-        }
-        # Return the template fragment (Identity Card contains both Avatar and Cover)
-        return render(request, 'dashboard/partials/identity/identity_card.html', context)
-
-    return HttpResponse(status=400)

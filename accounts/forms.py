@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
-import urllib.parse
+import logging
 
 # --- MODEL IMPORTS ---
 from .models import (
@@ -20,19 +20,24 @@ from profiles.models import (
     FounderProfile
 )
 
+logger = logging.getLogger(__name__)
 
-# ==========================================
-# 0. TAILWIND STYLING MIXIN
-# ==========================================
+
+# ==============================================================================
+# 0. UI MIXINS & UTILITIES
+# ==============================================================================
+
 class TailwindFormMixin:
     """
     Supercharged Mixin: Adds Icons, Hover Effects, and Pro Typography.
+    Optimized for Tailwind CSS.
     """
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         # --- ICON ASSETS (Encoded SVGs for CSS) ---
+        # Kept inline to avoid extra HTTP requests
         ICONS = {
             'user': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' /%3E%3C/svg%3E",
             'mail': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E",
@@ -42,40 +47,72 @@ class TailwindFormMixin:
             'chevron': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E"
         }
 
-        # Loop through fields and inject styles
+        # Shared base classes
+        base_classes = (
+            "w-full bg-slate-50 border border-slate-200 rounded-xl "
+            "text-sm font-bold text-slate-800 placeholder-slate-400 "
+            "focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 "
+            "outline-none transition-all duration-200 ease-in-out "
+            "shadow-sm hover:border-slate-300"
+        )
+
         for field_name, field in self.fields.items():
-            css_class = (
-                "w-full bg-slate-50 border border-slate-200 rounded-xl "
-                "text-sm font-bold text-slate-800 placeholder-slate-400 "
-                "focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 "
-                "outline-none transition-all duration-200 ease-in-out "
-                "shadow-sm hover:border-slate-300"
-            )
+            widget = field.widget
+            extra_classes = " px-4 py-3"  # Default padding
 
-            if isinstance(field.widget, forms.EmailInput) or 'email' in field_name:
-                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['mail']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
-            elif isinstance(field.widget, forms.URLInput) or 'url' in field_name or 'link' in field_name:
-                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['link']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
-            elif isinstance(field.widget, forms.DateInput) or 'date' in field_name:
-                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['calendar']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
-            elif isinstance(field.widget, forms.PasswordInput):
-                css_class += f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['lock']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
-            elif isinstance(field.widget, forms.Select):
-                css_class += f" px-4 py-3 appearance-none bg-[url('data:image/svg+xml,{ICONS['chevron']}')] bg-no-repeat bg-[right_1rem_center] bg-[length:1.2rem] cursor-pointer"
-            elif isinstance(field.widget, forms.CheckboxInput):
-                css_class = "w-5 h-5 text-emerald-600 bg-slate-100 border-slate-300 rounded focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer"
-            elif isinstance(field.widget, forms.Textarea):
-                css_class += " px-4 py-3 h-32 resize-none leading-relaxed"
-            else:
-                css_class += " px-4 py-3"
+            # Dynamic Icon Injection
+            if isinstance(widget, forms.EmailInput) or 'email' in field_name:
+                extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['mail']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(widget,
+                            forms.URLInput) or 'url' in field_name or 'link' in field_name or 'website' in field_name:
+                extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['link']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(widget, forms.DateInput) or 'date' in field_name:
+                extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['calendar']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(widget, forms.PasswordInput):
+                extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['lock']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
+            elif isinstance(widget, forms.Select):
+                extra_classes = f" px-4 py-3 appearance-none bg-[url('data:image/svg+xml,{ICONS['chevron']}')] bg-no-repeat bg-[right_1rem_center] bg-[length:1.2rem] cursor-pointer"
+            elif isinstance(widget, forms.CheckboxInput):
+                base_classes = "w-5 h-5 text-emerald-600 bg-slate-100 border-slate-300 rounded focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer"
+                extra_classes = ""
+            elif isinstance(widget, forms.Textarea):
+                extra_classes = " px-4 py-3 h-32 resize-none leading-relaxed"
 
-            existing_classes = field.widget.attrs.get('class', '')
-            field.widget.attrs['class'] = f"{existing_classes} {css_class}".strip()
+            # Merge and apply
+            existing_classes = widget.attrs.get('class', '')
+            widget.attrs['class'] = f"{existing_classes} {base_classes} {extra_classes}".strip()
 
 
-# ==========================================
+def normalize_eth_phone(phone: str) -> str:
+    """
+    Centralized logic to clean Ethiopian phone numbers.
+    Input: "0911...", "911...", "07...", "+2519..."
+    Output: "+2519..."
+    """
+    if not phone:
+        return ""
+
+    # 1. Strip noise
+    phone = phone.replace(" ", "").replace("-", "").strip()
+
+    # 2. Logic: Handle Local Format (Starts with '0')
+    if phone.startswith('0') and len(phone) == 10:
+        return f"+251{phone[1:]}"
+
+    # 3. Logic: Handle Short Format (Length 9)
+    elif len(phone) == 9:
+        return f"+251{phone}"
+
+    # 4. Logic: Handle International without Plus
+    elif phone.startswith('251') and len(phone) == 12:
+        return f"+{phone}"
+
+    return phone
+
+
+# ==============================================================================
 # 1. AUTHENTICATION FORMS
-# ==========================================
+# ==============================================================================
 
 class UserLoginForm(TailwindFormMixin, forms.Form):
     """
@@ -91,40 +128,17 @@ class UserLoginForm(TailwindFormMixin, forms.Form):
     )
 
     def clean_phone_number(self):
-        """
-        Normalize phone number for Login.
-        Accepts: 09, 07, 9, 7, +251, 251
-        Returns: +251...
-        """
-        phone = self.cleaned_data.get('phone_number', '').strip()
+        phone = normalize_eth_phone(self.cleaned_data.get('phone_number', ''))
 
-        # 1. Remove spaces and dashes
-        phone = phone.replace(" ", "").replace("-", "")
-
-        # 2. Logic: Handle Local Format (Starts with '0')
-        # This covers '09' (Ethio) and '07' (Safaricom)
-        if phone.startswith('0') and len(phone) == 10:
-            phone = f"+251{phone[1:]}"
-
-        # 3. Logic: Handle Short Format (Length 9)
-        # This covers '9...' and '7...'
-        elif len(phone) == 9:
-            phone = f"+251{phone}"
-
-        # 4. Logic: Handle International without Plus (Starts with '251')
-        elif phone.startswith('251') and len(phone) == 12:
-            phone = f"+{phone}"
-
-        # 5. Final Validation (No Uniqueness Check for Login)
         if not phone.startswith('+251') or len(phone) != 13:
-            raise ValidationError("Invalid Format. Please use 09..., 07... or +251...")
+            raise ValidationError(_("Invalid Format. Please use 09..., 07... or +251..."))
 
         return phone
 
 
-# ==========================================
+# ==============================================================================
 # 2. IDENTITY MANAGEMENT FORMS (Dashboard)
-# ==========================================
+# ==============================================================================
 
 class UniversalSocialLinkForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
@@ -166,23 +180,23 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
     """
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={'placeholder': '••••••••'}),
-        label="Password"
+        label=_("Password")
     )
     confirm_password = forms.CharField(
         widget=forms.PasswordInput(attrs={'placeholder': '••••••••'}),
-        label="Confirm Password"
+        label=_("Confirm Password")
     )
 
     telegram_handle = forms.CharField(
-        label="Telegram Username",
+        label=_("Telegram Username"),
         widget=forms.TextInput(attrs={'placeholder': '@username'})
     )
     current_location = forms.CharField(
-        label="Current City",
+        label=_("Current City"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. Addis Ababa'})
     )
     phone_number = forms.CharField(
-        label="Phone Number",
+        label=_("Phone Number"),
         widget=forms.TextInput(attrs={'placeholder': '09... or 07...'})
     )
 
@@ -195,35 +209,15 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
 
     def clean_phone_number(self):
         """
-        Normalize phone number for Registration.
-        Strictly checks if number is already taken.
+        Normalize and check for uniqueness.
         """
-        phone = self.cleaned_data.get('phone_number', '').strip()
+        phone = normalize_eth_phone(self.cleaned_data.get('phone_number', ''))
 
-        # 1. Remove spaces and dashes
-        phone = phone.replace(" ", "").replace("-", "")
-
-        # 2. Logic: Handle Local Format (Starts with '0')
-        # This covers '09' (Ethio) and '07' (Safaricom)
-        if phone.startswith('0') and len(phone) == 10:
-            phone = f"+251{phone[1:]}"
-
-        # 3. Logic: Handle Short Format (Length 9)
-        # This covers '9...' and '7...'
-        elif len(phone) == 9:
-            phone = f"+251{phone}"
-
-        # 4. Logic: Handle International without Plus (Starts with '251')
-        elif phone.startswith('251') and len(phone) == 12:
-            phone = f"+{phone}"
-
-        # 5. Final Validation
         if not phone.startswith('+251') or len(phone) != 13:
-            raise ValidationError("Invalid Format. Use 09..., 07..., or +251...")
+            raise ValidationError(_("Invalid Format. Use 09..., 07..., or +251..."))
 
-        # 6. Check Uniqueness (Only for Registration)
         if CustomUser.objects.filter(phone_number=phone).exists():
-            raise ValidationError("This phone number is already registered. Please login.")
+            raise ValidationError(_("This phone number is already registered. Please login."))
 
         return phone
 
@@ -236,27 +230,20 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
         confirm_password = cleaned_data.get("confirm_password")
 
         if password and confirm_password and password != confirm_password:
-            self.add_error('confirm_password', "Passwords do not match.")
+            self.add_error('confirm_password', _("Passwords do not match."))
 
         return cleaned_data
 
     def save_user(self, role_type):
         """
         Helper to create the User.
-        CRITICAL: We pass 'role_type' so CustomUser.save() knows
-        which ID Prefix to generate (EXP, VIS, FND).
+        CRITICAL: Sets role BEFORE saving to trigger correct CoreLink ID generation.
         """
         user = super().save(commit=False)
-
-        # 1. Set the Role explicitly BEFORE saving
         user.role = role_type
-
-        # 2. Set Security defaults
         user.set_password(self.cleaned_data['password'])
-        user.is_verified = False  # THE LOCK: Admin must approve later
-        user.is_active = True  # Active in DB, but verified=False blocks dashboard
-
-        # 3. SAVE (Triggers generate_corelink_id in models.py using the role set above)
+        user.is_verified = False
+        user.is_active = True
         user.save()
         return user
 
@@ -264,36 +251,36 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
 # --- ROLE A: EXPERT FORM ---
 class ExpertApplicationForm(BaseRegistrationForm):
     current_role = forms.CharField(
-        label="Current Professional Role",
+        label=_("Current Professional Role"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. Senior Backend Developer'})
     )
     key_skills = forms.CharField(
-        label="Key Skills",
+        label=_("Key Skills"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. Python, Django, System Architecture'})
     )
     professional_narrative = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Describe your career journey and mastery...'}),
-        label="Professional Narrative"
+        label=_("Professional Narrative")
     )
     why_corelink = forms.CharField(
         widget=forms.Textarea(
             attrs={'rows': 3, 'placeholder': 'Are you looking to mentor, join a startup, or consult?'}),
-        label="Why CoreLink? (Private)"
+        label=_("Why CoreLink? (Private)")
     )
-    cv_file = forms.FileField(label="Upload CV (PDF)", required=True)
+    cv_file = forms.FileField(label=_("Upload CV (PDF)"), required=True)
 
     def save(self, commit=True):
         with transaction.atomic():
-            # 1. Create User (Generates EXP-26-XXXX ID)
+            # 1. Create User
             user = self.save_user(role_type=CustomUser.Role.EXPERT)
 
-            # 2. Create PUBLIC Profile (Saved Immediately to DB)
+            # 2. Create Public Profile
             profile = ExpertProfile.objects.create(
                 user=user,
                 location=self.cleaned_data['current_location'],
                 bio_narrative=self.cleaned_data['professional_narrative'],
                 cv_file=self.cleaned_data['cv_file'],
-                years_experience=1
+                years_experience=1  # Default, can be updated in dashboard later
             )
 
             # 3. Create Specifics (Headline & Skills)
@@ -307,28 +294,25 @@ class ExpertApplicationForm(BaseRegistrationForm):
                         profile=profile, name=skill.strip(), level='SENIOR', admin_status='PENDING'
                     )
 
-            # 4. PREPARE FULL SNAPSHOT (User Data + Form Data)
-            # This ensures EVERY piece of info (name, phone, role, bio) is in the JSON
+            # 4. Snapshot Data (For Admin Review)
             snapshot_data = {
-                # --- User Identity ---
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
                 "telegram_handle": user.telegram_handle,
                 "location": user.current_location,
-                # --- Expert Specifics ---
                 "current_role": self.cleaned_data['current_role'],
                 "key_skills": self.cleaned_data['key_skills'],
                 "professional_narrative": self.cleaned_data['professional_narrative'],
-                "why_corelink": self.cleaned_data['why_corelink'],  # Private Field
+                "why_corelink": self.cleaned_data['why_corelink'],
                 "cv_filename": self.cleaned_data['cv_file'].name
             }
 
-            # 5. Create Application Request (With Full Snapshot)
+            # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.EXPERT,
                 cv_file=self.cleaned_data['cv_file'],
-                submission_data=snapshot_data  # <--- FULL DATA HERE
+                submission_data=snapshot_data
             )
             return user
 
@@ -336,27 +320,27 @@ class ExpertApplicationForm(BaseRegistrationForm):
 # --- ROLE B: VISIONARY FORM ---
 class VisionaryApplicationForm(BaseRegistrationForm):
     institution = forms.CharField(
-        label="Current Institution",
+        label=_("Current Institution"),
         widget=forms.TextInput(attrs={'placeholder': 'University, College, or Self-Taught'})
     )
     field_of_interest = forms.CharField(
-        label="Field of Interest",
+        label=_("Field of Interest"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. Architecture, CS, Economics'})
     )
     current_status = forms.CharField(
-        label="Current Status",
+        label=_("Current Status"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. 3rd Year Student'})
     )
     journey_narrative = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell us about your learning journey and habits...'}),
-        label="Deep-Self Narrative"
+        label=_("Deep-Self Narrative")
     )
     vision_2030 = forms.CharField(
         widget=forms.Textarea(
             attrs={'rows': 6, 'placeholder': 'Where do you see yourself in 2030? What problem are you solving?'}),
-        label="The 2030 Vision",
+        label=_("The 2030 Vision"),
         min_length=200,
-        help_text="Minimum 200 characters."
+        help_text=_("Minimum 200 characters.")
     )
 
     def save(self, commit=True):
@@ -383,14 +367,12 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 learning_motivation="Primary Application Interest", status='INTERESTED'
             )
 
-            # 4. PREPARE FULL SNAPSHOT
+            # 4. Snapshot Data
             snapshot_data = {
-                # --- User Identity ---
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
                 "telegram_handle": user.telegram_handle,
                 "location": user.current_location,
-                # --- Visionary Specifics ---
                 "institution": self.cleaned_data['institution'],
                 "field_of_interest": self.cleaned_data['field_of_interest'],
                 "current_status": self.cleaned_data['current_status'],
@@ -398,16 +380,15 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 "vision_2030": self.cleaned_data['vision_2030']
             }
 
-            # 5. Create Request
+            # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.VISIONARY,
-                submission_data=snapshot_data  # <--- FULL DATA HERE
+                submission_data=snapshot_data
             )
             return user
 
 
-# --- ROLE C: FOUNDER FORM ---
 # --- ROLE C: FOUNDER FORM ---
 class FounderApplicationForm(BaseRegistrationForm):
     FOUNDER_ROLES = [
@@ -417,20 +398,20 @@ class FounderApplicationForm(BaseRegistrationForm):
         ('GM', 'General Manager')
     ]
 
-    founder_role = forms.ChoiceField(choices=FOUNDER_ROLES, label="Your Role")
-    company_name = forms.CharField(label="Company / Project Name")
-    company_location = forms.CharField(label="Company Location")
-    industry = forms.CharField(label="Industry")
+    founder_role = forms.ChoiceField(choices=FOUNDER_ROLES, label=_("Your Role"))
+    company_name = forms.CharField(label=_("Company / Project Name"))
+    company_location = forms.CharField(label=_("Company Location"))
+    industry = forms.CharField(label=_("Industry"))
 
     website = forms.CharField(
-        label="Website / Social Link",
+        label=_("Website / Social Link"),
         required=False,
         widget=forms.TextInput(attrs={'placeholder': 'e.g. www.company.com'})
     )
 
     reason_for_joining = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4}),
-        label="CoreLink Intent"
+        label=_("CoreLink Intent")
     )
 
     def clean_website(self):
@@ -441,11 +422,11 @@ class FounderApplicationForm(BaseRegistrationForm):
 
     def save(self, commit=True):
         with transaction.atomic():
-            # 1. Create User (Standard BaseRegistrationForm logic)
+            # 1. Create User
             user = self.save_user(role_type=CustomUser.Role.FOUNDER)
 
-            # --- FIX: Get human-readable role label manually ---
-            # We convert the choices list to a dict to look up the display name
+            # --- ROBUSTNESS FIX: Get human-readable role label ---
+            # Using dict mapping to ensure we store "Co-Founder" not "CO_FOUNDER"
             raw_role_value = self.cleaned_data.get('founder_role')
             role_display_name = dict(self.FOUNDER_ROLES).get(raw_role_value, raw_role_value)
 
@@ -456,7 +437,6 @@ class FounderApplicationForm(BaseRegistrationForm):
                 founder_name=user.full_name,
                 sector=self.cleaned_data['industry'],
                 location=self.cleaned_data['company_location'],
-                # Fixed: Using role_display_name instead of self.get_founder_role_display()
                 mission_stmt=f"Role: {role_display_name}"
             )
 
@@ -469,14 +449,12 @@ class FounderApplicationForm(BaseRegistrationForm):
                     icon_slug="globe"
                 )
 
-            # 4. PREPARE FULL SNAPSHOT
+            # 4. Snapshot Data
             snapshot_data = {
-                # --- User Identity ---
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
                 "telegram_handle": user.telegram_handle,
                 "location": user.current_location,
-                # --- Founder Specifics ---
                 "founder_role": role_display_name,  # Storing the readable label
                 "company_name": self.cleaned_data['company_name'],
                 "company_location": self.cleaned_data['company_location'],
@@ -485,7 +463,7 @@ class FounderApplicationForm(BaseRegistrationForm):
                 "reason_for_joining": self.cleaned_data['reason_for_joining']
             }
 
-            # 5. Create Request
+            # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.FOUNDER,
@@ -493,6 +471,7 @@ class FounderApplicationForm(BaseRegistrationForm):
             )
 
             return user
+
 
 # --- ROLE D: COMMUNITY CONTRIBUTOR FORM (Standalone) ---
 class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):

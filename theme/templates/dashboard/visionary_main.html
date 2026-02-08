@@ -2,17 +2,17 @@
 {% load static %}
 
 {% block navbar %}
-<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)]" x-data="{ userMenuOpen: false }">
+<!-- Navbar: Sticky & Glassmorphism -->
+<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.05)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 md:h-20 items-center">
 
-            <!-- Logo & Title -->
+            <!-- Logo -->
             <div class="flex items-center gap-3">
                 <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="flex-shrink-0 flex items-center gap-2.5 group">
                     <img src="{% static 'img/logo.png' %}" class="w-9 h-9 md:w-10 md:h-10 object-contain drop-shadow-sm group-hover:scale-110 transition-transform duration-300" alt="CoreLink Logo">
                     <div class="flex flex-col justify-center">
                         <span class="font-extrabold text-lg md:text-xl tracking-tight text-slate-900 leading-none">CoreLink</span>
-                        <!-- UPDATED HEADER SUBTITLE -->
                         <span class="text-indigo-600 text-[10px] md:text-sm font-bold uppercase tracking-widest md:normal-case md:tracking-tight leading-snug">Growing Talent Dashboard</span>
                     </div>
                 </a>
@@ -22,36 +22,30 @@
             <div class="hidden md:flex items-center gap-4">
                 {% if not is_inspector %}
                     <a href="{% url 'dashboard' %}" class="text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-100 transition-all flex items-center gap-2">
-                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                        Dashboard
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
                     </a>
 
-                    <!-- BUTTON: Opportunity (Replaces Job) -->
-                    <button onclick="showComingSoon()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
-                        <i data-lucide="briefcase" class="w-4 h-4"></i>
-                        Opportunity
+                    <!-- RESTRICTED BUTTONS -->
+                    <button onclick="handleRestrictedFeature()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
+                        <i data-lucide="briefcase" class="w-4 h-4"></i> Opportunity
                     </button>
 
-                    <!-- BUTTON: My Team -->
-                    <button onclick="showComingSoon()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
-                        <i data-lucide="users" class="w-4 h-4"></i>
-                        My Team
+                    <button onclick="handleRestrictedFeature()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
+                        <i data-lucide="users" class="w-4 h-4"></i> My Team
                     </button>
 
-                    <!-- Updates -->
-                    <button onclick="showComingSoon()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
-                        <i data-lucide="newspaper" class="w-4 h-4"></i>
-                        Updates
+                    <button onclick="handleRestrictedFeature()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
+                        <i data-lucide="newspaper" class="w-4 h-4"></i> Updates
                     </button>
-                    <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="text-sm font-bold text-white bg-slate-900 px-6 py-3 rounded-xl hover:bg-slate-800 transition-all flex items-center gap-2 shadow-xl shadow-slate-900/20 hover:-translate-y-0.5 duration-300">
-                        <i data-lucide="globe" class="w-4 h-4"></i>
-                        My Profile
+
+                    <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="text-sm font-bold text-white bg-slate-900 px-6 py-3 rounded-xl hover:bg-slate-800 transition-all flex items-center gap-2 shadow-xl hover:-translate-y-0.5 duration-300">
+                        <i data-lucide="globe" class="w-4 h-4"></i> My Profile
                     </a>
                 {% else %}
                     <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="text-sm font-bold text-slate-600 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 transition-all flex items-center gap-2">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i> Return to Pool
                     </a>
-                    <button onclick="showComingSoon()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
+                    <button onclick="handleRestrictedFeature()" class="text-sm font-bold text-slate-500 bg-white border border-slate-200 px-6 py-3 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center gap-2 shadow-sm">
                         <i data-lucide="newspaper" class="w-4 h-4"></i> Updates
                     </button>
                     <a href="/admin/" class="text-sm font-bold text-white bg-slate-900 px-6 py-3 rounded-xl hover:bg-slate-800 transition-all flex items-center gap-2 shadow-xl">
@@ -80,22 +74,25 @@
 {% block content %}
 <div class="min-h-screen bg-slate-50 pb-28 md:pb-12 font-sans text-slate-800 relative">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-start">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-12">
 
-            <!-- LEFT COLUMN -->
-            <div class="lg:col-span-4 space-y-5 md:space-y-8">
+        <!-- SECTION: IDENTITY (Always Top) -->
+        <div class="mb-5 md:mb-8">
+            {% if is_inspector %}
+            <div id="admin-rating-box" class="mb-4">
+                {% include 'ops/partials/rating_stars.html' with current_rating=profile.star_tier %}
+            </div>
+            {% endif %}
+            {% include 'dashboard/partials/identity/identity_card.html' %}
+        </div>
 
-                {% if is_inspector %}
-                <div id="admin-rating-box">
-                    {% include 'ops/partials/rating_stars.html' with current_rating=profile.star_tier %}
-                </div>
-                {% endif %}
+        <!-- MAIN LAYOUT -->
+        <!-- Mobile: Flex Column (Single Stack). Desktop: Grid (Sidebar + Main) -->
+        <div class="flex flex-col lg:grid lg:grid-cols-12 gap-5 md:gap-8 items-start">
 
-                <!-- Identity Card -->
-                <div class="mb-2 md:mb-8">
-                    {% include 'dashboard/partials/identity/identity_card.html' %}
-                </div>
+            <!-- SIDEBAR GROUP (Desktop: Left | Mobile: Bottom) -->
+            <!-- We use 'order-last' on mobile to push Contact/Goals to bottom, keeping Bio/Log at top -->
+            <div class="w-full lg:col-span-4 space-y-5 md:space-y-8 order-last lg:order-first">
 
                 <!-- CONTACT INFO -->
                 <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
@@ -105,15 +102,15 @@
                         </h2>
                         {% if not is_inspector %}
                         <div class="flex gap-2">
-                             <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold text-slate-500 hover:text-indigo-600 transition-colors bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">Add Info</button>
-                             <button hx-get="{% url 'get_dashboard_form' 'social' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold text-slate-500 hover:text-indigo-600 transition-colors bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">Add Link</button>
+                             <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold text-slate-500 hover:text-indigo-600 transition-colors bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">Edit</button>
+                             <button hx-get="{% url 'get_dashboard_form' 'social' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold text-slate-500 hover:text-indigo-600 transition-colors bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">Link</button>
                         </div>
                         {% endif %}
                     </div>
                     <div id="social-contact-list" class="p-6 md:p-8">{% include 'dashboard/partials/identity/social_contact_list.html' %}</div>
                 </div>
 
-                <!-- LEARNING GOALS (Replaces Skills) -->
+                <!-- LEARNING GOALS -->
                 <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
                     <div class="px-6 py-5 md:px-8 md:py-6 border-b border-slate-50 flex justify-between items-center bg-white">
                         <h2 class="font-extrabold text-xs md:text-sm text-slate-900 uppercase tracking-widest flex items-center gap-2">
@@ -128,59 +125,33 @@
 
             </div>
 
-            <!-- RIGHT COLUMN -->
-            <div class="lg:col-span-8 space-y-5 md:space-y-8">
+            <!-- MAIN CONTENT GROUP (Desktop: Right | Mobile: Top) -->
+            <!-- Uses space-y-5 for clean vertical stacking -->
+            <div class="w-full lg:col-span-8 space-y-5 md:space-y-8">
 
-                <!-- 1. BIO -->
-                <div id="bio-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 relative">
+                <!-- 1. BIO / NARRATIVE (Most Important - Upper Part) -->
+                <div id="bio-section" class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 relative ring-1 ring-slate-100">
                     {% include 'dashboard/partials/visionary/bio_section.html' %}
                 </div>
 
-                <!-- 2. FUTURE ROADMAP (Replaces Portfolio) -->
-                <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
-                    <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 flex justify-between items-center bg-white">
-                        <div>
-                            <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Future Roadmap</h2>
-                            <p class="text-xs md:text-sm text-slate-500 mt-0.5 md:mt-1">Your 5-year strategic manifesto.</p>
-                        </div>
-                        {% if not is_inspector %}
-                        <button hx-get="{% url 'get_dashboard_form' 'block' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 md:px-6 md:py-3 rounded-xl text-xs md:text-sm font-bold shadow-xl shadow-indigo-600/20 transition-all flex items-center gap-2 hover:-translate-y-0.5">
-                            <i data-lucide="plus" class="w-4 h-4"></i> <span class="hidden md:inline">Add Block</span><span class="md:hidden">Add</span>
-                        </button>
-                        {% endif %}
-                    </div>
-                    <div id="vision-blocks" class="divide-y divide-slate-50">{% include 'dashboard/partials/visionary/vision_blocks.html' %}</div>
-                </div>
-
-                <!-- 3. PROGRESS LOG (Replaces Work History) -->
+                <!-- 2. PROGRESS LOG (The Actionable Core) -->
                 <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
                     <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 flex justify-between items-center bg-gradient-to-r from-slate-50 via-white to-white">
                         <div>
-                            <h2 class="text-lg md:text-xl font-extrabold text-slate-900">Progress Log</h2>
+                            <h2 class="text-lg md:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                                Progress Log
+                                <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-red-50 text-red-700">Daily Protocol</span>
+                            </h2>
                             <p class="text-xs md:text-sm text-slate-500 mt-0.5 md:mt-1">Track your daily milestones.</p>
                         </div>
                         {% if not is_inspector %}
-                        <button hx-get="{% url 'get_dashboard_form' 'log' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-xs font-bold text-indigo-600 bg-slate-50 hover:bg-slate-100 px-3 py-2 md:px-4 md:py-2 rounded-xl transition-all border border-slate-100">New Entry</button>
+                        <button hx-get="{% url 'get_dashboard_form' 'log' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-xs font-bold text-indigo-600 bg-slate-50 hover:bg-slate-100 px-3 py-2 md:px-4 md:py-2 rounded-xl transition-all border border-slate-100 shadow-sm">New Entry</button>
                         {% endif %}
                     </div>
                     <div id="log-list" class="p-6 md:p-10">{% include 'dashboard/partials/visionary/log_list.html' %}</div>
                 </div>
 
-                <!-- 4. ACHIEVEMENTS -->
-                <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
-                    <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 flex justify-between items-center bg-gradient-to-r from-purple-50 via-white to-white">
-                        <div>
-                            <h2 class="text-lg md:text-xl font-extrabold text-slate-900">Achievements</h2>
-                            <p class="text-xs md:text-sm text-slate-500 mt-0.5 md:mt-1">Proof of merit.</p>
-                        </div>
-                        {% if not is_inspector %}
-                        <button hx-get="{% url 'get_dashboard_form' 'claim' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-purple-700 bg-purple-50 hover:bg-purple-100 px-4 py-2 md:px-5 md:py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm border border-purple-100">Add Claim</button>
-                        {% endif %}
-                    </div>
-                    <div id="claim-list" class="p-6 md:p-10">{% include 'dashboard/partials/operations/claim_list.html' with claims=user.achievementclaim_set.all %}</div>
-                </div>
-
-                <!-- 5. WORKSPACE -->
+                <!-- 3. WORKSPACE (Actions) -->
                 <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
                     <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 flex flex-col md:flex-row md:justify-between md:items-center bg-slate-900 text-white gap-4">
                         <div>
@@ -200,37 +171,67 @@
                     </div>
                 </div>
 
+                <!-- 4. FUTURE ROADMAP -->
+                <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
+                    <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 flex justify-between items-center bg-white">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Future Roadmap</h2>
+                            <p class="text-xs md:text-sm text-slate-500 mt-0.5 md:mt-1">Your 5-year strategic manifesto.</p>
+                        </div>
+                        {% if not is_inspector %}
+                        <button hx-get="{% url 'get_dashboard_form' 'block' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 md:px-6 md:py-3 rounded-xl text-xs md:text-sm font-bold shadow-xl shadow-indigo-600/20 transition-all flex items-center gap-2 hover:-translate-y-0.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> <span class="hidden md:inline">Add Block</span><span class="md:hidden">Add</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                    <div id="vision-blocks" class="divide-y divide-slate-50">{% include 'dashboard/partials/visionary/vision_blocks.html' %}</div>
+                </div>
+
+                <!-- 5. ACHIEVEMENTS -->
+                <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
+                    <div class="px-6 py-5 md:px-10 md:py-8 border-b border-slate-50 flex justify-between items-center bg-gradient-to-r from-purple-50 via-white to-white">
+                        <div>
+                            <h2 class="text-lg md:text-xl font-extrabold text-slate-900">Achievements</h2>
+                            <p class="text-xs md:text-sm text-slate-500 mt-0.5 md:mt-1">Proof of merit.</p>
+                        </div>
+                        {% if not is_inspector %}
+                        <button hx-get="{% url 'get_dashboard_form' 'claim' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-purple-700 bg-purple-50 hover:bg-purple-100 px-4 py-2 md:px-5 md:py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm border border-purple-100">Add Claim</button>
+                        {% endif %}
+                    </div>
+                    <div id="claim-list" class="p-6 md:p-10">{% include 'dashboard/partials/operations/claim_list.html' with claims=user.achievementclaim_set.all %}</div>
+                </div>
+
             </div>
         </div>
     </div>
 
-    <!-- Mobile Bottom Nav (Glassmorphism & Clean) -->
-    <div class="md:hidden fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-lg border-t border-slate-200 z-50 safe-area-bottom shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)]">
+    <!-- Mobile Bottom Nav (Clean Glass) -->
+    <div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 safe-area-bottom shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)]">
         <div class="grid grid-cols-5 h-16 sm:h-20">
             {% if not is_inspector %}
+                <!-- Dashboard (Active) -->
                 <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-indigo-600 bg-indigo-50/40 relative">
                     <div class="absolute top-0 left-0 w-full h-0.5 bg-indigo-500"></div>
                     <i data-lucide="layout-grid" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">Dash</span>
                 </a>
 
-                <!-- MOBILE BUTTON: Opportunity -->
-                <button onclick="showComingSoon()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer">
+                <!-- MOBILE BUTTONS (Restricted) -->
+                <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer">
                     <i data-lucide="briefcase" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">Opp</span>
                 </button>
 
-                <!-- MOBILE BUTTON: My Team -->
-                <button onclick="showComingSoon()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer">
+                <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer">
                     <i data-lucide="users" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">Team</span>
                 </button>
 
-                <!-- Updates -->
-                <button onclick="showComingSoon()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer">
+                <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer">
                     <i data-lucide="newspaper" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">News</span>
                 </button>
+
                 <a href="{% url 'public_profile' user.corelink_id %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors">
                     <i data-lucide="user" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">Profile</span>
@@ -240,11 +241,12 @@
                     <i data-lucide="arrow-left" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">Back</span>
                 </a>
-                <!-- Updates -->
-                <button onclick="showComingSoon()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer col-span-3">
+
+                <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 transition-colors w-full h-full cursor-pointer col-span-3">
                     <i data-lucide="newspaper" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">Updates</span>
                 </button>
+
                 <a href="/admin/" class="flex flex-col items-center justify-center gap-1 text-indigo-600 bg-indigo-50/50">
                     <i data-lucide="shield" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                     <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">Admin</span>
@@ -255,7 +257,7 @@
 
 </div>
 
-<!-- TOAST: Coming Soon -->
+<!-- TOAST: Coming Soon (Shown if Rating >= 3) -->
 <div id="coming-soon-toast" class="fixed bottom-20 md:bottom-12 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
     <div class="bg-slate-900/90 backdrop-blur text-white px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-3 border border-slate-800">
         <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
@@ -263,13 +265,107 @@
     </div>
 </div>
 
-<!-- Modal -->
+<!-- RESTRICTED PROTOCOL MODAL (Shown if Rating < 3) -->
+<div id="restriction-modal" class="fixed inset-0 z-[70] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm transition-opacity" onclick="closeRestrictionModal()"></div>
+
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-end justify-center sm:items-center p-0 sm:p-4 text-center">
+
+            <!-- Modal Panel -->
+            <div class="relative transform overflow-hidden rounded-t-3xl sm:rounded-2xl bg-white text-left shadow-2xl transition-all w-full sm:max-w-2xl border-t sm:border-2 border-slate-100">
+
+                <!-- Sticky Header -->
+                <div class="bg-slate-50 border-b border-slate-100 px-6 py-5 flex items-start gap-4 sticky top-0 z-20">
+                    <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <i data-lucide="lock" class="h-5 w-5 text-red-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900 uppercase tracking-tight leading-6" id="modal-title">
+                            CoreLink Professional Integration
+                        </h3>
+                        <p class="text-sm font-bold text-red-600 mt-1 uppercase tracking-widest">Restricted Status: Emerging Talent</p>
+                    </div>
+                    <button onclick="closeRestrictionModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 md:hidden">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <!-- Scrollable Content -->
+                <div class="px-6 py-6 max-h-[60vh] md:max-h-[70vh] overflow-y-auto space-y-6 text-slate-600 text-sm md:text-base leading-relaxed overscroll-contain">
+
+                    <!-- Section 1 -->
+                    <div class="bg-red-50/50 p-4 rounded-xl border border-red-100">
+                        <p class="font-bold text-slate-800 mb-2">System-Wide Limitation</p>
+                        <p>Your current Emerging Talent Classification has triggered a system-wide limitation on your account. Access to Opportunities, Team Formation, and the National Talent Pool is strictly reserved for individuals who have demonstrated Architectural Integrity. Within this ecosystem, professional standing is not assumed; it must be documented. Until you transition from the Preliminary Phase to a Validated Status, your account remains in a restricted state.</p>
+                    </div>
+
+                    <!-- Section 2 -->
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 mb-2 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-indigo-600"></i> Comprehensive Profile Synchronization</h4>
+                        <p class="mb-3">Elevation to Tier 3 requires the total population of all dashboard sections. We do not evaluate incomplete dossiers. You are mandated to finalize:</p>
+                        <ul class="list-disc pl-5 space-y-1 marker:text-indigo-500">
+                            <li><strong>Strategic Vision:</strong> A formalized manifesto of your professional intent.</li>
+                            <li><strong>Technical Parameters:</strong> Verified personal and academic data.</li>
+                            <li><strong>Trajectory Roadmap:</strong> A documented 5-year execution strategy.</li>
+                        </ul>
+                        <p class="mt-3 text-xs font-bold text-slate-500 italic border-l-2 border-indigo-200 pl-3 py-1">Note: Any section lacking substantive data will result in a suspension of your validation request. We require technical depth, not generic placeholders.</p>
+                    </div>
+
+                    <!-- Section 3 -->
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 mb-2 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-indigo-600"></i> Mandatory 14-Day Consistency Protocol</h4>
+                        <p class="mb-3">The primary metric for system activation is the Progress Log. You are required to submit a technical summary of your professional advancements or specialized learning every 24 hours.</p>
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                <span class="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">The Condition</span>
+                                <span class="text-sm font-semibold text-slate-800">Access is granted if and only if you maintain a minimum of 14 consecutive days of documented output.</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                <span class="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">The Reset</span>
+                                <span class="text-sm font-semibold text-red-600">Any disruption in the 24-hour logging cycle will result in an immediate reset of your evaluation timeline.</span>
+                            </div>
+                        </div>
+                        <p class="mt-4 font-medium text-slate-800">We prioritize disciplined execution over raw potential. Your consistency is the only variable that dictates your access.</p>
+                    </div>
+
+                    <!-- Section 4 -->
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 mb-2 flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-indigo-600"></i> Administrative Review & Talent Pool Entry</h4>
+                        <p class="mb-3">Upon successful completion of the 14-day cycle and 100% data synchronization, your records will undergo a formal Administrative Review. Successful candidates will be reclassified as Verified National Assets, unlocking:</p>
+                        <ul class="space-y-2 mt-2">
+                            <li class="flex items-start gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-green-600 mt-1"></i> <span><strong>Active Opportunities:</strong> Exclusive access to specialized jobs and startup projects.</span></li>
+                            <li class="flex items-start gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-green-600 mt-1"></i> <span><strong>Team Formation Authority:</strong> The capability to recruit and lead within the talent pool.</span></li>
+                            <li class="flex items-start gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-green-600 mt-1"></i> <span><strong>Ecosystem Visibility:</strong> Full integration into the national innovation stream.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-indigo-900 text-white p-4 rounded-xl text-center shadow-lg">
+                        <p class="font-bold text-sm md:text-base">The system tracks your consistency starting now. Return to your dashboard and initiate your first technical log.</p>
+                    </div>
+
+                    <!-- Extra space for mobile scroll -->
+                    <div class="h-10 md:hidden"></div>
+                </div>
+
+                <!-- Footer -->
+                <div class="bg-slate-50 px-6 py-4 flex flex-col sm:flex-row-reverse gap-3 border-t border-slate-100 pb-8 md:pb-4">
+                    <button type="button" onclick="closeRestrictionModal()" class="w-full inline-flex justify-center rounded-xl border border-transparent bg-slate-900 px-6 py-3 text-base font-bold text-white shadow-sm hover:bg-slate-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-all active:scale-95">
+                        Return to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generic Form Modal -->
 <div id="generic-modal" class="fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="document.getElementById('generic-modal').classList.add('hidden')"></div>
     <div class="fixed inset-0 z-10 overflow-y-auto">
         <div class="flex min-h-full items-end justify-center p-0 md:p-4 md:items-center text-center">
-            <!-- Full width on mobile, rounded on desktop -->
-            <div id="modal-content" class="relative transform overflow-hidden bg-white text-left shadow-2xl transition-all w-full md:w-full md:max-w-xl md:rounded-3xl rounded-t-3xl"></div>
+            <div id="modal-content" class="relative transform overflow-hidden bg-white text-left shadow-2xl transition-all w-full md:w-full md:max-w-xl md:rounded-3xl rounded-t-3xl border-t border-slate-200 md:border-t-0"></div>
         </div>
     </div>
 </div>
@@ -280,8 +376,27 @@
         lucide.createIcons();
     });
 
+    const userRating = parseInt("{{ profile.star_tier|default:0 }}");
+
+    function handleRestrictedFeature() {
+        if (navigator.vibrate) navigator.vibrate(10);
+
+        if (userRating < 3) {
+            const modal = document.getElementById('restriction-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        } else {
+            showComingSoonToast();
+        }
+    }
+
+    function closeRestrictionModal() {
+        document.getElementById('restriction-modal').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
     let toastTimeout;
-    function showComingSoon() {
+    function showComingSoonToast() {
         const toast = document.getElementById('coming-soon-toast');
         clearTimeout(toastTimeout);
         toast.classList.remove('translate-y-24', 'opacity-0');

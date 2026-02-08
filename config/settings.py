@@ -301,3 +301,5 @@ UNFOLD = {
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'home'
+# settings.py
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

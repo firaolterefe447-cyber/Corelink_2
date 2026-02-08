@@ -1,39 +1,45 @@
 import uuid
-import os
-from typing import Final
-from django.db import models
+import logging
+from typing import Final, Optional
+from django.db import models, transaction
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils.translation import gettext_lazy as _
 
 # ==============================================================================
+# POSTGRESQL SPECIFIC IMPORTS
+# High-performance constraints and indexing for Hahu Cloud / Scalable Infra
+# ==============================================================================
+from django.db.models import CheckConstraint, UniqueConstraint, Q, Index
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+# ==============================================================================
 # EXTERNAL DEPENDENCIES
 # ==============================================================================
 # --- IMPORT FROM CORE ---
+# Ensure core.models exists in your project structure
 from core.models import TimeStampedModel
 # --- IMAGE OPTIMIZATION SERVICE ---
-# Description: Standardizer for WebP conversion and aspect-ratio maintenance.
+# Ensure this service handles exceptions internally or returns None on failure
 from core.services import optimize_standard_image
+
+# Setup logging to capture optimization errors without crashing the request
+logger = logging.getLogger(__name__)
 
 # ==============================================================================
 # DOMAIN CONSTANTS
-# ================================================================================
-# --- DOMAIN CONSTANTS ---
-# Constraints for data integrity and logic boundaries
-MIN_RATING: Final = 0
-MAX_RATING: Final = 5
-MIN_YEAR: Final = 1900
-MAX_YEAR: Final = 2100
+# ==============================================================================
+MIN_RATING: Final[int] = 0
+MAX_RATING: Final[int] = 5
+MIN_YEAR: Final[int] = 1900
+MAX_YEAR: Final[int] = 2100
 
 
 # ==============================================================================
 # FILE UPLOAD HANDLERS
+# partitioned by PK to prevent filesystem exhaustion on large buckets
 # ==============================================================================
-# --- NAMED UPLOAD HANDLERS (Resolves Migration Serialization Error) ---
-# Description:
-# Django migrations cannot serialize lambda functions. These standalone functions
-# define dynamic upload paths based on UUIDs to prevent filename collisions.
-
 def expert_cv_path(instance, filename: str) -> str:
     """Generates path for Expert Resumes: public/resumes/<pk>/<random>.<ext>"""
     ext = filename.split('.')[-1]
@@ -67,54 +73,53 @@ def service_gallery_path(instance, filename: str) -> str:
 # ==============================================================================
 # 1. DOMAIN: THE EXPERT CLUSTER
 # ==============================================================================
-# --- 1. DOMAIN: THE EXPERT CLUSTER ---
 
 class ExpertProfile(TimeStampedModel):
     """
     Table 4: Professional Operating System.
-
-    Description:
-        The anchor profile for the 'EXPERT' role. This serves as the
-        professional resume and vetting status container.
-        Linked One-to-One with the CustomUser model.
     """
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         primary_key=True,
         related_name='expert_profile',
-        verbose_name=("Identity Link")
+        verbose_name=_("Identity Link")
     )
-    location = models.CharField(("HQ Location"), max_length=100, db_index=True)
-    bio_narrative = models.TextField(("Deep Biography"), blank=True)
-    years_experience = models.PositiveIntegerField(("Seniority"), default=1)
+    location = models.CharField(_("HQ Location"), max_length=100, db_index=True)
+    bio_narrative = models.TextField(_("Deep Biography"), blank=True)
+
+    # OPTIMIZATION: SmallInteger uses 2 bytes vs 4 bytes.
+    years_experience = models.PositiveSmallIntegerField(_("Seniority"), default=1)
+
     cv_file = models.FileField(_("PDF Artifact"), upload_to=expert_cv_path, null=True, blank=True)
 
-    # Administrative rating for vetting purposes (Internal use only)
-    admin_rating = models.IntegerField(
+    # OPTIMIZATION: SmallInteger is sufficient for 0-5 rating.
+    admin_rating = models.PositiveSmallIntegerField(
         _("Competence Score"),
         default=0,
         validators=[MinValueValidator(MIN_RATING), MaxValueValidator(MAX_RATING)],
         db_index=True
     )
 
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
-
     class Meta:
         verbose_name = _("Expert Profile")
+        verbose_name_plural = _("Expert Profiles")
+        # SCALABILITY: Enforce logic at Database level (Postgres)
+        constraints = [
+            CheckConstraint(
+                check=Q(admin_rating__gte=MIN_RATING) & Q(admin_rating__lte=MAX_RATING),
+                name="expert_rating_range_check"
+            )
+        ]
 
     def __str__(self) -> str:
-        return f"EXP: {self.user.full_name}"
+        # Optimization: Use self.user_id to avoid an implicit SQL JOIN
+        return f"EXP: {self.user_id}"
 
 
 class ExpertHeadline(models.Model):
     """
     Table 5: Unlimited Identity Titles.
-
-    Description:
-        Allows an Expert to hold multiple professional titles (e.g., "Full Stack Dev"
-        and "UI Designer") simultaneously, with one designated as primary.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(ExpertProfile, on_delete=models.CASCADE, related_name='headlines')
@@ -122,29 +127,30 @@ class ExpertHeadline(models.Model):
     is_primary = models.BooleanField(default=False, db_index=True)
     order = models.PositiveIntegerField(default=0)
 
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
-
     class Meta:
         ordering = ['-is_primary', 'order']
+        # ROBUSTNESS: Ensure only one primary headline exists per profile
+        constraints = [
+            UniqueConstraint(
+                fields=['profile'],
+                condition=Q(is_primary=True),
+                name='unique_primary_headline_per_profile'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.title} ({self.profile_id})"
 
 
 class ExpertSkill(models.Model):
     """
     Table 6: Tracks Verified Competence.
-
-    Description:
-        Atomic skill tags associated with an expert. Includes an admin
-        verification status workflow.
     """
 
     class SkillLevel(models.TextChoices):
         JUNIOR = 'JUNIOR', _('Junior')
         SENIOR = 'SENIOR', _('Senior')
         MASTER = 'MASTER', _('Master')
-
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(ExpertProfile, on_delete=models.CASCADE, related_name='skills')
@@ -153,20 +159,23 @@ class ExpertSkill(models.Model):
     level = models.CharField(max_length=20, choices=SkillLevel.choices)
     admin_status = models.CharField(max_length=20, default='PENDING', db_index=True)
 
+    class Meta:
+        # PERFORMANCE: Composite index allows O(1) filtering for "Verified skills for Profile X"
+        indexes = [
+            Index(fields=['profile', 'admin_status'], name='skill_status_idx'),
+        ]
+        verbose_name = _("Expert Skill")
+
 
 class ExpertCredential(TimeStampedModel):
     """
     Table 7: The Private Vault of Trust.
-
-    Description:
-        Storage for degrees, certifications, and licenses.
-        Files stored here use the 'private' upload handler path.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(ExpertProfile, on_delete=models.CASCADE, related_name='credentials')
     institution = models.CharField(max_length=200)
     degree_title = models.CharField(max_length=200)
-    year = models.IntegerField()
+    year = models.PositiveSmallIntegerField()  # Optimized from IntegerField
     verification_file = models.FileField(upload_to=expert_credential_path)
     admin_status = models.CharField(max_length=20, default='PENDING', db_index=True)
 
@@ -174,10 +183,6 @@ class ExpertCredential(TimeStampedModel):
 class ExpertProject(models.Model):
     """
     Table 8: The Portfolio Narrative.
-
-    Description:
-        Case studies or specific projects the expert has worked on.
-        Acts as the parent container for gallery images.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(ExpertProfile, on_delete=models.CASCADE, related_name='projects')
@@ -187,9 +192,6 @@ class ExpertProject(models.Model):
     description = models.TextField(_("Narrative Description"))
     order = models.PositiveIntegerField(default=0)
 
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
-
     class Meta:
         ordering = ['order']
 
@@ -197,44 +199,24 @@ class ExpertProject(models.Model):
 class ProjectGalleryImage(models.Model):
     """
     Table 9: Gallery for Expert Projects.
-
-    Description:
-        Visual evidence (screenshots, photos) linked to a specific ExpertProject.
-        Optimized via core engine to ensure high-performance loading of galleries.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(ExpertProject, on_delete=models.CASCADE, related_name='gallery')
     image = models.ImageField(upload_to=portfolio_path)
     caption = models.CharField(max_length=200, blank=True)
 
-    def save(self, *args, **kwargs):
-        """Standardizes and optimizes portfolio images to WebP."""
-        if self.image and hasattr(self.image, 'file'):
-            try:
-                if not self.image.name.lower().endswith('.webp'):
-                    optimized = optimize_standard_image(self.image)
-                    if optimized:
-                        self.image.save(optimized.name, optimized, save=False)
-            except Exception:
-                pass
-        super().save(*args, **kwargs)
+    # Note: Optimization handled via signals below
 
 
 class ExpertExperience(models.Model):
     """
     Table 10: Structured Career History.
-
-    Description:
-        Chronological work history (Employment).
     """
 
     class LocType(models.TextChoices):
         REMOTE = 'REMOTE', _('Remote')
         ON_SITE = 'ON_SITE', _('On-Site')
         HYBRID = 'HYBRID', _('Hybrid')
-
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(ExpertProfile, on_delete=models.CASCADE, related_name='experiences')
@@ -250,10 +232,6 @@ class ExpertExperience(models.Model):
 class JobPreference(models.Model):
     """
     Table 11: The Job Preference Engine.
-
-    Description:
-        Defining what kind of work the expert is looking for
-        (e.g., "Full-time Contract" or "Part-time Remote").
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     expert = models.ForeignKey(ExpertProfile, on_delete=models.CASCADE, related_name='job_preferences')
@@ -265,7 +243,6 @@ class JobPreference(models.Model):
 
 
 class ExpertThought(TimeStampedModel):
-    # Choices: Only Public and Private
     class Visibility(models.TextChoices):
         PUBLIC = 'PUBLIC', 'Public'
         PRIVATE = 'PRIVATE', 'Private'
@@ -286,15 +263,10 @@ class ExpertThought(TimeStampedModel):
 # ==============================================================================
 # 2. DOMAIN: THE VISIONARY CLUSTER
 # ==============================================================================
-# --- 2. DOMAIN: THE VISIONARY CLUSTER ---
 
 class VisionaryProfile(TimeStampedModel):
     """
     Table 13: Student Tracking.
-
-    Description:
-        The anchor profile for the 'VISIONARY' role (Students/Learners).
-        Tracks academic location and internal 'Star Tier' ranking.
     """
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -307,20 +279,25 @@ class VisionaryProfile(TimeStampedModel):
     location = models.CharField(max_length=100, db_index=True)
     bio_narrative = models.TextField(blank=True)
 
-    # Internal gamification rank
-    star_tier = models.IntegerField(
+    # OPTIMIZATION: SmallInteger for 1-5 range
+    star_tier = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(5)],
         db_index=True
     )
 
+    class Meta:
+        constraints = [
+            CheckConstraint(
+                check=Q(star_tier__gte=1) & Q(star_tier__lte=5),
+                name="visionary_tier_range_check"
+            )
+        ]
+
 
 class LearningTarget(models.Model):
     """
     Table 14: Active Kanban for Learning.
-
-    Description:
-        Goals that the Visionary is currently pursuing (e.g., "Learn Python").
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(VisionaryProfile, on_delete=models.CASCADE, related_name='learning_targets')
@@ -332,9 +309,6 @@ class LearningTarget(models.Model):
 class GrowthLog(models.Model):
     """
     Table 15: Daily Journal.
-
-    Description:
-        A daily or periodic log of progress made by the Visionary.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(VisionaryProfile, on_delete=models.CASCADE, related_name='growth_logs')
@@ -343,9 +317,6 @@ class GrowthLog(models.Model):
     narrative = models.TextField()
     is_verified = models.BooleanField(default=False)
 
-    # code [Original Markup - Preserved as comment]
-    # Code [Original Markup - Preserved as comment]
-
     class Meta:
         ordering = ['-date']
 
@@ -353,9 +324,6 @@ class GrowthLog(models.Model):
 class VisionBlock(models.Model):
     """
     Table 16: Manifestos.
-
-    Description:
-        Structured essays or 'blocks' of vision statements defining the user's future goals.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(VisionaryProfile, on_delete=models.CASCADE, related_name='vision_blocks')
@@ -367,15 +335,10 @@ class VisionBlock(models.Model):
 # ==============================================================================
 # 3. DOMAIN: THE FOUNDER CLUSTER
 # ==============================================================================
-# --- 3. DOMAIN: THE FOUNDER CLUSTER ---
 
 class FounderProfile(TimeStampedModel):
     """
     Table 17: Business Brochure.
-
-    Description:
-        The anchor profile for the 'FOUNDER' role (Business Owners/Startups).
-        Acts as a company profile page. Covers optimized for platform branding.
     """
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -387,7 +350,9 @@ class FounderProfile(TimeStampedModel):
     founder_name = models.CharField(max_length=150)
     sector = models.CharField(max_length=100, db_index=True)
     location = models.CharField(max_length=100)
-    operating_since = models.IntegerField(
+
+    # OPTIMIZATION: SmallInteger for years (1900-2100 fits easily)
+    operating_since = models.PositiveSmallIntegerField(
         null=True,
         blank=True,
         validators=[MinValueValidator(MIN_YEAR), MaxValueValidator(MAX_YEAR)]
@@ -395,25 +360,12 @@ class FounderProfile(TimeStampedModel):
     mission_stmt = models.TextField(blank=True)
     cover_image = models.ImageField(upload_to=founder_cover_path, null=True, blank=True)
 
-    def save(self, *args, **kwargs):
-        """Optimizes the Company Cover image for high-fidelity displays."""
-        if self.cover_image and hasattr(self.cover_image, 'file'):
-            try:
-                if not self.cover_image.name.lower().endswith('.webp'):
-                    optimized = optimize_standard_image(self.cover_image, max_size=(1600, 900))
-                    if optimized:
-                        self.cover_image.save(optimized.name, optimized, save=False)
-            except Exception:
-                pass
-        super().save(*args, **kwargs)
+    # Optimization handled via signals
 
 
 class CompanyService(models.Model):
     """
     Table 18: B2B Product Catalog.
-
-    Description:
-        Listing of services or products offered by the Founder/Company.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     founder = models.ForeignKey(FounderProfile, on_delete=models.CASCADE, related_name='services')
@@ -426,38 +378,80 @@ class CompanyService(models.Model):
 class ServiceGalleryImage(models.Model):
     """
     Table 19: Gallery for Services.
-
-    Description:
-        Visuals associated with a specific CompanyService. Optimized to ensure
-        catalog performance.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     service = models.ForeignKey(CompanyService, on_delete=models.CASCADE, related_name='gallery')
     image = models.ImageField(upload_to=service_gallery_path)
     caption = models.CharField(max_length=200, blank=True)
 
-    def save(self, *args, **kwargs):
-        """Optimizes service catalog images for the global marketplace."""
-        if self.image and hasattr(self.image, 'file'):
-            try:
-                if not self.image.name.lower().endswith('.webp'):
-                    optimized = optimize_standard_image(self.image)
-                    if optimized:
-                        self.image.save(optimized.name, optimized, save=False)
-            except Exception:
-                pass
-        super().save(*args, **kwargs)
-
 
 class CompanyMilestone(models.Model):
     """
     Table 20: Narrative Timeline.
-
-    Description:
-        Historical timeline events for the company (e.g., "Founded", "Series A").
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(FounderProfile, on_delete=models.CASCADE, related_name='milestones')
     year = models.IntegerField()
     title = models.CharField(max_length=100)
     description = models.TextField()
+
+
+# ==============================================================================
+# SCALING & SIGNAL HANDLERS
+# ==============================================================================
+
+def _perform_optimization(instance_id, model_class, field_name: str):
+    """
+    Internal helper to perform the actual heavy lifting.
+    In a true microservices setup, this logic would live in a Celery Worker.
+    """
+    try:
+        # Re-fetch the object to ensure we have the latest committed data
+        instance = model_class.objects.get(pk=instance_id)
+        image_field = getattr(instance, field_name)
+
+        if not image_field or not hasattr(image_field, 'file'):
+            return
+
+        # Check file extension to avoid redundant processing
+        if not image_field.name.lower().endswith('.webp'):
+            optimized = optimize_standard_image(image_field)
+            if optimized:
+                # Save the new file content to storage
+                # save=False avoids triggering the signal loop recursively
+                image_field.save(optimized.name, optimized, save=False)
+
+                # ATOMIC UPDATE: Only update the image column.
+                # This prevents overwriting text changes made by the user
+                # while the image was processing.
+                model_class.objects.filter(pk=instance.pk).update(
+                    **{field_name: image_field.name}
+                )
+    except model_class.DoesNotExist:
+        logger.warning(f"Optimization failed: {model_class.__name__} {instance_id} not found.")
+    except Exception as e:
+        logger.error(f"Image optimization error for {model_class.__name__} {instance_id}: {str(e)}")
+
+
+@receiver(post_save, sender=ProjectGalleryImage)
+@receiver(post_save, sender=FounderProfile)
+@receiver(post_save, sender=ServiceGalleryImage)
+def optimize_images_async_placeholder(sender, instance, created, **kwargs):
+    """
+    Handles image optimization robustly.
+    Uses transaction.on_commit to ensure the DB row exists before processing starts.
+    This mimics a task queue behavior without requiring Celery immediately.
+    """
+
+    # Determine the field name based on the sender model
+    target_field = 'image'
+    if sender == FounderProfile:
+        target_field = 'cover_image'
+
+    # Only schedule if the field actually has data
+    if getattr(instance, target_field, None):
+        # transaction.on_commit is CRITICAL for Hahu/Postgres.
+        # It ensures the 'INSERT' is fully committed before we try to read/update the file.
+        transaction.on_commit(
+            lambda: _perform_optimization(instance.pk, sender, target_field)
+        )
