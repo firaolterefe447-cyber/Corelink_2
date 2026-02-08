@@ -3,15 +3,13 @@
 <!-- EXTERNAL ASSETS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
 <style>
-    /* Custom Cropper Styles for visibility */
-    .cropper-view-box { outline: 2px solid #10b981; outline-color: rgba(16, 185, 129, 0.75); border-radius: 1.5rem; }
+    /* High visibility selection outline */
+    .cropper-view-box { outline: 2px solid #10b981; border-radius: 0; }
     .cropper-line { background-color: #10b981; }
     .cropper-point { background-color: #10b981; width: 8px; height: 8px; }
-    .cropper-bg { background: #f8fafc; }
-    /* Cursor optimizations */
-    .cropper-move { cursor: grab; }
-    .cropper-crop { cursor: crosshair; }
-    .loading-overlay { opacity: 0.6; pointer-events: none; filter: grayscale(1); }
+    /* Dimmed background for better focus */
+    .cropper-modal { opacity: 0.8; }
+    .loading-overlay { opacity: 0.6; pointer-events: none; filter: grayscale(1); cursor: wait; }
 </style>
 
 <div id="identity-section" class="group relative bg-slate-50 rounded-[2.5rem] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] border border-slate-200 overflow-hidden hover:shadow-brand-900/10 hover:border-brand-100">
@@ -136,7 +134,7 @@
             <div class="flex justify-between items-center mb-6">
                 <div>
                     <h3 class="text-xl font-black text-brand-900" id="cropper-title">Update Photo</h3>
-                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Drag to position • Pinch to zoom</p>
+                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Drag rectangle to select area</p>
                 </div>
                 <button onclick="closeProCropper()" class="p-2 bg-slate-50 rounded-full hover:bg-red-50 hover:text-red-500 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -184,22 +182,19 @@
                 if (cropper) cropper.destroy();
 
                 setTimeout(() => {
-                    // CONFIGURATION UPDATES:
-                    // 1. NaN aspect ratio allows 'Almost Full Image' selection.
-                    // 2. cropBoxMovable: true allows dragging the selection box across the page.
-                    // 3. dragMode: 'move' allows moving the image itself.
-                    const ratio = mode === 'avatar' ? 1 : NaN;
+                    const ratio = mode === 'avatar' ? 1 : NaN; // NaN = Free Aspect Ratio (Full Image Selection)
+
                     cropper = new Cropper(cropperImg, {
                         aspectRatio: ratio,
-                        viewMode: 1,
-                        dragMode: 'move', // Allows moving image canvas
-                        autoCropArea: 0.9,
+                        viewMode: 1,            // 1 = Restrict crop box to within the canvas (no whitespace)
+                        dragMode: 'move',       // User can drag the image around
+                        autoCropArea: 1,        // Select 100% of the image by default
                         restore: false,
-                        guides: false,
+                        guides: true,
                         center: true,
                         highlight: false,
-                        cropBoxMovable: true, // ENABLED: User can move the rectangle
-                        cropBoxResizable: true, // ENABLED: User can resize the rectangle
+                        cropBoxMovable: true,   // User can move the rectangle
+                        cropBoxResizable: true, // User can resize the rectangle
                         toggleDragModeOnDblclick: false,
                     });
                 }, 100);
@@ -234,20 +229,18 @@
         const sectionContainer = document.getElementById('identity-section');
         sectionContainer.classList.add('loading-overlay');
 
+        // CANVAS GENERATION
         let cropOptions = {
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high',
         };
 
         if (currentMode === 'avatar') {
-            // Avatar needs square constraint
             cropOptions.width = 800;
             cropOptions.height = 800;
-        } else {
-            // COVER FIX: Removed "width: 1920" constraint.
-            // By passing empty options, we get the EXACT crop selection.
-            // This prevents the "small portion" issue where resizing caused distortion/zooming.
         }
+        // For Cover: We pass NO width/height options.
+        // This ensures the cropper grabs the EXACT pixels from the original resolution.
 
         const canvas = cropper.getCroppedCanvas(cropOptions);
 
@@ -272,6 +265,15 @@
                 const newContent = newDoc.getElementById('identity-section');
 
                 if (newContent) {
+                    // CACHE BUSTING: Append timestamp to force reload
+                    const timestamp = new Date().getTime();
+                    const newImages = newContent.querySelectorAll('img');
+                    newImages.forEach(img => {
+                        if(img.src.includes('media')) {
+                            img.src = img.src + '?v=' + timestamp;
+                        }
+                    });
+
                     sectionContainer.outerHTML = newContent.outerHTML;
                     if (typeof lucide !== 'undefined') lucide.createIcons();
                 } else {
