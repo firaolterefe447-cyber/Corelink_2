@@ -193,7 +193,8 @@
                 if (cropper) cropper.destroy();
 
                 setTimeout(() => {
-                    const ratio = mode === 'avatar' ? 1 : 3.5;
+                    // UPDATED: 'NaN' allows free cropping (full image selection) for cover
+                    const ratio = mode === 'avatar' ? 1 : NaN;
                     cropper = new Cropper(cropperImg, {
                         aspectRatio: ratio,
                         viewMode: 1,
@@ -203,8 +204,8 @@
                         guides: false,
                         center: true,
                         highlight: false,
-                        cropBoxMovable: false,
-                        cropBoxResizable: false,
+                        cropBoxMovable: false, // Changed to allow box resize if needed, or keep false if you only want drag
+                        cropBoxResizable: true, // UPDATED: Enable resizing for cover so they can select full image
                         toggleDragModeOnDblclick: false,
                     });
                 }, 100);
@@ -239,13 +240,23 @@
         const sectionContainer = document.getElementById('identity-section');
         sectionContainer.classList.add('loading-overlay');
 
-        const width = currentMode === 'avatar' ? 800 : 1920;
-        const height = currentMode === 'avatar' ? 800 : 550;
+        // UPDATED: Dynamic Canvas Options
+        // If avatar, force 800x800.
+        // If cover, force width 1920 but let height Auto-Scale based on user selection
+        let cropOptions = {
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high',
+        };
 
-        const canvas = cropper.getCroppedCanvas({
-            width: width, height: height,
-            imageSmoothingEnabled: true, imageSmoothingQuality: 'high',
-        });
+        if (currentMode === 'avatar') {
+            cropOptions.width = 800;
+            cropOptions.height = 800;
+        } else {
+            cropOptions.width = 1920;
+            // Height is omitted to maintain the aspect ratio of the "Full Image" selection
+        }
+
+        const canvas = cropper.getCroppedCanvas(cropOptions);
 
         canvas.toBlob((blob) => {
             const formData = new FormData();
