@@ -220,11 +220,33 @@ class ExpertThoughtForm(TailwindFormMixin, forms.ModelForm):
 class LearningTargetForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = LearningTarget
-        fields = ['skill_name', 'learning_motivation', 'status']
+        fields = ['skill_name', 'status', 'learning_motivation']
+
         widgets = {
-            'learning_motivation': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Why do you want to learn this?'}),
+            'learning_motivation': forms.Textarea(attrs={
+                'rows': 3,
+                'placeholder': 'Why is this skill important to you?'
+            }),
+            # STYLING:
+            # 1. 'bg-white': Bright background to stand out
+            # 2. 'border-2': Thicker border than normal
+            # 3. 'border-indigo-100': Colored border hints at interactivity
+            # 4. REMOVED 'appearance-none': This brings back the standard loud dropdown arrow
+            'status': forms.Select(attrs={
+                'class': 'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 text-slate-800 font-extrabold focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 transition-all cursor-pointer'
+            }),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # LOGIC:
+        # 1. Set the empty label to a clear instruction
+        self.fields['status'].empty_label = "👇 CLICK TO SELECT STATUS"
+
+        # 2. If this is a new entry (Add), force the value to None so they MUST choose
+        if not self.instance.pk:
+            self.initial['status'] = None
 
 class GrowthLogForm(TailwindFormMixin, forms.ModelForm):
     class Meta:

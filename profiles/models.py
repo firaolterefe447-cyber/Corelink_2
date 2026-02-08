@@ -296,16 +296,26 @@ class VisionaryProfile(TimeStampedModel):
 
 
 class LearningTarget(models.Model):
-    """
-    Table 14: Active Kanban for Learning.
-    """
+    # 1. Define exactly 3 Choices
+    STATUS_CHOICES = [
+        ('INTERESTED', 'Interested'),
+        ('LEARNING', 'Learning'),
+        ('MASTERED', 'Mastered'),
+    ]
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    profile = models.ForeignKey(VisionaryProfile, on_delete=models.CASCADE, related_name='learning_targets')
+    profile = models.ForeignKey('VisionaryProfile', on_delete=models.CASCADE, related_name='learning_targets')
     skill_name = models.CharField(max_length=100)
     learning_motivation = models.TextField(_("The Why"))
-    status = models.CharField(max_length=20, default='INTERESTED', db_index=True)
 
-
+    # 2. Keep default='INTERESTED' here for database safety,
+    # but we will hide it in the form below.
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='INTERESTED',
+        db_index=True
+    )
 class GrowthLog(models.Model):
     """
     Table 15: Daily Journal.
