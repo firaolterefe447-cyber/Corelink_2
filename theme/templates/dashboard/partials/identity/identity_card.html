@@ -3,10 +3,14 @@
 <!-- EXTERNAL ASSETS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
 <style>
+    /* Custom Cropper Styles for visibility */
     .cropper-view-box { outline: 2px solid #10b981; outline-color: rgba(16, 185, 129, 0.75); border-radius: 1.5rem; }
     .cropper-line { background-color: #10b981; }
     .cropper-point { background-color: #10b981; width: 8px; height: 8px; }
     .cropper-bg { background: #f8fafc; }
+    /* Cursor optimizations */
+    .cropper-move { cursor: grab; }
+    .cropper-crop { cursor: crosshair; }
     .loading-overlay { opacity: 0.6; pointer-events: none; filter: grayscale(1); }
 </style>
 
@@ -30,7 +34,7 @@
             <div class="absolute bottom-0 right-0 w-64 h-64 bg-brand-500/20 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
         {% endif %}
 
-        <!-- Edit Cover Button (TEXT VISIBLE ON MOBILE) -->
+        <!-- Edit Cover Button -->
         {% if not is_inspector %}
         <button onclick="document.getElementById('cover-input').click()"
                 class="absolute top-3 right-3 md:top-auto md:bottom-4 md:right-4 z-20 bg-brand-900/80 backdrop-blur-sm md:bg-brand-900 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-md shadow-lg border border-white/10 font-bold text-[10px] flex items-center gap-2 uppercase tracking-widest cursor-pointer hover:bg-brand-800 transition-all active:scale-95">
@@ -47,7 +51,6 @@
              2. AVATAR
              ============================== -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
-            <!-- z-30 ensures avatar stays above background elements -->
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-slate-50 shadow-2xl bg-white relative z-30 overflow-hidden transition-transform duration-500 group-hover:scale-105">
                 <img id="main-avatar-img"
                      src="{{ profile.user.get_avatar_url }}"
@@ -74,24 +77,19 @@
                     {{ profile.user.full_name }}
                 </h2>
 
-                <!-- Institution -->
                 {% if profile.institution %}
                 <p class="text-sm font-semibold text-indigo-600 mt-1">{{ profile.institution }}</p>
                 {% endif %}
 
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
-
-                    <!-- Role Badge -->
                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500 shadow-sm">
                         {{ profile.user.role }}
                     </span>
 
-                    <!-- 5 Stars Logic -->
                     {% if profile.admin_rating > 0 or profile.star_tier > 0 %}
                     {% with rating=profile.admin_rating|default:profile.star_tier %}
                     <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-[10px] font-bold text-amber-700">
                         <span>Level {{ rating }}</span>
-
                         <div class="flex gap-0.5">
                             {% if rating >= 1 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
                             {% if rating >= 2 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
@@ -102,11 +100,9 @@
                     </div>
                     {% endwith %}
                     {% endif %}
-
                 </div>
             </div>
 
-            <!-- Headlines -->
             {% if headlines %}
             <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
                 {% for headline in headlines %}
@@ -119,13 +115,11 @@
             </div>
             {% endif %}
 
-            <!-- Location & ID -->
             <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-200 mt-4">
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                     {{ profile.location|default:"Ethiopia" }}
                 </span>
-
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
                     <i data-lucide="hash" class="w-3.5 h-3.5"></i>
                     CoreLink ID: {{ profile.user.corelink_id }}
@@ -139,11 +133,10 @@
          ============================== -->
     <div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-brand-900/90 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-[2.5rem] p-6 md:p-8 w-full max-w-5xl shadow-2xl animate-in fade-in zoom-in duration-300">
-
             <div class="flex justify-between items-center mb-6">
                 <div>
                     <h3 class="text-xl font-black text-brand-900" id="cropper-title">Update Photo</h3>
-                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Adjust position & zoom</p>
+                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Drag to position • Pinch to zoom</p>
                 </div>
                 <button onclick="closeProCropper()" class="p-2 bg-slate-50 rounded-full hover:bg-red-50 hover:text-red-500 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -164,10 +157,8 @@
             </div>
         </div>
     </div>
-
 </div>
 
-<!-- JAVASCRIPT LOGIC -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script>
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -193,19 +184,22 @@
                 if (cropper) cropper.destroy();
 
                 setTimeout(() => {
-                    // UPDATED: 'NaN' allows free cropping (full image selection) for cover
+                    // CONFIGURATION UPDATES:
+                    // 1. NaN aspect ratio allows 'Almost Full Image' selection.
+                    // 2. cropBoxMovable: true allows dragging the selection box across the page.
+                    // 3. dragMode: 'move' allows moving the image itself.
                     const ratio = mode === 'avatar' ? 1 : NaN;
                     cropper = new Cropper(cropperImg, {
                         aspectRatio: ratio,
                         viewMode: 1,
-                        dragMode: 'move',
-                        autoCropArea: 1,
+                        dragMode: 'move', // Allows moving image canvas
+                        autoCropArea: 0.9,
                         restore: false,
                         guides: false,
                         center: true,
                         highlight: false,
-                        cropBoxMovable: false, // Changed to allow box resize if needed, or keep false if you only want drag
-                        cropBoxResizable: true, // UPDATED: Enable resizing for cover so they can select full image
+                        cropBoxMovable: true, // ENABLED: User can move the rectangle
+                        cropBoxResizable: true, // ENABLED: User can resize the rectangle
                         toggleDragModeOnDblclick: false,
                     });
                 }, 100);
@@ -240,20 +234,19 @@
         const sectionContainer = document.getElementById('identity-section');
         sectionContainer.classList.add('loading-overlay');
 
-        // UPDATED: Dynamic Canvas Options
-        // If avatar, force 800x800.
-        // If cover, force width 1920 but let height Auto-Scale based on user selection
         let cropOptions = {
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high',
         };
 
         if (currentMode === 'avatar') {
+            // Avatar needs square constraint
             cropOptions.width = 800;
             cropOptions.height = 800;
         } else {
-            cropOptions.width = 1920;
-            // Height is omitted to maintain the aspect ratio of the "Full Image" selection
+            // COVER FIX: Removed "width: 1920" constraint.
+            // By passing empty options, we get the EXACT crop selection.
+            // This prevents the "small portion" issue where resizing caused distortion/zooming.
         }
 
         const canvas = cropper.getCroppedCanvas(cropOptions);
@@ -262,7 +255,6 @@
             const formData = new FormData();
             const filename = currentMode === 'avatar' ? 'avatar.webp' : 'cover.webp';
             const fieldName = currentMode === 'avatar' ? 'avatar' : 'cover_image';
-
             const endpoint = currentMode === 'avatar' ? '{% url "update_avatar" %}' : '{% url "update_cover" %}';
 
             formData.append(fieldName, blob, filename);
