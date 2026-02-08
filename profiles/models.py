@@ -279,22 +279,27 @@ class VisionaryProfile(TimeStampedModel):
     location = models.CharField(max_length=100, db_index=True)
     bio_narrative = models.TextField(blank=True)
 
-    # OPTIMIZATION: SmallInteger for 1-5 range
-    star_tier = models.PositiveSmallIntegerField(
-        default=1,
-        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    # Standardized Field: admin_rating replaces star_tier
+    # Matches the ExpertProfile configuration
+    admin_rating = models.PositiveSmallIntegerField(
+        _("Admin Rating"),
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
         db_index=True
     )
 
     class Meta:
+        verbose_name = _("Visionary Profile")
+        verbose_name_plural = _("Visionary Profiles")
         constraints = [
             CheckConstraint(
-                check=Q(star_tier__gte=1) & Q(star_tier__lte=5),
-                name="visionary_tier_range_check"
+                check=Q(admin_rating__gte=0) & Q(admin_rating__lte=5),
+                name="visionary_rating_range_check"
             )
         ]
 
-
+    def __str__(self) -> str:
+        return f"VIS: {self.user_id}"
 class LearningTarget(models.Model):
     # 1. Define exactly 3 Choices
     STATUS_CHOICES = [

@@ -84,19 +84,17 @@
                         {{ profile.user.role }}
                     </span>
 
-                    {% if profile.admin_rating > 0 or profile.star_tier > 0 %}
-                    {% with rating=profile.admin_rating|default:profile.star_tier %}
+                    {% if profile.admin_rating > 0 %}
                     <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-[10px] font-bold text-amber-700">
-                        <span>Level {{ rating }}</span>
+                        <span>Level {{ profile.admin_rating }}</span>
                         <div class="flex gap-0.5">
-                            {% if rating >= 1 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
-                            {% if rating >= 2 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
-                            {% if rating >= 3 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
-                            {% if rating >= 4 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
-                            {% if rating >= 5 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
+                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 1 %}fill-current{% else %}opacity-40{% endif %}"></i>
+                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 2 %}fill-current{% else %}opacity-40{% endif %}"></i>
+                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 3 %}fill-current{% else %}opacity-40{% endif %}"></i>
+                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 4 %}fill-current{% else %}opacity-40{% endif %}"></i>
+                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 5 %}fill-current{% else %}opacity-40{% endif %}"></i>
                         </div>
                     </div>
-                    {% endwith %}
                     {% endif %}
                 </div>
             </div>

@@ -149,16 +149,19 @@ class VisionaryProfileAdmin(SecurityAuditMixin, ModelAdmin):
     # SORTING: Newest profiles first
     ordering = ['-created_at']
 
-    list_display = [get_user_name, 'institution', 'current_title', 'star_tier_badge', 'created_at']
-    list_filter = ['star_tier', 'institution', 'created_at']
+    # 1. Update list_display and list_filter to use the new field name
+    list_display = [get_user_name, 'institution', 'current_title', 'admin_rating_badge', 'created_at']
+    list_filter = ['admin_rating', 'institution', 'created_at'] # Fixed the E116 error here
     search_fields = ['user__full_name', 'current_title']
 
     inlines = [LearningTargetInline, VisionBlockInline, GrowthLogInline]
 
-    @display(description=_("Star Tier"), label=True)
-    def star_tier_badge(self, obj):
+    # 2. Update the badge method to point to admin_rating
+    @display(description=_("Admin Rating"), label=True)
+    def admin_rating_badge(self, obj):
         colors = {1: "gray", 2: "blue", 3: "purple", 4: "amber", 5: "green"}
-        return f"Tier {obj.star_tier}", colors.get(obj.star_tier, "gray")
+        # Use obj.admin_rating instead of obj.star_tier
+        return f"Level {obj.admin_rating}", colors.get(obj.admin_rating, "gray")
 
 
 @admin.register(FounderProfile)
