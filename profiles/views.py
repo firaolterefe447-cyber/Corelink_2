@@ -575,51 +575,79 @@ def update_bio(request):
 def public_profile_view(request, identifier):
     """
     Renders public profiles based on CoreLink ID.
-    Maps database relations to template context variables.
+    Fetches UniversalContactMethod and UniversalSocialLink for all roles.
     """
-    # Find user by corelink_id (Public Badge)
+    # 1. Find user by corelink_id (Public Badge ID)
     target_user = get_object_or_404(CustomUser, corelink_id=identifier)
 
-    # 1. HANDLE EXPERT
+    # =========================================================
+    # 2. FETCH UNIVERSAL DATA (Contact & Socials)
+    # =========================================================
+    # We query the specific models you imported from accounts.models
+    contact_methods = UniversalContactMethod.objects.filter(user=target_user)
+    social_links = UniversalSocialLink.objects.filter(user=target_user)
+
+    # =========================================================
+    # 3. HANDLE EXPERT PROFILE
+    # =========================================================
     if hasattr(target_user, 'expert_profile'):
         profile = target_user.expert_profile
         context = {
             'profile': profile,
             'user': target_user,
             'role_title': 'Expert',
+            # Pass the fetched universal data to the template
+            'contact_methods': contact_methods,
+            'social_links': social_links,
+            # Expert specific data
             'headlines': profile.headlines.all(),
             'skills': profile.skills.all(),
             'experiences': profile.experiences.all().order_by('-start_date'),
             'projects': profile.projects.all().order_by('order'),
             'credentials': profile.credentials.all().order_by('-year'),
-            # Filter for public thoughts only
             'thoughts': profile.thoughts.filter(visibility='PUBLIC').order_by('-created_at'),
         }
         return render(request, 'profiles/public_expert.html', context)
 
-    # 2. HANDLE FOUNDER
+    # =========================================================
+    # 4. HANDLE FOUNDER PROFILE
+    # =========================================================
     elif hasattr(target_user, 'founder_profile'):
         profile = target_user.founder_profile
         context = {
             'profile': profile,
             'user': target_user,
             'role_title': 'Founder',
+            # Pass the fetched universal data to the template
+            'contact_methods': contact_methods,
+            'social_links': social_links,
+            # Founder specific data
             'milestones': profile.milestones.all().order_by('-year'),
             'services': profile.services.all().order_by('order'),
         }
         return render(request, 'profiles/public_founder.html', context)
 
-    # 3. HANDLE VISIONARY
+    # =========================================================
+    # 5. HANDLE VISIONARY PROFILE
+    # =========================================================
     elif hasattr(target_user, 'visionary_profile'):
         profile = target_user.visionary_profile
         context = {
             'profile': profile,
             'user': target_user,
             'role_title': 'Visionary',
+            # Pass the fetched universal data to the template
+            'contact_methods': contact_methods,
+            'social_links': social_links,
+            # Visionary specific data
             'targets': profile.learning_targets.all(),
             'blocks': profile.vision_blocks.all().order_by('order'),
             'logs': profile.growth_logs.all().order_by('-date'),
         }
+        # This renders the Visionary template (matches the HTML you were working on)
         return render(request, 'profiles/public_visionary.html', context)
 
+    # =========================================================
+    # 6. FALLBACK (No Profile Found)
+    # =========================================================
     raise Http404("Profile not found")
