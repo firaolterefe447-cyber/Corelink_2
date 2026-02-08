@@ -10,7 +10,7 @@
     .loading-overlay { opacity: 0.6; pointer-events: none; filter: grayscale(1); }
 </style>
 
-<div id="identity-section" class="group relative bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-brand-900/10 hover:border-brand-100">
+<div id="identity-section" class="group relative bg-slate-50 rounded-[2.5rem] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] border border-slate-200 overflow-hidden hover:shadow-brand-900/10 hover:border-brand-100">
 
     {% csrf_token %}
 
@@ -19,7 +19,6 @@
          ============================== -->
     <div class="h-40 bg-brand-900 relative overflow-hidden group/cover">
 
-        <!-- LOGIC: Check Profile Owner's Cover (Not the Viewer's) -->
         {% if profile.user.cover_image %}
             <img id="main-cover-img" src="{{ profile.user.cover_image.url }}" class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
             <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
@@ -27,16 +26,15 @@
             <img id="main-cover-img" src="{{ profile.cover_image.url }}" class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
             <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
         {% else %}
-            <!-- Fallback Abstract Pattern -->
             <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
             <div class="absolute bottom-0 right-0 w-64 h-64 bg-brand-500/20 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
         {% endif %}
 
-        <!-- Edit Cover Button (Hidden for Admin/Inspector) -->
+        <!-- Edit Cover Button (Static) -->
         {% if not is_inspector %}
         <button onclick="document.getElementById('cover-input').click()"
-                class="absolute bottom-3 right-3 z-20 bg-white/90 backdrop-blur text-brand-900 px-3 py-1.5 rounded-lg shadow-lg font-bold text-[10px] flex items-center gap-2 transition-all transform hover:scale-105 hover:bg-white border border-white/20 uppercase tracking-wide opacity-0 group-hover/cover:opacity-100 translate-y-2 group-hover/cover:translate-y-0">
-            <i data-lucide="image" class="w-3 h-3"></i>
+                class="absolute bottom-4 right-4 z-20 bg-brand-900 text-white px-4 py-2 rounded-md shadow-lg border border-white/10 font-bold text-[10px] flex items-center gap-2 uppercase tracking-widest cursor-pointer hover:bg-brand-800">
+            <i data-lucide="image" class="w-3.5 h-3.5"></i>
             <span>Edit Cover</span>
         </button>
         <input type="file" id="cover-input" class="hidden" accept="image/*" onchange="initCropper(event, 'cover')">
@@ -46,23 +44,16 @@
     <div class="px-8 pb-8 relative">
 
         <!-- ==============================
-             2. AVATAR (THE FIX)
+             2. AVATAR
              ============================== -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
-            <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-white shadow-2xl bg-white relative z-10 overflow-hidden transition-transform duration-500 group-hover:scale-105">
-
-                <!--
-                    CRITICAL FIX:
-                    Used 'profile.user.get_avatar_url' instead of 'avatar_url'.
-                    This forces it to load the TARGET user's face, not the Admin's.
-                -->
+            <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-slate-50 shadow-2xl bg-white relative z-10 overflow-hidden transition-transform duration-500 group-hover:scale-105">
                 <img id="main-avatar-img"
                      src="{{ profile.user.get_avatar_url }}"
                      alt="{{ profile.user.full_name }}"
                      class="w-full h-full object-cover">
             </div>
 
-            <!-- Edit Avatar (Owner Only) -->
             {% if not is_inspector %}
             <button onclick="document.getElementById('avatar-input').click()"
                     class="absolute -bottom-2 -right-2 z-20 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
@@ -74,41 +65,47 @@
         </div>
 
         <!-- ==============================
-             3. DETAILS (THE FIX)
+             3. DETAILS
              ============================== -->
         <div class="text-center lg:text-left space-y-3">
             <div>
-                <!-- FIX: Use profile.user.full_name -->
                 <h2 class="text-2xl font-display font-black text-brand-900 tracking-tight leading-tight">
                     {{ profile.user.full_name }}
                 </h2>
 
-                <!-- Status Badges -->
+                <!-- Institution -->
+                {% if profile.institution %}
+                <p class="text-sm font-semibold text-indigo-600 mt-1">{{ profile.institution }}</p>
+                {% endif %}
+
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
 
-                    <!-- FIX: Use profile.user.role -->
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                    <!-- Role Badge -->
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500 shadow-sm">
                         {{ profile.user.role }}
                     </span>
 
-                    <!-- FIX: Use profile.user.is_verified -->
-                    {% if profile.user.is_verified %}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest text-emerald-600">
-                        <i data-lucide="shield-check" class="w-3 h-3 fill-current"></i> Verified
-                    </span>
+                    <!-- 5 Stars Logic -->
+                    {% if profile.admin_rating > 0 or profile.star_tier > 0 %}
+                    {% with rating=profile.admin_rating|default:profile.star_tier %}
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-[10px] font-bold text-amber-700">
+                        <span>Level {{ rating }}</span>
+
+                        <div class="flex gap-0.5">
+                            {% if rating >= 1 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
+                            {% if rating >= 2 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
+                            {% if rating >= 3 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
+                            {% if rating >= 4 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
+                            {% if rating >= 5 %}<i data-lucide="star" class="w-3 h-3 fill-current"></i>{% else %}<i data-lucide="star" class="w-3 h-3 opacity-40"></i>{% endif %}
+                        </div>
+                    </div>
+                    {% endwith %}
                     {% endif %}
 
-                    <!-- Star Rating (Uses Profile directly) -->
-                    {% if profile.admin_rating > 0 or profile.star_tier > 0 %}
-                    <div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-[10px] font-bold text-amber-700">
-                        <i data-lucide="star" class="w-3 h-3 fill-current"></i>
-                        <span>{{ profile.admin_rating|default:profile.star_tier }}.0</span>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
 
-            <!-- Headlines (Experts Only) -->
+            <!-- Headlines -->
             {% if headlines %}
             <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
                 {% for headline in headlines %}
@@ -122,16 +119,15 @@
             {% endif %}
 
             <!-- Location & ID -->
-            <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-50 mt-4">
+            <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-200 mt-4">
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                     {{ profile.location|default:"Ethiopia" }}
                 </span>
 
-                <!-- FIX: Use profile.user.corelink_id -->
-                <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default" title="CoreLink ID">
+                <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
                     <i data-lucide="hash" class="w-3.5 h-3.5"></i>
-                    {{ profile.user.corelink_id }}
+                    CoreLink ID: {{ profile.user.corelink_id }}
                 </span>
             </div>
         </div>
@@ -141,7 +137,8 @@
          UNIVERSAL CROPPER MODAL
          ============================== -->
     <div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-brand-900/90 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-[2.5rem] p-6 md:p-8 w-full max-w-lg shadow-2xl animate-in fade-in zoom-in duration-300">
+        <!-- MODIFIED: max-w-5xl for wide edit mode -->
+        <div class="bg-white rounded-[2.5rem] p-6 md:p-8 w-full max-w-5xl shadow-2xl animate-in fade-in zoom-in duration-300">
 
             <div class="flex justify-between items-center mb-6">
                 <div>
@@ -153,7 +150,8 @@
                 </button>
             </div>
 
-            <div class="w-full bg-slate-100 rounded-2xl overflow-hidden mb-8 border-2 border-dashed border-slate-200 flex items-center justify-center relative" style="height: 350px;">
+            <!-- MODIFIED: 60vh height for large vertical space -->
+            <div class="w-full bg-slate-100 rounded-2xl overflow-hidden mb-8 border-2 border-dashed border-slate-200 flex items-center justify-center relative" style="height: 60vh;">
                 <img id="cropper-image" src="" style="display: block; max-width: 100%; max-height: 100%;">
             </div>
 
@@ -170,7 +168,7 @@
 
 </div>
 
-<!-- JAVASCRIPT LOGIC (Must be included here for partial reload) -->
+<!-- JAVASCRIPT LOGIC -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script>
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -178,10 +176,8 @@
     let cropper;
     let currentMode = 'avatar';
 
-    const cropperModal = document.getElementById('cropper-modal');
-    const cropperImg = document.getElementById('cropper-image');
-    const cropperTitle = document.getElementById('cropper-title');
-    const sectionContainer = document.getElementById('identity-section');
+    // FIX: Removed global element constants that become stale after reload.
+    // We now fetch elements dynamically inside functions.
 
     function initCropper(event, mode) {
         currentMode = mode;
@@ -190,6 +186,11 @@
         if (files && files.length > 0) {
             const reader = new FileReader();
             reader.onload = function(e) {
+                // Fetch elements dynamically
+                const cropperImg = document.getElementById('cropper-image');
+                const cropperModal = document.getElementById('cropper-modal');
+                const cropperTitle = document.getElementById('cropper-title');
+
                 cropperImg.src = e.target.result;
                 cropperModal.classList.remove('hidden');
                 cropperTitle.innerText = mode === 'avatar' ? "Update Profile Photo" : "Update Cover Image";
@@ -218,19 +219,32 @@
     }
 
     function closeProCropper() {
+        const cropperModal = document.getElementById('cropper-modal');
         cropperModal.classList.add('hidden');
-        document.getElementById('avatar-input').value = "";
-        try { document.getElementById('cover-input').value = ""; } catch(e){}
+
+        // Reset inputs
+        const avatarInput = document.getElementById('avatar-input');
+        if(avatarInput) avatarInput.value = "";
+
+        const coverInput = document.getElementById('cover-input');
+        if(coverInput) coverInput.value = "";
+
         if (cropper) cropper.destroy();
     }
 
-    document.getElementById('save-crop-btn').addEventListener('click', function() {
+    // FIX: Use Event Delegation for the Save Button
+    // This allows the button to work even after the HTML is replaced by the fetch call
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('#save-crop-btn');
+        if (!btn) return; // Exit if not the save button
+
         if (!cropper) return;
 
-        const btn = this;
         const originalContent = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<span class="animate-pulse">Processing...</span>';
+
+        const sectionContainer = document.getElementById('identity-section');
         sectionContainer.classList.add('loading-overlay');
 
         const width = currentMode === 'avatar' ? 800 : 1920;
