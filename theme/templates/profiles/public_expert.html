@@ -37,10 +37,10 @@
 {% block content %}
 <div class="min-h-screen bg-slate-50/50 pb-20 font-sans text-slate-800">
 
-    <!-- Premium Cover (With Fallback Logic) -->
+    <!-- Premium Cover (Safe Fallback Logic) -->
     <div class="relative w-full h-48 md:h-80 bg-slate-900 overflow-hidden">
-        {% if user.cover_image %}
-            <img src="{{ user.cover_image.url }}" class="w-full h-full object-cover opacity-50 transition-transform duration-700 hover:scale-105">
+        {% if user.get_cover_image_url %}
+            <img src="{{ user.get_cover_image_url }}" class="w-full h-full object-cover opacity-50 transition-transform duration-700 hover:scale-105">
         {% else %}
             <!-- Fallback Pattern if no cover image -->
             <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
@@ -51,29 +51,23 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 md:-mt-40 relative z-10">
 
-        <!--
-            LAYOUT LOGIC:
-            Mobile: 'flex-col' with 'contents' wrappers allows ordering across columns.
-            Desktop: 'lg:grid' restricts items to their specific columns.
-
-            NOTE: If sections are hidden via {% if %}, the CSS Grid/Flex simply
-            reflows the remaining items automatically.
-        -->
+        <!-- LAYOUT GRID -->
         <div class="flex flex-col gap-6 lg:gap-8 lg:grid lg:grid-cols-12 items-start">
 
-            <!-- SIDEBAR WRAPPER (Mobile: contents / PC: Sticky Column) -->
+            <!-- SIDEBAR WRAPPER -->
             <div class="contents lg:flex lg:flex-col lg:col-span-4 lg:gap-6 lg:sticky lg:top-24">
 
                 <!-- 1. IDENTITY CARD (Always Visible) -->
                 <div class="order-1 bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden w-full">
                     <div class="p-8 text-center md:text-left">
 
-                        <!-- Avatar With Fallback Logic -->
+                        <!-- Avatar With Safe Fallback Logic -->
                         <div class="relative inline-block mb-6">
                             <div class="h-36 w-36 md:h-48 md:w-48 rounded-[2rem] p-1 bg-white shadow-2xl border border-slate-50 mx-auto md:mx-0">
                                 <div class="w-full h-full rounded-[1.8rem] overflow-hidden">
+                                    <!-- Using user.avatar check first, but get_avatar_url for source -->
                                     {% if user.avatar %}
-                                        <img src="{{ user.avatar.url }}" class="h-full w-full object-cover">
+                                        <img src="{{ user.get_avatar_url }}" class="h-full w-full object-cover">
                                     {% else %}
                                         <!-- Fallback: First Letter of Name -->
                                         <div class="w-full h-full flex items-center justify-center bg-indigo-100 text-indigo-900 text-5xl md:text-7xl font-black uppercase">
@@ -102,15 +96,17 @@
                         </div>
                     </div>
 
-                    <!-- Stats Grid - Only show if data exists to populate it -->
-                    {% if profile.years_experience or projects.count > 0 %}
+                    <!-- Stats Grid - Only show if data exists -->
+                    <!-- Fixed: Removed .count > 0 check which causes 500 error if projects is a list -->
+                    {% if profile.years_experience or projects %}
                     <div class="grid grid-cols-2 border-t border-slate-50 bg-slate-50/50">
                         <div class="p-6 text-center border-r border-slate-100">
                             <span class="block text-2xl font-black text-slate-900">{{ profile.years_experience|default:"0" }}+</span>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Years Experience</span>
                         </div>
                         <div class="p-6 text-center">
-                            <span class="block text-2xl font-black text-slate-900">{{ projects.count }}</span>
+                            <!-- Safe count filter -->
+                            <span class="block text-2xl font-black text-slate-900">{{ projects|length }}</span>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Projects Done</span>
                         </div>
                     </div>
@@ -240,7 +236,7 @@
 
             </div>
 
-            <!-- MAIN CONTENT WRAPPER (Mobile: contents / PC: Main Column) -->
+            <!-- MAIN CONTENT WRAPPER -->
             <div class="contents lg:flex lg:flex-col lg:col-span-8 lg:gap-8">
 
                 <!-- 2. BIO NARRATIVE (Only if bio exists) -->
@@ -336,7 +332,6 @@
     </div>
 </div>
 
-<!-- Copy Link Toast -->
 <div id="share-toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-4 rounded-full shadow-2xl transition-all duration-500 transform translate-y-32 opacity-0 z-[100] font-bold text-sm">
     Link copied to clipboard!
 </div>
