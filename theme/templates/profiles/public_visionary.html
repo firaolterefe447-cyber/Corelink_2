@@ -48,7 +48,7 @@
 
 <div class="min-h-screen pb-16 md:pb-24 font-sans text-slate-800">
 
-    <!-- 1. CINEMATIC COVER SECTION (Full Color / No Opacity) -->
+    <!-- 1. CINEMATIC COVER SECTION (Full Color) -->
     <div class="relative w-full h-[24rem] md:h-[32rem] overflow-hidden bg-slate-50 group">
         {% if user.cover_image %}
             <img src="{{ user.cover_image.url }}" class="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-105">
@@ -80,7 +80,7 @@
 
                     <div class="p-8 md:p-10 text-center md:text-left">
 
-                        <!-- AVATAR CONTAINER WITH FALLBACK -->
+                        <!-- AVATAR CONTAINER -->
                         <div class="relative inline-block mb-6 md:mb-8">
                             <div class="h-32 w-32 md:h-44 md:w-44 rounded-[2rem] p-1.5 bg-white shadow-2xl border border-slate-100 mx-auto md:mx-0">
                                 {% if user.avatar %}
@@ -154,7 +154,7 @@
                     </div>
                 </div>
 
-                <!-- 2. SKILLS -->
+                <!-- 2. SKILLS (Full Description) -->
                 {% if targets %}
                 <div class="order-2 bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm w-full">
                     <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
@@ -171,14 +171,15 @@
                                     <i data-lucide="circle-dashed" class="w-4 h-4 text-slate-400"></i>
                                 {% endif %}
                             </div>
-                            <p class="text-xs text-slate-500 font-medium leading-relaxed opacity-80 group-hover:opacity-100 transition-opacity">{{ target.learning_motivation|truncatechars:60 }}</p>
+                            <!-- REMOVED truncatechars:60 and opacity-80 -->
+                            <p class="text-xs text-slate-500 font-medium leading-relaxed">{{ target.learning_motivation }}</p>
                         </div>
                         {% endfor %}
                     </div>
                 </div>
                 {% endif %}
 
-                <!-- 3. CONNECT -->
+                <!-- 3. CONNECT (Full Links) -->
                 <div class="order-3 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 space-y-6 w-full">
                     <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
                         <i data-lucide="link" class="w-4 h-4"></i> Connect
@@ -188,28 +189,30 @@
                         <div class="space-y-3">
                             {% for method in contact_methods %}
                             <a href="#" class="flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 hover:border-slate-300 hover:shadow-md transition-all group">
-                                <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition-colors">
+                                <div class="w-10 h-10 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition-colors">
                                     {% if 'email' in method.type|lower %}
                                         <i data-lucide="mail" class="w-5 h-5"></i>
                                     {% else %}
                                         <i data-lucide="smartphone" class="w-5 h-5"></i>
                                     {% endif %}
                                 </div>
-                                <div class="overflow-hidden">
+                                <div class="min-w-0 flex-1">
                                     <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{{ method.type }}</p>
-                                    <p class="text-xs font-bold text-slate-900 truncate">{{ method.value }}</p>
+                                    <!-- ADDED break-all, REMOVED truncate -->
+                                    <p class="text-xs font-bold text-slate-900 break-all">{{ method.value }}</p>
                                 </div>
                             </a>
                             {% endfor %}
 
                             {% for link in social_links %}
                             <a href="{{ link.url }}" target="_blank" class="flex items-center gap-4 p-3 rounded-2xl bg-white border border-slate-100 hover:border-slate-300 hover:shadow-md transition-all group">
-                                <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition-colors">
+                                <div class="w-10 h-10 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition-colors">
                                     <i data-lucide="globe" class="w-5 h-5"></i>
                                 </div>
-                                <div class="overflow-hidden">
+                                <div class="min-w-0 flex-1">
                                     <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{{ link.platform_name }}</p>
-                                    <p class="text-xs font-bold text-slate-900 truncate">{{ link.url }}</p>
+                                    <!-- ADDED break-all, REMOVED truncate -->
+                                    <p class="text-xs font-bold text-slate-900 break-all">{{ link.url }}</p>
                                 </div>
                             </a>
                             {% endfor %}
