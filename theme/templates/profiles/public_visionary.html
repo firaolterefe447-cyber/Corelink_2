@@ -48,11 +48,9 @@
 
 <div class="min-h-screen pb-16 md:pb-24 font-sans text-slate-800">
 
-    <!-- 1. CINEMATIC COVER SECTION -->
+    <!-- 1. CINEMATIC COVER SECTION (Full Color / No Opacity) -->
     <div class="relative w-full h-[24rem] md:h-[32rem] overflow-hidden bg-slate-50 group">
         {% if user.cover_image %}
-            <!-- REMOVED: opacity-40, grayscale-[20%] -->
-            <!-- ADDED: z-0 to keep it behind content -->
             <img src="{{ user.cover_image.url }}" class="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-105">
         {% else %}
              <!-- Generative Abstract Fallback -->
@@ -60,19 +58,14 @@
              <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-indigo-500/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
         {% endif %}
 
-        <!-- Bottom Fade Only (To blend into page, but not darken the image) -->
+        <!-- Bottom Fade -->
         <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] via-transparent to-transparent"></div>
     </div>
 
     <!-- MAIN CONTENT CONTAINER -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-40 md:-mt-64 relative z-10">
 
-        <!--
-            GRID LAYOUT:
-            Uses flex-col on mobile for natural stacking.
-            Uses grid on desktop for side-by-side.
-            'items-start' ensures columns don't stretch unnecessarily.
-        -->
+        <!-- GRID LAYOUT -->
         <div class="flex flex-col lg:grid lg:grid-cols-12 gap-8 items-start w-full">
 
             <!-- ==============================================
@@ -80,18 +73,28 @@
                  ============================================== -->
             <div class="contents lg:block lg:col-span-4 space-y-8 w-full">
 
-                <!-- 1. IDENTITY CARD (Always Visible) -->
+                <!-- 1. IDENTITY CARD -->
                 <div class="order-1 bg-white rounded-[2rem] shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] border border-slate-100 overflow-hidden w-full relative">
                     <!-- Top Accent Line -->
                     <div class="h-1.5 w-full bg-slate-900"></div>
 
                     <div class="p-8 md:p-10 text-center md:text-left">
 
-                        <!-- Avatar Container -->
+                        <!-- AVATAR CONTAINER WITH FALLBACK -->
                         <div class="relative inline-block mb-6 md:mb-8">
                             <div class="h-32 w-32 md:h-44 md:w-44 rounded-[2rem] p-1.5 bg-white shadow-2xl border border-slate-100 mx-auto md:mx-0">
-                                <img src="{{ user.get_avatar_url }}" class="h-full w-full object-cover rounded-[1.6rem]">
+                                {% if user.avatar %}
+                                    <img src="{{ user.avatar.url }}" class="h-full w-full object-cover rounded-[1.6rem]" alt="{{ user.full_name }}">
+                                {% else %}
+                                    <!-- Fallback: First Letter -->
+                                    <div class="h-full w-full rounded-[1.6rem] bg-slate-100 border border-slate-200 flex items-center justify-center">
+                                        <span class="text-5xl md:text-7xl font-black text-slate-400 uppercase tracking-tighter">
+                                            {{ user.full_name|slice:":1" }}
+                                        </span>
+                                    </div>
+                                {% endif %}
                             </div>
+
                             <!-- Verified Badge -->
                             {% if profile.star_tier >= 3 %}
                             <div class="absolute -bottom-2 -right-2 bg-slate-900 text-white p-2 rounded-full border-4 border-white shadow-lg" title="Verified Visionary">
@@ -151,7 +154,7 @@
                     </div>
                 </div>
 
-                <!-- 2. MY SKILLS AND INTEREST -->
+                <!-- 2. SKILLS -->
                 {% if targets %}
                 <div class="order-2 bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm w-full">
                     <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
@@ -175,7 +178,7 @@
                 </div>
                 {% endif %}
 
-                <!-- 3. CONNECT (CONDITIONAL: Auth Required) -->
+                <!-- 3. CONNECT -->
                 <div class="order-3 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 space-y-6 w-full">
                     <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
                         <i data-lucide="link" class="w-4 h-4"></i> Connect
@@ -224,11 +227,10 @@
 
             <!-- ==============================================
                  RIGHT COLUMN: Narrative & Vision
-                 Only renders if data exists.
                  ============================================== -->
             <div class="contents lg:flex lg:flex-col lg:col-span-8 lg:gap-8 w-full">
 
-                <!-- 1. BIO (Title Removed) -->
+                <!-- 1. BIO -->
                 {% if profile.bio_narrative %}
                 <div class="order-1 bg-white rounded-[2.5rem] shadow-[0_10px_40px_-15px_rgba(0,0,0,0.05)] border border-slate-100 p-8 md:p-14 relative overflow-hidden w-full">
                     <!-- Decorative Quote Icon -->
@@ -244,7 +246,7 @@
                 </div>
                 {% endif %}
 
-                <!-- 2. MY VISION (Icon & Subtext Removed) -->
+                <!-- 2. MY VISION -->
                 {% if blocks %}
                 <div class="order-2 space-y-8 w-full mt-4">
                     <div class="px-2">
@@ -277,7 +279,7 @@
         {% if logs %}
         <div class="w-full mt-12 md:mt-16">
 
-            <!-- Section Header (Icon & Subtext Removed) -->
+            <!-- Section Header -->
             <div class="flex flex-col md:flex-row md:items-end justify-between px-4 mb-8 gap-4">
                 <div>
                     <h2 class="text-2xl font-black text-slate-900 tracking-tight leading-none">My Daily Updates</h2>
