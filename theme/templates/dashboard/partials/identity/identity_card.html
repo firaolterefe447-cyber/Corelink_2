@@ -50,10 +50,17 @@
              ============================== -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-slate-50 shadow-2xl bg-white relative z-30 overflow-hidden transition-transform duration-500 group-hover:scale-105">
-                <img id="main-avatar-img"
-                     src="{{ profile.user.get_avatar_url }}"
-                     alt="{{ profile.user.full_name }}"
-                     class="w-full h-full object-cover">
+                {% if profile.user.avatar %}
+                    <img id="main-avatar-img"
+                         src="{{ profile.user.avatar.url }}"
+                         alt="{{ profile.user.full_name }}"
+                         class="w-full h-full object-cover">
+                {% else %}
+                    <!-- Fallback: First Letter of Name (Telegram style) -->
+                    <div class="w-full h-full flex items-center justify-center bg-brand-100 text-brand-900 text-5xl font-bold uppercase">
+                        {{ profile.user.full_name|slice:":1" }}
+                    </div>
+                {% endif %}
             </div>
 
             {% if not is_inspector %}
@@ -81,7 +88,7 @@
 
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500 shadow-sm">
-                        {{ profile.user.role }}
+                        {% if profile.user.role == 'Expert' %}Professionals{% else %}{{ profile.user.role }}{% endif %}
                     </span>
 
                     {% if profile.admin_rating > 0 %}
