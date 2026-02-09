@@ -143,9 +143,10 @@ def apply_contributor_view(request):
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     """
-    Secure Login Handler using Phone Number.
+    Secure Login Handler:
+    Strictly blocks unverified users with an 'Under Review' message.
     """
-    # 1. If user is already logged in, send to dashboard
+    # 1. If already logged in, go to dashboard
     if request.user.is_authenticated:
         return redirect('dashboard')
 
@@ -153,45 +154,48 @@ def login_view(request):
         form = UserLoginForm(request.POST)
 
         if form.is_valid():
-            # Get cleaned data from the form
             phone = form.cleaned_data.get('phone_number')
             password = form.cleaned_data.get('password')
 
-            # 2. Authenticate
+            # 2. Check credentials
             user = authenticate(request, username=phone, password=password)
 
             if user is not None:
-                # A. Check Active Status (Deactivated by Admin)
+                # ---------------------------------------------------------
+                # 🔒 SECURITY CHECK: VERIFICATION STATUS
+                # ---------------------------------------------------------
+                # If the user exists but is NOT verified, we stop here.
+                # We check if status is NOT 'VERIFIED' (and allow superusers just in case)
+                if user.verification_status != 'VERIFIED' and not user.is_superuser:
+                    # ⛔ STOP: Do not log them in. Show the message.
+                    messages.warning(request, "Your profile is under review. You cannot login until verified.")
+                    return render(request, 'auth/login.html', {'form': form})
+
+                # ---------------------------------------------------------
+
+                # 3. If Active (Deactivated by Admin manually)
                 if not user.is_active:
                     messages.error(request, "This account has been deactivated.")
                     return render(request, 'auth/login.html', {'form': form})
 
-                # B. Check Verification (Optional logic based on project reqs)
-                # Uncomment if you want to block login until admin approves:
-                # if not user.is_verified and not user.is_staff:
-                #     messages.warning(request, "Your account is still pending approval.")
-                #     return render(request, 'auth/login.html', {'form': form})
-
-                # C. Success - Login the user
+                # 4. Success: Log them in
                 login(request, user)
 
-                # D. Secure Redirect (Prevent Open Redirect Vulnerability)
+                # 5. Redirect safely
                 next_url = request.GET.get('next')
                 if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts=None):
                     return redirect(next_url)
                 return redirect('dashboard')
 
             else:
-                # D. Failed Authentication
+                # Password/Phone incorrect
                 messages.error(request, "Invalid phone number or password.")
         else:
-            # Form validation failed (e.g., bad phone format)
             messages.error(request, "Please check your phone number format.")
     else:
         form = UserLoginForm()
 
     return render(request, 'auth/login.html', {'form': form})
-
 
 def logout_view(request):
     """
