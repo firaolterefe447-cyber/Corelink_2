@@ -283,25 +283,22 @@ class ExpertApplicationForm(BaseRegistrationForm):
                 years_experience=1  # Default, can be updated in dashboard later
             )
 
-            # 3. Create Specifics (Headline & Skills)
+            # 3. Create Specifics (Headline ONLY)
+            # We REMOVED the "ExpertSkill" creation loop here.
+            # Skills will not be saved to the profile yet.
             ExpertHeadline.objects.create(
                 profile=profile, title=self.cleaned_data['current_role'], is_primary=True
             )
 
-            if self.cleaned_data['key_skills']:
-                for skill in self.cleaned_data['key_skills'].split(','):
-                    ExpertSkill.objects.create(
-                        profile=profile, name=skill.strip(), level='SENIOR', admin_status='PENDING'
-                    )
-
             # 4. Snapshot Data (For Admin Review)
+            # The 'key_skills' are still saved here in the JSON so you can see them.
             snapshot_data = {
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
                 "telegram_handle": user.telegram_handle,
                 "location": user.current_location,
                 "current_role": self.cleaned_data['current_role'],
-                "key_skills": self.cleaned_data['key_skills'],
+                "key_skills": self.cleaned_data['key_skills'], # <--- Still saved in JSON
                 "professional_narrative": self.cleaned_data['professional_narrative'],
                 "why_corelink": self.cleaned_data['why_corelink'],
                 "cv_filename": self.cleaned_data['cv_file'].name
@@ -310,12 +307,11 @@ class ExpertApplicationForm(BaseRegistrationForm):
             # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
-                role_type=ApplicationRequest.RoleType.EXPERT,
+                role_type=CustomUser.Role.EXPERT, # Ensure this matches your Enum usage
                 cv_file=self.cleaned_data['cv_file'],
                 submission_data=snapshot_data
             )
             return user
-
 
 # --- ROLE B: VISIONARY FORM ---
 class VisionaryApplicationForm(BaseRegistrationForm):

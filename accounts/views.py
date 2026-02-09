@@ -5,7 +5,7 @@ from django.db import transaction, IntegrityError
 from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme
-
+from django.contrib.auth.forms import AuthenticationForm
 # IMPORT FORMS
 from .forms import (
     UserLoginForm,
@@ -143,60 +143,39 @@ def apply_contributor_view(request):
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     """
-    Secure Login Handler:
-    Strictly blocks unverified users with an 'Under Review' message.
+    Handles phone-based authentication.
+    Verifies the Ethiopian phone format and 4-digit PIN against
+    the verified status of the user profile.
     """
-    # 1. If already logged in, go to dashboard
-    if request.user.is_authenticated:
-        return redirect('dashboard')
-
     if request.method == 'POST':
         form = UserLoginForm(request.POST)
-
         if form.is_valid():
-            phone = form.cleaned_data.get('phone_number')
+            # Get normalized phone from the form's clean method
+            phone_number = form.cleaned_data.get('phone_number')
             password = form.cleaned_data.get('password')
 
-            # 2. Check credentials
-            user = authenticate(request, username=phone, password=password)
+            # Django authenticate checks the USERNAME_FIELD (phone_number)
+            user = authenticate(request, username=phone_number, password=password)
 
             if user is not None:
-                # ---------------------------------------------------------
-                # 🔒 SECURITY CHECK: VERIFICATION STATUS
-                # ---------------------------------------------------------
-                # If the user exists but is NOT verified, we stop here.
-                # We check if status is NOT 'VERIFIED' (and allow superusers just in case)
-                if user.verification_status != 'VERIFIED' and not user.is_superuser:
-                    # ⛔ STOP: Do not log them in. Show the message.
-                    messages.warning(request, "Your profile is under review. You cannot login until verified.")
-                    return render(request, 'auth/login.html', {'form': form})
+                # Admission review check
+                if not user.is_verified:
+                    messages.error(request,
+                                   "your profile is under review our admisison team will reachout you soon for acceptce meesage then you can login")
+                    return render(request, 'auth/login.html', {'login_form': form})
 
-                # ---------------------------------------------------------
-
-                # 3. If Active (Deactivated by Admin manually)
-                if not user.is_active:
-                    messages.error(request, "This account has been deactivated.")
-                    return render(request, 'auth/login.html', {'form': form})
-
-                # 4. Success: Log them in
                 login(request, user)
-
-                # 5. Redirect safely
-                next_url = request.GET.get('next')
-                if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts=None):
-                    return redirect(next_url)
+                messages.info(request, f"Welcome back, {user.full_name or phone_number}.")
                 return redirect('dashboard')
-
             else:
-                # Password/Phone incorrect
-                messages.error(request, "Invalid phone number or password.")
+                # This triggers if the PIN is wrong or user doesn't exist
+                messages.error(request, "Invalid phone number or PIN.")
         else:
-            messages.error(request, "Please check your phone number format.")
+            messages.error(request, "Please correct the errors below.")
     else:
         form = UserLoginForm()
 
-    return render(request, 'auth/login.html', {'form': form})
-
+    return render(request, 'auth/login.html', {'login_form': form})
 def logout_view(request):
     """
     Terminates session and redirects to home.
