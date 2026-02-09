@@ -44,26 +44,24 @@
     /* Cinematic UI Polish */
     html { scroll-behavior: smooth; }
     body { -webkit-font-smoothing: antialiased; background-color: #F8FAFC; }
-
-    .hero-gradient {
-        background: radial-gradient(circle at top right, #1e293b, #0f172a);
-    }
 </style>
 
 <div class="min-h-screen pb-16 md:pb-24 font-sans text-slate-800">
 
     <!-- 1. CINEMATIC COVER SECTION -->
-    <div class="relative w-full h-[24rem] md:h-[32rem] overflow-hidden hero-gradient group">
+    <div class="relative w-full h-[24rem] md:h-[32rem] overflow-hidden bg-slate-50 group">
         {% if user.cover_image %}
-            <img src="{{ user.cover_image.url }}" class="w-full h-full object-cover opacity-40 transition-transform duration-[2s] ease-out group-hover:scale-105 grayscale-[20%]">
+            <!-- REMOVED: opacity-40, grayscale-[20%] -->
+            <!-- ADDED: z-0 to keep it behind content -->
+            <img src="{{ user.cover_image.url }}" class="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-105">
         {% else %}
              <!-- Generative Abstract Fallback -->
              <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
              <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-indigo-500/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
         {% endif %}
 
-        <!-- Bottom Fade -->
-        <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] via-transparent to-black/30"></div>
+        <!-- Bottom Fade Only (To blend into page, but not darken the image) -->
+        <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] via-transparent to-transparent"></div>
     </div>
 
     <!-- MAIN CONTENT CONTAINER -->
@@ -153,11 +151,11 @@
                     </div>
                 </div>
 
-                <!-- 2. EXPERTISE STACK (CONDITIONAL) -->
+                <!-- 2. MY SKILLS AND INTEREST -->
                 {% if targets %}
                 <div class="order-2 bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm w-full">
                     <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                        <i data-lucide="layers" class="w-4 h-4"></i> Expertise & Focus
+                        <i data-lucide="layers" class="w-4 h-4"></i> My Skills & Interests
                     </h3>
                     <div class="space-y-4">
                         {% for target in targets %}
@@ -230,17 +228,13 @@
                  ============================================== -->
             <div class="contents lg:flex lg:flex-col lg:col-span-8 lg:gap-8 w-full">
 
-                <!-- 1. THE MANIFESTO (CONDITIONAL) -->
+                <!-- 1. BIO (Title Removed) -->
                 {% if profile.bio_narrative %}
                 <div class="order-1 bg-white rounded-[2.5rem] shadow-[0_10px_40px_-15px_rgba(0,0,0,0.05)] border border-slate-100 p-8 md:p-14 relative overflow-hidden w-full">
                     <!-- Decorative Quote Icon -->
                     <div class="absolute top-8 right-8 text-slate-100 opacity-50">
                         <i data-lucide="quote" class="w-24 h-24"></i>
                     </div>
-
-                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-8 flex items-center gap-3 relative z-10">
-                        <span class="w-8 h-[1px] bg-slate-300"></span> The Manifesto
-                    </h2>
 
                     <div class="relative z-10 prose prose-lg prose-slate max-w-none">
                         <p class="text-lg md:text-xl text-slate-800 leading-loose font-medium tracking-tight whitespace-pre-line text-justify first-letter:text-5xl first-letter:font-black first-letter:text-slate-900 first-letter:mr-1 first-letter:float-left">
@@ -250,17 +244,11 @@
                 </div>
                 {% endif %}
 
-                <!-- 2. MY VISION (CONDITIONAL) -->
+                <!-- 2. MY VISION (Icon & Subtext Removed) -->
                 {% if blocks %}
                 <div class="order-2 space-y-8 w-full mt-4">
-                    <div class="flex items-center gap-4 px-2">
-                        <div class="p-3 bg-slate-900 rounded-xl text-white shadow-lg shadow-slate-200">
-                            <i data-lucide="telescope" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-black text-slate-900 tracking-tight leading-none">My Vision</h2>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Future Roadmap & Goals</p>
-                        </div>
+                    <div class="px-2">
+                        <h2 class="text-2xl font-black text-slate-900 tracking-tight leading-none mb-4">My Vision</h2>
                     </div>
 
                     <div class="grid grid-cols-1 gap-6">
@@ -284,23 +272,15 @@
         </div>
 
         <!-- ==============================================
-             BOTTOM SECTION: MY DAILY LOG (CONDITIONAL)
-             Rendered outside the grid to span full width.
-             Top margin adjusted to prevent huge gaps.
+             BOTTOM SECTION: MY DAILY UPDATE
              ============================================== -->
         {% if logs %}
         <div class="w-full mt-12 md:mt-16">
 
-            <!-- Section Header -->
+            <!-- Section Header (Icon & Subtext Removed) -->
             <div class="flex flex-col md:flex-row md:items-end justify-between px-4 mb-8 gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="p-3 bg-white border border-slate-200 rounded-xl text-slate-900 shadow-sm">
-                        <i data-lucide="activity" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-2xl font-black text-slate-900 tracking-tight leading-none">My Daily Log</h2>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Verified Progress History</p>
-                    </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 tracking-tight leading-none">My Daily Updates</h2>
                 </div>
                 <div class="hidden md:block h-px flex-1 bg-slate-200 ml-8 mb-2"></div>
             </div>
