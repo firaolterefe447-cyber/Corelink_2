@@ -3,7 +3,7 @@ import logging
 from typing import Final, Optional
 from django.db import models, transaction
 from django.conf import settings
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator,FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
 
 # ==============================================================================
@@ -91,7 +91,14 @@ class ExpertProfile(TimeStampedModel):
     # OPTIMIZATION: SmallInteger uses 2 bytes vs 4 bytes.
     years_experience = models.PositiveSmallIntegerField(_("Seniority"), default=1)
 
-    cv_file = models.FileField(_("PDF Artifact"), upload_to=expert_cv_path, null=True, blank=True)
+    cv_file = models.FileField(
+        _("PDF Artifact"),
+        upload_to=expert_cv_path,
+        null=True,
+        blank=True,
+        # SECURITY: Only allow PDFs to prevent malware uploads
+        validators=[FileExtensionValidator(allowed_extensions=['pdf'])]
+    )
 
     # OPTIMIZATION: SmallInteger is sufficient for 0-5 rating.
     admin_rating = models.PositiveSmallIntegerField(

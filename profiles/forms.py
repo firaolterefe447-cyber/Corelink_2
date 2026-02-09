@@ -92,7 +92,7 @@ class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
 
     class Meta:
         model = ExpertProfile
-        fields = ['years_experience', 'location', 'bio_narrative', 'cv_file']
+        fields = ['years_experience', 'location', 'bio_narrative','cv_file']
         widgets = {
             'bio_narrative': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Tell your professional story...'}),
             'location': forms.TextInput(attrs={'placeholder': 'e.g. Addis Ababa'}),
@@ -142,7 +142,14 @@ class ExpertSkillForm(TailwindFormMixin, forms.ModelForm):
             'name': forms.TextInput(attrs={'placeholder': 'e.g. Python, React'}),
         }
 
-
+class ExpertCVForm(TailwindFormMixin, forms.ModelForm):
+    class Meta:
+        model = ExpertProfile
+        fields = ['cv_file']
+        widgets = {
+            # 'accept': '.pdf' forces the file browser to only show PDFs
+            'cv_file': forms.FileInput(attrs={'accept': '.pdf'}),
+        }
 class ProjectForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = ExpertProject

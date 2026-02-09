@@ -30,7 +30,7 @@ from .forms import (
     ProjectForm, JobPreferenceForm, ExpertCredentialForm, ExpertThoughtForm,
     VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm,
     FounderBioForm, CompanyServiceForm, CompanyMilestoneForm,
-    ProjectGalleryImageForm, ServiceGalleryImageForm
+    ProjectGalleryImageForm, ServiceGalleryImageForm,ExpertCVForm,
 )
 
 # --- WORKSPACE DOMAIN ---
@@ -261,13 +261,68 @@ def dashboard_view(request):
 # 5. DATA MANAGEMENT & FORMS (GENERIC CONTROLLER)
 # ==============================================================================
 
+from django.shortcuts import render, get_object_or_404
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+import django.utils.timezone
+
+
 @login_required
 @require_POST
 def manage_entity_data(request, model_name, item_id=None):
     """
-    Universal POST handler for Creating/Updating dashboard items.
-    Handles standard forms, image uploads, and workspace requests.
+    Universal POST handler.
+    Correctly handles CV Uploads using OOB Swaps and Error Re-rendering.
     """
+
+    # =========================================================
+    # 1. CV UPLOAD HANDLING
+    # =========================================================
+    if model_name == 'cv':
+        profile = get_object_or_404(ExpertProfile, user=request.user)
+        form = ExpertCVForm(request.POST, request.FILES, instance=profile)
+
+        if form.is_valid():
+            form.save()
+
+            # --- SUCCESS CASE ---
+            # 1. Render the new Dashboard Card
+            context = {'profile': profile}
+            card_html = render_to_string('dashboard/partials/expert/expert_cv_card.html', context, request=request)
+
+            # 2. Return Response with Logic:
+            # - Update #cv-section (OOB)
+            # - Close Modal (Script)
+            response_html = f"""
+            <!-- OOB Swap: Updates the card on the dashboard background -->
+            <div id="cv-section" hx-swap-oob="outerHTML">
+                {card_html}
+            </div>
+
+            <!-- Close Modal Script -->
+            <script>
+                document.getElementById('generic-modal').classList.add('hidden');
+                lucide.createIcons();
+            </script>
+            """
+            return HttpResponse(response_html)
+
+        else:
+            # --- ERROR CASE ---
+            # Re-render the form inside the modal so user sees "File too big" or "Required"
+            return render(request, 'dashboard/partials/modal_form_base.html', {
+                'form': form,
+                'title': 'Update Resume / CV',
+                'target_url': 'cv',
+                'hx_target': '#modal-content',  # Keep response inside modal to show errors
+                'item_id': None,
+            })
+
+    # =========================================================
+    # 2. STANDARD ENTITY HANDLING
+    # =========================================================
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Configuration Error", status=400)
 
@@ -275,14 +330,13 @@ def manage_entity_data(request, model_name, item_id=None):
     user = request.user
     profile = get_active_profile(user)
 
-    # --- 1. SPECIAL HANDLING: IMAGE GALLERIES ---
+    # --- IMAGE GALLERIES ---
     if model_name in ['project_image', 'service_image']:
         is_project = (model_name == 'project_image')
         parent_id = request.GET.get('project_id') if is_project else request.GET.get('service_id')
         parent_model = ExpertProject if is_project else CompanyService
         parent_field = 'profile' if is_project else 'founder'
 
-        # Secure fetch: Ensure the logged-in user actually owns the parent project/service
         kwargs = {'id': parent_id, parent_field: profile}
         parent_obj = get_object_or_404(parent_model, **kwargs)
 
@@ -295,7 +349,6 @@ def manage_entity_data(request, model_name, item_id=None):
                 img.service = parent_obj
             img.save()
 
-            # Return fresh list HTMX fragment
             if is_project:
                 return render(request, config['template'],
                               {'projects': profile.projects.all().prefetch_related('gallery').order_by('order')})
@@ -304,11 +357,8 @@ def manage_entity_data(request, model_name, item_id=None):
                               {'services': profile.services.all().prefetch_related('gallery').order_by('order')})
         return HttpResponse("Form Error", status=400)
 
-    # --- SETUP FOR STANDARD & WORKSPACE LOGIC ---
     owner_obj = get_entity_owner(config, user, profile)
     instance = None
-
-    # Resolve Instance for Editing
     if item_id:
         filter_kwargs = {'id': item_id}
         if model_name == 'team_req':
@@ -319,7 +369,7 @@ def manage_entity_data(request, model_name, item_id=None):
             filter_kwargs[config['owner']] = owner_obj
         instance = get_object_or_404(config['model'], **filter_kwargs)
 
-    # --- 2. WORKSPACE HANDLING (Team/Support Requests) ---
+    # --- WORKSPACE REQUESTS ---
     if model_name == 'team_req':
         form = config['form'](request.POST, instance=instance)
         if form.is_valid():
@@ -345,21 +395,16 @@ def manage_entity_data(request, model_name, item_id=None):
             return render(request, config['template'], {'requests': reqs})
         return HttpResponse(f"Error: {form.errors}", status=400)
 
-    # --- 3. STANDARD LOGIC (Profile Items) ---
+    # --- STANDARD ITEMS ---
     form = config['form'](request.POST, request.FILES, instance=instance)
-
     if form.is_valid():
         obj = form.save(commit=False)
-
-        # Assign ownership dynamically
         if model_name == 'claim':
             obj.user = user
         else:
             setattr(obj, config['owner'], owner_obj)
-
         obj.save()
 
-        # Fetch Fresh List for HTMX Swap
         context = {}
         if config['template'] == 'dashboard/partials/identity/social_contact_list.html':
             context['social_links'] = user.social_links.all()
@@ -367,30 +412,46 @@ def manage_entity_data(request, model_name, item_id=None):
         else:
             related_mgr = getattr(owner_obj, config['related_name'])
             queryset = related_mgr.all()
-            if 'order_by' in config:
-                queryset = queryset.order_by(config['order_by'])
-
+            if 'order_by' in config: queryset = queryset.order_by(config['order_by'])
             if config.get('is_user_ctx'):
                 context['user'] = user
             else:
                 context[config['ctx_name']] = queryset
-
         return render(request, config['template'], context)
 
-    return HttpResponse(f"<div class='text-red-600 font-bold'>Error: {form.errors.as_text()}</div>", status=400)
+    # Return Errors to Modal
+    return HttpResponse(f"<div class='text-red-600 font-bold p-4'>Error: {form.errors.as_text()}</div>", status=400)
 
 
 @login_required
 def get_dashboard_form(request, model_name, item_id=None):
     """
-    Renders the Modal Form with the correct HTMX Target ID.
-    Used for both 'Add' and 'Edit' actions.
+    Renders the Modal Form.
     """
+    # =========================================================
+    # 1. CV FORM CONFIG
+    # =========================================================
+    if model_name == 'cv':
+        profile = get_object_or_404(ExpertProfile, user=request.user)
+        form = ExpertCVForm(instance=profile)
+
+        return render(request, 'dashboard/partials/modal_form_base.html', {
+            'form': form,
+            'title': 'Update Resume / CV',
+            'target_url': 'cv',
+            # IMPORTANT: Target the modal itself so errors render there.
+            # Success will use OOB swap to update the dashboard.
+            'hx_target': '#modal-content',
+            'item_id': None,
+        })
+
+    # =========================================================
+    # 2. STANDARD FORM CONFIG
+    # =========================================================
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Invalid Request", status=400)
 
     config = ENTITY_CONFIG[model_name]
-
     instance = None
     if item_id:
         instance = get_object_or_404(config['model'], id=item_id)
@@ -398,26 +459,13 @@ def get_dashboard_form(request, model_name, item_id=None):
     FormClass = config['form']
     form = FormClass(instance=instance)
 
-    # HTMX TARGET MAP (Matches HTML IDs in Dashboard Templates)
     target_map = {
-        'skill': '#skill-list',
-        'project': '#project-list',
-        'project_image': '#project-list',
-        'exp': '#experience-list',
-        'cred': '#credential-list',
-        'thought': '#thought-list',
-        'pref': '#preference-list',
-        'target': '#target-list',
-        'log': '#log-list',
-        'block': '#vision-blocks',
-        'service': '#service-list',
-        'service_image': '#service-list',
-        'milestone': '#milestone-list',
-        'social': '#social-contact-list',
-        'contact': '#social-contact-list',
-        'team_req': '#workspace-list',
-        'support_req': '#workspace-list',
-        'claim': '#claim-list'
+        'skill': '#skill-list', 'project': '#project-list', 'project_image': '#project-list',
+        'exp': '#experience-list', 'cred': '#credential-list', 'thought': '#thought-list',
+        'pref': '#preference-list', 'target': '#target-list', 'log': '#log-list',
+        'block': '#vision-blocks', 'service': '#service-list', 'service_image': '#service-list',
+        'milestone': '#milestone-list', 'social': '#social-contact-list', 'contact': '#social-contact-list',
+        'team_req': '#workspace-list', 'support_req': '#workspace-list', 'claim': '#claim-list'
     }
 
     hx_target = target_map.get(model_name, '#modal-content')
@@ -432,8 +480,6 @@ def get_dashboard_form(request, model_name, item_id=None):
         'hx_target': hx_target
     }
     return render(request, 'dashboard/partials/modal_form_base.html', context)
-
-
 @login_required
 @require_POST
 def delete_entity_item(request, model_name, item_id):
@@ -470,7 +516,27 @@ def delete_entity_item(request, model_name, item_id):
 # ==============================================================================
 # 6. IDENTITY & BIO UPDATES
 # ==============================================================================
+@login_required
+def update_cv(request):
+    profile = get_object_or_404(ExpertProfile, user=request.user)
 
+    # Check if we are entering edit mode via GET param
+    is_edit_mode = request.GET.get('mode') == 'edit'
+
+    if request.method == "POST":
+        # HANDLE FILE UPLOAD
+        if 'cv_file' in request.FILES:
+            profile.cv_file = request.FILES['cv_file']
+            profile.save()
+            # Turn off edit mode after save
+            is_edit_mode = False
+
+    context = {
+        'profile': profile,
+        'cv_edit_mode': is_edit_mode
+    }
+
+    return render(request, 'partials/expert_cv_card.html', context)
 @login_required
 @require_POST
 def update_avatar(request):
@@ -575,7 +641,7 @@ def update_bio(request):
 def public_profile_view(request, identifier):
     """
     Renders public profiles based on CoreLink ID.
-    Fetches UniversalContactMethod and UniversalSocialLink for all roles.
+    Fixed to ensure UniversalContactMethod and Social links are passed correctly.
     """
     # 1. Find user by corelink_id (Public Badge ID)
     target_user = get_object_or_404(CustomUser, corelink_id=identifier)
@@ -583,9 +649,9 @@ def public_profile_view(request, identifier):
     # =========================================================
     # 2. FETCH UNIVERSAL DATA (Contact & Socials)
     # =========================================================
-    # We query the specific models you imported from accounts.models
-    contact_methods = UniversalContactMethod.objects.filter(user=target_user)
-    social_links = UniversalSocialLink.objects.filter(user=target_user)
+    # Explicitly fetch these to ensure they are available in context
+    contact_methods = UniversalContactMethod.objects.filter(user=target_user).order_by('-created_at')
+    social_links = UniversalSocialLink.objects.filter(user=target_user).order_by('order')
 
     # =========================================================
     # 3. HANDLE EXPERT PROFILE
@@ -606,6 +672,8 @@ def public_profile_view(request, identifier):
             'projects': profile.projects.all().order_by('order'),
             'credentials': profile.credentials.all().order_by('-year'),
             'thoughts': profile.thoughts.filter(visibility='PUBLIC').order_by('-created_at'),
+            # Preferences
+            'job_preferences': profile.job_preferences.filter(is_active=True),
         }
         return render(request, 'profiles/public_expert.html', context)
 
@@ -618,10 +686,8 @@ def public_profile_view(request, identifier):
             'profile': profile,
             'user': target_user,
             'role_title': 'Founder',
-            # Pass the fetched universal data to the template
             'contact_methods': contact_methods,
             'social_links': social_links,
-            # Founder specific data
             'milestones': profile.milestones.all().order_by('-year'),
             'services': profile.services.all().order_by('order'),
         }
@@ -636,18 +702,12 @@ def public_profile_view(request, identifier):
             'profile': profile,
             'user': target_user,
             'role_title': 'Visionary',
-            # Pass the fetched universal data to the template
             'contact_methods': contact_methods,
             'social_links': social_links,
-            # Visionary specific data
             'targets': profile.learning_targets.all(),
             'blocks': profile.vision_blocks.all().order_by('order'),
             'logs': profile.growth_logs.all().order_by('-date'),
         }
-        # This renders the Visionary template (matches the HTML you were working on)
         return render(request, 'profiles/public_visionary.html', context)
 
-    # =========================================================
-    # 6. FALLBACK (No Profile Found)
-    # =========================================================
     raise Http404("Profile not found")
