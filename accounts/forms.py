@@ -355,7 +355,8 @@ class VisionaryApplicationForm(BaseRegistrationForm):
 
             # 3. Create Vision Block & Target
             VisionBlock.objects.create(
-                profile=profile, title="My 2030 Vision",
+                profile=profile,
+                title="My Main Vision",
                 content=self.cleaned_data['vision_2030'], order=1
             )
             LearningTarget.objects.create(
