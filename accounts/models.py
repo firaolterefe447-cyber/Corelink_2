@@ -5,13 +5,13 @@ from django.db import models, transaction
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.utils.translation import gettext_lazy as _
 from django.core.validators import RegexValidator
-from django.templatetags.static import static  # REQUIRED for default image paths
+from django.templatetags.static import static
 
 # ==============================================================================
 # EXTERNAL DEPENDENCIES
 # ==============================================================================
 from core.models import TimeStampedModel
-# Ensure these services handle exceptions internally to prevent crashes
+# Services are imported to handle ID generation and media optimization
 from .services import generate_corelink_id
 from core.services import optimize_avatar, optimize_cover_image
 
@@ -24,19 +24,22 @@ logger = logging.getLogger(__name__)
 # CONSTANTS & VALIDATORS
 # ==============================================================================
 PHONE_REGEX: Final = r'^\+?1?\d{9,15}$'
+
 phone_validator = RegexValidator(
     regex=PHONE_REGEX,
     message=_("Phone number must be entered in the format: '+251911234567'. Up to 15 digits allowed.")
 )
 
-# --- DEFAULT IDENTITY CONFIGURATION ---
-# These paths must exist in your 'static' folder.
+# --- DEFAULT IDENTITY ASSETS ---
+# Configuration for role-based default imagery.
+# NOTE: Ensure these files exist in 'static/img/defaults/covers/' with the correct extensions.
 DEFAULT_COVERS = {
-    'EXPERT': 'img/defaults/covers/expert_blueprint.png',      # Changed to .png
-    'VISIONARY': 'img/defaults/covers/visionary_growth.jpg',   # Kept as .jpg (matches your screen)
-    'FOUNDER': 'img/defaults/covers/founder_enterprise.png',   # Changed to .png
-    'ADMIN': 'img/defaults/covers/founder_enterprise.png',     # Changed to .png
+    'EXPERT': 'img/defaults/covers/expert_blueprint.png',
+    'VISIONARY': 'img/defaults/covers/visionary_growth.png',  # Configured as .png
+    'FOUNDER': 'img/defaults/covers/founder_enterprise.png',
+    'ADMIN': 'img/defaults/covers/founder_enterprise.png',
 }
+
 DEFAULT_FALLBACK_COVER = 'img/defaults/covers/generic_fallback.jpg'
 DEFAULT_FALLBACK_AVATAR = 'img/defaults/avatar_placeholder.webp'
 
@@ -47,16 +50,19 @@ DEFAULT_FALLBACK_AVATAR = 'img/defaults/avatar_placeholder.webp'
 
 class CustomUserManager(BaseUserManager):
     """
-    Sovereign Manager: Enforces Phone Number as the unique identifier.
-    Optimized for lookup speed and transactional integrity.
+    Custom user manager that utilizes phone numbers as the primary identifier
+    for authentication instead of usernames.
     """
 
     def create_user(self, phone_number: str, password: str = None, **extra_fields):
+        """
+        Create and save a User with the given phone number and password.
+        """
         if not phone_number:
             raise ValueError(_('The Phone Number must be provided for authentication.'))
 
         extra_fields.setdefault('is_active', True)
-        # Ensure phone number is normalized if necessary (e.g., strip spaces)
+        # Normalize phone number (strip whitespace)
         phone_number = phone_number.strip()
 
         user = self.model(phone_number=phone_number, **extra_fields)
@@ -65,6 +71,9 @@ class CustomUserManager(BaseUserManager):
         return user
 
     def create_superuser(self, phone_number: str, password: str = None, **extra_fields):
+        """
+        Create and save a Superuser with the given phone number and password.
+        """
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('role', 'ADMIN')
@@ -83,8 +92,10 @@ class CustomUserManager(BaseUserManager):
 
 class CustomUser(AbstractUser, TimeStampedModel):
     """
-    Table 1: CustomUser (The Genesis Block)
-    The central human entity. Optimized for mobile-first authentication.
+    Primary user model for the CoreLink platform.
+
+    Inherits from AbstractUser to maintain Django auth compatibility while
+    enforcing phone-based authentication and UUID primary keys.
     """
 
     class Role(models.TextChoices):
@@ -93,16 +104,16 @@ class CustomUser(AbstractUser, TimeStampedModel):
         VISIONARY = 'VISIONARY', _('Visionary')
         ADMIN = 'ADMIN', _('Admin')
 
-    # 1. Identity & Cryptography
+    # 1. Identity & Keys
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
-        help_text=_("The Cryptographic Soul.")
+        help_text=_("Unique UUID for the user account.")
     )
 
-    # 2. Authentication (Phone-First)
-    username = None  # Disabled to force phone_number usage
+    # 2. Authentication (Phone-Number Based)
+    username = None  # Disabled to enforce phone_number usage
     phone_number = models.CharField(
         _('Phone Number'),
         max_length=15,
@@ -114,7 +125,7 @@ class CustomUser(AbstractUser, TimeStampedModel):
         },
     )
 
-    # 3. Public ID & Governance
+    # 3. Public Profile & Governance
     corelink_id = models.CharField(
         _('Public Badge'),
         max_length=20,
@@ -122,14 +133,14 @@ class CustomUser(AbstractUser, TimeStampedModel):
         null=True,
         blank=True,
         db_index=True,
-        help_text=_("Unique human-readable ID (e.g., VIS-2024-001)")
+        help_text=_("Human-readable unique ID (e.g., VIS-2024-001).")
     )
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.VISIONARY, db_index=True)
     full_name = models.CharField(_('Legal Name'), max_length=150)
     telegram_handle = models.CharField(_('Telegram Handle'), max_length=100, blank=True, null=True)
     current_location = models.CharField(_('Current Location'), max_length=100, blank=True, null=True)
 
-    # 4. Media
+    # 4. Media Assets
     avatar = models.ImageField(
         _('Avatar'),
         upload_to='public/avatars/',
@@ -144,11 +155,11 @@ class CustomUser(AbstractUser, TimeStampedModel):
         blank=True
     )
 
-    # 5. Status
+    # 5. Account Status
     is_verified = models.BooleanField(_('Verification Status'), default=False)
     is_active = models.BooleanField(_('Active Switch'), default=True)
 
-    # Auth Config
+    # Configuration
     USERNAME_FIELD = 'phone_number'
     REQUIRED_FIELDS = ['full_name']
 
@@ -163,33 +174,41 @@ class CustomUser(AbstractUser, TimeStampedModel):
     def __str__(self) -> str:
         return f"{self.full_name} ({self.corelink_id or self.phone_number})"
 
-    # --- CRASH-PROOF ACCESSORS ---
+    # --- DYNAMIC PROPERTY ACCESSORS ---
+
     @property
     def get_avatar_url(self) -> str:
-        """Safely retrieve avatar URL with fallback."""
+        """
+        Retrieves the avatar URL. Returns a default static asset if no
+        avatar is uploaded or if the file path is invalid.
+        """
         try:
             if self.avatar and hasattr(self.avatar, 'url'):
                 return self.avatar.url
         except Exception:
+            # Fallback for file system errors
             pass
         return static(DEFAULT_FALLBACK_AVATAR)
 
     @property
     def get_cover_image_url(self) -> str:
         """
-        Safely retrieve cover image URL with Role-Based Default Logic.
-        1. If User uploaded a file -> Return that file.
-        2. If No file -> Return default image based on User Role.
+        Retrieves the cover image URL with role-based fallback logic.
+
+        Logic:
+        1. Checks for a custom uploaded image.
+        2. If not found, determines the default image based on user Role.
+        3. Returns the static path for that role.
         """
-        # 1. Check for custom upload
+        # 1. Attempt to return custom upload
         try:
             if self.cover_image and hasattr(self.cover_image, 'url'):
                 return self.cover_image.url
         except Exception:
             pass
 
-        # 2. Logic: Return path based on Role
-        # This allows users to keep default or change it, without database bloat.
+        # 2. Fallback: Determine static default based on Role
+        # Defaults to VISIONARY if role is undefined
         role_key = self.role if self.role else 'VISIONARY'
         relative_path = DEFAULT_COVERS.get(role_key, DEFAULT_FALLBACK_COVER)
 
@@ -197,17 +216,15 @@ class CustomUser(AbstractUser, TimeStampedModel):
 
     def save(self, *args, **kwargs):
         """
-        Sovereign Lifecycle.
-        NOTE: Heavy image optimization is offloaded to signals to prevent
-        request timeouts on Hahu Cloud.
+        Overridden save method to ensure CoreLink ID generation.
         """
-        # 1. Generate CoreLink ID if missing (Fast operation)
+        # Generate CoreLink ID if missing and role is assigned
         if not self.corelink_id and self.role:
             try:
                 self.corelink_id = generate_corelink_id(self.role)
             except Exception as e:
+                # Log error but do not block the save transaction
                 logger.error(f"Failed to generate CoreLink ID for {self.phone_number}: {e}")
-                # We do not block saving; ID can be set later manually if generation fails
 
         super().save(*args, **kwargs)
 
@@ -217,6 +234,9 @@ class CustomUser(AbstractUser, TimeStampedModel):
 # ==============================================================================
 
 class UniversalSocialLink(TimeStampedModel):
+    """
+    Stores external social media links for a user profile.
+    """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
         CustomUser,
@@ -243,10 +263,8 @@ class UniversalSocialLink(TimeStampedModel):
 
 class UniversalContactMethod(TimeStampedModel):
     """
-    Table 3: UniversalContactMethod
-    A Directory of Reachability.
+    Stores contact information types (e.g., Phone, Email, WhatsApp).
     """
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(
         CustomUser,
@@ -273,8 +291,8 @@ class UniversalContactMethod(TimeStampedModel):
     @property
     def icon_name(self) -> str:
         """
-        Heuristic determination of icon based on user input.
-        Returns a valid Lucide/Feather icon string.
+        Determines the appropriate UI icon based on the contact method type.
+        Returns a valid icon slug (e.g., for Lucide or Feather icons).
         """
         t = self.type.lower()
         if 'mail' in t: return 'mail'
@@ -295,8 +313,7 @@ class UniversalContactMethod(TimeStampedModel):
 
 class IDSequence(models.Model):
     """
-    Sequence Generator for CoreLink IDs.
-    WARNING: Use select_for_update() when incrementing to ensure atomic consistency.
+    Manages atomic sequence generation for CoreLink IDs to prevent duplication.
     """
     prefix = models.CharField(_('Role Prefix'), max_length=10, primary_key=True)
     year = models.IntegerField(_('Year Code'))
@@ -315,17 +332,20 @@ class IDSequence(models.Model):
 # ==============================================================================
 
 def application_cv_path(instance, filename: str) -> str:
-    """Generates path: private/applications/<user_id>/<random>.ext"""
+    """
+    Generates a secure, unique path for uploaded CVs:
+    private/applications/<user_id>/<random>.ext
+    """
     ext = filename.split('.')[-1]
-    # Handle case where user might not be set (rare edge case)
+    # Fallback to 'unassigned' if user is not yet committed (edge case)
     user_id = instance.user.id if instance.user else "unassigned"
     return f"private/applications/{user_id}/{uuid.uuid4().hex[:8]}.{ext}"
 
 
 class ApplicationRequest(TimeStampedModel):
     """
-    Table 5: Member Application.
-    Links to a CustomUser account. Stores unstructured data in Postgres JSONB.
+    Manages user applications for specific roles (Expert, Visionary, Founder).
+    Includes JSON storage for flexible form data submission.
     """
 
     class RoleType(models.TextChoices):
@@ -369,7 +389,7 @@ class ApplicationRequest(TimeStampedModel):
 
 class CommunityContributor(TimeStampedModel):
     """
-    Table 6: Volunteers (No Login Required).
+    Records volunteer contributions from non-registered or public users.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
@@ -393,7 +413,7 @@ class CommunityContributor(TimeStampedModel):
 
 
 # ==============================================================================
-# SIGNALS & OPTIMIZATION LOGIC
+# SIGNALS & ASYNC PROCESSING
 # ==============================================================================
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -401,8 +421,8 @@ from django.dispatch import receiver
 
 def _process_user_images(user_pk: uuid.UUID):
     """
-    Background logic to process images.
-    In a high-scale setup, this content would be inside a Celery task.
+    Internal utility to process and optimize user images.
+    Intended to be run outside the main request/response cycle.
     """
     try:
         user = CustomUser.objects.get(pk=user_pk)
@@ -413,7 +433,7 @@ def _process_user_images(user_pk: uuid.UUID):
                 optimized = optimize_avatar(user.avatar)
                 if optimized:
                     user.avatar.save(optimized.name, optimized, save=False)
-                    # Use update to avoid triggering infinite signals or overwriting other fields
+                    # Update using queryset to prevent recursive signal triggering
                     CustomUser.objects.filter(pk=user_pk).update(avatar=user.avatar.name)
 
         # 2. Optimize Cover Image
@@ -433,10 +453,9 @@ def _process_user_images(user_pk: uuid.UUID):
 @receiver(post_save, sender=CustomUser)
 def trigger_image_optimization(sender, instance, created, **kwargs):
     """
-    Robust Signal Handler.
-    Uses transaction.on_commit to ensure the User exists in the DB
-    before we start processing files.
+    Signal receiver to trigger asynchronous image optimization via transaction.on_commit.
+    Ensures data is committed to DB before file processing begins.
     """
-    # Only run if there is actually a file to optimize
+    # Trigger only if media files exist
     if instance.avatar or instance.cover_image:
         transaction.on_commit(lambda: _process_user_images(instance.pk))

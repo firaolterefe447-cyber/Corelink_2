@@ -24,7 +24,7 @@
            This forces the browser to ignore the cache and load your new .png file.
         -->
         <img id="main-cover-img"
-             src="{{ cover_image_url|default:profile.user.get_cover_image_url }}?v={% now 'U' %}"
+             src="{{ cover_image_url|default:user.get_cover_image_url }}?v={% now 'U' %}"
              alt="Cover Background"
              class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105"
              onerror="console.error('Cover image failed to load:', this.src); this.style.display='none';">
@@ -186,7 +186,6 @@
 
                 setTimeout(() => {
                     // FIX: Avatar = Square (1), Cover = Wide (1.77 / 16:9)
-                    // This makes the cover box start wide, preventing it from taking up the whole height
                     const ratio = mode === 'avatar' ? 1 : 1.77;
 
                     cropper = new Cropper(cropperImg, {
@@ -200,7 +199,7 @@
                         highlight: false,
                         cropBoxMovable: true,
                         cropBoxResizable: true,
-                        toggleDragModeOnDblclick: true, // Allow double click to switch modes
+                        toggleDragModeOnDblclick: true,
                     });
                 }, 100);
             };
@@ -226,7 +225,19 @@
         sectionContainer.classList.add('loading-overlay');
 
         let cropOptions = { imageSmoothingEnabled: true, imageSmoothingQuality: 'high' };
-        if (currentMode === 'avatar') { cropOptions.width = 800; cropOptions.height = 800; }
+
+        // ========================================================
+        // CRITICAL FIX FOR SAVING:
+        // We must define width for the cover, otherwise the file
+        // becomes too large and the server rejects the save.
+        // ========================================================
+        if (currentMode === 'avatar') {
+            cropOptions.width = 800;
+            cropOptions.height = 800;
+        } else {
+            // Limits cover width to 1280px to ensure successful upload
+            cropOptions.width = 1280;
+        }
 
         const canvas = cropper.getCroppedCanvas(cropOptions);
         canvas.toBlob((blob) => {
@@ -249,7 +260,6 @@
                 if (newContent) {
                     const timestamp = new Date().getTime();
                     newContent.querySelectorAll('img').forEach(img => {
-                         // Force reload all images
                          img.src = img.src.split('?')[0] + '?v=' + timestamp;
                     });
                     sectionContainer.outerHTML = newContent.outerHTML;
