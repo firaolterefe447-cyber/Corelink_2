@@ -47,33 +47,41 @@ logger = logging.getLogger(__name__)
 # 2. ENTITY CONFIGURATION (GENERIC CONTROLLER MAP)
 # Warning: Do not change keys or ctx_names as templates rely on them.
 # ==============================================================================
+# ==============================================================================
+# 2. ENTITY CONFIGURATION (GENERIC CONTROLLER MAP)
+# ==============================================================================
 ENTITY_CONFIG = {
     # --- OPERATIONS ---
     'claim': {
-        'model': AchievementClaim, 'form': AchievementClaimForm, 'owner': 'user',
-        'related_name': 'achievementclaim_set', 'template': 'dashboard/partials/operations/claim_list.html',
-        'ctx_name': 'claims', 'is_user_ctx': False
-    },
+    'model': AchievementClaim,
+    'form': AchievementClaimForm,
+    'owner': 'user',
+    'related_name': None,  # Robust logic now handles this correctly
+    'template': 'dashboard/partials/operations/claim_list.html',
+    'ctx_name': 'claims',
+    'is_user_ctx': False,
+    'order_by': '-created_at'
+},
 
     # --- WORKSPACE ---
     'team_req': {
         'model': TeamFormationRequest, 'form': TeamFormationForm, 'owner': 'initiator',
-        'template': 'dashboard/partials/workspace/request_list.html', 'is_user_ctx': False
+        'template': 'dashboard/partials/workspace/team_list.html', 'is_user_ctx': False
     },
     'support_req': {
         'model': SupportRequest, 'form': SupportRequestForm, 'owner': 'user',
-        'template': 'dashboard/partials/workspace/request_list.html', 'is_user_ctx': False
+        'template': 'dashboard/partials/workspace/support_list.html', 'is_user_ctx': False
     },
 
     # --- IDENTITY ---
     'social': {
         'model': UniversalSocialLink, 'form': UniversalSocialLinkForm, 'owner': 'user',
-        'related_name': 'social_links', 'template': 'dashboard/partials/identity/social_contact_list.html',
+        'related_name': 'social_links', 'template': 'dashboard/partials/identity/social_list.html',
         'ctx_name': 'social_links', 'is_user_ctx': False
     },
     'contact': {
         'model': UniversalContactMethod, 'form': UniversalContactMethodForm, 'owner': 'user',
-        'related_name': 'contact_methods', 'template': 'dashboard/partials/identity/social_contact_list.html',
+        'related_name': 'contact_methods', 'template': 'dashboard/partials/identity/contact_list.html',
         'ctx_name': 'contact_methods', 'is_user_ctx': False
     },
 
@@ -143,7 +151,6 @@ ENTITY_CONFIG = {
         'ctx_name': 'milestones', 'order_by': '-year'
     },
 }
-
 
 # ==============================================================================
 # 3. HELPER UTILITIES
@@ -264,12 +271,15 @@ def dashboard_view(request):
 @require_POST
 def manage_entity_data(request, model_name, item_id=None):
     """
-    Universal POST handler.
-    Correctly handles CV Uploads using OOB Swaps and Error Re-rendering.
+    Universal POST handler for Entity Management.
+    - Handles CV Uploads (OOB Swap).
+    - Handles Image Galleries (Project/Service).
+    - Handles Workspace Requests (Combined Lists).
+    - Handles Standard Entities (Claims, Skills, etc.) via ENTITY_CONFIG.
     """
 
     # =========================================================
-    # 1. CV UPLOAD HANDLING
+    # 1. SPECIAL CASE: CV UPLOAD
     # =========================================================
     if model_name == 'cv':
         profile = get_object_or_404(ExpertProfile, user=request.user)
@@ -277,58 +287,48 @@ def manage_entity_data(request, model_name, item_id=None):
 
         if form.is_valid():
             form.save()
-
-            # --- SUCCESS CASE ---
-            # 1. Render the new Dashboard Card
+            # Render card and return OOB swap
             context = {'profile': profile}
             card_html = render_to_string('dashboard/partials/expert/expert_cv_card.html', context, request=request)
 
-            # 2. Return Response with Logic:
-            # - Update #cv-section (OOB)
-            # - Close Modal (Script)
             response_html = f"""
-            <!-- OOB Swap: Updates the card on the dashboard background -->
             <div id="cv-section" hx-swap-oob="outerHTML">
                 {card_html}
             </div>
-
-            <!-- Close Modal Script -->
             <script>
                 document.getElementById('generic-modal').classList.add('hidden');
-                lucide.createIcons();
+                if (typeof lucide !== 'undefined') {{ lucide.createIcons(); }}
             </script>
             """
             return HttpResponse(response_html)
-
         else:
-            # --- ERROR CASE ---
             return render(request, 'dashboard/partials/modal_form_base.html', {
-                'form': form,
-                'title': 'Update Resume / CV',
-                'target_url': 'cv',
-                'hx_target': '#modal-content',
-                'item_id': None,
+                'form': form, 'title': 'Update Resume / CV', 'target_url': 'cv',
+                'hx_target': '#modal-content', 'item_id': None,
             })
 
     # =========================================================
-    # 2. STANDARD ENTITY HANDLING
+    # 2. CONFIG VALIDATION & SETUP
     # =========================================================
     if model_name not in ENTITY_CONFIG:
-        return HttpResponse("Configuration Error", status=400)
+        return HttpResponse("Configuration Error: Unknown Model", status=400)
 
     config = ENTITY_CONFIG[model_name]
     user = request.user
-    profile = get_active_profile(user)
+    profile = get_active_profile(user)  # Assumes this helper exists
 
-    # --- IMAGE GALLERIES ---
+    # =========================================================
+    # 3. SPECIAL CASE: IMAGE GALLERIES
+    # =========================================================
     if model_name in ['project_image', 'service_image']:
         is_project = (model_name == 'project_image')
-        parent_id = request.GET.get('project_id') if is_project else request.GET.get('service_id')
-        parent_model = ExpertProject if is_project else CompanyService
-        parent_field = 'profile' if is_project else 'founder'
-
-        kwargs = {'id': parent_id, parent_field: profile}
-        parent_obj = get_object_or_404(parent_model, **kwargs)
+        # Determine parent logic
+        if is_project:
+            parent_id = request.GET.get('project_id')
+            parent_obj = get_object_or_404(ExpertProject, id=parent_id, profile=profile)
+        else:
+            parent_id = request.GET.get('service_id')
+            parent_obj = get_object_or_404(CompanyService, id=parent_id, founder=profile)
 
         form = config['form'](request.POST, request.FILES)
         if form.is_valid():
@@ -339,87 +339,124 @@ def manage_entity_data(request, model_name, item_id=None):
                 img.service = parent_obj
             img.save()
 
-            if is_project:
-                return render(request, config['template'],
-                              {'projects': profile.projects.all().prefetch_related('gallery').order_by('order')})
-            else:
-                return render(request, config['template'],
-                              {'services': profile.services.all().prefetch_related('gallery').order_by('order')})
-        return HttpResponse("Form Error", status=400)
+            # Render specific gallery list
+            ctx_key = 'projects' if is_project else 'services'
+            ctx_queryset = profile.projects.all() if is_project else profile.services.all()
 
-    owner_obj = get_entity_owner(config, user, profile)
+            return render(request, config['template'], {
+                ctx_key: ctx_queryset.prefetch_related('gallery').order_by('order')
+            })
+        return HttpResponse("Gallery Upload Error", status=400)
+
+    # =========================================================
+    # 4. OWNER RESOLUTION & INSTANCE FETCHING
+    # =========================================================
+    # Resolve the 'owner_obj' based on config['owner'] string
+    if config['owner'] == 'user':
+        owner_obj = user
+    elif config['owner'] in ['profile', 'founder', 'expert']:
+        owner_obj = profile
+    elif config['owner'] == 'initiator':
+        owner_obj = user
+    else:
+        # Fallback for complex relationships or direct use
+        owner_obj = user
+
+        # Fetch Instance if editing
     instance = None
     if item_id:
         filter_kwargs = {'id': item_id}
-        if model_name == 'team_req':
-            filter_kwargs['initiator'] = user
-        elif model_name in ['support_req', 'claim']:
-            filter_kwargs['user'] = user
+        # Security check: ensure item belongs to user/profile
+        if config['owner'] == 'user' or config['owner'] == 'initiator':
+            filter_kwargs[config['owner']] = user
         else:
             filter_kwargs[config['owner']] = owner_obj
+
         instance = get_object_or_404(config['model'], **filter_kwargs)
 
-    # --- WORKSPACE REQUESTS ---
-    if model_name == 'team_req':
+    # =========================================================
+    # 5. SPECIAL CASE: WORKSPACE REQUESTS (Combined Lists)
+    # =========================================================
+    if model_name in ['team_req', 'support_req']:
         form = config['form'](request.POST, instance=instance)
         if form.is_valid():
             obj = form.save(commit=False)
-            obj.initiator = user
-            obj.save()
-            reqs = list(TeamFormationRequest.objects.filter(initiator=user)) + list(
-                SupportRequest.objects.filter(user=user))
-            reqs.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
-            return render(request, config['template'], {'requests': reqs})
-        return HttpResponse(f"Error: {form.errors}", status=400)
 
-    if model_name == 'support_req':
-        form = config['form'](request.POST, instance=instance)
-        if form.is_valid():
-            obj = form.save(commit=False)
-            obj.user = user
-            obj.agreement_at = django.utils.timezone.now()
-            obj.save()
-            reqs = list(TeamFormationRequest.objects.filter(initiator=user)) + list(
-                SupportRequest.objects.filter(user=user))
-            reqs.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
-            return render(request, config['template'], {'requests': reqs})
-        return HttpResponse(f"Error: {form.errors}", status=400)
+            # Specific field setting
+            if model_name == 'team_req':
+                obj.initiator = user
+            elif model_name == 'support_req':
+                obj.user = user
+                # If creating new support req, maybe set timestamp
+                if not instance:
+                    obj.agreement_at = django.utils.timezone.now()
 
-    # --- STANDARD ITEMS ---
+            obj.save()
+
+            # Return combined sorted list
+            reqs = list(TeamFormationRequest.objects.filter(initiator=user)) + \
+                   list(SupportRequest.objects.filter(user=user))
+            reqs.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
+
+            return render(request, config['template'], {'requests': reqs})
+
+        return HttpResponse(f"<div class='text-red-500'>Error: {form.errors.as_text()}</div>", status=400)
+
+    # =========================================================
+    # 6. STANDARD GENERIC HANDLER
+    # =========================================================
     form = config['form'](request.POST, request.FILES, instance=instance)
+
     if form.is_valid():
         obj = form.save(commit=False)
-        if model_name == 'claim':
-            obj.user = user
-        else:
-            setattr(obj, config['owner'], owner_obj)
+
+        # Assign owner dynamically based on config
+        # e.g., obj.user = user, or obj.profile = profile
+        setattr(obj, config['owner'], owner_obj)
         obj.save()
 
+        # --- PREPARE CONTEXT FOR RENDER ---
         context = {}
-        if config['template'] == 'dashboard/partials/identity/social_contact_list.html':
-            context['social_links'] = user.social_links.all()
-            context['contact_methods'] = user.contact_methods.all()
+
+        # A. If the config requires specific User context
+        if config.get('is_user_ctx'):
+            context['user'] = user
+
+        # B. Standard List Retrieval
         else:
-            related_mgr = getattr(owner_obj, config['related_name'])
-            queryset = related_mgr.all()
-            if 'order_by' in config: queryset = queryset.order_by(config['order_by'])
-            if config.get('is_user_ctx'):
-                context['user'] = user
+            # 1. Try to get data via Reverse Relationship (e.g., profile.projects.all())
+            rel_name = config.get('related_name')
+
+            if rel_name and hasattr(owner_obj, rel_name):
+                queryset = getattr(owner_obj, rel_name).all()
             else:
-                context[config['ctx_name']] = queryset
+                # 2. Fallback: Direct Filter (e.g., AchievementClaim.objects.filter(user=user))
+                # This handles 'claim' specifically since related_name is None
+                lookup = {config['owner']: owner_obj}
+                queryset = config['model'].objects.filter(**lookup)
+
+            # 3. Apply Ordering
+            # This handles the 'claim' fix: using config['order_by'] which is now '-created_at'
+            if 'order_by' in config:
+                queryset = queryset.order_by(config['order_by'])
+
+            # 4. Set context variable name
+            ctx_name = config.get('ctx_name', 'items')
+            context[ctx_name] = queryset
+
         return render(request, config['template'], context)
 
-    # Return Errors to Modal
+    # =========================================================
+    # 7. ERROR HANDLING
+    # =========================================================
     return HttpResponse(f"<div class='text-red-600 font-bold p-4'>Error: {form.errors.as_text()}</div>", status=400)
-
-
 @login_required
 def get_dashboard_form(request, model_name, item_id=None):
     """
-    Renders the Modal Form.
+    Renders the Modal Form with dynamic HTMX targets and swap logic.
     """
     # =========================================================
-    # 1. CV FORM CONFIG
+    # 1. CV FORM CONFIG (Special Case)
     # =========================================================
     if model_name == 'cv':
         profile = get_object_or_404(ExpertProfile, user=request.user)
@@ -429,7 +466,8 @@ def get_dashboard_form(request, model_name, item_id=None):
             'form': form,
             'title': 'Update Resume / CV',
             'target_url': 'cv',
-            'hx_target': '#modal-content',
+            'hx_target': '#cv-section',
+            'hx_swap': 'outerHTML',  # CV Card needs full replacement
             'item_id': None,
         })
 
@@ -447,16 +485,36 @@ def get_dashboard_form(request, model_name, item_id=None):
     FormClass = config['form']
     form = FormClass(instance=instance)
 
+    # MAP: Models -> HTML Container IDs
     target_map = {
-        'skill': '#skill-list', 'project': '#project-list', 'project_image': '#project-list',
-        'exp': '#experience-list', 'cred': '#credential-list', 'thought': '#thought-list',
-        'pref': '#preference-list', 'target': '#target-list', 'log': '#log-list',
-        'block': '#vision-blocks', 'service': '#service-list', 'service_image': '#service-list',
-        'milestone': '#milestone-list', 'social': '#social-contact-list', 'contact': '#social-contact-list',
-        'team_req': '#workspace-list', 'support_req': '#workspace-list', 'claim': '#claim-list'
+        'skill': '#skill-list',
+        'project': '#project-list',
+        'project_image': '#project-list',
+        'exp': '#experience-list',
+        'cred': '#credential-list',
+        'thought': '#thought-list',
+        'pref': '#preference-list',
+        'target': '#target-list',
+        'log': '#log-list',
+        'block': '#vision-blocks',
+        'service': '#service-list',
+        'service_image': '#service-list',
+        'milestone': '#milestone-list',
+        'social': '#social-list',
+        'contact': '#contact-list',
+        'team_req': '#team-list',
+        'support_req': '#support-list',
+        'claim': '#claim-list'
     }
 
+    # 1. Determine Target
     hx_target = target_map.get(model_name, '#modal-content')
+
+    # 2. Determine Swap Strategy (CRITICAL FIX)
+    # If we are targeting the modal content (e.g., error), use innerHTML.
+    # If we are targeting a List Container (e.g., #claim-list), use outerHTML
+    # to prevent nesting the new list inside the old one.
+    hx_swap = 'outerHTML' if hx_target != '#modal-content' else 'innerHTML'
 
     context = {
         'form': form,
@@ -465,7 +523,8 @@ def get_dashboard_form(request, model_name, item_id=None):
         'item_id': item_id,
         'project_id': request.GET.get('project_id'),
         'service_id': request.GET.get('service_id'),
-        'hx_target': hx_target
+        'hx_target': hx_target,
+        'hx_swap': hx_swap  # <-- Passed to template
     }
     return render(request, 'dashboard/partials/modal_form_base.html', context)
 
@@ -475,33 +534,97 @@ def get_dashboard_form(request, model_name, item_id=None):
 def delete_entity_item(request, model_name, item_id):
     """
     Universal Deletion Handler.
+    Refreshes the specific list container via HTMX after deletion.
     """
+    # 1. Configuration Validation
     if model_name not in ENTITY_CONFIG:
-        return HttpResponse("Invalid", status=400)
+        return HttpResponse("Invalid Configuration", status=400)
 
     config = ENTITY_CONFIG[model_name]
     user = request.user
     profile = get_active_profile(user)
 
+    # 2. Security Setup: Determine Owner & Filters
     filter_kwargs = {'id': item_id}
 
-    # Security: Ensure user owns the item being deleted
+    # We need to determine the owner object for standard cases later
+    owner_obj = None
+
+    # Special handling for models linked directly to User vs Profile
     if model_name == 'team_req':
         filter_kwargs['initiator'] = user
-    elif model_name == 'support_req':
-        filter_kwargs['user'] = user
-    elif model_name == 'claim':
+    elif model_name in ['support_req', 'claim', 'social', 'contact']:
         filter_kwargs['user'] = user
     else:
+        # Standard Profile-linked entities (Skills, Projects, etc.)
         owner_obj = get_entity_owner(config, user, profile)
         filter_kwargs[config['owner']] = owner_obj
 
+    # 3. Perform Deletion
+    # We fetch the item securely to ensure the user owns it
     item = get_object_or_404(config['model'], **filter_kwargs)
+
+    # Capture parent info for images before deletion (Edge case handling for Galleries)
+    parent_obj = None
+    if model_name == 'project_image':
+        parent_obj = item.project
+    elif model_name == 'service_image':
+        parent_obj = item.service
+
     item.delete()
 
-    return HttpResponse("")
+    # 4. Re-Fetch Data & Render Response (THE FIX APPLIED HERE)
+    context = {}
 
+    # --- Case A: Workspace Requests (Team/Support) ---
+    # These often share lists or need sorting by date
+    if model_name in ['team_req', 'support_req']:
+        team_reqs = list(TeamFormationRequest.objects.filter(initiator=user))
+        sup_reqs = list(SupportRequest.objects.filter(user=user))
+        # Merge and sort by creation date (newest first)
+        combined = team_reqs + sup_reqs
+        combined.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
+        context['requests'] = combined
 
+    # --- Case B: Identity Items (Social/Contact) ---
+    elif model_name == 'social':
+        context['social_links'] = user.social_links.all()
+    elif model_name == 'contact':
+        context['contact_methods'] = user.contact_methods.all()
+
+    # --- Case C: Achievement Claims (FIXED) ---
+    elif model_name == 'claim':
+        # ERROR WAS HERE: Changed '-date_earned' to '-created_at'
+        context['claims'] = config['model'].objects.filter(user=user).order_by('-created_at')
+
+    # --- Case D: Gallery Images (Refresh parent list or gallery) ---
+    elif model_name == 'project_image' and parent_obj:
+        # Return the whole project list to refresh the gallery state properly
+        context['projects'] = profile.projects.all().prefetch_related('gallery').order_by('order')
+    elif model_name == 'service_image' and parent_obj:
+        context['services'] = profile.services.all().prefetch_related('gallery').order_by('order')
+
+    # --- Case E: Standard Profile Entities (Skills, Experience, etc.) ---
+    else:
+        # Ensure owner_obj is set if it wasn't set in step 2
+        if not owner_obj:
+            owner_obj = get_entity_owner(config, user, profile)
+
+        # Use 'related_name' if available for cleaner queries
+        if config.get('related_name'):
+            qs = getattr(owner_obj, config['related_name']).all()
+        else:
+            qs = config['model'].objects.filter(**{config['owner']: owner_obj})
+
+        # Apply ordering if defined in config
+        if config.get('order_by'):
+            qs = qs.order_by(config['order_by'])
+
+        # Dynamic context name from config (e.g., 'skills', 'projects')
+        context[config.get('ctx_name', 'items')] = qs
+
+    # 5. Return the rendered partial to update the list in the DOM
+    return render(request, config['template'], context)
 # ==============================================================================
 # 6. IDENTITY & BIO UPDATES
 # ==============================================================================

@@ -1,0 +1,41 @@
+<!-- ADD ID: social-list -->
+<div id="social-list" class="space-y-3 animate-in fade-in duration-300">
+    {% if social_links %}
+        <div class="grid gap-3">
+            {% for link in social_links %}
+            <div class="relative flex items-center justify-between p-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-300 transition-all group">
+                <div class="flex items-center gap-4 overflow-hidden">
+                    <div class="w-10 h-10 rounded-lg bg-slate-50 text-slate-400 border border-slate-100 flex items-center justify-center shrink-0 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-sm font-bold text-slate-900">{{ link.platform_name }}</span>
+                        </div>
+                        <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-500 hover:text-blue-600 truncate hover:underline decoration-blue-200 underline-offset-2">{{ link.url }}</a>
+                    </div>
+                </div>
+
+                <!-- ADD: hx-swap="outerHTML" -->
+                <button hx-post="{% url 'delete_entity_item' 'social' link.id %}"
+                        hx-target="#social-list"
+                        hx-swap="outerHTML"
+                        hx-confirm="Remove this social link?"
+                        class="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all shrink-0"
+                        title="Delete">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center rounded-xl">
+            <div class="w-10 h-10 bg-white rounded-lg shadow-sm border border-slate-100 flex items-center justify-center mx-auto mb-2">
+                <i data-lucide="share-2" class="w-5 h-5 text-slate-300"></i>
+            </div>
+            <h3 class="text-xs font-bold text-slate-900">No Social Links</h3>
+            <p class="text-[10px] text-slate-400 mt-1">Connect your profiles to showcase your presence.</p>
+        </div>
+    {% endif %}
+    <script>lucide.createIcons();</script>
+</div>

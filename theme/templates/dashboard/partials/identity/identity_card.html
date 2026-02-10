@@ -3,10 +3,19 @@
 <!-- EXTERNAL ASSETS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
 <style>
+    /* OPTIMIZED FOR PHONES: Stronger outline and larger touch handles */
     .cropper-view-box { outline: 2px solid #10b981; border-radius: 0; }
     .cropper-line { background-color: #10b981; }
-    .cropper-point { background-color: #10b981; width: 8px; height: 8px; }
-    .cropper-modal { opacity: 0.8; }
+
+    /* Make the drag handles big for fingers */
+    .cropper-point {
+        background-color: #10b981;
+        width: 16px;
+        height: 16px;
+        opacity: 0.8;
+    }
+
+    .cropper-modal { opacity: 0.85; background-color: #0f172a; }
     .loading-overlay { opacity: 0.6; pointer-events: none; filter: grayscale(1); cursor: wait; }
 </style>
 
@@ -14,25 +23,16 @@
 
     {% csrf_token %}
 
-    <!-- ==============================
-         1. COVER IMAGE AREA
-         ============================== -->
+    <!-- 1. COVER IMAGE AREA -->
     <div class="h-40 bg-brand-900 relative overflow-hidden group/cover">
-
-        <!--
-           FIX APPLIED: Added ?v={% now "U" %}
-           This forces the browser to ignore the cache and load your new .png file.
-        -->
         <img id="main-cover-img"
              src="{{ cover_image_url|default:user.get_cover_image_url }}?v={% now 'U' %}"
              alt="Cover Background"
              class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105"
              onerror="console.error('Cover image failed to load:', this.src); this.style.display='none';">
 
-        <!-- Gradient Overlay -->
         <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
 
-        <!-- Edit Cover Button -->
         {% if not is_inspector %}
         <button onclick="document.getElementById('cover-input').click()"
                 class="absolute top-3 right-3 md:top-auto md:bottom-4 md:right-4 z-20 bg-brand-900/80 backdrop-blur-sm md:bg-brand-900 text-white px-3 py-1.5 md:px-4 md:py-2 rounded-md shadow-lg border border-white/10 font-bold text-[10px] flex items-center gap-2 uppercase tracking-widest cursor-pointer hover:bg-brand-800 transition-all active:scale-95">
@@ -44,58 +44,34 @@
     </div>
 
     <div class="px-8 pb-8 relative">
-
-        <!-- ==============================
-             2. AVATAR AREA
-             ============================== -->
+        <!-- 2. AVATAR AREA -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-slate-50 shadow-2xl bg-white relative z-30 overflow-hidden transition-transform duration-500 group-hover:scale-105">
-
                 {% if profile.user.avatar %}
-                    <!-- User has Avatar -> Add Cache Buster -->
-                    <img id="main-avatar-img"
-                         src="{{ profile.user.avatar.url }}?v={% now 'U' %}"
-                         alt="{{ profile.user.full_name }}"
-                         class="w-full h-full object-cover">
+                    <img id="main-avatar-img" src="{{ profile.user.avatar.url }}?v={% now 'U' %}" alt="{{ profile.user.full_name }}" class="w-full h-full object-cover">
                 {% else %}
-                    <!-- No Avatar -> Show Initials (T) -->
-                    <div id="avatar-placeholder" class="w-full h-full flex items-center justify-center bg-brand-100 text-brand-900 text-5xl font-bold uppercase">
-                        {{ profile.user.full_name|slice:":1" }}
-                    </div>
-                    <!-- Hidden img for swapping later -->
+                    <div id="avatar-placeholder" class="w-full h-full flex items-center justify-center bg-brand-100 text-brand-900 text-5xl font-bold uppercase">{{ profile.user.full_name|slice:":1" }}</div>
                     <img id="main-avatar-img" src="" class="hidden w-full h-full object-cover">
                 {% endif %}
-
             </div>
 
             {% if not is_inspector %}
-            <button onclick="document.getElementById('avatar-input').click()"
-                    class="absolute -bottom-2 -right-2 z-40 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95"
-                    title="Change Profile Photo">
+            <button onclick="document.getElementById('avatar-input').click()" class="absolute -bottom-2 -right-2 z-40 p-2.5 bg-white rounded-xl shadow-lg border border-slate-100 text-slate-400 hover:text-brand-600 hover:border-brand-200 transition-all transform hover:scale-110 active:scale-95">
                 <i data-lucide="camera" class="w-5 h-5"></i>
             </button>
             <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="initCropper(event, 'avatar')">
             {% endif %}
         </div>
 
-        <!-- ==============================
-             3. DETAILS AREA
-             ============================== -->
+        <!-- 3. DETAILS AREA -->
         <div class="text-center lg:text-left space-y-3">
             <div>
-                <h2 class="text-2xl font-display font-black text-brand-900 tracking-tight leading-tight">
-                    {{ profile.user.full_name }}
-                </h2>
-
-                {% if profile.institution %}
-                <p class="text-sm font-semibold text-indigo-600 mt-1">{{ profile.institution }}</p>
-                {% endif %}
-
+                <h2 class="text-2xl font-display font-black text-brand-900 tracking-tight leading-tight">{{ profile.user.full_name }}</h2>
+                {% if profile.institution %}<p class="text-sm font-semibold text-indigo-600 mt-1">{{ profile.institution }}</p>{% endif %}
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500 shadow-sm">
                         {% if profile.user.role == 'EXPERT' %}Professional{% else %}{{ profile.user.role|title }}{% endif %}
                     </span>
-
                     {% if profile.admin_rating > 0 %}
                     <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-[10px] font-bold text-amber-700">
                         <span>Level {{ profile.admin_rating }}</span>
@@ -108,53 +84,71 @@
                     {% endif %}
                 </div>
             </div>
-
             {% if headlines %}
             <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
                 {% for headline in headlines %}
                     {% if headline.is_primary %}
-                    <span class="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-bold rounded-full border border-brand-100 shadow-sm">
-                        {{ headline.title }}
-                    </span>
+                    <span class="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-bold rounded-full border border-brand-100 shadow-sm">{{ headline.title }}</span>
                     {% endif %}
                 {% endfor %}
             </div>
             {% endif %}
-
             <div class="pt-4 flex items-center justify-center lg:justify-start gap-5 text-xs font-bold text-slate-400 border-t border-slate-200 mt-4">
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                    {{ profile.location|default:"Ethiopia" }}
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>{{ profile.location|default:"Ethiopia" }}
                 </span>
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
-                    <i data-lucide="hash" class="w-3.5 h-3.5"></i>
-                    CoreLink ID: {{ profile.user.corelink_id|default:"PENDING" }}
+                    <i data-lucide="hash" class="w-3.5 h-3.5"></i>CoreLink ID: {{ profile.user.corelink_id|default:"PENDING" }}
                 </span>
             </div>
         </div>
     </div>
 
     <!-- ==============================
-         UNIVERSAL CROPPER MODAL
+         OPTIMIZED CROPPER MODAL
          ============================== -->
-    <div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-brand-900/90 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-[2.5rem] p-6 md:p-8 w-full max-w-5xl shadow-2xl animate-in fade-in zoom-in duration-300">
-            <div class="flex justify-between items-center mb-6">
+    <div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-none md:rounded-[2rem] w-full max-w-4xl h-full md:h-auto shadow-2xl flex flex-col overflow-hidden">
+
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-4 bg-white border-b border-slate-100 z-10">
                 <div>
-                    <h3 class="text-xl font-black text-brand-900" id="cropper-title">Update Photo</h3>
-                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Drag rectangle to select area</p>
+                    <h3 class="text-lg font-black text-brand-900" id="cropper-title">Update Image</h3>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider hidden md:block">Pan image to position</p>
                 </div>
                 <button onclick="closeProCropper()" class="p-2 bg-slate-50 rounded-full hover:bg-red-50 hover:text-red-500 transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-6 h-6"></i>
                 </button>
             </div>
-            <div class="w-full bg-slate-100 rounded-2xl overflow-hidden mb-8 border-2 border-dashed border-slate-200 flex items-center justify-center relative" style="height: 60vh;">
-                <img id="cropper-image" src="" style="display: block; max-width: 100%; max-height: 100%;">
+
+            <!-- Image Container -->
+            <div class="relative bg-slate-900 flex-1 overflow-hidden flex items-center justify-center" style="min-height: 50vh;">
+                <img id="cropper-image" src="" style="display: block; max-width: 100%; max-height: 80vh;">
             </div>
-            <div class="grid grid-cols-2 gap-4">
-                <button type="button" onclick="closeProCropper()" class="py-3.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-all text-sm">Cancel</button>
-                <button type="button" id="save-crop-btn" class="py-3.5 bg-brand-900 text-white font-bold rounded-xl hover:bg-brand-800 shadow-xl transition-all text-sm flex items-center justify-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i> Save Changes
+
+            <!-- Explicit Toolbar (Added for easy mobile use) -->
+            <div class="bg-slate-50 p-2 flex justify-center gap-4 border-t border-slate-200">
+                <button type="button" onclick="cropper.zoom(0.1)" class="p-2 bg-white rounded-lg shadow-sm border border-slate-200 text-slate-600 hover:text-brand-600" title="Zoom In">
+                    <i data-lucide="zoom-in" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="cropper.zoom(-0.1)" class="p-2 bg-white rounded-lg shadow-sm border border-slate-200 text-slate-600 hover:text-brand-600" title="Zoom Out">
+                    <i data-lucide="zoom-out" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="cropper.rotate(90)" class="p-2 bg-white rounded-lg shadow-sm border border-slate-200 text-slate-600 hover:text-brand-600" title="Rotate">
+                    <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="cropper.reset()" class="p-2 bg-white rounded-lg shadow-sm border border-slate-200 text-slate-600 hover:text-red-600" title="Reset">
+                    <i data-lucide="refresh-ccw" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeProCropper()" class="py-3 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-all text-sm uppercase tracking-wide">
+                    Cancel
+                </button>
+                <button type="button" id="save-crop-btn" class="py-3 bg-brand-900 text-white font-bold rounded-xl hover:bg-brand-800 shadow-lg shadow-brand-900/20 transition-all text-sm uppercase tracking-wide flex items-center justify-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4"></i> Apply Changes
                 </button>
             </div>
         </div>
@@ -180,28 +174,32 @@
 
                 cropperImg.src = e.target.result;
                 cropperModal.classList.remove('hidden');
-                cropperTitle.innerText = mode === 'avatar' ? "Update Profile Photo" : "Update Cover Image";
+                cropperTitle.innerText = mode === 'avatar' ? "Adjust Profile Photo" : "Adjust Cover Image";
 
                 if (cropper) cropper.destroy();
 
                 setTimeout(() => {
-                    // FIX: Avatar = Square (1), Cover = Wide (1.77 / 16:9)
-                    const ratio = mode === 'avatar' ? 1 : 1.77;
+                    // OPTIMIZATION:
+                    // Avatar = Square (1)
+                    // Cover = Banner (3.5) -> Better for h-40 headers than 16:9
+                    const ratio = mode === 'avatar' ? 1 : 3.5;
 
                     cropper = new Cropper(cropperImg, {
                         aspectRatio: ratio,
-                        viewMode: 1,
-                        dragMode: 'move',         // Enable moving the image by default
-                        autoCropArea: 0.8,        // FIX: Start at 80% so you can scroll immediately
+                        viewMode: 1,            // Keeps the crop box within the canvas
+                        dragMode: 'move',       // DEFAULT TO MOVE (Easier on phones)
+                        autoCropArea: 1,        // Select whole image initially
                         restore: false,
                         guides: true,
                         center: true,
                         highlight: false,
-                        cropBoxMovable: true,
-                        cropBoxResizable: true,
-                        toggleDragModeOnDblclick: true,
+                        cropBoxMovable: true,   // Allow box moving
+                        cropBoxResizable: true, // Allow resizing
+                        toggleDragModeOnDblclick: false, // Prevent accidental switching
+                        minContainerWidth: 300,
+                        minContainerHeight: 300,
                     });
-                }, 100);
+                }, 150);
             };
             reader.readAsDataURL(files[0]);
         }
@@ -226,16 +224,11 @@
 
         let cropOptions = { imageSmoothingEnabled: true, imageSmoothingQuality: 'high' };
 
-        // ========================================================
-        // CRITICAL FIX FOR SAVING:
-        // We must define width for the cover, otherwise the file
-        // becomes too large and the server rejects the save.
-        // ========================================================
         if (currentMode === 'avatar') {
             cropOptions.width = 800;
             cropOptions.height = 800;
         } else {
-            // Limits cover width to 1280px to ensure successful upload
+            // High res for cover
             cropOptions.width = 1280;
         }
 

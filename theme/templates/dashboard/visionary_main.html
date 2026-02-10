@@ -49,7 +49,11 @@
             <!-- Mobile Avatar -->
             <div class="flex items-center md:hidden">
                 <div class="h-9 w-9 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200 shadow-sm ring-2 ring-white">
-                    <img src="{{ profile.user.get_avatar_url }}" class="h-full w-full object-cover">
+                    {% if profile.user.avatar %}
+                        <img src="{{ profile.user.avatar.url }}" class="h-full w-full object-cover">
+                    {% else %}
+                        <span class="text-sm font-bold text-slate-500 uppercase">{{ profile.user.full_name|slice:":1" }}</span>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -67,20 +71,11 @@
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Text Clamping */
-    .line-clamp-3 {
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    /* HTMX Button Visibility Force */
+    /* HTMX Button Visibility Force - Crucial for Mobile */
     .btn-edit, .btn-delete, button[hx-delete], button[hx-get*="edit"] {
         opacity: 1 !important;
         visibility: visible !important;
-        min-width: 32px;
-        min-height: 32px;
+        pointer-events: auto !important;
     }
 
     /* Modal Animation */
@@ -89,6 +84,12 @@
         to { opacity: 1; transform: scale(1); }
     }
     .animate-modal { animation: modalFadeIn 0.2s ease-out forwards; }
+
+    /* HTMX Indicator for Admin Bar */
+    .htmx-request .htmx-indicator-parent {
+        opacity: 0.7;
+        pointer-events: none;
+    }
 </style>
 
 <div class="min-h-screen bg-[#F8FAFC] pb-28 md:pb-16 font-sans text-slate-800 w-full overflow-x-hidden">
@@ -103,10 +104,13 @@
             <div class="contents lg:block lg:col-span-4 space-y-6 w-full">
 
                 <!-- 1. Identity -->
-                <div class="order-1 w-full">
+                <div class="order-1 w-full lg:mb-6">
+
+                    <!-- Sidebar Rating Display (Targeted by Admin Bar) -->
                     {% if is_inspector %}
                     <div id="admin-rating-box" class="mb-4">
-                        {% include 'ops/partials/rating_stars.html' with current_rating=profile.star_tier %}
+                        <!-- FIX: Use admin_rating for Visionaries too -->
+                        {% include 'ops/partials/rating_stars.html' with current_rating=profile.admin_rating target_user=profile.user %}
                     </div>
                     {% endif %}
 
@@ -118,49 +122,28 @@
                 <!-- 2. Mobile Sticky Nav (Horizontal Scroll) -->
                 <div class="order-2 md:hidden sticky top-16 z-[30] bg-[#F8FAFC]/95 backdrop-blur-sm -mx-4 px-4 py-3 w-[calc(100%+2rem)] border-b border-slate-200/50">
                     <div class="flex items-center gap-3 overflow-x-auto scrollbar-hide w-full pr-4">
-                        <a href="#contact-group" class="flex-shrink-0 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 shadow-sm active:bg-slate-50 transition-all whitespace-nowrap">
-                            Info
-                        </a>
                         <a href="#vision-section" class="flex-shrink-0 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 shadow-sm active:bg-slate-50 transition-all whitespace-nowrap">
                             Vision
                         </a>
-                        <a href="#workspace-section" class="flex-shrink-0 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 shadow-sm active:bg-slate-50 transition-all whitespace-nowrap">
-                            Workspace
+                        <a href="#team-section" class="flex-shrink-0 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 shadow-sm active:bg-slate-50 transition-all whitespace-nowrap">
+                            Team
+                        </a>
+                        <a href="#support-section" class="flex-shrink-0 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 shadow-sm active:bg-slate-50 transition-all whitespace-nowrap">
+                            Support
                         </a>
                         <a href="#log-section" class="flex-shrink-0 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 shadow-sm active:bg-slate-50 transition-all whitespace-nowrap">
                             Logs
+                        </a>
+                        <a href="#contact-group" class="flex-shrink-0 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 shadow-sm active:bg-slate-50 transition-all whitespace-nowrap">
+                            Info
                         </a>
                     </div>
                 </div>
 
                 <!-- 3. Sidebar Content Container -->
-                <div id="contact-group" class="order-4 lg:order-3 space-y-6 w-full scroll-mt-32">
+                <div id="contact-group" class="order-4 lg:order-3 space-y-6 w-full scroll-mt-32 lg:mt-6">
 
-                    <!-- Contact Card -->
-                    <div class="bg-white rounded-[1.5rem] shadow-[0_2px_20px_-10px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
-                         <div class="px-6 py-4 border-b border-slate-50 flex flex-col xl:flex-row justify-between items-start xl:items-center bg-white gap-3">
-                            <h2 class="font-bold text-[11px] text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                <i data-lucide="at-sign" class="w-3 h-3"></i> Contact
-                            </h2>
-                            {% if not is_inspector %}
-                            <div class="flex gap-2">
-                                 <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                                    class="text-[10px] font-bold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap">
-                                    ADD CONTACT
-                                 </button>
-                                 <button hx-get="{% url 'get_dashboard_form' 'social' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                                    class="text-[10px] font-bold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap">
-                                    ADD SOCIAL LINK
-                                 </button>
-                            </div>
-                            {% endif %}
-                        </div>
-                        <div id="social-contact-list" class="p-6">
-                            {% include 'dashboard/partials/identity/social_contact_list.html' %}
-                        </div>
-                    </div>
-
-                    <!-- Skills Card -->
+                    <!-- Skills Card (ID="target-list" for HTMX) -->
                     <div class="bg-white rounded-[1.5rem] shadow-[0_2px_20px_-10px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
                         <div class="px-6 py-5 border-b border-slate-50 bg-white">
                             <div class="flex flex-col gap-3">
@@ -176,59 +159,93 @@
                                     </button>
                                     {% endif %}
                                 </div>
-
-                                <div class="relative" x-data="{ expanded: false }">
-                                    <div class="prose prose-slate max-w-none">
-                                        <p class="text-xs text-slate-500 leading-relaxed text-justify transition-all duration-300"
-                                           :class="expanded ? '' : 'line-clamp-3'">
-                                            List your skills here, whether they are skills you currently have, those you are actively learning, or those you have already mastered. Please also include the skills you are interested in for the future. Listing these with clear distinction helps us understand your full professional profile. This allows us to match you with the right projects, see where you can contribute now, and identify where you want to grow. By documenting your expertise and interests, you help us connect you with the resources and opportunities that align with both your current strengths and your future goals.
-                                        </p>
-                                    </div>
-                                    <div x-show="!expanded" class="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
-
-                                    <button @click="expanded = !expanded" class="w-full mt-2 flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-600 text-[10px] font-bold uppercase tracking-wider transition-colors py-1">
-                                        <span x-text="expanded ? 'Collapse' : 'Read Description'"></span>
-                                        <i data-lucide="chevron-down" class="w-3 h-3 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></i>
-                                    </button>
+                                <div class="prose prose-slate max-w-none">
+                                    <p class="text-xs text-slate-500 leading-relaxed text-justify">
+                                        List mastered skills, those currently being learned, and any for the future. Providing these details clarifies your professional profile to ensure a match with the right projects and growth opportunities.
+                                    </p>
                                 </div>
                             </div>
                         </div>
-                        <div id="target-list" class="p-6 [&>div>div:first-child]:hidden">
+                        <!-- ID MUST MATCH HTMX TARGET -->
+                        <div id="target-list" class="p-6">
                             {% include 'dashboard/partials/visionary/target_list.html' %}
                         </div>
                     </div>
 
-                    <!-- Achievements Card -->
+                    <!-- Achievements Card (ID="claim-list" for HTMX) -->
                     <div class="bg-white rounded-[1.5rem] shadow-[0_2px_20px_-10px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
-                        <div class="px-6 py-5 border-b border-slate-50 flex justify-between items-center bg-white">
-                            <div>
-                                <h2 class="text-lg font-bold text-slate-900 tracking-tight">Achievements</h2>
-                                <p class="text-[10px] text-slate-400 font-medium">Official record of your work.</p>
+                        <div class="px-6 py-5 border-b border-slate-50 bg-white">
+                            <div class="flex flex-col gap-3">
+                                <div class="flex justify-between items-center">
+                                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Achievements</h2>
+                                    {% if not is_inspector %}
+                                    <button
+                                        hx-get="{% url 'get_dashboard_form' 'claim' %}"
+                                        hx-target="#modal-content"
+                                        onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                                        class="bg-slate-900 text-white hover:bg-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold shadow-md active:scale-95 transition-all uppercase tracking-wide">
+                                        Claim
+                                    </button>
+                                    {% endif %}
+                                </div>
+                                <div class="prose prose-slate max-w-none">
+                                    <p class="text-xs text-slate-500 leading-relaxed text-justify">
+                                        Submit all achievements, certifications, and work from both the past and present. Providing these results earns recognition and validates standing to stand out, gain higher access, and move to the next level.
+                                    </p>
+                                </div>
                             </div>
+                        </div>
+
+                        <div id="claim-list" class="p-6">
+                            {% include 'dashboard/partials/operations/claim_list.html' with claims=user.achievementclaim_set.all %}
+                        </div>
+                    </div>
+
+                    <!-- CONTACT CARD (ID="contact-list" for HTMX) -->
+                    <div class="bg-white rounded-[1.5rem] shadow-[0_2px_20px_-10px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
+                         <div class="px-6 py-4 border-b border-slate-50 flex justify-between items-center bg-white gap-3">
+                            <h2 class="font-bold text-[11px] text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <i data-lucide="phone" class="w-3 h-3"></i> Contact Info
+                            </h2>
                             {% if not is_inspector %}
-                            <button
-                                hx-get="{% url 'get_dashboard_form' 'claim' %}"
-                                hx-target="#modal-content"
-                                onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                                class="bg-slate-900 text-white hover:bg-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-bold shadow-md active:scale-95 transition-all uppercase tracking-wide">
-                                Claim Your Achievement
+                            <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                                class="text-[10px] font-bold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap">
+                                ADD CONTACT
                             </button>
                             {% endif %}
                         </div>
-
-                        <div id="claim-list" class="p-6 relative" x-data="{ expanded: false }">
-                            <div class="transition-all duration-500 ease-in-out" :class="expanded ? '' : 'max-h-[180px] overflow-hidden'">
-                                {% include 'dashboard/partials/operations/claim_list.html' with claims=user.achievementclaim_set.all %}
-                            </div>
-
-                            <div x-show="!expanded" class="absolute bottom-12 left-0 w-full h-20 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none z-10"></div>
-
-                            <button @click="expanded = !expanded" class="relative z-20 w-full mt-2 flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-100 transition-all shadow-sm">
-                                <span x-text="expanded ? 'Show Less' : 'View Full Record'"></span>
-                                <i data-lucide="chevron-down" class="w-3 h-3 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></i>
-                            </button>
+                        <div class="px-6 pt-4 pb-0">
+                            <p class="text-xs text-slate-500 leading-relaxed text-justify">
+                                Please list your most-used contact methods, such as phone, email, or Telegram. It is necessary for us to stay in touch so you can remain connected and active within our community.
+                            </p>
+                        </div>
+                        <div id="contact-list" class="p-6 pt-4">
+                            {% include 'dashboard/partials/identity/contact_list.html' %}
                         </div>
                     </div>
+
+                    <!-- SOCIAL LINKS CARD (ID="social-list" for HTMX) -->
+                    <div class="bg-white rounded-[1.5rem] shadow-[0_2px_20px_-10px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-50 flex justify-between items-center bg-white gap-3">
+                           <h2 class="font-bold text-[11px] text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                               <i data-lucide="share-2" class="w-3 h-3"></i> Social Links
+                           </h2>
+                           {% if not is_inspector %}
+                           <button hx-get="{% url 'get_dashboard_form' 'social' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                               class="text-[10px] font-bold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap">
+                               ADD LINK
+                           </button>
+                           {% endif %}
+                       </div>
+                       <div class="px-6 pt-4 pb-0">
+                           <p class="text-xs text-slate-500 leading-relaxed text-justify">
+                               List your professional links, such as LinkedIn, Facebook, or GitHub. Or more
+                           </p>
+                       </div>
+                       <div id="social-list" class="p-6 pt-4">
+                           {% include 'dashboard/partials/identity/social_list.html' %}
+                       </div>
+                   </div>
 
                 </div>
             </div>
@@ -237,19 +254,8 @@
             <div class="order-3 lg:order-2 lg:col-span-8 space-y-6 lg:space-y-8 w-full">
 
                 <!-- Narrative / Bio -->
-                <div id="bio-section" class="bg-white rounded-[2rem] shadow-[0_4px_30px_-15px_rgba(0,0,0,0.05)] border border-slate-100 p-6 md:p-10 relative scroll-mt-32" x-data="{ expanded: false }">
-                    <div class="relative transition-all duration-500 ease-in-out lg:max-h-none lg:overflow-visible" :class="expanded ? '' : 'max-h-52 overflow-hidden'">
-                        {% include 'dashboard/partials/visionary/bio_section.html' %}
-                        <!-- Internal Fade (Hidden on Desktop) -->
-                        <div x-show="!expanded" class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-white via-white/95 to-transparent z-10 lg:hidden"></div>
-                    </div>
-
-                    <!-- Button (Hidden on Desktop) -->
-                    <button @click="expanded = !expanded" class="w-full mt-4 flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 text-white text-sm font-bold rounded-xl shadow-lg hover:bg-slate-800 transition-all active:scale-95 z-20 relative lg:hidden">
-                        <span x-text="expanded ? 'Collapse Narrative' : 'Read Full Narrative'"></span>
-                        <i data-lucide="book-open" class="w-4 h-4" x-show="!expanded"></i>
-                        <i data-lucide="chevron-up" class="w-4 h-4" x-show="expanded"></i>
-                    </button>
+                <div id="bio-section" class="bg-white rounded-[2rem] shadow-[0_4px_30px_-15px_rgba(0,0,0,0.05)] border border-slate-100 p-6 md:p-10 relative scroll-mt-32">
+                    {% include 'dashboard/partials/visionary/bio_section.html' %}
                 </div>
 
                 <!-- Vision Section -->
@@ -269,19 +275,10 @@
                                 {% endif %}
                             </div>
 
-                            <div class="relative group" x-data="{ expanded: false }">
-                                <div class="prose prose-slate max-w-none">
-                                    <p class="text-sm text-slate-500 leading-relaxed text-justify transition-all duration-300"
-                                       :class="expanded ? '' : 'line-clamp-3'">
-                                        Clearly defining your vision allows us to understand your future direction and long-term goals. This is mandatory for us to provide the right support, as it directly helps us connect you with the specific people, mentors, and opportunities that align with your path. By sharing your vision, you enable us to place you in environments that fit your long-term plans and ensure your contributions are recognized. This roadmap allows us to open the right doors and align our resources with your personal and career aspirations, ensuring you are positioned where you can achieve the most impact.
-                                    </p>
-                                </div>
-                                <div x-show="!expanded" class="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
-
-                                <button @click="expanded = !expanded" class="w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider rounded-lg transition-all">
-                                    <span x-text="expanded ? 'Hide Vision Policy' : 'Read Full Vision Policy'"></span>
-                                    <i data-lucide="chevron-down" class="w-3 h-3 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></i>
-                                </button>
+                            <div class="prose prose-slate max-w-none">
+                                <p class="text-sm text-slate-500 leading-relaxed text-justify">
+                                    Write your long-term goals and vision, and feel free to list as many as you have. Sharing this helps us provide the right opportunities and understand your specific path within our community. It ensures we can open the right doors and position you where you can make the greatest impact.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -290,66 +287,85 @@
                     </div>
                 </div>
 
-                <!-- Workspace Section -->
-                <div id="workspace-section" class="bg-white rounded-[2rem] shadow-[0_4px_30px_-15px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden scroll-mt-32">
+                <!-- Team Application Section -->
+                <div id="team-section" class="bg-white rounded-[2rem] shadow-[0_4px_30px_-15px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden scroll-mt-32">
                     <div class="px-6 py-8 md:px-8 border-b border-slate-50 bg-[#0F172A] text-white relative overflow-hidden">
                         <!-- Subtle Pattern -->
                         <div class="absolute top-0 right-0 w-64 h-64 bg-slate-800/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
 
                         <div class="flex flex-col gap-5 relative z-10">
-                            <div class="flex items-center gap-3">
-                                <div class="p-2 bg-slate-800/50 rounded-lg">
-                                    <i data-lucide="rocket" class="w-5 h-5 text-indigo-400"></i>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2 bg-slate-800/50 rounded-lg">
+                                        <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+                                    </div>
+                                    <h2 class="text-xl font-bold tracking-tight">Team Application</h2>
                                 </div>
-                                <h2 class="text-xl font-bold tracking-tight">Workspace</h2>
-                            </div>
 
-                            <div class="relative" x-data="{ expanded: false }">
-                                <div class="prose prose-invert max-w-none">
-                                    <p class="text-sm text-slate-300 leading-relaxed text-justify transition-all duration-300"
-                                       :class="expanded ? '' : 'line-clamp-3'">
-                                        Apply to join a team, or form your own team for a startup, a specific project, or any professional venture you are passionate about. This section is your gateway to active collaboration and leadership. Apply to get support and voluntary mentorship from people who are already established where you want to be. Based on the vision you have set and your daily logs, you will be connected with the right people to help you grow. By applying, you position yourself to receive guidance from experienced mentors and gain access to opportunities that align with your career trajectory. This is your chance to build a professional family that supports your long-term success and ensures you are growing alongside the right network.
-                                    </p>
-                                </div>
-                                <div x-show="!expanded" class="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-[#0F172A] to-transparent pointer-events-none"></div>
-
-                                <button @click="expanded = !expanded" class="w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700/50 text-slate-400 text-xs font-bold uppercase tracking-wider rounded-lg transition-all backdrop-blur-sm border border-slate-700/50">
-                                    <span x-text="expanded ? 'Hide Overview' : 'Read Full Overview'"></span>
-                                    <i data-lucide="chevron-down" class="w-3 h-3 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></i>
-                                </button>
-                            </div>
-
-                            {% if not is_inspector %}
-                            <div class="grid grid-cols-2 md:flex gap-4 w-full md:w-auto pt-6 border-t border-slate-800/50 mt-2">
+                                {% if not is_inspector %}
                                 <button
-                                    {% if profile.star_tier >= 3 %}
-                                        hx-get="{% url 'get_dashboard_form' 'support_req' %}"
-                                        hx-target="#modal-content"
-                                        onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                                    {% else %}
-                                        onclick="handleRestrictedFeature()"
-                                    {% endif %}
-                                    class="justify-center px-5 py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold rounded-xl shadow-[0_0_20px_-5px_rgba(255,255,255,0.3)] flex items-center gap-2 active:scale-95 transition-all uppercase tracking-wide">
-                                    <i data-lucide="heart-handshake" class="w-4 h-4 text-indigo-600"></i> Get Support
-                                </button>
-
-                                <button
-                                    {% if profile.star_tier >= 3 %}
+                                    {% if profile.admin_rating >= 3 %}
                                         hx-get="{% url 'get_dashboard_form' 'team_req' %}"
                                         hx-target="#modal-content"
                                         onclick="document.getElementById('generic-modal').classList.remove('hidden')"
                                     {% else %}
                                         onclick="handleRestrictedFeature()"
                                     {% endif %}
-                                    class="justify-center px-5 py-3 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl border border-slate-700 flex items-center gap-2 active:scale-95 transition-all uppercase tracking-wide">
-                                    <i data-lucide="users" class="w-4 h-4 text-slate-300"></i> Form Team
+                                    class="justify-center px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl border border-slate-700 flex items-center gap-2 active:scale-95 transition-all uppercase tracking-wide">
+                                    <i data-lucide="plus-circle" class="w-4 h-4 text-slate-300"></i> Form Team
                                 </button>
+                                {% endif %}
                             </div>
-                            {% endif %}
+
+                            <div class="prose prose-invert max-w-none">
+                                <p class="text-sm text-slate-300 leading-relaxed text-justify">
+                                    Apply to join or form a team for a startup, project, or venture. This gateway facilitates collaboration and leadership to build a foundation for long-term growth.
+                                </p>
+                            </div>
                         </div>
                     </div>
-                    <div id="workspace-list" class="p-6 md:p-8">
-                        {% include 'dashboard/partials/workspace/request_list.html' with requests=requests %}
+                    <div id="team-list" class="p-6 md:p-8">
+                        {% include 'dashboard/partials/workspace/team_list.html' with requests=requests %}
+                    </div>
+                </div>
+
+                <!-- Mentorship and Support Section -->
+                <div id="support-section" class="bg-white rounded-[2rem] shadow-[0_4px_30px_-15px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden scroll-mt-32">
+                    <div class="px-6 py-8 md:px-8 border-b border-slate-50 bg-white relative overflow-hidden">
+
+                        <div class="flex flex-col gap-5 relative z-10">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2 bg-indigo-50 rounded-lg">
+                                        <i data-lucide="heart-handshake" class="w-5 h-5 text-indigo-600"></i>
+                                    </div>
+                                    <h2 class="text-xl font-bold tracking-tight text-slate-900">Mentorship and Support</h2>
+                                </div>
+
+                                {% if not is_inspector %}
+                                <button
+                                    {% if profile.admin_rating >= 3 %}
+                                        hx-get="{% url 'get_dashboard_form' 'support_req' %}"
+                                        hx-target="#modal-content"
+                                        onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                                    {% else %}
+                                        onclick="handleRestrictedFeature()"
+                                    {% endif %}
+                                    class="justify-center px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2 active:scale-95 transition-all uppercase tracking-wide">
+                                    <i data-lucide="hand-helping" class="w-4 h-4"></i> Get Support
+                                </button>
+                                {% endif %}
+                            </div>
+
+                            <div class="prose prose-slate max-w-none">
+                                <p class="text-sm text-slate-500 leading-relaxed text-justify">
+                                    Positioning here provides guidance from experienced mentors and established individuals. This ensures a connection with a network that offers support for the future and aligns with the set vision and daily logs.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="support-list" class="p-6 md:p-8 bg-slate-50/30">
+                        {% include 'dashboard/partials/workspace/support_list.html' with requests=requests %}
                     </div>
                 </div>
 
@@ -359,7 +375,7 @@
         <!-- ==============================================
              MIDDLE SECTION: FULL WIDTH LOGS
              ============================================== -->
-        <div id="log-section" class="w-full bg-white rounded-[2rem] shadow-[0_4px_30px_-15px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden scroll-mt-32 order-4">
+        <div id="log-section" class="w-full bg-white rounded-[2rem] shadow-[0_4px_30px_-15px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden scroll-mt-32 order-5">
             <div class="px-6 py-8 md:px-8 border-b border-slate-50 bg-white">
                 <div class="flex flex-col gap-5">
                     <div class="flex justify-between items-center">
@@ -375,19 +391,10 @@
                         {% endif %}
                     </div>
 
-                    <div class="relative" x-data="{ expanded: false }">
-                        <div class="prose prose-slate max-w-none">
-                            <p class="text-sm text-slate-500 leading-relaxed text-justify transition-all duration-300"
-                               :class="expanded ? '' : 'line-clamp-3'">
-                                Submit your recent learnings and the progress you have made to build your professional record. This is a mandatory requirement, as we evaluate each log to understand your work, your motivation, and your direction. We only activate those who show consistency through frequent logging. These updates determine your future presence, including team formation and career opportunities. Providing this information is the most effective way for us to identify the right path for you and connect you with the right people and mentors. Maintaining this record is essential for your level increment and is the fastest way to reach the next level.
-                            </p>
-                        </div>
-                        <div x-show="!expanded" class="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
-
-                        <button @click="expanded = !expanded" class="w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider rounded-lg transition-all">
-                            <span x-text="expanded ? 'Hide Guidelines' : 'Read Guidelines'"></span>
-                            <i data-lucide="chevron-down" class="w-3 h-3 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></i>
-                        </button>
+                    <div class="prose prose-slate max-w-none">
+                        <p class="text-sm text-slate-500 leading-relaxed text-justify">
+                            Submit recent learnings and progress to build a record. This is a mandatory requirement for evaluating work, motivation, and direction. Consistency through frequent logging—at least 4-5 times per week is required for activation and determines future presence, including team formation and career opportunities.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -397,7 +404,7 @@
         </div>
 
         <!-- SHARE & LOGOUT SECTION -->
-        <div class="max-w-4xl mx-auto px-0 md:px-6 mt-16 mb-8">
+        <div class="max-w-4xl mx-auto px-0 md:px-6 mt-16 mb-8 order-6">
             <div class="bg-slate-900 rounded-[2.5rem] p-8 md:p-14 text-center relative overflow-hidden shadow-2xl shadow-slate-900/30 group ring-1 ring-white/10">
 
                 <!-- Sophisticated Dark Background Effects -->
@@ -440,10 +447,83 @@
 
     </div>
 
-    <!-- Mobile Bottom Fixed Nav (Glassmorphism) -->
+    <!-- ==============================================
+         ADMIN / USER BOTTOM NAVIGATION
+         ============================================== -->
+
+    {% if is_inspector %}
+    <!-- ADMIN FLOATING CONTROL PANEL (Sticky Bottom) -->
+    <!-- This completely replaces the mobile bottom nav when in inspector mode -->
+    <div class="fixed bottom-4 left-4 right-4 h-20 bg-slate-900/95 backdrop-blur-xl text-white rounded-2xl flex justify-between items-center px-4 md:px-8 z-[6000] shadow-2xl border border-white/10 ring-1 ring-black/50 animate-modal">
+
+        <!-- LEFT: Context Info -->
+        <div class="flex items-center gap-4">
+            <div class="hidden md:block p-3 bg-red-500/20 rounded-xl border border-red-500/30 text-red-400 animate-pulse">
+                <i data-lucide="eye" class="h-6 w-6"></i>
+            </div>
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-red-400">Admin Mode Active</p>
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    {{ profile.user.full_name }}
+                    <span class="px-2 py-0.5 rounded bg-white/10 text-xs font-mono">{{ profile.user.role }}</span>
+                </h3>
+            </div>
+        </div>
+
+        <!-- CENTER: Status Toggles (HTMX) -->
+        <div class="hidden md:flex items-center gap-4">
+            <!-- Verification Toggle -->
+            <button hx-post="{% url 'ops_toggle_verify' profile.user.id %}"
+                    hx-swap="outerHTML"
+                    class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-all {% if profile.user.is_verified %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/50{% else %}bg-slate-800 text-slate-400 border border-slate-700{% endif %}">
+                <i data-lucide="badge-check" class="h-4 w-4"></i>
+                {% if profile.user.is_verified %}Verified{% else %}Unverified{% endif %}
+            </button>
+
+            <!-- Active Toggle -->
+            <button hx-post="{% url 'ops_toggle_active' profile.user.id %}"
+                    hx-swap="outerHTML"
+                    class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-all {% if profile.user.is_active %}bg-blue-500/20 text-blue-400 border border-blue-500/50{% else %}bg-red-500/20 text-red-400 border border-red-500/50{% endif %}">
+                <i data-lucide="power" class="h-4 w-4"></i>
+                {% if profile.user.is_active %}Active{% else %}Banned{% endif %}
+            </button>
+        </div>
+
+        <!-- RIGHT: Rating Control & Actions -->
+        <div class="flex items-center gap-3 pl-4 md:pl-8 md:border-l md:border-white/10">
+
+            <!-- Interactive Rating Box -->
+            <div class="bg-slate-800 border border-slate-700 p-2 md:p-3 rounded-xl flex items-center justify-between shadow-lg relative overflow-hidden transition-all duration-200 ease-in-out htmx-indicator-parent mr-2">
+                <div class="flex gap-1 relative z-10">
+                    {% for i in "12345" %}
+                        <button
+                            type="button"
+                            hx-post="{% url 'ops_update_rating' profile.user.id forloop.counter %}"
+                            hx-target="#admin-rating-box"
+                            class="group p-0.5 md:p-1 transition-transform hover:scale-125 focus:outline-none cursor-pointer">
+                            <i data-lucide="star"
+                               class="w-5 h-5 md:w-6 md:h-6 transition-colors duration-200
+                               {% if forloop.counter <= profile.admin_rating %}
+                                    fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]
+                               {% else %}
+                                    fill-slate-900 text-slate-600 group-hover:fill-slate-600 group-hover:text-slate-500
+                               {% endif %}">
+                            </i>
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Exit button returns to the correct pool -->
+            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-4 py-3 bg-slate-800 text-slate-300 font-bold rounded-xl hover:bg-slate-700 transition-colors text-sm">
+                Exit
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <!-- Mobile Bottom Fixed Nav (Glassmorphism) for REGULAR USERS -->
     <div class="md:hidden fixed bottom-0 left-0 w-full bg-white/80 backdrop-blur-xl border-t border-slate-200 z-50 safe-area-bottom pb-[env(safe-area-inset-bottom)]">
         <div class="grid grid-cols-4 h-16">
-            {% if not is_inspector %}
                 <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-900 bg-slate-50/50 relative">
                     <div class="absolute top-0 left-0 w-full h-0.5 bg-slate-900"></div>
                     <i data-lucide="layout-grid" class="w-6 h-6"></i>
@@ -464,22 +544,9 @@
                     <i data-lucide="user" class="w-6 h-6"></i>
                     <span class="text-[10px] font-bold uppercase tracking-wide">Profile</span>
                 </a>
-            {% else %}
-                <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="flex flex-col items-center justify-center gap-1 text-slate-500">
-                    <i data-lucide="arrow-left" class="w-6 h-6"></i>
-                    <span class="text-[10px] font-bold">Back</span>
-                </a>
-                <button onclick="showComingSoon()" class="flex flex-col items-center justify-center gap-1 text-slate-400 col-span-2">
-                    <i data-lucide="newspaper" class="w-6 h-6"></i>
-                    <span class="text-[10px] font-bold">Updates</span>
-                </button>
-                <a href="/admin/" class="flex flex-col items-center justify-center gap-1 text-white bg-slate-900">
-                    <i data-lucide="shield" class="w-6 h-6"></i>
-                    <span class="text-[10px] font-bold">Admin</span>
-                </a>
-            {% endif %}
         </div>
     </div>
+    {% endif %}
 </div>
 
 <!-- ==============================================
@@ -599,7 +666,8 @@
 <script>
     lucide.createIcons();
     document.body.addEventListener('htmx:afterSwap', function(evt) { lucide.createIcons(); });
-    const userRating = parseInt("{{ profile.star_tier|default:0 }}");
+    // FIX: Read admin_rating here to prevent errors in JS logic
+    const userRating = parseInt("{{ profile.admin_rating|default:0 }}");
 
     // Modal Logic
     function handleRestrictedFeature() {

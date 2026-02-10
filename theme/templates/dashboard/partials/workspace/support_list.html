@@ -1,0 +1,47 @@
+<!-- ADD ID: support-list -->
+<div id="support-list" class="space-y-3 animate-in fade-in duration-300">
+    <div class="flex items-center gap-2 mb-2">
+        <div class="h-px w-4 bg-slate-200"></div>
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Mentorship & Support</span>
+        <div class="h-px flex-1 bg-slate-200"></div>
+    </div>
+
+    {% if requests %}
+        {% for req in requests %}
+            {% if req.request_type == 'SUPPORT' or req.type == 'SUPPORT' %}
+            <div class="support-item relative flex justify-between items-start bg-white border border-slate-200 rounded-xl p-4 hover:border-indigo-200 hover:shadow-sm transition-all group">
+                <div class="flex gap-4">
+                    <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center">
+                        <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    </div>
+                    <div class="space-y-1 min-w-0">
+                        <h4 class="text-sm font-bold text-slate-900 truncate">{{ req.title|default:"Support Request" }}</h4>
+                        <p class="text-xs text-slate-500 line-clamp-2 max-w-md leading-relaxed">{{ req.description }}</p>
+                        <!-- Status Logic Here -->
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0 ml-4">
+                    <!-- CHANGED TARGET TO support-list AND ADDED SWAP -->
+                    <button
+                        hx-post="{% url 'delete_entity_item' 'support_req' req.id %}"
+                        hx-target="#support-list"
+                        hx-swap="outerHTML"
+                        hx-confirm="Remove this support request?"
+                        class="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                        title="Delete">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <!-- Empty State -->
+         <div class="relative overflow-hidden rounded-xl border-2 border-dashed border-slate-100 bg-slate-50/30 p-6 text-center">
+            <i data-lucide="help-circle" class="w-5 h-5 text-slate-200 mx-auto mb-2"></i>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">No Active Support Requests</p>
+        </div>
+    {% endif %}
+    <script>lucide.createIcons();</script>
+</div>

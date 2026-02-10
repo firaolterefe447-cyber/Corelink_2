@@ -5,7 +5,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth import get_user_model
 
 # Import Models
-from profiles.models import ExpertProfile, VisionaryProfile, FounderProfile
+from profiles.models import ExpertProfile, VisionaryProfile, FounderProfile, ExpertSkill, ExpertCredential
 
 User = get_user_model()
 
@@ -64,13 +64,6 @@ def inspect_user(request, user_id):
 
 # --- PART 2: THE POOL BROWSER ---
 
-from django.shortcuts import render, get_object_or_404
-from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth import get_user_model
-
-
-
-
 @staff_member_required
 def ops_pool_browser(request, role_type):
     """
@@ -101,8 +94,6 @@ def ops_pool_browser(request, role_type):
 
     return render(request, 'ops/pool_browser.html', context)
 
-
-# ... keep your inspect_user, toggle_verify, and toggle_active views below ...
 
 # --- PART 3: HTMX ACTIONS (GOD BAR) ---
 
@@ -143,49 +134,37 @@ def toggle_active(request, user_id):
     """)
 
 
-# operations/views.py
-
-from django.shortcuts import render, get_object_or_404
-from django.contrib.admin.views.decorators import staff_member_required
-from django.views.decorators.http import require_POST
-from django.http import HttpResponse
-from django.contrib.auth import get_user_model
-from profiles.models import ExpertSkill, ExpertCredential
-
-User = get_user_model()
-
-
 # --- 1. UNIVERSAL RATING SYSTEM ---
-@staff_member_required
-@require_POST
 @staff_member_required
 @require_POST
 def update_rating(request, user_id, rating_value):
     target_user = get_object_or_404(User, pk=user_id)
 
-    # Identify the correct profile
+    # Determine profile and rating field based on role
     if target_user.role == 'EXPERT':
         profile = target_user.expert_profile
+        field_name = 'admin_rating'
     elif target_user.role == 'VISIONARY':
         profile = target_user.visionary_profile
+        field_name = 'admin_rating'  # Correct field for Visionary
     else:
         # Founders or others (Fallback)
         return render(request, 'ops/partials/rating_stars.html', {
             'target_user': target_user,
-            'current_rating': 0, 'is_inspector': True
+            'current_rating': 0,
+            'is_inspector': True
         })
 
-    # --- TOGGLE LOGIC ---
-    # Get the field name dynamically based on role
-    field_name = 'admin_rating' if target_user.role == 'EXPERT' else 'star_tier'
-    current_val = getattr(profile, field_name)
+    # Get current rating safely
+    current_val = getattr(profile, field_name, 0)
 
+    # --- TOGGLE LOGIC ---
     # If Admin clicks the SAME rating that already exists, RESET to 0 (Revoke)
     # Otherwise, set to the new value.
-    if current_val == rating_value:
+    if current_val == int(rating_value):
         new_rating = 0
     else:
-        new_rating = rating_value
+        new_rating = int(rating_value)
 
     # Save
     setattr(profile, field_name, new_rating)
@@ -196,11 +175,11 @@ def update_rating(request, user_id, rating_value):
         'current_rating': new_rating,
         'is_inspector': True
     })
-    #--- 2. APPROVAL SYSTEM (SKILLS & CREDENTIALS) ---
+
+
+# --- 2. APPROVAL SYSTEM (SKILLS & CREDENTIALS) ---
 @staff_member_required
 @require_POST
-# operations/views.py
-
 def toggle_cluster_item_status(request, model_type, item_id):
     """
     Toggles between VERIFIED and PENDING status.
