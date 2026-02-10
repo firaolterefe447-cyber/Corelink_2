@@ -1,8 +1,9 @@
 from django.contrib import admin
-from django.contrib.auth.forms import UserChangeForm  # <--- ADDED THIS IMPORT
+from django.contrib.auth.forms import UserChangeForm
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
+from django import forms
 
 # UNFOLD IMPORTS
 from unfold.admin import ModelAdmin, TabularInline
@@ -16,27 +17,54 @@ from .models import (
 )
 from .forms import CustomUserAdminCreationForm
 
+
 # =========================================================
-# INLINES
+# CUSTOM FORMS (Fixes Username Validation Issues)
+# =========================================================
+
+class CustomUserChangeForm(UserChangeForm):
+    """
+    Overrides the default UserChangeForm to support phone_number as the username
+    and prevent validation errors regarding the missing 'username' field.
+    """
+
+    class Meta:
+        model = CustomUser
+        fields = '__all__'
+        field_classes = {'phone_number': forms.CharField}
+
+
+# =========================================================
+# INLINES (Enabling Add/Edit/Delete)
 # =========================================================
 
 class SocialLinkInline(TabularInline):
     model = UniversalSocialLink
-    extra = 0
+    extra = 1  # CHANGED: Allows adding a new row immediately
+    min_num = 0
+    can_delete = True  # CHANGED: Ensures delete button exists
     tab = True
+    fields = ('platform_name', 'url', 'order')
+
 
 class ContactMethodInline(TabularInline):
     model = UniversalContactMethod
-    extra = 0
+    extra = 1  # CHANGED: Allows adding a new row immediately
+    min_num = 0
+    can_delete = True  # CHANGED: Ensures delete button exists
     tab = True
+    fields = ('type', 'value')
+
 
 class ApplicationRequestInline(TabularInline):
     model = ApplicationRequest
     extra = 0
     tab = True
-    readonly_fields = ['role_type', 'status', 'submission_data']
-    fields = ['role_type', 'status', 'submission_data', 'cv_file']
-    can_delete = False
+    # Removed 'readonly_fields' for status/notes so you can edit them
+    readonly_fields = ['submission_data', 'created_at']
+    fields = ['role_type', 'status', 'cv_file', 'admin_notes', 'created_at']
+    can_delete = True  # CHANGED: Allowed deletion if necessary
+
 
 # =========================================================
 # CUSTOM USER ADMIN
@@ -45,7 +73,7 @@ class ApplicationRequestInline(TabularInline):
 @admin.register(CustomUser)
 class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     add_form = CustomUserAdminCreationForm
-    form = UserChangeForm  # <--- CHANGED FROM CustomUserAdminCreationForm TO UserChangeForm
+    form = CustomUserChangeForm  # CHANGED: Uses the safe wrapper defined above
     ordering = ('-date_joined',)
 
     list_display = [
@@ -53,7 +81,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         'role',
         'phone_number',
         'is_verified',
-        # 'profile_completeness',  <--- REMOVED
         'has_cv',
         'last_login_display',
         'is_active',
@@ -61,7 +88,10 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
 
     list_filter = ['role', 'is_verified', 'is_staff', 'is_active', 'date_joined']
     search_fields = ['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
+
+    # These inlines now allow Adding/Deleting
     inlines = [ContactMethodInline, SocialLinkInline, ApplicationRequestInline]
+
     filter_horizontal = ('groups', 'user_permissions')
 
     add_fieldsets = (
@@ -118,14 +148,16 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             obj.telegram_handle or obj.phone_number
         )
 
-    # --- 2. CV INDICATOR ---
+    # --- 2. CV INDICATOR (FIXED LOGIC) ---
     @display(description=_("CV"), label=True)
     def has_cv(self, obj):
-        # Change 'cv_file' to whatever your model field is named
-        if hasattr(obj, 'cv_file') and obj.cv_file:
+        # FIX: Check ApplicationRequest because CustomUser has no cv_file
+        latest_app = obj.application_requests.order_by('-created_at').first()
+
+        if latest_app and latest_app.cv_file:
             return format_html(
                 '<a href="{}" target="_blank" style="display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: #dbeafe; color: #1e40af; border-radius: 50%; font-size: 14px; text-decoration: none;" title="Download CV">📎</a>',
-                obj.cv_file.url
+                latest_app.cv_file.url
             )
         return format_html('<span style="color: #d1d5db; font-size: 18px;">&times;</span>')  # Gray X
 
@@ -155,6 +187,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             timesince(obj.last_login).split(",")[0]  # Keep it short "2 days"
         )
 
+
 # =========================================================
 # OTHER ADMINS
 # =========================================================
@@ -179,12 +212,15 @@ class ApplicationRequestAdmin(SecurityAuditMixin, ModelAdmin):
                 obj.cv_file.url
             )
         return mark_safe('<span style="color: #9ca3af;">No CV Attached</span>')
+
     display_cv.short_description = "Evidence"
+
 
 @admin.register(CommunityContributor)
 class CommunityContributorAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ('-created_at',)
-    list_display = ['full_name', 'telegram_username', 'contribution_area', 'is_contacted', 'contact_status_badge', 'created_at']
+    list_display = ['full_name', 'telegram_username', 'contribution_area', 'is_contacted', 'contact_status_badge',
+                    'created_at']
     list_filter = ['is_contacted', 'created_at']
     search_fields = ['full_name', 'telegram_username', 'contribution_area']
     list_editable = ['is_contacted']
@@ -193,6 +229,7 @@ class CommunityContributorAdmin(SecurityAuditMixin, ModelAdmin):
     def contact_status_badge(self, obj):
         if obj.is_contacted: return "Done", "green"
         return "Waiting", "red"
+
 
 @admin.register(IDSequence)
 class IDSequenceAdmin(ModelAdmin):
