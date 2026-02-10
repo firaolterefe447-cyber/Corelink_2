@@ -205,13 +205,15 @@
                             {% endif %}
 
                         {% else %}
-                            <!-- LOCKED OVERLAY VIEW -->
+                            <!-- LOCKED OVERLAY VIEW (Updated Text) -->
                             <div class="absolute inset-0 bg-white/60 backdrop-blur-[3px] z-10 flex flex-col items-center justify-center p-6 text-center rounded-[2rem]">
                                 <div class="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white mb-3 shadow-xl">
                                     <i data-lucide="lock" class="w-6 h-6"></i>
                                 </div>
                                 <h4 class="text-sm font-black text-slate-900 uppercase tracking-wide mb-1">Private Info</h4>
-                                <p class="text-[10px] font-bold text-slate-500 mb-4 px-4">Login to view phone numbers & emails.</p>
+                                <p class="text-[10px] font-bold text-slate-500 mb-4 px-2 leading-relaxed">
+                                    Login to contact and collaborate with <span class="text-slate-900">{{ user.first_name }}</span>.
+                                </p>
                                 <a href="{% url 'login' %}" class="px-6 py-2 bg-slate-900 text-white text-[10px] font-bold rounded-lg uppercase tracking-wider hover:bg-slate-800 transition-all shadow-lg active:scale-95">Login Access</a>
                             </div>
 
@@ -229,29 +231,35 @@
                         {% endif %}
                     </div>
 
-                    <!-- 4. SOCIAL PRESENCE (ALWAYS PUBLIC) -->
-                    {% if social_links %}
+                    <!-- 4. SOCIAL PRESENCE (ALWAYS PUBLIC / NOT LISTED STATE) -->
                     <div class="order-4 bg-white rounded-[2rem] shadow-sm border border-slate-100 p-8 w-full">
                         <h3 class="text-xs font-black text-slate-900 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
                             <i data-lucide="globe" class="w-4 h-4 text-indigo-500"></i> Social Presence
                         </h3>
-                        <div class="space-y-4">
-                            {% for link in social_links %}
-                            <a href="{{ link.url }}" target="_blank" class="flex items-center gap-4 p-4 rounded-2xl bg-indigo-50/40 border border-indigo-50 hover:bg-white hover:border-indigo-200 hover:shadow-md transition-all group">
-                                <div class="w-10 h-10 rounded-xl bg-white border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 group-hover:scale-110 transition-transform">
-                                    <i data-lucide="{{ link.icon_slug|default:'link' }}" class="w-5 h-5"></i>
-                                </div>
-                                <div class="overflow-hidden min-w-0">
-                                    <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-0.5">{{ link.platform_name }}</p>
-                                    <span class="text-sm font-extrabold text-indigo-900 truncate block group-hover:text-indigo-600 transition-colors">
-                                        Visit Profile <i data-lucide="arrow-up-right" class="w-3 h-3 inline-block ml-1"></i>
-                                    </span>
-                                </div>
-                            </a>
-                            {% endfor %}
-                        </div>
+
+                        {% if social_links %}
+                            <div class="space-y-4">
+                                {% for link in social_links %}
+                                <a href="{{ link.url }}" target="_blank" class="flex items-center gap-4 p-4 rounded-2xl bg-indigo-50/40 border border-indigo-50 hover:bg-white hover:border-indigo-200 hover:shadow-md transition-all group">
+                                    <div class="w-10 h-10 rounded-xl bg-white border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 group-hover:scale-110 transition-transform">
+                                        <i data-lucide="{{ link.icon_slug|default:'link' }}" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="overflow-hidden min-w-0">
+                                        <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-0.5">{{ link.platform_name }}</p>
+                                        <span class="text-sm font-extrabold text-indigo-900 truncate block group-hover:text-indigo-600 transition-colors">
+                                            Visit Profile <i data-lucide="arrow-up-right" class="w-3 h-3 inline-block ml-1"></i>
+                                        </span>
+                                    </div>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <!-- Not Listed State -->
+                            <div class="p-4 bg-slate-50 rounded-2xl text-center border border-slate-100 border-dashed">
+                                <p class="text-xs font-bold text-slate-400">No social profiles listed.</p>
+                            </div>
+                        {% endif %}
                     </div>
-                    {% endif %}
 
                 </div>
 
