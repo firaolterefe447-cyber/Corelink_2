@@ -3,11 +3,9 @@
 <!-- EXTERNAL ASSETS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
 <style>
-    /* High visibility selection outline */
     .cropper-view-box { outline: 2px solid #10b981; border-radius: 0; }
     .cropper-line { background-color: #10b981; }
     .cropper-point { background-color: #10b981; width: 8px; height: 8px; }
-    /* Dimmed background for better focus */
     .cropper-modal { opacity: 0.8; }
     .loading-overlay { opacity: 0.6; pointer-events: none; filter: grayscale(1); cursor: wait; }
 </style>
@@ -21,16 +19,18 @@
          ============================== -->
     <div class="h-40 bg-brand-900 relative overflow-hidden group/cover">
 
-        {% if profile.user.cover_image %}
-            <img id="main-cover-img" src="{{ profile.user.cover_image.url }}" class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
-            <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
-        {% elif profile.cover_image %}
-            <img id="main-cover-img" src="{{ profile.cover_image.url }}" class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
-            <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
-        {% else %}
-            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
-            <div class="absolute bottom-0 right-0 w-64 h-64 bg-brand-500/20 rounded-full blur-3xl translate-y-1/2 translate-x-1/2"></div>
-        {% endif %}
+        <!--
+           FIX APPLIED: Added ?v={% now "U" %}
+           This forces the browser to ignore the cache and load your new .png file.
+        -->
+        <img id="main-cover-img"
+             src="{{ cover_image_url|default:profile.user.get_cover_image_url }}?v={% now 'U' %}"
+             alt="Cover Background"
+             class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105"
+             onerror="console.error('Cover image failed to load:', this.src); this.style.display='none';">
+
+        <!-- Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent"></div>
 
         <!-- Edit Cover Button -->
         {% if not is_inspector %}
@@ -46,21 +46,26 @@
     <div class="px-8 pb-8 relative">
 
         <!-- ==============================
-             2. AVATAR
+             2. AVATAR AREA
              ============================== -->
         <div class="relative -mt-16 mb-5 w-32 h-32 mx-auto lg:mx-0">
             <div id="avatar-container" class="w-32 h-32 rounded-3xl border-[6px] border-slate-50 shadow-2xl bg-white relative z-30 overflow-hidden transition-transform duration-500 group-hover:scale-105">
+
                 {% if profile.user.avatar %}
+                    <!-- User has Avatar -> Add Cache Buster -->
                     <img id="main-avatar-img"
-                         src="{{ profile.user.avatar.url }}"
+                         src="{{ profile.user.avatar.url }}?v={% now 'U' %}"
                          alt="{{ profile.user.full_name }}"
                          class="w-full h-full object-cover">
                 {% else %}
-                    <!-- Fallback: First Letter of Name (Telegram style) -->
-                    <div class="w-full h-full flex items-center justify-center bg-brand-100 text-brand-900 text-5xl font-bold uppercase">
+                    <!-- No Avatar -> Show Initials (T) -->
+                    <div id="avatar-placeholder" class="w-full h-full flex items-center justify-center bg-brand-100 text-brand-900 text-5xl font-bold uppercase">
                         {{ profile.user.full_name|slice:":1" }}
                     </div>
+                    <!-- Hidden img for swapping later -->
+                    <img id="main-avatar-img" src="" class="hidden w-full h-full object-cover">
                 {% endif %}
+
             </div>
 
             {% if not is_inspector %}
@@ -74,7 +79,7 @@
         </div>
 
         <!-- ==============================
-             3. DETAILS
+             3. DETAILS AREA
              ============================== -->
         <div class="text-center lg:text-left space-y-3">
             <div>
@@ -88,18 +93,16 @@
 
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-500 shadow-sm">
-                        {% if profile.user.role == 'Expert' %}Professionals{% else %}{{ profile.user.role }}{% endif %}
+                        {% if profile.user.role == 'EXPERT' %}Professional{% else %}{{ profile.user.role|title }}{% endif %}
                     </span>
 
                     {% if profile.admin_rating > 0 %}
                     <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-[10px] font-bold text-amber-700">
                         <span>Level {{ profile.admin_rating }}</span>
                         <div class="flex gap-0.5">
-                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 1 %}fill-current{% else %}opacity-40{% endif %}"></i>
-                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 2 %}fill-current{% else %}opacity-40{% endif %}"></i>
-                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 3 %}fill-current{% else %}opacity-40{% endif %}"></i>
-                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 4 %}fill-current{% else %}opacity-40{% endif %}"></i>
-                            <i data-lucide="star" class="w-3 h-3 {% if profile.admin_rating >= 5 %}fill-current{% else %}opacity-40{% endif %}"></i>
+                             {% for i in "12345" %}
+                                <i data-lucide="star" class="w-3 h-3 {% if forloop.counter <= profile.admin_rating %}fill-current{% else %}opacity-40{% endif %}"></i>
+                            {% endfor %}
                         </div>
                     </div>
                     {% endif %}
@@ -125,7 +128,7 @@
                 </span>
                 <span class="flex items-center gap-1.5 hover:text-brand-600 transition-colors cursor-default">
                     <i data-lucide="hash" class="w-3.5 h-3.5"></i>
-                    CoreLink ID: {{ profile.user.corelink_id }}
+                    CoreLink ID: {{ profile.user.corelink_id|default:"PENDING" }}
                 </span>
             </div>
         </div>
@@ -145,15 +148,11 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
             <div class="w-full bg-slate-100 rounded-2xl overflow-hidden mb-8 border-2 border-dashed border-slate-200 flex items-center justify-center relative" style="height: 60vh;">
                 <img id="cropper-image" src="" style="display: block; max-width: 100%; max-height: 100%;">
             </div>
-
             <div class="grid grid-cols-2 gap-4">
-                <button type="button" onclick="closeProCropper()" class="py-3.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-all text-sm">
-                    Cancel
-                </button>
+                <button type="button" onclick="closeProCropper()" class="py-3.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-all text-sm">Cancel</button>
                 <button type="button" id="save-crop-btn" class="py-3.5 bg-brand-900 text-white font-bold rounded-xl hover:bg-brand-800 shadow-xl transition-all text-sm flex items-center justify-center gap-2">
                     <i data-lucide="check" class="w-4 h-4"></i> Save Changes
                 </button>
@@ -172,7 +171,6 @@
     function initCropper(event, mode) {
         currentMode = mode;
         const files = event.target.files;
-
         if (files && files.length > 0) {
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -187,20 +185,22 @@
                 if (cropper) cropper.destroy();
 
                 setTimeout(() => {
-                    const ratio = mode === 'avatar' ? 1 : NaN; // NaN = Free Aspect Ratio (Full Image Selection)
+                    // FIX: Avatar = Square (1), Cover = Wide (1.77 / 16:9)
+                    // This makes the cover box start wide, preventing it from taking up the whole height
+                    const ratio = mode === 'avatar' ? 1 : 1.77;
 
                     cropper = new Cropper(cropperImg, {
                         aspectRatio: ratio,
-                        viewMode: 1,            // 1 = Restrict crop box to within the canvas (no whitespace)
-                        dragMode: 'move',       // User can drag the image around
-                        autoCropArea: 1,        // Select 100% of the image by default
+                        viewMode: 1,
+                        dragMode: 'move',         // Enable moving the image by default
+                        autoCropArea: 0.8,        // FIX: Start at 80% so you can scroll immediately
                         restore: false,
                         guides: true,
                         center: true,
                         highlight: false,
-                        cropBoxMovable: true,   // User can move the rectangle
-                        cropBoxResizable: true, // User can resize the rectangle
-                        toggleDragModeOnDblclick: false,
+                        cropBoxMovable: true,
+                        cropBoxResizable: true,
+                        toggleDragModeOnDblclick: true, // Allow double click to switch modes
                     });
                 }, 100);
             };
@@ -209,46 +209,26 @@
     }
 
     function closeProCropper() {
-        const cropperModal = document.getElementById('cropper-modal');
-        cropperModal.classList.add('hidden');
-
-        const avatarInput = document.getElementById('avatar-input');
-        if(avatarInput) avatarInput.value = "";
-
-        const coverInput = document.getElementById('cover-input');
-        if(coverInput) coverInput.value = "";
-
+        document.getElementById('cropper-modal').classList.add('hidden');
+        if(document.getElementById('avatar-input')) document.getElementById('avatar-input').value = "";
+        if(document.getElementById('cover-input')) document.getElementById('cover-input').value = "";
         if (cropper) cropper.destroy();
     }
 
     document.addEventListener('click', function(e) {
         const btn = e.target.closest('#save-crop-btn');
-        if (!btn) return;
-
-        if (!cropper) return;
+        if (!btn || !cropper) return;
 
         const originalContent = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<span class="animate-pulse">Processing...</span>';
-
         const sectionContainer = document.getElementById('identity-section');
         sectionContainer.classList.add('loading-overlay');
 
-        // CANVAS GENERATION
-        let cropOptions = {
-            imageSmoothingEnabled: true,
-            imageSmoothingQuality: 'high',
-        };
-
-        if (currentMode === 'avatar') {
-            cropOptions.width = 800;
-            cropOptions.height = 800;
-        }
-        // For Cover: We pass NO width/height options.
-        // This ensures the cropper grabs the EXACT pixels from the original resolution.
+        let cropOptions = { imageSmoothingEnabled: true, imageSmoothingQuality: 'high' };
+        if (currentMode === 'avatar') { cropOptions.width = 800; cropOptions.height = 800; }
 
         const canvas = cropper.getCroppedCanvas(cropOptions);
-
         canvas.toBlob((blob) => {
             const formData = new FormData();
             const filename = currentMode === 'avatar' ? 'avatar.webp' : 'cover.webp';
@@ -259,38 +239,27 @@
             const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
             fetch(endpoint, {
-                method: 'POST',
-                body: formData,
-                headers: { 'X-CSRFToken': csrftoken }
+                method: 'POST', body: formData, headers: { 'X-CSRFToken': csrftoken }
             })
-            .then(response => response.text())
+            .then(response => { if (!response.ok) throw new Error("Network response was not ok"); return response.text(); })
             .then(html => {
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
                 const newContent = newDoc.getElementById('identity-section');
-
                 if (newContent) {
-                    // CACHE BUSTING: Append timestamp to force reload
                     const timestamp = new Date().getTime();
-                    const newImages = newContent.querySelectorAll('img');
-                    newImages.forEach(img => {
-                        if(img.src.includes('media')) {
-                            img.src = img.src + '?v=' + timestamp;
-                        }
+                    newContent.querySelectorAll('img').forEach(img => {
+                         // Force reload all images
+                         img.src = img.src.split('?')[0] + '?v=' + timestamp;
                     });
-
                     sectionContainer.outerHTML = newContent.outerHTML;
                     if (typeof lucide !== 'undefined') lucide.createIcons();
-                } else {
-                    window.location.reload();
-                }
+                } else { window.location.reload(); }
                 closeProCropper();
             })
             .catch(err => {
-                console.error(err);
-                alert("Upload failed. Please try again.");
-                btn.disabled = false;
-                btn.innerHTML = originalContent;
+                console.error(err); alert("Upload failed.");
+                btn.disabled = false; btn.innerHTML = originalContent;
                 sectionContainer.classList.remove('loading-overlay');
             });
         }, 'image/webp', 0.90);

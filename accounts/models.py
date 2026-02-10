@@ -5,6 +5,7 @@ from django.db import models, transaction
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.utils.translation import gettext_lazy as _
 from django.core.validators import RegexValidator
+from django.templatetags.static import static  # REQUIRED for default image paths
 
 # ==============================================================================
 # EXTERNAL DEPENDENCIES
@@ -27,6 +28,17 @@ phone_validator = RegexValidator(
     regex=PHONE_REGEX,
     message=_("Phone number must be entered in the format: '+251911234567'. Up to 15 digits allowed.")
 )
+
+# --- DEFAULT IDENTITY CONFIGURATION ---
+# These paths must exist in your 'static' folder.
+DEFAULT_COVERS = {
+    'EXPERT': 'img/defaults/covers/expert_blueprint.png',      # Changed to .png
+    'VISIONARY': 'img/defaults/covers/visionary_growth.jpg',   # Kept as .jpg (matches your screen)
+    'FOUNDER': 'img/defaults/covers/founder_enterprise.png',   # Changed to .png
+    'ADMIN': 'img/defaults/covers/founder_enterprise.png',     # Changed to .png
+}
+DEFAULT_FALLBACK_COVER = 'img/defaults/covers/generic_fallback.jpg'
+DEFAULT_FALLBACK_AVATAR = 'img/defaults/avatar_placeholder.webp'
 
 
 # ==============================================================================
@@ -160,17 +172,28 @@ class CustomUser(AbstractUser, TimeStampedModel):
                 return self.avatar.url
         except Exception:
             pass
-        return "/static/img/defaults/avatar_placeholder.webp"
+        return static(DEFAULT_FALLBACK_AVATAR)
 
     @property
     def get_cover_image_url(self) -> str:
-        """Safely retrieve cover image URL with fallback."""
+        """
+        Safely retrieve cover image URL with Role-Based Default Logic.
+        1. If User uploaded a file -> Return that file.
+        2. If No file -> Return default image based on User Role.
+        """
+        # 1. Check for custom upload
         try:
             if self.cover_image and hasattr(self.cover_image, 'url'):
                 return self.cover_image.url
         except Exception:
             pass
-        return "/static/img/defaults/cover_placeholder.webp"
+
+        # 2. Logic: Return path based on Role
+        # This allows users to keep default or change it, without database bloat.
+        role_key = self.role if self.role else 'VISIONARY'
+        relative_path = DEFAULT_COVERS.get(role_key, DEFAULT_FALLBACK_COVER)
+
+        return static(relative_path)
 
     def save(self, *args, **kwargs):
         """

@@ -2,9 +2,8 @@ import logging
 import django.utils.timezone
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST, require_http_methods
-from django.http import HttpResponse, HttpResponseForbidden, Http404
-from django.db import transaction
+from django.views.decorators.http import require_POST
+from django.http import HttpResponse, Http404
 from django.template.loader import render_to_string
 
 # ==============================================================================
@@ -30,7 +29,7 @@ from .forms import (
     ProjectForm, JobPreferenceForm, ExpertCredentialForm, ExpertThoughtForm,
     VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm,
     FounderBioForm, CompanyServiceForm, CompanyMilestoneForm,
-    ProjectGalleryImageForm, ServiceGalleryImageForm,ExpertCVForm,
+    ProjectGalleryImageForm, ServiceGalleryImageForm, ExpertCVForm,
 )
 
 # --- WORKSPACE DOMAIN ---
@@ -41,7 +40,7 @@ from workspace.forms import TeamFormationForm, SupportRequestForm
 from operations.models import AchievementClaim
 from operations.forms import AchievementClaimForm
 
-# Logger setup for production debugging
+# Logger setup
 logger = logging.getLogger(__name__)
 
 # ==============================================================================
@@ -179,7 +178,6 @@ def get_entity_owner(config, user, profile):
 def dashboard_view(request):
     """
     Main Dashboard Router.
-    Pre-calculates secure URLs for Avatar and Cover images to prevent template recursion crashes.
     """
     # 1. Force Clean User Fetch to ensure session sync
     try:
@@ -190,9 +188,10 @@ def dashboard_view(request):
     role = user.role
 
     # 2. CRASH-PROOF MEDIA URL RESOLUTION
-    # We use the @property getters defined in models.py which handle exceptions internally
-    avatar_url = getattr(user, 'get_avatar_url', "/static/img/defaults/avatar_placeholder.webp")
-    cover_image_url = getattr(user, 'get_cover_image_url', "/static/img/defaults/cover_placeholder.webp")
+    # We delegate strictly to the Model properties.
+    # We do NOT use hardcoded fallbacks here anymore, preventing conflicts.
+    avatar_url = user.get_avatar_url
+    cover_image_url = user.get_cover_image_url
 
     # 3. WORKSPACE REQUESTS (Aggregated)
     team_reqs = TeamFormationRequest.objects.filter(initiator=user)
@@ -205,8 +204,8 @@ def dashboard_view(request):
     # 4. COMMON CONTEXT
     common_context = {
         'user': user,
-        'avatar_url': avatar_url,  # Pre-calculated string
-        'cover_image_url': cover_image_url,  # Pre-calculated string
+        'avatar_url': avatar_url,
+        'cover_image_url': cover_image_url,
         'social_links': user.social_links.all(),
         'contact_methods': user.contact_methods.all(),
         'requests': combined_requests,
@@ -261,14 +260,6 @@ def dashboard_view(request):
 # 5. DATA MANAGEMENT & FORMS (GENERIC CONTROLLER)
 # ==============================================================================
 
-from django.shortcuts import render, get_object_or_404
-from django.http import HttpResponse
-from django.template.loader import render_to_string
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-import django.utils.timezone
-
-
 @login_required
 @require_POST
 def manage_entity_data(request, model_name, item_id=None):
@@ -311,12 +302,11 @@ def manage_entity_data(request, model_name, item_id=None):
 
         else:
             # --- ERROR CASE ---
-            # Re-render the form inside the modal so user sees "File too big" or "Required"
             return render(request, 'dashboard/partials/modal_form_base.html', {
                 'form': form,
                 'title': 'Update Resume / CV',
                 'target_url': 'cv',
-                'hx_target': '#modal-content',  # Keep response inside modal to show errors
+                'hx_target': '#modal-content',
                 'item_id': None,
             })
 
@@ -439,8 +429,6 @@ def get_dashboard_form(request, model_name, item_id=None):
             'form': form,
             'title': 'Update Resume / CV',
             'target_url': 'cv',
-            # IMPORTANT: Target the modal itself so errors render there.
-            # Success will use OOB swap to update the dashboard.
             'hx_target': '#modal-content',
             'item_id': None,
         })
@@ -480,12 +468,13 @@ def get_dashboard_form(request, model_name, item_id=None):
         'hx_target': hx_target
     }
     return render(request, 'dashboard/partials/modal_form_base.html', context)
+
+
 @login_required
 @require_POST
 def delete_entity_item(request, model_name, item_id):
     """
     Universal Deletion Handler.
-    Returns empty 200 OK so HTMX removes the element from DOM.
     """
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Invalid", status=400)
@@ -516,33 +505,31 @@ def delete_entity_item(request, model_name, item_id):
 # ==============================================================================
 # 6. IDENTITY & BIO UPDATES
 # ==============================================================================
+
 @login_required
 def update_cv(request):
     profile = get_object_or_404(ExpertProfile, user=request.user)
-
-    # Check if we are entering edit mode via GET param
     is_edit_mode = request.GET.get('mode') == 'edit'
 
     if request.method == "POST":
-        # HANDLE FILE UPLOAD
         if 'cv_file' in request.FILES:
             profile.cv_file = request.FILES['cv_file']
             profile.save()
-            # Turn off edit mode after save
             is_edit_mode = False
 
     context = {
         'profile': profile,
         'cv_edit_mode': is_edit_mode
     }
+    # Ensure consistent path with dashboard views
+    return render(request, 'dashboard/partials/expert/expert_cv_card.html', context)
 
-    return render(request, 'partials/expert_cv_card.html', context)
+
 @login_required
 @require_POST
 def update_avatar(request):
     """
     Updates the Avatar via HTMX.
-    Returns the 'Identity Card' partial which includes both Avatar and Cover.
     """
     user = request.user
     if request.method == 'POST' and request.FILES.get('avatar'):
@@ -550,12 +537,12 @@ def update_avatar(request):
         user.avatar = request.FILES['avatar']
         user.save()
 
-        # 2. Re-fetch profile to ensure data is fresh
+        # 2. Re-fetch profile
         profile = get_active_profile(user)
 
-        # 3. Get the absolute latest URLs (using crash-proof logic)
-        avatar_url = getattr(user, 'get_avatar_url', "/static/img/defaults/avatar_placeholder.webp")
-        cover_url = getattr(user, 'get_cover_image_url', "/static/img/defaults/cover_placeholder.webp")
+        # 3. Get URLs from Model Properties (Crash-Proof)
+        avatar_url = user.get_avatar_url
+        cover_url = user.get_cover_image_url
 
         context = {
             'user': user,
@@ -573,7 +560,6 @@ def update_avatar(request):
 def update_cover(request):
     """
     Updates the Cover Image via HTMX.
-    Returns the 'Identity Card' partial.
     """
     user = request.user
     if request.method == 'POST' and request.FILES.get('cover_image'):
@@ -584,9 +570,9 @@ def update_cover(request):
         # 2. Re-fetch profile
         profile = get_active_profile(user)
 
-        # 3. Get the absolute latest URLs
-        avatar_url = getattr(user, 'get_avatar_url', "/static/img/defaults/avatar_placeholder.webp")
-        cover_url = getattr(user, 'get_cover_image_url', "/static/img/defaults/cover_placeholder.webp")
+        # 3. Get URLs from Model Properties (Crash-Proof)
+        avatar_url = user.get_avatar_url
+        cover_url = user.get_cover_image_url
 
         context = {
             'user': user,
@@ -602,12 +588,11 @@ def update_cover(request):
 @login_required
 def update_bio(request):
     """
-    Handles Bio/About Section Updates (Inline Editing).
+    Handles Bio/About Section Updates.
     """
     user = request.user
     profile = get_active_profile(user)
 
-    # Determine Form and Template based on Role
     if user.role == 'EXPERT':
         FormClass = ExpertBioForm
         template = 'dashboard/partials/expert/bio_section.html'
@@ -618,19 +603,16 @@ def update_bio(request):
         FormClass = FounderBioForm
         template = 'dashboard/partials/founder/bio_section.html'
 
-    # GET Request: Enter Edit Mode
     if request.method == 'GET' and request.GET.get('mode') == 'edit':
         form = FormClass(instance=profile)
         return render(request, template, {'profile': profile, 'form': form, 'edit_mode': True})
 
-    # POST Request: Save and Return Read-Only View
     if request.method == 'POST':
         form = FormClass(request.POST, instance=profile)
         if form.is_valid():
             form.save()
             return render(request, template, {'profile': profile, 'edit_mode': False})
 
-    # Default: Return Read-Only View
     return render(request, template, {'profile': profile, 'edit_mode': False})
 
 
@@ -641,45 +623,29 @@ def update_bio(request):
 def public_profile_view(request, identifier):
     """
     Renders public profiles based on CoreLink ID.
-    Fixed to ensure UniversalContactMethod and Social links are passed correctly.
     """
-    # 1. Find user by corelink_id (Public Badge ID)
     target_user = get_object_or_404(CustomUser, corelink_id=identifier)
-
-    # =========================================================
-    # 2. FETCH UNIVERSAL DATA (Contact & Socials)
-    # =========================================================
-    # Explicitly fetch these to ensure they are available in context
     contact_methods = UniversalContactMethod.objects.filter(user=target_user).order_by('-created_at')
     social_links = UniversalSocialLink.objects.filter(user=target_user).order_by('order')
 
-    # =========================================================
-    # 3. HANDLE EXPERT PROFILE
-    # =========================================================
     if hasattr(target_user, 'expert_profile'):
         profile = target_user.expert_profile
         context = {
             'profile': profile,
             'user': target_user,
             'role_title': 'Expert',
-            # Pass the fetched universal data to the template
             'contact_methods': contact_methods,
             'social_links': social_links,
-            # Expert specific data
             'headlines': profile.headlines.all(),
             'skills': profile.skills.all(),
             'experiences': profile.experiences.all().order_by('-start_date'),
             'projects': profile.projects.all().order_by('order'),
             'credentials': profile.credentials.all().order_by('-year'),
             'thoughts': profile.thoughts.filter(visibility='PUBLIC').order_by('-created_at'),
-            # Preferences
             'job_preferences': profile.job_preferences.filter(is_active=True),
         }
         return render(request, 'profiles/public_expert.html', context)
 
-    # =========================================================
-    # 4. HANDLE FOUNDER PROFILE
-    # =========================================================
     elif hasattr(target_user, 'founder_profile'):
         profile = target_user.founder_profile
         context = {
@@ -693,9 +659,6 @@ def public_profile_view(request, identifier):
         }
         return render(request, 'profiles/public_founder.html', context)
 
-    # =========================================================
-    # 5. HANDLE VISIONARY PROFILE
-    # =========================================================
     elif hasattr(target_user, 'visionary_profile'):
         profile = target_user.visionary_profile
         context = {
