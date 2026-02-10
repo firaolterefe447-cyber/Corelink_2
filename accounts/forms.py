@@ -317,7 +317,7 @@ class ExpertApplicationForm(BaseRegistrationForm):
 class VisionaryApplicationForm(BaseRegistrationForm):
     institution = forms.CharField(
         label=_("Current Institution"),
-        widget=forms.TextInput(attrs={'placeholder': 'University, College, or Self-Taught'})
+        widget=forms.TextInput(attrs={'placeholder': 'AASTU or Self-Taught'})
     )
     field_of_interest = forms.CharField(
         label=_("Field of Interest"),
