@@ -69,8 +69,7 @@ urlpatterns += i18n_patterns(
     path("login/", login_view, name="login"),
     path("logout/", logout_view, name="logout"),
 
-    # --- Public Profile (Matches ID) ---
-    path("p/<str:identifier>/", public_profile_view, name="public_profile"),
+    path('p/<str:identifier>/', public_profile_view, name='public_profile'),
 
     # --- Main Dashboard ---
     path("dashboard/", dashboard_view, name="dashboard"),

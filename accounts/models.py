@@ -6,6 +6,7 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.utils.translation import gettext_lazy as _
 from django.core.validators import RegexValidator
 from django.templatetags.static import static
+from django.urls import reverse
 
 # ==============================================================================
 # EXTERNAL DEPENDENCIES
@@ -175,7 +176,26 @@ class CustomUser(AbstractUser, TimeStampedModel):
         return f"{self.full_name} ({self.corelink_id or self.phone_number})"
 
     # --- DYNAMIC PROPERTY ACCESSORS ---
+    def get_absolute_url(self):
+        """
+        Master URL generator for all roles.
+        Checks for slugs in the associated profile before falling back to CoreLink ID.
+        """
+        slug = None
 
+        # Check the specific profile based on user role
+        if self.role == self.Role.VISIONARY and hasattr(self, 'visionary_profile'):
+            slug = self.visionary_profile.slug
+        elif self.role == self.Role.EXPERT and hasattr(self, 'expert_profile'):
+            slug = self.expert_profile.slug
+        elif self.role == self.Role.FOUNDER and hasattr(self, 'founder_profile'):
+            slug = self.founder_profile.slug
+
+        # If a slug exists, use it. Otherwise, use the corelink_id.
+        if slug:
+            return reverse('public_profile', kwargs={'identifier': slug})
+
+        return reverse('public_profile', kwargs={'identifier': self.corelink_id})
     @property
     def get_avatar_url(self) -> str:
         """

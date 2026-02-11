@@ -5,7 +5,8 @@ from django.db import models, transaction
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator,FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
-
+from django.db.models import Q, CheckConstraint
+from django.utils.text import slugify
 # ==============================================================================
 # POSTGRESQL SPECIFIC IMPORTS
 # High-performance constraints and indexing for Hahu Cloud / Scalable Infra
@@ -85,6 +86,10 @@ class ExpertProfile(TimeStampedModel):
         related_name='expert_profile',
         verbose_name=_("Identity Link")
     )
+
+    # New Field for URL support
+    slug = models.SlugField(_("Profile Slug"), unique=True, null=True, blank=True, db_index=True)
+
     location = models.CharField(_("HQ Location"), max_length=100, db_index=True)
     bio_narrative = models.TextField(_("Deep Biography"), blank=True)
 
@@ -295,6 +300,16 @@ class VisionaryProfile(TimeStampedModel):
         db_index=True
     )
 
+    # NEW: Professional URL Slug
+    slug = models.SlugField(
+        max_length=255,
+        unique=True,
+        blank=True,
+        null=True,  # Safety for existing rows
+        db_index=True,
+        help_text="Auto-generated URL name (e.g. abebe-bikila)"
+    )
+
     class Meta:
         verbose_name = _("Visionary Profile")
         verbose_name_plural = _("Visionary Profiles")
@@ -304,6 +319,28 @@ class VisionaryProfile(TimeStampedModel):
                 name="visionary_rating_range_check"
             )
         ]
+
+    def save(self, *args, **kwargs):
+        # Auto-generate slug if it doesn't exist
+        if not self.slug:
+            # Try to get full name, fallback to username, fallback to 'user'
+            base_name = self.user.get_full_name()
+            if not base_name:
+                base_name = self.user.username or "user"
+
+            # Create base slug
+            base_slug = slugify(base_name)
+
+            # Ensure uniqueness (e.g., abebe-bikila, abebe-bikila-1)
+            slug = base_slug
+            counter = 1
+            while VisionaryProfile.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            self.slug = slug
+
+        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return f"VIS: {self.user_id}"
@@ -368,6 +405,10 @@ class FounderProfile(TimeStampedModel):
         primary_key=True,
         related_name='founder_profile'
     )
+
+    # New Field for Name-based URL support
+    slug = models.SlugField(_("Profile Slug"), unique=True, null=True, blank=True, db_index=True)
+
     company_name = models.CharField(max_length=200, db_index=True)
     founder_name = models.CharField(max_length=150)
     sector = models.CharField(max_length=100, db_index=True)

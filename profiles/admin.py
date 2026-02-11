@@ -105,26 +105,21 @@ class CompanyMilestoneInline(TabularInline):
 
 @admin.register(ExpertProfile)
 class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
-    # SORTING: Newest profiles first
     ordering = ['-created_at']
-
-    list_display = [get_user_name, 'location', 'years_experience', 'admin_rating_badge', 'created_at']
+    # Added 'slug' to display and search
+    list_display = [get_user_name, 'slug', 'location', 'years_experience', 'admin_rating_badge', 'created_at']
     list_filter = ['admin_rating', 'years_experience', 'location', 'created_at']
-    search_fields = ['user__full_name', 'user__phone_number', 'bio_narrative']
+    search_fields = ['user__full_name', 'user__phone_number', 'slug', 'bio_narrative']
 
-    # Organize the page with tabs using Unfold
     inlines = [
-        ExpertHeadlineInline,
-        ExpertSkillInline,
-        ExpertCredentialInline,
-        ExpertExperienceInline,
-        ExpertProjectInline,
-        JobPreferenceInline
+        ExpertHeadlineInline, ExpertSkillInline, ExpertCredentialInline,
+        ExpertExperienceInline, ExpertProjectInline, JobPreferenceInline
     ]
 
     fieldsets = (
         ("Basic Info", {
-            "fields": ('user', 'location', 'years_experience', 'admin_rating', 'cv_file'),
+            # Slug is marked as Read-Only in the logic below
+            "fields": ('user', 'slug', 'location', 'years_experience', 'admin_rating', 'cv_file'),
             "classes": ["tab-general"]
         }),
         ("Bio", {
@@ -132,6 +127,8 @@ class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
             "classes": ["tab-bio"]
         }),
     )
+
+    readonly_fields = ['slug']  # Prevents manual editing to keep automation stable
 
     @display(description=_("Vetting Score"), label=True)
     def admin_rating_badge(self, obj):
@@ -146,34 +143,34 @@ class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
 
 @admin.register(VisionaryProfile)
 class VisionaryProfileAdmin(SecurityAuditMixin, ModelAdmin):
-    # SORTING: Newest profiles first
     ordering = ['-created_at']
-
-    # 1. Update list_display and list_filter to use the new field name
-    list_display = [get_user_name, 'institution', 'current_title', 'admin_rating_badge', 'created_at']
-    list_filter = ['admin_rating', 'institution', 'created_at'] # Fixed the E116 error here
-    search_fields = ['user__full_name', 'current_title']
+    # Added 'slug' to display
+    list_display = [get_user_name, 'slug', 'institution', 'current_title', 'admin_rating_badge', 'created_at']
+    list_filter = ['admin_rating', 'institution', 'created_at']
+    search_fields = ['user__full_name', 'slug', 'current_title']
 
     inlines = [LearningTargetInline, VisionBlockInline, GrowthLogInline]
 
-    # 2. Update the badge method to point to admin_rating
+    # Ensuring slug is visible but not editable in Visionary details
+    readonly_fields = ['slug']
+
     @display(description=_("Admin Rating"), label=True)
     def admin_rating_badge(self, obj):
         colors = {1: "gray", 2: "blue", 3: "purple", 4: "amber", 5: "green"}
-        # Use obj.admin_rating instead of obj.star_tier
         return f"Level {obj.admin_rating}", colors.get(obj.admin_rating, "gray")
 
 
 @admin.register(FounderProfile)
 class FounderProfileAdmin(SecurityAuditMixin, ModelAdmin):
-    # SORTING: Newest profiles first
     ordering = ['-created_at']
-
-    list_display = ['company_name', 'founder_name', 'sector', 'location', 'operating_since', 'created_at']
+    # Added 'slug' to display
+    list_display = ['company_name', 'slug', 'founder_name', 'sector', 'location', 'operating_since', 'created_at']
     list_filter = ['sector', 'location', 'created_at']
-    search_fields = ['company_name', 'founder_name', 'sector', 'user__full_name']
+    search_fields = ['company_name', 'slug', 'founder_name', 'sector', 'user__full_name']
 
     inlines = [CompanyServiceInline, CompanyMilestoneInline]
+
+    readonly_fields = ['slug']
 
 
 # =========================================================

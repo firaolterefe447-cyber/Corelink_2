@@ -742,15 +742,52 @@ def update_bio(request):
 # ==============================================================================
 # 7. PUBLIC PROFILES
 # ==============================================================================
+from django.shortcuts import render, get_object_or_404, redirect
+from django.http import Http404
+
 
 def public_profile_view(request, identifier):
     """
-    Renders public profiles based on CoreLink ID.
+    Renders public profiles based on Slug or CoreLink ID for all roles.
+    Updated to support Expert and Founder slugs with automatic redirection.
     """
-    target_user = get_object_or_404(CustomUser, corelink_id=identifier)
+    target_user = None
+
+    # 1. Search for a slug in ALL profile types
+    v_prof = VisionaryProfile.objects.filter(slug=identifier).first()
+    e_prof = ExpertProfile.objects.filter(slug=identifier).first()
+    f_prof = FounderProfile.objects.filter(slug=identifier).first()
+
+    if v_prof:
+        target_user = v_prof.user
+    elif e_prof:
+        target_user = e_prof.user
+    elif f_prof:
+        target_user = f_prof.user
+    else:
+        # 2. Fallback: Search by CoreLink ID if no slug matches
+        target_user = get_object_or_404(CustomUser, corelink_id=identifier)
+
+        # --- AUTO-REDIRECT LOGIC ---
+        # If user visits via ID, but a Slug exists, redirect them to the clean URL
+        found_slug = None
+        if hasattr(target_user, 'visionary_profile'):
+            found_slug = target_user.visionary_profile.slug
+        elif hasattr(target_user, 'expert_profile'):
+            found_slug = target_user.expert_profile.slug
+        elif hasattr(target_user, 'founder_profile'):
+            found_slug = target_user.founder_profile.slug
+
+        if found_slug:
+            return redirect('public_profile', identifier=found_slug)
+
+    # --- Common Data Loading (Original Logic preserved) ---
     contact_methods = UniversalContactMethod.objects.filter(user=target_user).order_by('-created_at')
     social_links = UniversalSocialLink.objects.filter(user=target_user).order_by('order')
 
+    # --- Profile Type Routing ---
+
+    # EXPERT
     if hasattr(target_user, 'expert_profile'):
         profile = target_user.expert_profile
         context = {
@@ -769,6 +806,7 @@ def public_profile_view(request, identifier):
         }
         return render(request, 'profiles/public_expert.html', context)
 
+    # FOUNDER
     elif hasattr(target_user, 'founder_profile'):
         profile = target_user.founder_profile
         context = {
@@ -782,6 +820,7 @@ def public_profile_view(request, identifier):
         }
         return render(request, 'profiles/public_founder.html', context)
 
+    # VISIONARY
     elif hasattr(target_user, 'visionary_profile'):
         profile = target_user.visionary_profile
         context = {

@@ -153,7 +153,9 @@
                                 <i data-lucide="fingerprint" class="w-4 h-4 text-indigo-500/80"></i>
                                 <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">CoreLink ID</span>
                                 <div class="w-px h-4 bg-slate-600"></div>
-                                <span class="text-sm font-bold text-white font-mono tracking-widest">{{ user.corelink_id }}</span>
+                                <span class="text-sm font-bold text-white font-mono tracking-widest">
+                                    {% if profile.slug %}{{ profile.slug }}{% else %}{{ user.corelink_id }}{% endif %}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -386,7 +388,9 @@
             </p>
             <div class="pt-10 mt-4 border-t border-white/5 flex flex-col items-center gap-2">
                 <span class="text-[10px] uppercase tracking-[0.25em] font-bold text-slate-600">Official Validation Record</span>
-                <span class="text-[9px] font-mono text-slate-700">{{ user.corelink_id }} // {% now "Y" %}</span>
+                <span class="text-[9px] font-mono text-slate-700">
+                    {% if profile.slug %}{{ profile.slug }}{% else %}{{ user.corelink_id }}{% endif %} // {% now "Y" %}
+                </span>
             </div>
         </div>
     </div>
@@ -401,7 +405,10 @@
 <script>
     lucide.createIcons();
     function copyProfileLink() {
+        // This automatically grabs whatever is in the browser address bar
+        // So if the url is corelink.et/p/abebe-bikila/, it copies that.
         navigator.clipboard.writeText(window.location.href);
+
         const toast = document.getElementById('share-toast');
         toast.classList.remove('translate-y-32', 'opacity-0');
         setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
