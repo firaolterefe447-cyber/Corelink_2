@@ -129,6 +129,14 @@
     .form-group {
         margin-bottom: 0.5rem;
     }
+
+    /* Optional badge style */
+    .optional-badge {
+        color: #94a3b8;
+        font-weight: 400;
+        text-transform: none;
+        margin-left: 0.25rem;
+    }
 </style>
 
 <!-- 1. HEADER -->
@@ -169,7 +177,6 @@
             <!-- ROW 1: Name & Phone -->
             <div class="grid md:grid-cols-2 gap-8">
                 <div class="form-group">
-                    <!-- Custom Label: Name -->
                     <label for="{{ form.full_name.id_for_label }}">{% trans "Name" %}</label>
                     {{ form.full_name }}
                     {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors }}</div>{% endif %}
@@ -197,14 +204,14 @@
 
             <hr class="border-slate-100">
 
-            <!-- ROW 3: Professional Role (Full Width) -->
+            <!-- ROW 3: Professional Role -->
             <div class="form-group">
                 <label for="{{ form.current_role.id_for_label }}">{% trans "Current Professional Role" %}</label>
                 {{ form.current_role }}
                 {% if form.current_role.errors %}<div class="field-error">{{ form.current_role.errors }}</div>{% endif %}
             </div>
 
-            <!-- ROW 4: Skills (Full Width) -->
+            <!-- ROW 4: Skills -->
             <div class="form-group">
                 <label for="{{ form.key_skills.id_for_label }}">{{ form.key_skills.label }}</label>
                 {{ form.key_skills }}
@@ -230,10 +237,21 @@
                 {% if form.why_corelink.errors %}<div class="field-error">{{ form.why_corelink.errors }}</div>{% endif %}
             </div>
 
-            <!-- ROW 7: CV Upload -->
+            <!-- ROW 7: CV Upload (EXPLICITLY OPTIONAL) -->
             <div class="form-group">
-                <label for="{{ form.cv_file.id_for_label }}">{{ form.cv_file.label }}</label>
+                <!-- Explicit Label -->
+                <label for="{{ form.cv_file.id_for_label }}">
+                    {{ form.cv_file.label }}
+                    <span class="optional-badge">{% trans "(Optional)" %}</span>
+                </label>
+
                 {{ form.cv_file }}
+
+                <!-- Explicit Helper Text -->
+                <p class="help-text text-slate-500 italic">
+                    {% trans "It is not necessary, but good to have." %}
+                </p>
+
                 {% if form.cv_file.errors %}<div class="field-error">{{ form.cv_file.errors }}</div>{% endif %}
             </div>
 
@@ -244,12 +262,9 @@
                 <div class="form-group">
                     <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
                     {{ form.password }}
-
-                    <!-- Updated Description -->
                     <p class="help-text text-slate-500">
                         {% trans "Store this password securely. You will use it to log in to your dashboard after your account is verified." %}
                     </p>
-
                     {% if form.password.errors %}<div class="field-error">{{ form.password.errors }}</div>{% endif %}
                 </div>
                 <div class="form-group">
@@ -274,6 +289,14 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         lucide.createIcons();
+
+        // TECHNICAL FIX:
+        // Force removal of 'required' attribute from the CV file input
+        // to ensure the browser allows submission without it.
+        const cvInput = document.getElementById("{{ form.cv_file.id_for_label }}");
+        if(cvInput) {
+            cvInput.removeAttribute("required");
+        }
     });
 </script>
 

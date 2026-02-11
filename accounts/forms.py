@@ -249,6 +249,7 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
 
 
 # --- ROLE A: EXPERT FORM ---
+# --- ROLE A: EXPERT FORM ---
 class ExpertApplicationForm(BaseRegistrationForm):
     current_role = forms.CharField(
         label=_("Current Professional Role"),
@@ -268,52 +269,62 @@ class ExpertApplicationForm(BaseRegistrationForm):
                    'placeholder': 'Why do you want to join our community? What do you expect from this community?'}),
         label=_("Why CoreLink? (Private)")
     )
-    cv_file = forms.FileField(label=_("Upload CV (PDF)"), required=True)
+
+    # ---------------------------------------------------------
+    # CHANGE 1: Set required=False so Django allows empty submission
+    # ---------------------------------------------------------
+    cv_file = forms.FileField(label=_("Upload CV (PDF)"), required=False)
 
     def save(self, commit=True):
         with transaction.atomic():
             # 1. Create User
             user = self.save_user(role_type=CustomUser.Role.EXPERT)
 
+            # ---------------------------------------------------------
+            # CHANGE 2: Safely handle the file logic
+            # ---------------------------------------------------------
+            uploaded_cv = self.cleaned_data.get('cv_file')
+
+            # Determine filename safely (Prevent 'NoneType' error)
+            if uploaded_cv:
+                cv_filename_str = uploaded_cv.name
+            else:
+                cv_filename_str = "No CV Uploaded"
+
             # 2. Create Public Profile
             profile = ExpertProfile.objects.create(
                 user=user,
                 location=self.cleaned_data['current_location'],
                 bio_narrative=self.cleaned_data['professional_narrative'],
-                cv_file=self.cleaned_data['cv_file'],
-                years_experience=1  # Default, can be updated in dashboard later
+                cv_file=uploaded_cv,  # Django handles None automatically here
+                years_experience=1
             )
 
             # 3. Create Specifics (Headline ONLY)
-            # We REMOVED the "ExpertSkill" creation loop here.
-            # Skills will not be saved to the profile yet.
             ExpertHeadline.objects.create(
                 profile=profile, title=self.cleaned_data['current_role'], is_primary=True
             )
 
             # 4. Snapshot Data (For Admin Review)
-            # The 'key_skills' are still saved here in the JSON so you can see them.
             snapshot_data = {
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
                 "telegram_handle": user.telegram_handle,
                 "location": user.current_location,
                 "current_role": self.cleaned_data['current_role'],
-                "key_skills": self.cleaned_data['key_skills'], # <--- Still saved in JSON
+                "key_skills": self.cleaned_data['key_skills'],
                 "professional_narrative": self.cleaned_data['professional_narrative'],
                 "why_corelink": self.cleaned_data['why_corelink'],
-                "cv_filename": self.cleaned_data['cv_file'].name
+                "cv_filename": cv_filename_str  # <--- USE THE SAFE STRING HERE
             }
 
             # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
-                role_type=CustomUser.Role.EXPERT, # Ensure this matches your Enum usage
-                cv_file=self.cleaned_data['cv_file'],
+                role_type=CustomUser.Role.EXPERT,
                 submission_data=snapshot_data
             )
             return user
-
 # --- ROLE B: VISIONARY FORM ---
 class VisionaryApplicationForm(BaseRegistrationForm):
     institution = forms.CharField(
