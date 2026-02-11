@@ -79,7 +79,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     list_display = [
         'display_header',
         'role',
-        'public_link',  # The new interactive column
+        'public_link',  # Clickable Link + Bold COPY word
         'phone_number',
         'is_verified',
         'has_cv',
@@ -114,59 +114,63 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         }),
     )
 
-    # --- THE INTERACTIVE COPY LINK BUTTON ---
+    # --- THE CLICKABLE LINK + BOLD "COPY" WORD ---
     @display(description=_("Public Profile URL"))
     def public_link(self, obj):
         url_path = obj.get_absolute_url()
         full_url = f"https://corelink.et{url_path}"
-
-        # Unique ID for each row's button to handle the "Success" feedback
         btn_id = f"copy-btn-{obj.pk}"
 
         return format_html(
             '''
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <code style="font-size: 10px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #475569;">{}</code>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <a href="{}" target="_blank" 
+                   style="font-family: monospace; font-size: 11px; color: #4f46e5; font-weight: bold; text-decoration: underline;">
+                   {}
+                </a>
+
                 <button type="button" id="{}" onclick="copyToClipboard('{}', '{}')" 
-                    style="cursor: pointer; background: #4f46e5; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" 
-                    title="Copy Link">
-                    <span id="icon-{}">📋</span>
+                    style="cursor: pointer; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 4px; transition: all 0.2s;">
+                    <b id="text-{}" style="font-size: 10px; letter-spacing: 0.5px;">COPY</b>
                 </button>
+
                 <script>
-                    function copyToClipboard(text, btnId) {{
-                        navigator.clipboard.writeText(text).then(() => {{
-                            const icon = document.getElementById('icon-' + btnId);
-                            const btn = document.getElementById(btnId);
-                            icon.innerText = '✅';
-                            btn.style.background = '#16a34a';
-                            setTimeout(() => {{
-                                icon.innerText = '📋';
-                                btn.style.background = '#4f46e5';
-                            }}, 2000);
-                        }});
+                    if (typeof window.copyToClipboard === 'undefined') {{
+                        window.copyToClipboard = function(text, btnId) {{
+                            navigator.clipboard.writeText(text).then(() => {{
+                                const label = document.getElementById('text-' + btnId);
+                                const originalText = label.innerText;
+                                label.innerText = 'DONE!';
+                                label.parentElement.style.background = '#dcfce7';
+                                label.parentElement.style.color = '#16a34a';
+
+                                setTimeout(() => {{ 
+                                    label.innerText = originalText; 
+                                    label.parentElement.style.background = '#f1f5f9';
+                                    label.parentElement.style.color = '#475569';
+                                }}, 1500);
+                            }});
+                        }};
                     }}
                 </script>
             </div>
             ''',
-            url_path, btn_id, full_url, btn_id, btn_id
+            full_url, url_path, btn_id, full_url, btn_id, btn_id
         )
 
-    # --- REMAINDER OF YOUR EXISTING METHODS (display_header, has_cv, last_login_display) ---
+    # --- REMAINDER OF YOUR ADMIN METHODS ---
     @display(description=_("User Identity"))
     def display_header(self, obj):
         image_url = obj.avatar.url if obj.avatar else f"https://ui-avatars.com/api/?name={obj.full_name}&background=EBF4FF&color=7F9CF5"
         return format_html(
-            '''
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 50%; overflow: hidden; border: 1px solid #e5e7eb;">
-                    <img src="{}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
-                </div>
-                <div style="display: flex; flex-direction: column; line-height: 1.2;">
-                    <span style="font-weight: 600; font-size: 14px; color: #374151;">{}</span>
-                    <span style="font-size: 12px; color: #6b7280;">{}</span>
-                </div>
-            </div>
-            ''',
+            '<div style="display: flex; align-items: center; gap: 12px;">'
+            '<div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 1px solid #e5e7eb;">'
+            '<img src="{}" style="width: 100%; height: 100%; object-fit: cover;" />'
+            '</div>'
+            '<div style="display: flex; flex-direction: column; line-height: 1.2;">'
+            '<span style="font-weight: 600; font-size: 14px; color: #374151;">{}</span>'
+            '<span style="font-size: 12px; color: #6b7280;">{}</span>'
+            '</div></div>',
             image_url, obj.full_name, obj.telegram_handle or obj.phone_number
         )
 
