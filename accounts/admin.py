@@ -79,6 +79,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     list_display = [
         'display_header',
         'role',
+        'public_link',  # ADDED: New column for the Registry
         'phone_number',
         'is_verified',
         'has_cv',
@@ -104,7 +105,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     fieldsets = (
         (_("Identity & Role"), {
             "fields": (
-                'full_name', 'telegram_handle', 'role', 'corelink_id',
+                'full_name', 'telegram_handle', 'role', 'corelink_id', 'public_link',
                 'current_location', 'avatar', 'cover_image', 'is_verified'
             ),
             "classes": ["tab-identity"]
@@ -122,6 +123,21 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             "classes": ["collapse"]
         }),
     )
+
+    # Make the link read-only so it doesn't break the save process
+    readonly_fields = ['public_link']
+
+    # --- NEW: PUBLIC LINK DISPLAY ---
+    @display(description=_("Public Profile URL"))
+    def public_link(self, obj):
+        # Full clickable link for cPanel/Production using your domain
+        url_path = obj.get_absolute_url()
+        full_url = f"https://corelink.et{url_path}"
+        return format_html(
+            '<a href="{}" target="_blank" style="font-family: monospace; font-size: 11px; color: #4f46e5; font-weight: bold; background: #f5f3ff; padding: 4px 8px; border-radius: 6px; border: 1px solid #ddd6fe; text-decoration: none;">{} ↗</a>',
+            full_url,
+            full_url
+        )
 
     # --- FIXED HEADER (Inline CSS) ---
     @display(description=_("User Identity"))
@@ -186,8 +202,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             color,
             timesince(obj.last_login).split(",")[0]  # Keep it short "2 days"
         )
-
-
 # =========================================================
 # OTHER ADMINS
 # =========================================================

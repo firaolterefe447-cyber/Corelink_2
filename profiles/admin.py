@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin, TabularInline, StackedInline
 from unfold.decorators import display
+from django.utils.html import format_html # Import this at the top
 
 # 1. IMPORT THE MIXIN
 from operations.mixins import SecurityAuditMixin
@@ -103,11 +104,17 @@ class CompanyMilestoneInline(TabularInline):
 # 2. MAIN PROFILE ADMINS
 # =========================================================
 
+from django.contrib import admin
+from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
+from unfold.admin import ModelAdmin
+from unfold.decorators import display
+
+# --- EXPERT PROFILE ADMIN ---
 @admin.register(ExpertProfile)
 class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ['-created_at']
-    # Added 'slug' to display and search
-    list_display = [get_user_name, 'slug', 'location', 'years_experience', 'admin_rating_badge', 'created_at']
+    list_display = [get_user_name, 'slug', 'public_link', 'location', 'years_experience', 'admin_rating_badge', 'created_at']
     list_filter = ['admin_rating', 'years_experience', 'location', 'created_at']
     search_fields = ['user__full_name', 'user__phone_number', 'slug', 'bio_narrative']
 
@@ -118,8 +125,7 @@ class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
 
     fieldsets = (
         ("Basic Info", {
-            # Slug is marked as Read-Only in the logic below
-            "fields": ('user', 'slug', 'location', 'years_experience', 'admin_rating', 'cv_file'),
+            "fields": ('user', 'slug', 'public_link', 'location', 'years_experience', 'admin_rating', 'cv_file'),
             "classes": ["tab-general"]
         }),
         ("Bio", {
@@ -128,31 +134,44 @@ class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
         }),
     )
 
-    readonly_fields = ['slug']  # Prevents manual editing to keep automation stable
+    readonly_fields = ['slug', 'public_link']
+
+    @display(description=_("Public Profile Link"))
+    def public_link(self, obj):
+        # Full clickable link for cPanel/Production
+        url = f"https://corelink.et{obj.user.get_absolute_url()}"
+        return format_html('<small style="font-family: monospace; color: #4f46e5; font-weight: bold;">{}</small>', url)
 
     @display(description=_("Vetting Score"), label=True)
     def admin_rating_badge(self, obj):
         rating = obj.admin_rating
-        if rating >= 4:
-            return f"{rating} / 5", "green"
-        elif rating == 3:
-            return f"{rating} / 5", "amber"
-        else:
-            return f"{rating} / 5", "red"
+        if rating >= 4: return f"{rating} / 5", "green"
+        elif rating == 3: return f"{rating} / 5", "amber"
+        else: return f"{rating} / 5", "red"
 
 
+# --- VISIONARY PROFILE ADMIN ---
 @admin.register(VisionaryProfile)
 class VisionaryProfileAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ['-created_at']
-    # Added 'slug' to display
-    list_display = [get_user_name, 'slug', 'institution', 'current_title', 'admin_rating_badge', 'created_at']
+    list_display = [get_user_name, 'slug', 'public_link', 'institution', 'current_title', 'admin_rating_badge', 'created_at']
     list_filter = ['admin_rating', 'institution', 'created_at']
     search_fields = ['user__full_name', 'slug', 'current_title']
 
     inlines = [LearningTargetInline, VisionBlockInline, GrowthLogInline]
 
-    # Ensuring slug is visible but not editable in Visionary details
-    readonly_fields = ['slug']
+    fieldsets = (
+        ("Identity & URL", {
+            "fields": ('user', 'slug', 'public_link', 'institution', 'current_title', 'admin_rating'),
+        }),
+    )
+
+    readonly_fields = ['slug', 'public_link']
+
+    @display(description=_("Public Profile Link"))
+    def public_link(self, obj):
+        url = f"https://corelink.et{obj.user.get_absolute_url()}"
+        return format_html('<small style="font-family: monospace; color: #4f46e5; font-weight: bold;">{}</small>', url)
 
     @display(description=_("Admin Rating"), label=True)
     def admin_rating_badge(self, obj):
@@ -160,19 +179,28 @@ class VisionaryProfileAdmin(SecurityAuditMixin, ModelAdmin):
         return f"Level {obj.admin_rating}", colors.get(obj.admin_rating, "gray")
 
 
+# --- FOUNDER PROFILE ADMIN ---
 @admin.register(FounderProfile)
 class FounderProfileAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ['-created_at']
-    # Added 'slug' to display
-    list_display = ['company_name', 'slug', 'founder_name', 'sector', 'location', 'operating_since', 'created_at']
+    list_display = ['company_name', 'slug', 'public_link', 'founder_name', 'sector', 'location', 'operating_since', 'created_at']
     list_filter = ['sector', 'location', 'created_at']
     search_fields = ['company_name', 'slug', 'founder_name', 'sector', 'user__full_name']
 
     inlines = [CompanyServiceInline, CompanyMilestoneInline]
 
-    readonly_fields = ['slug']
+    fieldsets = (
+        ("Company Info", {
+            "fields": ('user', 'company_name', 'slug', 'public_link', 'founder_name', 'sector', 'location', 'operating_since'),
+        }),
+    )
 
+    readonly_fields = ['slug', 'public_link']
 
+    @display(description=_("Public Profile Link"))
+    def public_link(self, obj):
+        url = f"https://corelink.et{obj.user.get_absolute_url()}"
+        return format_html('<small style="font-family: monospace; color: #4f46e5; font-weight: bold;">{}</small>', url)
 # =========================================================
 # 3. SUB-MODELS (Thoughts & Galleries)
 # =========================================================
