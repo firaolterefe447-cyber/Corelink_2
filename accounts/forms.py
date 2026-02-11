@@ -179,7 +179,7 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
     Sets is_verified = False to lock them out until approval.
     """
     password = forms.CharField(
-        widget=forms.PasswordInput(attrs={'placeholder': '••••••••'}),
+        widget=forms.PasswordInput(attrs={'placeholder': '4 digit PIN '}),
         label=_("Password")
     )
     confirm_password = forms.CharField(
@@ -204,7 +204,7 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
         model = CustomUser
         fields = ['full_name', 'phone_number', 'telegram_handle', 'current_location']
         widgets = {
-            'full_name': forms.TextInput(attrs={'placeholder': 'Full Legal Name'}),
+            'full_name': forms.TextInput(attrs={'placeholder': 'Full Name'}),
         }
 
     def clean_phone_number(self):
@@ -252,11 +252,11 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
 class ExpertApplicationForm(BaseRegistrationForm):
     current_role = forms.CharField(
         label=_("Current Professional Role"),
-        widget=forms.TextInput(attrs={'placeholder': 'e.g. Senior Backend Developer'})
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. Senior Backend Developer, Medical Doctor'})
     )
     key_skills = forms.CharField(
         label=_("Key Skills"),
-        widget=forms.TextInput(attrs={'placeholder': 'e.g. Python, Django, System Architecture'})
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. Web Development, Communication, Marketing'})
     )
     professional_narrative = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Describe your career journey and mastery...'}),
@@ -264,7 +264,8 @@ class ExpertApplicationForm(BaseRegistrationForm):
     )
     why_corelink = forms.CharField(
         widget=forms.Textarea(
-            attrs={'rows': 3, 'placeholder': 'Are you looking to mentor, join a startup, or consult?'}),
+            attrs={'rows': 3,
+                   'placeholder': 'Why do you want to join our community? What do you expect from this community?'}),
         label=_("Why CoreLink? (Private)")
     )
     cv_file = forms.FileField(label=_("Upload CV (PDF)"), required=True)
@@ -321,11 +322,11 @@ class VisionaryApplicationForm(BaseRegistrationForm):
     )
     field_of_interest = forms.CharField(
         label=_("Field of Interest"),
-        widget=forms.TextInput(attrs={'placeholder': 'e.g. Architecture, CS, Economics'})
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. Computer science, Medicine, Economics, Law'})
     )
     current_status = forms.CharField(
         label=_("Current Status"),
-        widget=forms.TextInput(attrs={'placeholder': 'e.g. 3rd Year Student'})
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. 3rd year Computer Science student'})
     )
     journey_narrative = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell us about your learning journey and habits...'}),
@@ -333,8 +334,8 @@ class VisionaryApplicationForm(BaseRegistrationForm):
     )
     vision_2030 = forms.CharField(
         widget=forms.Textarea(
-            attrs={'rows': 6, 'placeholder': 'Where do you see yourself in 2030? What problem are you solving?'}),
-        label=_("The 2030 Vision"),
+            attrs={'rows': 6, 'placeholder': 'Where do you want to see yourself? What is your vision?'}),
+        label=_("My main  Vision"),
         min_length=200,
         help_text=_("Minimum 200 characters.")
     )
@@ -396,7 +397,7 @@ class FounderApplicationForm(BaseRegistrationForm):
     ]
 
     founder_role = forms.ChoiceField(choices=FOUNDER_ROLES, label=_("Your Role"))
-    company_name = forms.CharField(label=_("Company / Project Name"))
+    company_name = forms.CharField(label=_("Company or Business Name"))
     company_location = forms.CharField(label=_("Company Location"))
     industry = forms.CharField(label=_("Industry"))
 
