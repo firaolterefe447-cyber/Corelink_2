@@ -11,7 +11,7 @@
             <div class="flex items-center">
                 <a href="#" onclick="window.scrollTo(0,0); return false;" class="group flex items-center gap-1">
                     <span class="font-black text-2xl md:text-3xl tracking-tighter text-slate-900 group-hover:text-slate-700 transition-colors">
-                        {{ user.full_name }}<span class="text-indigo-600"></span>
+                        {{ user.full_name }}<span class="text-indigo-600">.</span>
                     </span>
                 </a>
             </div>
@@ -123,7 +123,7 @@
                                 <div class="flex items-start gap-3">
                                     <i data-lucide="globe-2" class="w-4 h-4 text-slate-400 mt-0.5"></i>
                                     <div>
-                                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Based In</span>
+                                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Location</span>
                                         <span class="text-sm font-bold text-slate-700 leading-tight">{{ profile.location }}</span>
                                     </div>
                                 </div>
@@ -171,7 +171,7 @@
                         </div>
                     </div>
 
-                    <!-- SKILLS (RESTORED TO DETAILED CARD DESIGN) -->
+                    <!-- SKILLS (Sidebar) -->
                     {% if profile.learning_targets.exists %}
                     <div id="skills" class="order-6 lg:order-2 bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm w-full scroll-mt-32">
                         <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
@@ -198,8 +198,8 @@
                                     {% endif %}
                                 </div>
 
-                                <!-- Motivation Text -->
-                                <p class="text-xs text-slate-500 font-medium italic leading-relaxed mb-4 line-clamp-4">
+                                <!-- Motivation Text (FULL READABLE, NO TRUNCATION) -->
+                                <p class="text-xs text-slate-500 font-medium italic leading-relaxed mb-4">
                                     "{{ target.learning_motivation }}"
                                 </p>
 
@@ -275,10 +275,13 @@
                 <!-- === MAIN CONTENT === -->
                 <div class="contents lg:flex lg:flex-col lg:col-span-8 lg:gap-8">
 
-                    <!-- SMART NAVIGATION -->
+                    <!-- SMART NAVIGATION (Includes SKILLS now) -->
                     <div class="order-2 lg:hidden w-full bg-white/80 backdrop-blur-md rounded-2xl p-1.5 border border-slate-200 shadow-sm sticky top-24 z-40">
                         <nav class="flex flex-row gap-2 overflow-x-auto no-scrollbar snap-x items-center">
                             <a href="#about" class="snap-start px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">About</a>
+                            {% if profile.learning_targets.exists %}
+                            <a href="#skills" class="snap-start px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">My Skills</a>
+                            {% endif %}
                             {% if profile.projects.exists %}
                             <a href="#projects" class="snap-start px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Projects</a>
                             {% endif %}
@@ -485,7 +488,7 @@
             <i data-lucide="shield-check" class="w-10 h-10 text-slate-700 mx-auto mb-6"></i>
             <p class="text-sm font-medium text-slate-400 leading-relaxed mb-8">
                 Official CoreLink Profile for <span class="text-white font-bold">{{ user.full_name }}</span>.
-                Our community member
+                Validated ecosystem member.
             </p>
             <div class="text-[10px] font-mono text-slate-600 uppercase tracking-widest">
                 ID: {% if profile.slug %}{{ profile.slug }}{% else %}{{ user.pk }}{% endif %}
