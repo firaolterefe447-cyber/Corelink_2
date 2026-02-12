@@ -1,52 +1,78 @@
-<div class="space-y-4 animate-in fade-in duration-300">
-    {% if targets %}
-        <div class="grid grid-cols-1 gap-3">
-        {% for target in targets %}
-            <div class="relative bg-white border border-slate-200 rounded-xl p-4 hover:border-indigo-200 transition-all duration-300">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <h4 class="text-sm font-bold text-slate-900">{{ target.skill_name }}</h4>
-                            {% if target.status == 'MASTERED' %}
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-600 border border-emerald-100">Mastered</span>
-                            {% elif target.status == 'LEARNING' %}
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">Learning</span>
-                            {% else %}
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-slate-50 text-slate-500 border border-slate-100">Future</span>
-                            {% endif %}
-                        </div>
-                        <!-- Full Description -->
-                        <p class="text-[11px] text-slate-500 leading-relaxed">
-                            {{ target.learning_motivation }}
-                        </p>
-                    </div>
-                    <!-- Actions: Always Visible -->
-                    <div class="flex flex-col gap-1">
-                        <button
-                            hx-get="{% url 'get_dashboard_form_edit' 'target' target.id %}"
-                            hx-target="#modal-content"
-                            onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                            class="p-1.5 text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button
-                            hx-post="{% url 'delete_entity_item' 'target' target.id %}"
-                            hx-target="#target-list"
-                            class="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
+<div id="target-list" class="flex flex-col gap-4">
+
+    <!-- 1. ADD BUTTON (Identical style to Certs) -->
+    <button hx-get="{% url 'get_dashboard_form' 'target' %}"
+            hx-target="#modal-content"
+            onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+            class="group w-full p-4 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-white hover:border-indigo-400 hover:shadow-md transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-indigo-600">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span class="text-xs font-bold uppercase tracking-widest">Add Learning Target</span>
+    </button>
+
+    {% for target in targets %}
+    <!-- 2. CARD WRAPPER -->
+    <div class="relative group bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all">
+
+        <!-- ACTION BUTTONS (Top Right - Hover Reveal) -->
+        <div class="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+            <button hx-get="{% url 'get_dashboard_form' 'target' target.id %}"
+                    hx-target="#modal-content"
+                    onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                    class="p-1 text-slate-400 hover:text-indigo-600 transition-colors">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button hx-post="{% url 'delete_entity_item' 'target' target.id %}"
+                    hx-confirm="Remove this skill?"
+                    hx-target="#target-list"
+                    hx-swap="outerHTML"
+                    class="p-1 text-slate-400 hover:text-red-600 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div class="flex flex-col">
+            <!-- HEADER: Skill Name -->
+            <h4 class="text-lg font-extrabold text-slate-900 leading-tight mb-1 pr-12">
+                {{ target.skill_name }}
+            </h4>
+
+            <!-- META: Status Badge -->
+            <div class="flex items-center gap-2 mb-4">
+                <span class="text-xs font-bold text-indigo-700 uppercase tracking-wide bg-indigo-50 px-2 py-0.5 rounded">
+                    {{ target.get_status_display }}
+                </span>
+            </div>
+
+            <!-- BODY: Learning Motivation ("The Essay") -->
+            <div class="mb-6">
+                <p class="text-sm text-slate-600 leading-relaxed italic border-l-2 border-slate-200 pl-4">
+                    "{{ target.learning_motivation|default:'No motivation provided yet.' }}"
+                </p>
+            </div>
+
+            <!-- FOOTER: Progress Bar -->
+            <div class="pt-4 border-t border-slate-100">
+                <div class="flex justify-between items-end mb-1.5">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Proficiency</span>
+                    <span class="text-xs font-bold text-slate-700">{{ target.progress_bar }}%</span>
+                </div>
+
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="bg-indigo-600 h-full rounded-full transition-all duration-700 ease-out"
+                         style="width: {{ target.progress_bar }}%">
                     </div>
                 </div>
             </div>
-        {% endfor %}
         </div>
-    {% else %}
-        <div class="border-2 border-dashed border-slate-100 rounded-xl p-8 text-center">
-            <div class="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="layers" class="w-5 h-5 text-slate-300"></i>
-            </div>
-            <p class="text-xs font-bold text-slate-400">No skills added yet.</p>
-        </div>
-    {% endif %}
+    </div>
+    {% empty %}
+    <!-- EMPTY STATE -->
+    <div class="p-8 text-center border-2 border-dashed border-slate-100 rounded-xl">
+        <p class="text-sm text-slate-400 italic">No active learning targets found.</p>
+    </div>
+    {% endfor %}
 </div>
-<script>lucide.createIcons();</script>
+
+<script>
+    if(typeof lucide !== 'undefined') { lucide.createIcons(); }
+</script>

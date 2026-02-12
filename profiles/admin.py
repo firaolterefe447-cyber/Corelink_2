@@ -1,16 +1,18 @@
 from django.contrib import admin
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin, TabularInline, StackedInline
 from unfold.decorators import display
-from django.utils.html import format_html # Import this at the top
 
-# 1. IMPORT THE MIXIN
-from operations.mixins import SecurityAuditMixin
-
+# --- 1. IMPORT ALL MODELS ---
 from .models import (
+    # Expert
     ExpertProfile, ExpertHeadline, ExpertSkill, ExpertCredential,
     ExpertProject, ProjectGalleryImage, ExpertExperience, JobPreference, ExpertThought,
-    VisionaryProfile, LearningTarget, GrowthLog, VisionBlock,
+    # Visionary
+    VisionaryProfile, Certification, Project, ProjectImage,
+    LearningTarget, GrowthLog, VisionBlock,
+    # Founder
     FounderProfile, CompanyService, ServiceGalleryImage, CompanyMilestone
 )
 
@@ -20,14 +22,23 @@ from .models import (
 # =========================================================
 
 def get_user_name(obj):
-    return obj.user.full_name
+    if hasattr(obj, 'user'):
+        return obj.user.full_name
+    return "N/A"
 
 
 get_user_name.short_description = 'Linked User'
 
 
+def rating_badge(rating):
+    """Returns a color-coded badge for ratings."""
+    if rating >= 4:
+        return f"{rating} / 5"  # You can add colors via Unfold later
+    return f"{rating} / 5"
+
+
 # =========================================================
-# 1. INLINES (DEFINED EXPLICITLY)
+# 1. INLINES (For Sidebar/Nested Editing)
 # =========================================================
 
 # --- EXPERT INLINES ---
@@ -49,7 +60,7 @@ class ExpertCredentialInline(TabularInline):
     tab = True
 
 
-class ExpertExperienceInline(StackedInline):  # Stacked because it has many fields
+class ExpertExperienceInline(StackedInline):
     model = ExpertExperience
     extra = 0
     tab = True
@@ -58,6 +69,7 @@ class ExpertExperienceInline(StackedInline):  # Stacked because it has many fiel
 class ExpertProjectInline(StackedInline):
     model = ExpertProject
     extra = 0
+    show_change_link = True
     tab = True
 
 
@@ -68,14 +80,22 @@ class JobPreferenceInline(TabularInline):
 
 
 # --- VISIONARY INLINES ---
-class LearningTargetInline(TabularInline):
-    model = LearningTarget
+class CertificationInline(TabularInline):
+    model = Certification
     extra = 0
     tab = True
 
 
-class VisionBlockInline(StackedInline):
-    model = VisionBlock
+class VisionaryProjectInline(StackedInline):
+    model = Project
+    extra = 0
+    show_change_link = True
+    tab = True
+    verbose_name = "Visionary Project"
+
+
+class LearningTargetInline(TabularInline):
+    model = LearningTarget
     extra = 0
     tab = True
 
@@ -87,10 +107,17 @@ class GrowthLogInline(TabularInline):
     readonly_fields = ['date']
 
 
+class VisionBlockInline(StackedInline):
+    model = VisionBlock
+    extra = 0
+    tab = True
+
+
 # --- FOUNDER INLINES ---
 class CompanyServiceInline(StackedInline):
     model = CompanyService
     extra = 0
+    show_change_link = True
     tab = True
 
 
@@ -100,23 +127,32 @@ class CompanyMilestoneInline(TabularInline):
     tab = True
 
 
+# --- GALLERY INLINES ---
+class ProjectGalleryImageInline(TabularInline):
+    model = ProjectGalleryImage
+    extra = 1
+
+
+class VisionaryProjectImageInline(TabularInline):
+    model = ProjectImage
+    extra = 1
+
+
+class ServiceGalleryImageInline(TabularInline):
+    model = ServiceGalleryImage
+    extra = 1
+
+
 # =========================================================
 # 2. MAIN PROFILE ADMINS
 # =========================================================
 
-from django.contrib import admin
-from django.utils.html import format_html
-from django.utils.translation import gettext_lazy as _
-from unfold.admin import ModelAdmin
-from unfold.decorators import display
-
-# --- EXPERT PROFILE ADMIN ---
 @admin.register(ExpertProfile)
-class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
+class ExpertProfileAdmin(ModelAdmin):
     ordering = ['-created_at']
-    list_display = [get_user_name, 'slug', 'public_link', 'location', 'years_experience', 'admin_rating_badge', 'created_at']
+    list_display = [get_user_name, 'location', 'years_experience', 'display_admin_rating', 'created_at']
     list_filter = ['admin_rating', 'years_experience', 'location', 'created_at']
-    search_fields = ['user__full_name', 'user__phone_number', 'slug', 'bio_narrative']
+    search_fields = ['user__full_name', 'user__email', 'user__phone_number', 'bio_narrative', 'location']
 
     inlines = [
         ExpertHeadlineInline, ExpertSkillInline, ExpertCredentialInline,
@@ -125,99 +161,142 @@ class ExpertProfileAdmin(SecurityAuditMixin, ModelAdmin):
 
     fieldsets = (
         ("Basic Info", {
-            "fields": ('user', 'slug', 'public_link', 'location', 'years_experience', 'admin_rating', 'cv_file'),
-            "classes": ["tab-general"]
+            "fields": ('user', 'slug', 'location', 'years_experience', 'admin_rating', 'cv_file'),
         }),
-        ("Bio", {
+        ("Narrative", {
             "fields": ('bio_narrative',),
-            "classes": ["tab-bio"]
         }),
     )
+    readonly_fields = ['slug']
 
-    readonly_fields = ['slug', 'public_link']
-
-    @display(description=_("Public Profile Link"))
-    def public_link(self, obj):
-        # Full clickable link for cPanel/Production
-        url = f"https://corelink.et{obj.user.get_absolute_url()}"
-        return format_html('<small style="font-family: monospace; color: #4f46e5; font-weight: bold;">{}</small>', url)
-
-    @display(description=_("Vetting Score"), label=True)
-    def admin_rating_badge(self, obj):
-        rating = obj.admin_rating
-        if rating >= 4: return f"{rating} / 5", "green"
-        elif rating == 3: return f"{rating} / 5", "amber"
-        else: return f"{rating} / 5", "red"
+    @display(description=_("Rating"), label=True)
+    def display_admin_rating(self, obj):
+        return rating_badge(obj.admin_rating)
 
 
-# --- VISIONARY PROFILE ADMIN ---
 @admin.register(VisionaryProfile)
-class VisionaryProfileAdmin(SecurityAuditMixin, ModelAdmin):
+class VisionaryProfileAdmin(ModelAdmin):
     ordering = ['-created_at']
-    list_display = [get_user_name, 'slug', 'public_link', 'institution', 'current_title', 'admin_rating_badge', 'created_at']
-    list_filter = ['admin_rating', 'institution', 'created_at']
-    search_fields = ['user__full_name', 'slug', 'current_title']
+    list_display = [get_user_name, 'institution', 'current_title', 'current_search', 'display_admin_rating']
+    list_filter = ['admin_rating', 'current_search', 'institution', 'created_at']
+    search_fields = ['user__full_name', 'user__email', 'institution', 'field_of_interest']
 
-    inlines = [LearningTargetInline, VisionBlockInline, GrowthLogInline]
+    inlines = [
+        CertificationInline, VisionaryProjectInline,
+        LearningTargetInline, GrowthLogInline, VisionBlockInline
+    ]
 
     fieldsets = (
-        ("Identity & URL", {
-            "fields": ('user', 'slug', 'public_link', 'institution', 'current_title', 'admin_rating'),
+        ("Identity", {
+            "fields": ('user', 'slug', 'institution', 'current_title', 'field_of_interest', 'location', 'admin_rating'),
+        }),
+        ("Status & Goals", {
+            "fields": ('current_search', 'right_now'),
+        }),
+        ("Narratives", {
+            "fields": ('journey_narrative', 'bio_narrative', 'headline'),
         }),
     )
+    readonly_fields = ['slug']
 
-    readonly_fields = ['slug', 'public_link']
-
-    @display(description=_("Public Profile Link"))
-    def public_link(self, obj):
-        url = f"https://corelink.et{obj.user.get_absolute_url()}"
-        return format_html('<small style="font-family: monospace; color: #4f46e5; font-weight: bold;">{}</small>', url)
-
-    @display(description=_("Admin Rating"), label=True)
-    def admin_rating_badge(self, obj):
-        colors = {1: "gray", 2: "blue", 3: "purple", 4: "amber", 5: "green"}
-        return f"Level {obj.admin_rating}", colors.get(obj.admin_rating, "gray")
+    @display(description=_("Rating"), label=True)
+    def display_admin_rating(self, obj):
+        return rating_badge(obj.admin_rating)
 
 
-# --- FOUNDER PROFILE ADMIN ---
 @admin.register(FounderProfile)
-class FounderProfileAdmin(SecurityAuditMixin, ModelAdmin):
+class FounderProfileAdmin(ModelAdmin):
     ordering = ['-created_at']
-    list_display = ['company_name', 'slug', 'public_link', 'founder_name', 'sector', 'location', 'operating_since', 'created_at']
-    list_filter = ['sector', 'location', 'created_at']
-    search_fields = ['company_name', 'slug', 'founder_name', 'sector', 'user__full_name']
+    list_display = ['company_name', 'founder_name', 'sector', 'location', 'operating_since']
+    list_filter = ['sector', 'location', 'operating_since']
+    search_fields = ['company_name', 'founder_name', 'user__full_name', 'mission_stmt']
 
     inlines = [CompanyServiceInline, CompanyMilestoneInline]
 
     fieldsets = (
         ("Company Info", {
-            "fields": ('user', 'company_name', 'slug', 'public_link', 'founder_name', 'sector', 'location', 'operating_since'),
+            "fields": ('user', 'slug', 'company_name', 'founder_name', 'sector', 'location', 'operating_since',
+                       'cover_image'),
+        }),
+        ("Mission", {
+            "fields": ('mission_stmt',),
         }),
     )
+    readonly_fields = ['slug']
 
-    readonly_fields = ['slug', 'public_link']
 
-    @display(description=_("Public Profile Link"))
-    def public_link(self, obj):
-        url = f"https://corelink.et{obj.user.get_absolute_url()}"
-        return format_html('<small style="font-family: monospace; color: #4f46e5; font-weight: bold;">{}</small>', url)
 # =========================================================
-# 3. SUB-MODELS (Thoughts & Galleries)
+# 3. GLOBAL TABLE ADMINS
 # =========================================================
+
+@admin.register(ExpertProject)
+class ExpertProjectAdmin(ModelAdmin):
+    list_display = ['title', 'profile_user', 'role', 'client_name']
+    search_fields = ['title', 'profile__user__full_name']
+    inlines = [ProjectGalleryImageInline]
+
+    def profile_user(self, obj): return obj.profile.user.full_name
+
+    profile_user.short_description = "Expert"
+
+
+@admin.register(ExpertSkill)
+class ExpertSkillAdmin(ModelAdmin):
+    list_display = ['name', 'profile_user', 'level', 'admin_status']
+    list_filter = ['level', 'admin_status']
+    search_fields = ['name', 'profile__user__full_name']
+
+    def profile_user(self, obj): return obj.profile.user.full_name
+
+
+@admin.register(ExpertCredential)
+class ExpertCredentialAdmin(ModelAdmin):
+    list_display = ['degree_title', 'institution', 'profile_user', 'admin_status', 'year']
+    list_filter = ['admin_status', 'year']
+
+    def profile_user(self, obj): return obj.profile.user.full_name
+
 
 @admin.register(ExpertThought)
-class ExpertThoughtAdmin(SecurityAuditMixin, ModelAdmin):
-    ordering = ['-created_at']
-    list_display = ['title', 'profile', 'visibility', 'created_at']
-    list_filter = ['visibility', 'created_at']
-    search_fields = ['title', 'content', 'profile__user__full_name']
+class ExpertThoughtAdmin(ModelAdmin):
+    list_display = ['title', 'profile_user', 'visibility', 'created_at']
+    list_filter = ['visibility']
+
+    def profile_user(self, obj): return obj.profile.user.full_name
 
 
-@admin.register(ProjectGalleryImage)
-class ProjectGalleryImageAdmin(ModelAdmin):
-    list_display = ['project', 'caption', 'image']
+# --- VISIONARY SUB-MODELS ---
+@admin.register(Project)
+class VisionaryProjectAdmin(ModelAdmin):
+    verbose_name = "Visionary Project"
+    list_display = ['name', 'profile_user', 'created_at']
+    search_fields = ['name', 'profile__user__full_name']
+    inlines = [VisionaryProjectImageInline]
+
+    def profile_user(self, obj): return obj.profile.user.full_name
 
 
-@admin.register(ServiceGalleryImage)
-class ServiceGalleryImageAdmin(ModelAdmin):
-    list_display = ['service', 'caption', 'image']
+@admin.register(GrowthLog)
+class GrowthLogAdmin(ModelAdmin):
+    list_display = ['date', 'title', 'category', 'profile_user', 'is_verified']
+    list_filter = ['category', 'is_verified', 'date']
+    list_editable = ['is_verified']
+
+    def profile_user(self, obj): return obj.profile.user.full_name
+
+
+@admin.register(Certification)
+class CertificationAdmin(ModelAdmin):
+    list_display = ['name', 'issuing_organization', 'profile_user', 'issue_date']
+
+    def profile_user(self, obj): return obj.profile.user.full_name
+
+
+# --- FOUNDER SUB-MODELS ---
+@admin.register(CompanyService)
+class CompanyServiceAdmin(ModelAdmin):
+    list_display = ['name', 'founder_company', 'is_active']
+    list_filter = ['is_active']
+    inlines = [ServiceGalleryImageInline]
+
+    def founder_company(self, obj): return obj.founder.company_name

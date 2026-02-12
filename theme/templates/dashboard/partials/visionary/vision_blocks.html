@@ -1,57 +1,18 @@
-{% if blocks %}
-    <div class="divide-y divide-slate-100">
+<div id="vision-blocks" class="divide-y divide-slate-100">
     {% for block in blocks %}
-    <div class="block-item p-8 hover:bg-slate-50 transition-colors duration-300 group relative bg-white first:pt-8 last:pb-8">
-
-        <!-- Subtle Numbering -->
-        <div class="absolute top-8 left-4 text-[6rem] font-black text-slate-50 leading-none select-none -z-10 group-hover:text-slate-100 transition-colors">
-            {{ forloop.counter }}
-        </div>
-
-        <div class="relative z-10 pl-2">
-            <div class="flex justify-between items-start mb-4">
-                <h3 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-3">
-                    <span class="w-8 h-px bg-slate-900"></span>
-                    {{ block.title }}
-                </h3>
-
-                <!-- ACTIONS -->
-                <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 transform translate-x-4 group-hover:translate-x-0">
-                    <button
-                        hx-get="{% url 'get_dashboard_form_edit' 'block' block.id %}"
-                        hx-target="#modal-content"
-                        onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                        class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider bg-white border border-slate-200 rounded-lg text-slate-600 hover:border-indigo-300 hover:text-indigo-600 transition-colors shadow-sm">
-                        Edit
-                    </button>
-                    <button
-                        hx-post="{% url 'delete_entity_item' 'block' block.id %}"
-                        hx-target="closest .block-item"
-                        hx-swap="outerHTML"
-                        hx-confirm="Remove this vision block?"
-                        class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider bg-white border border-slate-200 rounded-lg text-slate-600 hover:border-red-300 hover:text-red-600 transition-colors shadow-sm">
-                        Delete
-                    </button>
-                </div>
-            </div>
-
-            <div class="prose prose-slate max-w-none">
-                <p class="text-slate-600 leading-8 text-[15px] text-justify font-medium">
-                    {{ block.content|linebreaksbr }}
-                </p>
+    <div class="block-item py-6 group relative">
+        <div class="flex justify-between items-start mb-2">
+            <h3 class="font-bold text-slate-900 text-sm">{{ block.title }}</h3>
+            <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button hx-get="{% url 'get_dashboard_form_edit' 'block' block.id %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-slate-400 hover:text-indigo-600"><i data-lucide="edit-2" class="w-3 h-3"></i></button>
+                <button hx-post="{% url 'delete_entity_item' 'block' block.id %}" hx-target="closest .block-item" hx-swap="outerHTML" hx-confirm="Delete?" class="text-slate-400 hover:text-red-600"><i data-lucide="trash" class="w-3 h-3"></i></button>
             </div>
         </div>
+        <p class="text-slate-600 text-xs leading-relaxed text-justify">{{ block.content|linebreaksbr }}</p>
+    </div>
+    {% empty %}
+    <div class="text-center py-6">
+        <p class="text-xs text-slate-400">No additional manifesto blocks.</p>
     </div>
     {% endfor %}
-    </div>
-{% else %}
-    <!-- Empty State -->
-    <div class="p-16 text-center">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-50 mb-4 shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]">
-            <i data-lucide="telescope" class="w-8 h-8 text-slate-300"></i>
-        </div>
-        <h3 class="text-lg font-black text-slate-900 mb-1">Vision Not Set</h3>
-        <p class="text-sm text-slate-500 mb-6 max-w-xs mx-auto">Define the future you want to build. Add your first vision block.</p>
-    </div>
-{% endif %}
-<script>lucide.createIcons();</script>
+</div>

@@ -1,3 +1,4 @@
+
 import uuid
 import logging
 from typing import Final, Optional
@@ -276,43 +277,164 @@ class ExpertThought(TimeStampedModel):
 # 2. DOMAIN: THE VISIONARY CLUSTER
 # ==============================================================================
 
+# ==============================================================================
+# SECTION 1: THE VISIONARY PROFILE (CORE ENTITY)
+# ==============================================================================
+
 class VisionaryProfile(TimeStampedModel):
     """
-    Table 13: Student Tracking.
+    **Table 13: Student Tracking & Professional Identity.**
+
+    This is the central model for the 'Visionary' user role.
+    It acts as the bridge between the Authentication User model and the
+    HTML Application Form.
+
+    **Robustness Features:**
+    - OneToOne relationship ensures 1 profile per user.
+    - SlugField ensures pretty URLs (e.g., /profile/abebe-bikila).
+    - Database Constraints protect rating integrity.
     """
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         primary_key=True,
-        related_name='visionary_profile'
+        related_name='visionary_profile',
+        help_text=_("The authentication account associated with this profile.")
     )
-    institution = models.CharField(max_length=200, db_index=True)
-    current_title = models.CharField(max_length=100)
-    location = models.CharField(max_length=100, db_index=True)
-    bio_narrative = models.TextField(blank=True)
 
-    # Standardized Field: admin_rating replaces star_tier
-    # Matches the ExpertProfile configuration
+    # --------------------------------------------------------------------------
+    # A. IDENTITY & ACADEMIC STATUS (Matches HTML Application Form)
+    # --------------------------------------------------------------------------
+
+    # HTML Field: {{ form.institution }}
+    institution = models.CharField(
+        _("Institution / School"),
+        max_length=200,
+        db_index=True,  # Indexed for fast filtering by University
+        null=True, blank=True,
+        help_text=_("Type the name of your university, school, or write 'Self-Taught' if independent.")
+    )
+
+    # HTML Field: {{ form.current_status }}
+    # Replaces legacy 'current_title'
+    current_title = models.CharField(
+        max_length=100,
+        null=True, blank=True,
+        help_text="Example: '3rd Year Computer Science Student', 'High School Student', or 'Medical Student'."
+    )
+
+    field_of_interest = models.CharField(
+        _("Primary Interest"),
+        max_length=100,
+        null=True, blank=True,
+        db_index=True,
+        help_text=_(
+            "The specific field you are exploring. E.g., 'Public Health', 'FinTech', "
+            "'Web Development', or 'Graphic Design'."
+        )
+    )
+
+    location = models.CharField(
+        _("Location"),
+        max_length=100,
+        db_index=True,  # Critical for finding local peers
+        null=True, blank=True,
+        help_text=_(
+            "The city or town where you are currently based. This helps us connect you "
+            "with peers in your area. Examples: 'Addis Ababa', 'Bahir Dar', 'Jimma', or 'Adama'."
+        )
+    )
+
+    # --------------------------------------------------------------------------
+    # B. NARRATIVE & VISION (The "Soul" of the Profile)
+    # --------------------------------------------------------------------------
+
+
+
+    bio_narrative = models.TextField(
+        _("Long-term Goal"),
+        blank=True,
+        help_text=_(
+            "Who do you intend to become and what impact do you want to make in your field? "
+            "Describe your ultimate professional destination and the legacy you are building. "
+            "Be specific about the problems you want to solve."
+        )
+    )
+
+    headline = models.CharField(
+        _("Professional Headline"),
+        max_length=150,
+        null=True, blank=True,
+        help_text=_(
+            "Summarize your mission in one powerful sentence. "
+            "Examples: 'Aspiring Surgeon dedicated to rural healthcare,' "
+            "'Full-stack Developer building scalable fintech solutions,' or "
+            "'Grade 12 student exploring the intersection of AI and Ethics.'"
+        )
+    )
+
+    right_now = models.CharField(
+        _("Current Focus"),
+        max_length=150,
+        null=True, blank=True,
+        help_text=_(
+            "What specific task or project are you tackling this week? "
+            "Examples: 'Studying for MCAT Finals,' 'Building a React portfolio,' "
+            "or 'Preparing for the National Science Fair.'"
+        )
+    )
+
+    SEARCH_OPTIONS = [
+        ('INTERN', _('Looking for an Internship')),
+        ('FUNDING', _('Looking for Funding')),
+        ('STARTUP', _('Looking for a Startup Team')),
+        ('PROJECT', _('Looking for a Project to join')),
+        ('MINDSET', _('Looking to meet people with the same mindset')),
+        ('LEARNING', _('Just focusing on Studying')),
+        ('FULL_TIME', _('Looking for a Full-time Job')),
+        ('PART_TIME', _('Looking for a Part-time Job')),
+    ]
+
+    current_search = models.CharField(
+        _("Current Objective"),
+        max_length=20,
+        choices=SEARCH_OPTIONS,
+        default='LEARNING',
+        null=True, blank=True,
+        db_index=True,
+        help_text=_(
+            "Select your primary goal. This helps us suggest the right collaborators, "
+            "mentors, or opportunities for you. Be honest about what you need most today."
+        )
+    )
+
+
+
     admin_rating = models.PositiveSmallIntegerField(
         _("Admin Rating"),
         default=0,
         validators=[MinValueValidator(0), MaxValueValidator(5)],
-        db_index=True
+        db_index=True,
+        help_text=_("Internal rating (0-5) based on profile quality and consistency.")
     )
 
-    # NEW: Professional URL Slug
     slug = models.SlugField(
+        _("Profile URL Slug"),
         max_length=255,
         unique=True,
         blank=True,
-        null=True,  # Safety for existing rows
+        null=True,
         db_index=True,
-        help_text="Auto-generated URL name (e.g. abebe-bikila)"
+        help_text=_("Auto-generated URL identifier (e.g. 'abebe-bikila'). Securely unique.")
     )
 
     class Meta:
         verbose_name = _("Visionary Profile")
         verbose_name_plural = _("Visionary Profiles")
+        ordering = ['-created_at']
+
+        # database-level safety to ensure rating is never > 5
         constraints = [
             CheckConstraint(
                 check=Q(admin_rating__gte=0) & Q(admin_rating__lte=5),
@@ -321,19 +443,35 @@ class VisionaryProfile(TimeStampedModel):
         ]
 
     def save(self, *args, **kwargs):
-        # Auto-generate slug if it doesn't exist
+        """
+        Overridden save method to ensure:
+        1. Slugs are auto-generated.
+        2. Slugs are unique (handles duplicates via counter loop).
+        """
         if not self.slug:
-            # Try to get full name, fallback to username, fallback to 'user'
-            base_name = self.user.get_full_name()
-            if not base_name:
-                base_name = self.user.username or "user"
+            # 1. Determine base name
+            base_name = "user"
 
-            # Create base slug
+            # Try to get data from related User object safely
+            if self.user:
+                if hasattr(self.user, 'full_name') and self.user.full_name:
+                    base_name = self.user.full_name
+                elif hasattr(self.user, 'get_full_name') and self.user.get_full_name():
+                    base_name = self.user.get_full_name()
+                elif hasattr(self.user, 'phone_number') and self.user.phone_number:
+                    # Fallback to last 4 digits of phone if no name
+                    base_name = f"user-{str(self.user.phone_number)[-4:]}"
+                elif self.user.username:
+                    base_name = self.user.username
+
+            # 2. Slugify the name (e.g., "Abebe Bikila" -> "abebe-bikila")
             base_slug = slugify(base_name)
 
-            # Ensure uniqueness (e.g., abebe-bikila, abebe-bikila-1)
+            # 3. Ensure Uniqueness (The Robust Loop)
             slug = base_slug
             counter = 1
+
+            # Efficiently check if this slug exists, excluding self
             while VisionaryProfile.objects.filter(slug=slug).exclude(pk=self.pk).exists():
                 slug = f"{base_slug}-{counter}"
                 counter += 1
@@ -343,9 +481,169 @@ class VisionaryProfile(TimeStampedModel):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return f"VIS: {self.user_id}"
+        # Robust string representation
+        user_display = str(self.user.pk)
+        if hasattr(self.user, 'full_name'):
+            user_display = self.user.full_name
+        elif hasattr(self.user, 'username'):
+            user_display = self.user.username
+
+        return f"Profile: {user_display}"
+
+
+
+
+class Certification(models.Model):
+    """
+    **Certificates & Credentials.**
+    Stores PDF or Image proofs of the user's achievements and their reflections.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    profile = models.ForeignKey(
+        VisionaryProfile,
+        on_delete=models.CASCADE,
+        related_name='certifications',
+        db_index=True
+    )
+
+    name = models.CharField(_("Certificate Name"), max_length=200, null=True, blank=True)
+    issuing_organization = models.CharField(_("Organization"), max_length=200, null=True, blank=True)
+
+    # --- New Reflection Fields ---
+    learning_reflection = models.TextField(
+        _("Learning Reflection"),
+        null=True, blank=True,
+        help_text=_("Describe what you learned and how it contributed to your growth.")
+    )
+
+    key_takeaways = models.CharField(
+        _("Key Takeaways"),
+        max_length=500,
+        null=True, blank=True,
+        help_text=_("A short summary or bullet points of core skills.")
+    )
+    # -----------------------------
+
+    certificate_file = models.FileField(
+        _("Certificate File"),
+        upload_to='certs/%Y/',
+        null=True, blank=True,
+        help_text=_("Upload proof as PDF or Image.")
+    )
+
+    issue_date = models.DateField(_("Date Issued"), null=True, blank=True)
+    certificate_link = models.URLField(_("Credential URL"), null=True, blank=True)
+
+    class Meta:
+        ordering = ['-issue_date']
+        verbose_name = _("Certification")
+        verbose_name_plural = _("Certifications")
+
+    def __str__(self):
+        return self.name or "Untitled Certificate"
+class Project(models.Model):
+    """
+    **Project Portfolio.**
+    Showcases the practical work user has done.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    profile = models.ForeignKey(
+        VisionaryProfile,
+        on_delete=models.CASCADE,
+        related_name='projects'
+    )
+
+    name = models.CharField(_("Project Title"), max_length=200, null=True, blank=True)
+    problem = models.TextField(_("Problem Statement"), null=True, blank=True)
+    solution = models.TextField(_("My Solution"), null=True, blank=True)
+    link = models.URLField(_("Live Link / GitHub"), null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.name or "Untitled Project"
+
+
+class ProjectImage(models.Model):
+    """
+    **Project Gallery.**
+    Allows multiple screenshots per project.
+    """
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='gallery'
+    )
+    file = models.ImageField(upload_to='projects/')
+    caption = models.CharField(max_length=150, blank=True)
+
+
+class GrowthLog(models.Model):
+    """
+    **Daily Growth Journal (Table 15).**
+    Tracks daily habits, learning progress, and work consistency.
+    Includes support for "Daily Photo" (e.g. screenshot of code).
+    """
+    LOG_TYPES = [
+        ('LEARNING', _('Study/Learning')),
+        ('WORK', _('Project Work')),
+        ('LIFE', _('Personal/Habits')),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    profile = models.ForeignKey(
+        VisionaryProfile,
+        on_delete=models.CASCADE,
+        related_name='growth_logs'
+    )
+
+    # Auto-set the date, but allow editing if needed, indexed for calendar views
+    date = models.DateField(auto_now_add=True, db_index=True)
+
+    category = models.CharField(
+        max_length=20,
+        choices=LOG_TYPES,
+        default='LEARNING',
+        db_index=True
+    )
+
+    title = models.CharField(max_length=200)
+    narrative = models.TextField()
+
+    daily_photo = models.ImageField(
+        _("Proof of Work"),
+        upload_to='growth_logs/%Y/%m/',
+        null=True, blank=True
+    )
+
+    is_verified = models.BooleanField(
+        default=False,
+        help_text=_("Admin check to confirm valid entry.")
+    )
+
+    class Meta:
+        ordering = ['-date']
+        verbose_name = _("Growth Log")
+        verbose_name_plural = _("Growth Logs")
+
+    def __str__(self):
+        return f"{self.date} - {self.title}"
+
+
+# ==============================================================================
+# SECTION 4: SKILLS & MANIFESTOS (LEGACY/SUPPORT)
+# ==============================================================================
+
 class LearningTarget(models.Model):
-    # 1. Define exactly 3 Choices
+    """
+    **Skills Tracker.**
+    Simple list of skills the user wants to master.
+    """
     STATUS_CHOICES = [
         ('INTERESTED', 'Interested'),
         ('LEARNING', 'Learning'),
@@ -353,42 +651,42 @@ class LearningTarget(models.Model):
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    profile = models.ForeignKey('VisionaryProfile', on_delete=models.CASCADE, related_name='learning_targets')
-    skill_name = models.CharField(max_length=100)
-    learning_motivation = models.TextField(_("The Why"))
+    profile = models.ForeignKey(VisionaryProfile, on_delete=models.CASCADE, related_name='learning_targets')
 
-    # 2. Keep default='INTERESTED' here for database safety,
-    # but we will hide it in the form below.
+    skill_name = models.CharField(max_length=100)
+    learning_motivation = models.TextField(_("The Why"), blank=True)
+
+    progress_bar = models.PositiveIntegerField(
+        _("Progress %"),
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)]
+    )
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default='INTERESTED',
         db_index=True
     )
-class GrowthLog(models.Model):
-    """
-    Table 15: Daily Journal.
-    """
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    profile = models.ForeignKey(VisionaryProfile, on_delete=models.CASCADE, related_name='growth_logs')
-    date = models.DateField(auto_now=True, db_index=True)
-    title = models.CharField(max_length=200)
-    narrative = models.TextField()
-    is_verified = models.BooleanField(default=False)
 
-    class Meta:
-        ordering = ['-date']
+    def __str__(self):
+        return f"{self.skill_name} ({self.progress_bar}%)"
 
 
 class VisionBlock(models.Model):
     """
-    Table 16: Manifestos.
+    **Table 16: Manifestos.**
+    Allows users to write essays or block-based content on their profile.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(VisionaryProfile, on_delete=models.CASCADE, related_name='vision_blocks')
+
     title = models.CharField(max_length=100)
     content = models.TextField(_("Essay Content"))
     order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order']
 
 
 # ==============================================================================

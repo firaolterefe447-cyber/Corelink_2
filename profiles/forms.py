@@ -11,7 +11,8 @@ from .models import (
     ExpertProfile, ExpertHeadline, ExpertSkill, ExpertCredential,
     ExpertProject, ProjectGalleryImage, ExpertExperience, JobPreference, ExpertThought,
     # Visionary Models
-    VisionaryProfile, LearningTarget, GrowthLog, VisionBlock,
+    VisionaryProfile, Certification, Project, ProjectImage,
+    LearningTarget, GrowthLog, VisionBlock,
     # Founder Models
     FounderProfile, CompanyService, ServiceGalleryImage, CompanyMilestone
 )
@@ -89,10 +90,9 @@ class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
     """
     Used for 'Edit Profile' on the Dashboard.
     """
-
     class Meta:
         model = ExpertProfile
-        fields = ['years_experience', 'location', 'bio_narrative','cv_file']
+        fields = ['years_experience', 'location', 'bio_narrative', 'cv_file']
         widgets = {
             'bio_narrative': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Tell your professional story...'}),
             'location': forms.TextInput(attrs={'placeholder': 'e.g. Addis Ababa'}),
@@ -101,21 +101,47 @@ class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
 
 
 class VisionaryBioForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Updated to reflect the full Table 13: Student Tracking & Professional Identity.
+    """
     class Meta:
         model = VisionaryProfile
-        fields = ['institution', 'current_title', 'location', 'bio_narrative']
+        fields = [
+            'headline',
+            'institution',
+            'current_title',
+            'field_of_interest',
+            'location',
+            'current_search',
+            'right_now',
+            'bio_narrative'
+        ]
         widgets = {
-            'bio_narrative': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Describe your learning journey...'}),
-            'institution': forms.TextInput(attrs={'placeholder': 'University or Self-Taught'}),
+            'headline': forms.TextInput(attrs={'placeholder': 'e.g. Aspiring Surgeon dedicated to rural healthcare'}),
+            'institution': forms.TextInput(attrs={'placeholder': 'University Name or Self-Taught'}),
+            'current_title': forms.TextInput(attrs={'placeholder': 'e.g. 3rd Year Computer Science Student'}),
+            'field_of_interest': forms.TextInput(attrs={'placeholder': 'e.g. FinTech, Public Health, AI'}),
+            'location': forms.TextInput(attrs={'placeholder': 'e.g. Bahir Dar, Ethiopia'}),
+            'right_now': forms.TextInput(attrs={'placeholder': 'What are you working on this week?'}),
+            'journey_narrative': forms.Textarea(attrs={
+                'rows': 5,
+                'placeholder': 'Your background: What experiences led you to this field?'
+            }),
+            'bio_narrative': forms.Textarea(attrs={
+                'rows': 5,
+                'placeholder': 'Long-term Goal: Who do you intend to become?'
+            }),
+            'current_search': forms.Select(),
         }
 
 
 class FounderBioForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = FounderProfile
-        fields = ['company_name', 'founder_name', 'sector', 'location', 'mission_stmt', 'cover_image']
+        fields = ['company_name', 'founder_name', 'sector', 'location', 'operating_since', 'mission_stmt', 'cover_image']
         widgets = {
             'mission_stmt': forms.Textarea(attrs={'rows': 6, 'placeholder': 'What is your company mission?'}),
+            'operating_since': forms.NumberInput(attrs={'placeholder': 'YYYY'}),
             'cover_image': forms.FileInput(),
         }
 
@@ -142,6 +168,7 @@ class ExpertSkillForm(TailwindFormMixin, forms.ModelForm):
             'name': forms.TextInput(attrs={'placeholder': 'e.g. Python, React'}),
         }
 
+
 class ExpertCVForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = ExpertProfile
@@ -150,7 +177,13 @@ class ExpertCVForm(TailwindFormMixin, forms.ModelForm):
             # 'accept': '.pdf' forces the file browser to only show PDFs
             'cv_file': forms.FileInput(attrs={'accept': '.pdf'}),
         }
+
+
 class ProjectForm(TailwindFormMixin, forms.ModelForm):
+    """
+    CRITICAL: This maps to ExpertProject (Table 8).
+    Named 'ProjectForm' to maintain compatibility with existing views.
+    """
     class Meta:
         model = ExpertProject
         fields = ['title', 'role', 'client_name', 'description']
@@ -224,54 +257,285 @@ class ExpertThoughtForm(TailwindFormMixin, forms.ModelForm):
 # 4. VISIONARY DASHBOARD ENTITY FORMS
 # ==============================================================================
 
-class LearningTargetForm(TailwindFormMixin, forms.ModelForm):
+from django import forms
+from .models import Certification
+
+from django import forms
+from .models import Certification
+
+
+class CertificationForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Professional Form for Visionary Certification.
+    Includes reflection fields to showcase the user's growth.
+    """
+
     class Meta:
-        model = LearningTarget
-        fields = ['skill_name', 'status', 'learning_motivation']
+        model = Certification
+        # Reordered fields to move certificate_link to the bottom
+        fields = [
+            'name',
+            'issuing_organization',
+            'issue_date',
+            'certificate_file',
+            'learning_reflection',
+            'key_takeaways',
+            'certificate_link'
+        ]
+
+        help_texts = {
+            'name': 'The full, official title of your certification (e.g., "Full Stack Developer" or "Data Science Professional").',
+            'issuing_organization': 'The institution, company, or platform that granted this credential.',
+            'issue_date': 'The date this achievement was officially awarded.',
+            'certificate_file': 'Upload a digital copy (PDF or Image) of your certificate for your records.',
+            'learning_reflection': 'In 3-5 sentences, explain how this learning helped you and what you specifically learned. How did this journey shape your vision and what did it take to finish?',
+            'key_takeaways': 'List key skills you gained here (e.g., Python, SQL, Project Management).',
+            'certificate_link': 'Optional: Provide a public URL to verify your achievement if you have one.',
+        }
 
         widgets = {
-            'learning_motivation': forms.Textarea(attrs={
-                'rows': 3,
-                'placeholder': 'Why is this skill important to you?'
+            'name': forms.TextInput(attrs={
+                'placeholder': 'e.g. Google Data Analytics Professional Certificate'
             }),
-            # STYLING:
-            # 1. 'bg-white': Bright background to stand out
-            # 2. 'border-2': Thicker border than normal
-            # 3. 'border-indigo-100': Colored border hints at interactivity
-            # 4. REMOVED 'appearance-none': This brings back the standard loud dropdown arrow
-            'status': forms.Select(attrs={
-                'class': 'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 text-slate-800 font-extrabold focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 transition-all cursor-pointer'
+            'issuing_organization': forms.TextInput(attrs={
+                'placeholder': 'e.g. Coursera / Google'
+            }),
+            'issue_date': forms.DateInput(attrs={
+                'type': 'date'
+            }),
+            'learning_reflection': forms.Textarea(attrs={
+                'rows': 6,
+                'placeholder': (
+                    'Explain your journey in 3-5 sentences. '
+                    'What specific knowledge did you gain? '
+                    'How does this certification support your long-term vision? '
+                    'What challenges did you overcome to finish this?'
+                )
+            }),
+            'key_takeaways': forms.TextInput(attrs={
+                'placeholder': 'e.g. Data Visualization, SQL, Python'
+            }),
+            'certificate_link': forms.URLInput(attrs={
+                'placeholder': 'https://www.credly.com/...'
             }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # LOGIC:
-        # 1. Set the empty label to a clear instruction
+        # Base Tailwind classes for consistent, premium styling
+        base_css = (
+            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
+            'text-slate-800 focus:outline-none focus:border-indigo-600 '
+            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
+        )
+
+        for name, field in self.fields.items():
+            # Special styling for the file upload input
+            if isinstance(field.widget, forms.ClearableFileInput):
+                field.widget.attrs['class'] = (
+                    'block w-full text-sm text-slate-500 file:mr-4 file:py-2 '
+                    'file:px-4 file:rounded-full file:border-0 file:text-sm '
+                    'file:font-semibold file:bg-indigo-50 file:text-indigo-700 '
+                    'hover:file:bg-indigo-100 cursor-pointer'
+                )
+            else:
+                existing_classes = field.widget.attrs.get('class', '')
+                field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
+
+
+from django import forms
+from .models import Project
+
+from django import forms
+from .models import Project
+
+
+class VisionaryProjectForm(TailwindFormMixin, forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ['name', 'problem', 'solution', 'link']
+
+        help_texts = {
+            'name': 'The title of your project.',
+            'problem': 'Provide a clear description of what this project was and the work you performed.',
+            'solution': 'Explain what this project was solving and how your work helped.',
+            'link': 'This is very optional. You can leave it blank or add a web address.',
+        }
+
+        widgets = {
+            'name': forms.TextInput(attrs={'placeholder': 'Project Title'}),
+            'problem': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Describe the project...'}),
+            'solution': forms.Textarea(attrs={'rows': 3, 'placeholder': 'What was this project solving?'}),
+            'link': forms.URLInput(attrs={'placeholder': 'GitHub or Live Link (Optional)'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Consistent Tailwind UI Base
+        base_css = (
+            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
+            'text-slate-800 focus:outline-none focus:border-indigo-600 '
+            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
+        )
+
+        for name, field in self.fields.items():
+            existing_classes = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
+
+        # Append the gallery notice to the Link help text
+        gallery_note = " (Note: You can add an image gallery to this project from your dashboard after saving)."
+        self.fields['link'].help_text += gallery_note
+from django import forms
+from .models import LearningTarget
+
+
+class LearningTargetForm(TailwindFormMixin, forms.ModelForm):
+    class Meta:
+        model = LearningTarget
+        fields = ['skill_name', 'status', 'progress_bar', 'learning_motivation']
+
+        help_texts = {
+            'skill_name': 'The specific title of your craft (e.g., "Full Stack Developer" or "Effective Communication").',
+            'status': 'What is your current level of this skill? Select from the dropdown.',
+            'progress_bar': 'Evaluate your current skill level of this out of 100.',
+            'learning_motivation': 'Why do you want to have this skill and how will it help your vision?',
+        }
+
+        widgets = {
+            'skill_name': forms.TextInput(attrs={
+                'placeholder': 'e.g., Full Stack Developer'
+            }),
+            'status': forms.Select(attrs={
+                'class': 'cursor-pointer font-extrabold'
+            }),
+            'progress_bar': forms.NumberInput(attrs={
+                'min': 0,
+                'max': 100,
+                'placeholder': '%'
+            }),
+            'learning_motivation': forms.Textarea(attrs={
+                'rows': 3,
+                'placeholder':' Explain  in 3-5 sentences. '
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Set the custom empty label for the status dropdown
         self.fields['status'].empty_label = "👇 CLICK TO SELECT STATUS"
 
-        # 2. If this is a new entry (Add), force the value to None so they MUST choose
+        # Ensure status starts empty on new entries
         if not self.instance.pk:
             self.initial['status'] = None
 
+        # Base Tailwind classes for a premium UI feel
+        base_css = (
+            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
+            'text-slate-800 focus:outline-none focus:border-indigo-600 '
+            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
+        )
+
+        # Automatically apply the base_css to all fields
+        for field_name, field in self.fields.items():
+            existing_classes = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
+
+
 class GrowthLogForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Updated for Growth Log with Photo and Category support.
+    Focuses on simple, direct reflection.
+    """
+
     class Meta:
         model = GrowthLog
-        fields = ['title', 'narrative']
-        widgets = {
-            'narrative': forms.Textarea(attrs={'rows': 4, 'placeholder': 'What did you learn today?'}),
+        fields = ['category', 'title', 'narrative', 'daily_photo']
+
+        help_texts = {
+            'category': 'Choose the best group for this entry.',
+            'title': 'Enter a short name for today\'s progress.',
+            'narrative': 'Write 3 to 5 sentences about what you learned today and how it helped you.',
+            'daily_photo': 'Optional. Upload a picture that shows your work or a moment from your day.',
         }
 
+        widgets = {
+            'category': forms.Select(),
+            'title': forms.TextInput(attrs={
+                'placeholder': 'e.g. Completed Project Phase 1'
+            }),
+            'narrative': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'Explain what you learned and how it helped you in 3 to 5 sentences.'
+            }),
+            'daily_photo': forms.FileInput(),
+        }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Consistent Tailwind UI Base
+        base_css = (
+            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
+            'text-slate-800 focus:outline-none focus:border-indigo-600 '
+            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
+        )
+
+        for name, field in self.fields.items():
+            if isinstance(field.widget, forms.FileInput):
+                field.widget.attrs['class'] = (
+                    'block w-full text-sm text-slate-500 file:mr-4 file:py-2 '
+                    'file:px-4 file:rounded-full file:border-0 file:text-sm '
+                    'file:font-semibold file:bg-indigo-50 file:text-indigo-700 '
+                    'hover:file:bg-indigo-100 cursor-pointer'
+                )
+            else:
+                existing_classes = field.widget.attrs.get('class', '')
+                field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
 class VisionBlockForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Form for crafting Vision Blocks—the building blocks of your
+    personal manifesto and long-term objectives.
+    """
+
     class Meta:
         model = VisionBlock
         fields = ['title', 'content', 'order']
-        widgets = {
-            'content': forms.Textarea(attrs={'rows': 6}),
+
+        help_texts = {
+            'title': 'Give this vision a name ,a headline that captures your core purpose or future goals.',
+            'content': 'Your manifesto or detailed essay. Use this space to explain your vision in depth.',
+            'order': 'The numerical position of this block on your page (e.g., 1 for the top, 2 for below that).',
         }
 
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'placeholder': 'e.g. My Core Philosophy'
+            }),
+            'content': forms.Textarea(attrs={
+                'rows': 6,
+                'placeholder': 'Write your manifesto or essay...'
+            }),
+            'order': forms.NumberInput(attrs={
+                'placeholder': '1'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Consistent Tailwind UI Base
+        base_css = (
+            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
+            'text-slate-800 focus:outline-none focus:border-indigo-600 '
+            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
+        )
+
+        for name, field in self.fields.items():
+            existing_classes = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
 
 # ==============================================================================
 # 5. FOUNDER DASHBOARD ENTITY FORMS
@@ -308,6 +572,9 @@ class CompanyMilestoneForm(TailwindFormMixin, forms.ModelForm):
 # ==============================================================================
 
 class ProjectGalleryImageForm(TailwindFormMixin, forms.ModelForm):
+    """
+    For ExpertProject Gallery.
+    """
     class Meta:
         model = ProjectGalleryImage
         fields = ['image', 'caption']
@@ -317,7 +584,23 @@ class ProjectGalleryImageForm(TailwindFormMixin, forms.ModelForm):
         }
 
 
+class VisionaryProjectImageForm(TailwindFormMixin, forms.ModelForm):
+    """
+    For Visionary Project Gallery (ProjectImage).
+    """
+    class Meta:
+        model = ProjectImage
+        fields = ['file', 'caption']
+        widgets = {
+            'caption': forms.TextInput(attrs={'placeholder': 'Screenshot Caption'}),
+            'file': forms.FileInput(),
+        }
+
+
 class ServiceGalleryImageForm(TailwindFormMixin, forms.ModelForm):
+    """
+    For CompanyService Gallery.
+    """
     class Meta:
         model = ServiceGalleryImage
         fields = ['image', 'caption']

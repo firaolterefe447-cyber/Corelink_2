@@ -2,17 +2,17 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from django.conf.urls.i18n import i18n_patterns  # <--- IMPORTANT IMPORT
+from django.conf.urls.i18n import i18n_patterns
 
 # --- VIEW IMPORTS ---
 from core.views import index_view
 from content import views as content_views
 from operations import views as ops_views
-from profiles.views import (
-    # Public Profile
-    public_profile_view,
 
-    # Main Dashboard
+# --- PROFILE VIEW IMPORTS ---
+from profiles.views import (
+    # Core Profile Views
+    public_profile_view,
     dashboard_view,
 
     # Universal Engines (HTMX)
@@ -24,9 +24,11 @@ from profiles.views import (
     update_avatar,
     update_cover,
     update_bio,
+    edit_profile,  # From New Code
+    update_status  # From New Code
 )
 
-# --- IMPORT NEW ACCOUNTS VIEWS ---
+# --- ACCOUNTS VIEWS ---
 from accounts.views import (
     login_view,
     join_gate_view,
@@ -50,12 +52,11 @@ urlpatterns = [
 # ====================================================
 urlpatterns += i18n_patterns(
     path('i18n/', include('django.conf.urls.i18n')),
-
-    # --- System ---
     path("admin/", admin.site.urls),
 
     # --- Public Pages ---
     path("", index_view, name="home"),
+    path('p/<str:identifier>/', public_profile_view, name='public_profile'),
 
     # --- NEW ONBOARDING (The Airlock) ---
     path('join/', join_gate_view, name='join_gate'),
@@ -69,36 +70,60 @@ urlpatterns += i18n_patterns(
     path("login/", login_view, name="login"),
     path("logout/", logout_view, name="logout"),
 
-    path('p/<str:identifier>/', public_profile_view, name='public_profile'),
-
     # --- Main Dashboard ---
     path("dashboard/", dashboard_view, name="dashboard"),
 
     # ====================================================
-    # HTMX: THE UNIVERSAL ENGINE
+    # HTMX: THE UNIVERSAL ENGINE (MERGED & SAFE)
     # ====================================================
 
     # 1. FORM LOADER (Modal)
+    # ----------------------------------------------------
+    # Case A: Create New (No ID)
     path("dashboard/form/<str:model_name>/", get_dashboard_form, name="get_dashboard_form"),
-    path("dashboard/form/<str:model_name>/<uuid:item_id>/", get_dashboard_form, name="get_dashboard_form_edit"),
 
-    # 2. DATA MANAGER (Create & Update)
+    # Case B: Edit Existing (With ID)
+    # We include BOTH names so your Old templates AND New templates work.
+    path("dashboard/form/<str:model_name>/<uuid:item_id>/", get_dashboard_form, name="get_dashboard_form"),
+    # New Unified Name
+    path("dashboard/form/<str:model_name>/<uuid:item_id>/", get_dashboard_form, name="get_dashboard_form_edit"),
+    # Old Specific Name (Backup)
+
+    # 2. DATA MANAGER (Save & Update)
+    # ----------------------------------------------------
+    # Case A: Create New (No ID)
     path("dashboard/manage/<str:model_name>/", manage_entity_data, name="manage_entity_data"),
+
+    # Case B: Edit Existing (With ID)
+    path("dashboard/manage/<str:model_name>/<uuid:item_id>/", manage_entity_data, name="manage_entity_data"),
+    # New Unified Name
     path("dashboard/manage/<str:model_name>/<uuid:item_id>/", manage_entity_data, name="manage_entity_data_edit"),
+    # Old Specific Name (Backup)
 
     # 3. UNIVERSAL DELETE
     path("htmx/delete/<str:model_name>/<uuid:item_id>/", delete_entity_item, name="delete_entity_item"),
 
     # ====================================================
-    # HTMX: PROFILE SPECIFICS
+    # HTMX: PROFILE SPECIFICS & SHORTCUTS
     # ====================================================
 
-    # Media Updates
+    # Settings & Identity (New & Old Combined)
+    path("dashboard/settings/", edit_profile, name="edit_profile"),
     path("htmx/identity/avatar/", update_avatar, name="update_avatar"),
     path("htmx/identity/cover/", update_cover, name="update_cover"),
 
-    # Bio & Identity Updates
+    # Bio, Narrative & Status
     path("htmx/profile/bio/", update_bio, name="update_bio"),
+    path("htmx/profile/narrative/", update_bio, {'mode': 'edit'}, name="edit_narrative"),  # New Shortcut
+    path("htmx/visionary/status/", update_status, name="update_status"),
+    path("htmx/profile/status/", edit_profile, name="edit_status"),
+
+    # Visionary Shortcuts (Hardcoded Model Names for convenience)
+    path("htmx/add/log/", get_dashboard_form, {'model_name': 'log'}, name="add_log"),
+    path("htmx/save/log/", manage_entity_data, {'model_name': 'log'}, name="save_log"),
+    path("htmx/add/project/", get_dashboard_form, {'model_name': 'vis_project'}, name="add_project"),
+    path("htmx/add/skill/", get_dashboard_form, {'model_name': 'target'}, name="add_skill"),
+    path("htmx/add/cert/", get_dashboard_form, {'model_name': 'cert'}, name="add_cert"),
 
     # ====================================================
     # OPERATIONS & INSPECTION
@@ -116,7 +141,7 @@ urlpatterns += i18n_patterns(
     path('ops/toggle-status/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status,
          name='ops_toggle_item_status'),
 
-    prefix_default_language=False  # <--- Strictly added to maintain language persistence
+    prefix_default_language=False
 )
 
 # --- Static & Media (Dev Mode) ---

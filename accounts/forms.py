@@ -141,24 +141,79 @@ class UserLoginForm(TailwindFormMixin, forms.Form):
 # ==============================================================================
 
 class UniversalSocialLinkForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Minimalist form for connecting your digital presence.
+    """
+
     class Meta:
         model = UniversalSocialLink
         fields = ['platform_name', 'url']
-        widgets = {
-            'platform_name': forms.TextInput(attrs={'placeholder': 'e.g. LinkedIn, GitHub, Behance'}),
-            'url': forms.URLInput(attrs={'placeholder': 'https://...'}),
+
+        help_texts = {
+            'platform_name': 'The name of the platform where you are active (e.g., LinkedIn, GitHub, Facebook, or your Portfolio).',
+            'url': 'The web address (link) to your profile so others can connect with you.',
         }
+
+        widgets = {
+            'platform_name': forms.TextInput(attrs={
+                'placeholder': 'e.g. LinkedIn, GitHub, Portfolio'
+            }),
+            'url': forms.URLInput(attrs={
+                'placeholder': 'https://www.linkedin.com/in/yourprofile'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Consistent Tailwind UI Base
+        base_css = (
+            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
+            'text-slate-800 focus:outline-none focus:border-indigo-600 '
+            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
+        )
+
+        for name, field in self.fields.items():
+            existing_classes = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
 
 
 class UniversalContactMethodForm(TailwindFormMixin, forms.ModelForm):
+    """
+    Direct and efficient form for managing contact touchpoints.
+    """
+
     class Meta:
         model = UniversalContactMethod
         fields = ['type', 'value']
-        widgets = {
-            'type': forms.TextInput(attrs={'placeholder': 'e.g. Email, Phone, Telegram'}),
-            'value': forms.TextInput(attrs={'placeholder': 'Enter the contact details...'}),
+
+        help_texts = {
+            'type': 'The way people should reach out (e.g., Email, Phone, or Telegram).',
+            'value': 'Your contact handle or address (e.g., your@email.com).',
         }
 
+        widgets = {
+            'type': forms.TextInput(attrs={
+                'placeholder': 'e.g. Email, Phone, Telegram'
+            }),
+            'value': forms.TextInput(attrs={
+                'placeholder': 'Enter the contact details...'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Consistent Tailwind UI Base
+        base_css = (
+            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
+            'text-slate-800 focus:outline-none focus:border-indigo-600 '
+            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
+        )
+
+        for name, field in self.fields.items():
+            existing_classes = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
 
 class AvatarUpdateForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
@@ -354,29 +409,51 @@ class VisionaryApplicationForm(BaseRegistrationForm):
     def save(self, commit=True):
         with transaction.atomic():
             # 1. Create User
+            # (This automatically saves Phone & Telegram to the main CustomUser table)
             user = self.save_user(role_type=CustomUser.Role.VISIONARY)
 
             # 2. Create Public Profile
+            # (We save 'field_of_interest' ONLY here, as requested)
             profile = VisionaryProfile.objects.create(
                 user=user,
                 institution=self.cleaned_data['institution'],
                 current_title=self.cleaned_data['current_status'],
                 location=self.cleaned_data['current_location'],
-                bio_narrative=self.cleaned_data['journey_narrative']
+                bio_narrative=self.cleaned_data['journey_narrative'],
+                field_of_interest=self.cleaned_data['field_of_interest']
             )
 
-            # 3. Create Vision Block & Target
+            # 3. Create Vision Block
             VisionBlock.objects.create(
                 profile=profile,
                 title="My Main Vision",
-                content=self.cleaned_data['vision_2030'], order=1
-            )
-            LearningTarget.objects.create(
-                profile=profile, skill_name=self.cleaned_data['field_of_interest'],
-                learning_motivation="Primary Application Interest", status='INTERESTED'
+                content=self.cleaned_data['vision_2030'],
+                order=1
             )
 
-            # 4. Snapshot Data
+            # ============================================================
+            # 4. DUPLICATE CONTACT INFO TO UniversalContactMethod TABLE
+            # ============================================================
+
+            # Save Phone Number (Double-saved: User Table + Here)
+            if self.cleaned_data.get('phone_number'):
+                UniversalContactMethod.objects.create(
+                    user=user,
+                    type="Phone",
+                    value=self.cleaned_data['phone_number']
+                )
+
+            # Save Telegram Handle (Double-saved: User Table + Here)
+            if self.cleaned_data.get('telegram_handle'):
+                UniversalContactMethod.objects.create(
+                    user=user,
+                    type="Telegram",
+                    value=self.cleaned_data['telegram_handle']
+                )
+
+            # ============================================================
+
+            # 5. Snapshot Data
             snapshot_data = {
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
@@ -389,15 +466,14 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 "vision_2030": self.cleaned_data['vision_2030']
             }
 
-            # 5. Application Request
+            # 6. Application Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.VISIONARY,
                 submission_data=snapshot_data
             )
+
             return user
-
-
 # --- ROLE C: FOUNDER FORM ---
 class FounderApplicationForm(BaseRegistrationForm):
     FOUNDER_ROLES = [

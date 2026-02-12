@@ -1,83 +1,218 @@
-<div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-        <h3 class="text-lg font-bold text-slate-900">{{ title }}</h3>
-        <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 transition-colors">
-            <i data-lucide="x" class="w-5 h-5"></i>
+{% load static %}
+
+<!--
+    ★ MASTER FORM TEMPLATE
+    - Change: Help Text moved ABOVE input
+    - Change: Info Icon removed
+-->
+<div class="flex flex-col h-full md:h-auto md:max-h-[85vh] bg-white relative w-full">
+
+    <!-- 1. HEADER -->
+    <div class="flex-none px-6 py-5 md:py-6 border-b border-slate-100 flex justify-between items-start bg-white/90 backdrop-blur-xl z-20 sticky top-0">
+        <div class="flex flex-col gap-1">
+            <h3 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-none">
+                {{ title|default:"Manage Entry" }}
+            </h3>
+            <span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest">
+                {% if item_id %}Editing Mode{% else %}New Entry{% endif %}
+            </span>
+        </div>
+
+        <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')"
+                class="group h-9 w-9 md:h-10 md:w-10 rounded-full bg-slate-50 border border-slate-200/60 flex items-center justify-center hover:bg-red-50 hover:border-red-100 transition-all active:scale-90 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5 text-slate-400 group-hover:text-red-500 transition-colors"></i>
         </button>
     </div>
 
-    <!-- FORM -->
-    <!--
-         Robust Logic:
-         1. hx-post: dynamically builds URL for Add vs Edit.
-         2. hx-target: tells HTMX where to put the result.
-         3. hx-swap: tells HTMX HOW to put the result (innerHTML vs outerHTML).
-    -->
-    <form
-        id="dashboard-form"
-        method="post"
-        enctype="multipart/form-data"
-
-        {% if item_id %}
-            hx-post="{% url 'manage_entity_data' target_url item_id %}"
-        {% else %}
-            hx-post="{% url 'manage_entity_data' target_url %}{% if project_id %}?project_id={{ project_id }}{% endif %}{% if service_id %}?service_id={{ service_id }}{% endif %}"
-        {% endif %}
-
-        hx-encoding="multipart/form-data"
-        hx-target="{{ hx_target }}"
-        hx-swap="{{ hx_swap|default:'innerHTML' }}"
-
-        hx-on::after-request="if(event.detail.successful) { document.getElementById('generic-modal').classList.add('hidden'); }"
-        class="space-y-5">
-
-        {% csrf_token %}
-
-        <!-- Hidden Inputs for Parent Relationships -->
-        {% if project_id %}
-            <input type="hidden" name="project_id" value="{{ project_id }}">
-        {% endif %}
-        {% if service_id %}
-            <input type="hidden" name="service_id" value="{{ service_id }}">
-        {% endif %}
-
-        <!-- Form Fields Loop -->
-        {% for field in form %}
-        <div class="space-y-1">
-            <label class="block text-xs font-bold uppercase text-slate-500 ml-1">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}
-                {% for error in field.errors %}
-                <p class="text-xs text-red-600 font-bold mt-1 flex items-center gap-1">
-                    <i data-lucide="alert-circle" class="w-3 h-3"></i> {{ error }}
-                </p>
-                {% endfor %}
+    <!-- 2. BODY -->
+    <div class="flex-1 overflow-y-auto p-6 md:p-8 bg-white custom-scrollbar overscroll-contain">
+        <form
+            id="dashboard-form"
+            method="post"
+            enctype="multipart/form-data"
+            {% if submit_url %}
+                hx-post="{{ submit_url }}"
+            {% elif item_id %}
+                hx-post="{% url 'manage_entity_data' target_url item_id %}"
+            {% else %}
+                hx-post="{% url 'manage_entity_data' target_url %}{% if project_id %}?project_id={{ project_id }}{% endif %}{% if service_id %}?service_id={{ service_id }}{% endif %}"
             {% endif %}
-        </div>
-        {% endfor %}
+            hx-encoding="multipart/form-data"
+            hx-target="{{ hx_target }}"
+            hx-swap="{{ hx_swap|default:'innerHTML' }}"
+            hx-on::after-request="if(event.detail.successful) { document.getElementById('generic-modal').classList.add('hidden'); }"
+            class="flex flex-col md:grid md:grid-cols-2 gap-6 md:gap-x-8 md:gap-y-8 pb-4">
 
-        <!-- Non-Field Errors -->
-        {% if form.non_field_errors %}
-        <div class="p-3 bg-red-50 text-red-600 rounded-lg text-sm border border-red-100">
-            {{ form.non_field_errors }}
-        </div>
-        {% endif %}
+            {% csrf_token %}
 
-        <!-- Actions -->
-        <div class="mt-8 flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')" class="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
-                Cancel
-            </button>
-            <button type="submit" class="px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center gap-2">
-                {% if item_id %}Save Changes{% else %}Add Item{% endif %}
-            </button>
-        </div>
-    </form>
+            {% if project_id %}<input type="hidden" name="project_id" value="{{ project_id }}">{% endif %}
+            {% if service_id %}<input type="hidden" name="service_id" value="{{ service_id }}">{% endif %}
+
+            {% for field in form %}
+            <div class="group relative form-item-wrapper">
+
+                <!-- Label -->
+                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1 group-focus-within:text-indigo-600 transition-colors">
+                    {{ field.label }}
+                </label>
+
+                <!-- ★ HELP TEXT (MOVED ABOVE INPUT) ★ -->
+                {% if field.help_text %}
+                <p class="text-xs font-bold text-slate-500 mb-2 ml-1 leading-relaxed">
+                    {{ field.help_text }}
+                </p>
+                {% endif %}
+
+                <!-- Input Container -->
+                <div class="relative input-container">
+                    {{ field }}
+                </div>
+
+                <!-- Errors -->
+                {% if field.errors %}
+                <div class="mt-2 animate-pulse">
+                    {% for error in field.errors %}
+                    <p class="text-xs font-bold text-red-500 flex items-center gap-2 bg-red-50 border border-red-100 p-2 rounded-lg">
+                        <i data-lucide="alert-octagon" class="w-3 h-3"></i> {{ error }}
+                    </p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+            <div class="md:col-span-2 p-4 bg-red-50 border border-red-100 rounded-2xl flex gap-3 items-center shadow-sm">
+                <div class="p-2 bg-red-100 rounded-full text-red-600"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+                <div class="text-sm font-bold text-red-600">{{ form.non_field_errors }}</div>
+            </div>
+            {% endif %}
+
+            <div class="h-16 md:hidden"></div>
+        </form>
+    </div>
+
+    <!-- 3. FOOTER -->
+    <div class="flex-none p-5 md:px-8 md:py-6 border-t border-slate-100 bg-white md:bg-slate-50 md:rounded-b-[2rem] z-30 flex flex-col md:flex-row justify-end gap-3 pb-safe shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.05)]">
+        <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')"
+                class="order-2 md:order-1 px-6 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-all w-full md:w-auto">
+            Cancel
+        </button>
+
+        <button type="submit" form="dashboard-form"
+                class="order-1 md:order-2 group relative px-8 py-3.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-black uppercase tracking-widest rounded-xl shadow-xl hover:shadow-indigo-500/30 hover:-translate-y-1 active:translate-y-0 active:scale-95 transition-all w-full md:w-auto overflow-hidden">
+            <div class="relative z-10 flex items-center justify-center gap-2">
+                <span>{% if item_id %}Make Changes{% else %}Add{% endif %}</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </div>
+        </button>
+    </div>
 </div>
 
-<script>
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
+<style>
+    /* DESKTOP GRID */
+    @media (min-width: 768px) {
+        .form-item-wrapper:has(textarea),
+        .form-item-wrapper:has(input[type="file"]),
+        .form-item-wrapper:has(trix-editor) {
+            grid-column: span 2;
+        }
     }
+
+    /* SCROLLBAR */
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #E2E8F0; border-radius: 20px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #CBD5E1; }
+
+    /* GENERAL INPUTS */
+    #dashboard-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    #dashboard-form select,
+    #dashboard-form textarea {
+        display: block;
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 2px solid #E2E8F0;
+        border-radius: 0.75rem;
+        padding: 0.85rem 1rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1E293B;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        -webkit-appearance: none;
+        appearance: none;
+        outline: none;
+    }
+
+    /* DROPDOWN ARROW FIX */
+    #dashboard-form select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748B' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 1rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+        cursor: pointer;
+    }
+
+    /* FOCUS STATES */
+    #dashboard-form input:focus,
+    #dashboard-form select:focus,
+    #dashboard-form textarea:focus {
+        background-color: #FFFFFF;
+        border-color: #6366F1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    /* TEXTAREA */
+    #dashboard-form textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    /* FILE INPUT */
+    #dashboard-form input[type="file"] {
+        padding: 2rem;
+        background: #F8FAFC;
+        border: 2px dashed #CBD5E1;
+        border-radius: 1rem;
+        width: 100%;
+        cursor: pointer;
+        text-align: center;
+        color: transparent;
+    }
+    #dashboard-form input[type="file"]::file-selector-button {
+        visibility: visible;
+        background-color: #0F172A;
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-weight: bold;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: transform 0.1s;
+    }
+    #dashboard-form input[type="file"]:hover {
+        background-color: #F1F5F9;
+        border-color: #6366F1;
+    }
+
+    #dashboard-form input[type="checkbox"] {
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 0.375rem;
+        border: 2px solid #CBD5E1;
+        cursor: pointer;
+    }
+
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
+</style>
+
+<script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    setTimeout(() => {
+        const firstInput = document.querySelector('#dashboard-form input:not([type="hidden"])');
+        if(firstInput) firstInput.focus();
+    }, 150);
 </script>

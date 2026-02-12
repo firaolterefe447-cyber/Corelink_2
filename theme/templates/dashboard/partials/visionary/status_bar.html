@@ -1,0 +1,35 @@
+<div id="status-section" class="h-full bg-[#0F172A] rounded-xl border border-slate-800 p-8 flex flex-col justify-between shadow-xl">
+
+    <!-- Header Area -->
+    <div class="flex justify-between items-start gap-4 mb-4">
+        <h4 class="text-xs font-medium text-slate-500 py-2.5">
+            What are you currently focused on...
+        </h4>
+
+        <!-- HIGH VISIBILITY BUTTON -->
+        <!-- Solid White Background = Maximum Contrast -->
+        <button hx-get="{% url 'update_status' %}"
+                hx-target="#modal-content"
+                onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                class="bg-white text-slate-900 hover:bg-slate-200 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-lg shadow-white/5 whitespace-nowrap">
+            Edit Focus
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-grow flex flex-col justify-center min-h-[80px]">
+        <p class="text-xl md:text-2xl font-light text-slate-100 leading-relaxed">
+            "{{ profile.right_now|default:'Define your focus...' }}"
+        </p>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="mt-8 pt-6 border-t border-slate-800">
+        <span class="block text-xs font-medium text-slate-500 mb-1.5">
+            What I need now
+        </span>
+        <span class="text-base font-medium text-indigo-200 tracking-wide">
+            {{ profile.get_current_search_display }}
+        </span>
+    </div>
+</div>

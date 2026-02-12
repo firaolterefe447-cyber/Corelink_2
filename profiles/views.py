@@ -18,7 +18,7 @@ from accounts.forms import UniversalSocialLinkForm, UniversalContactMethodForm
 from .models import (
     ExpertProfile, ExpertHeadline, ExpertSkill, ExpertCredential,
     ExpertProject, ExpertExperience, JobPreference, ExpertThought,
-    VisionaryProfile, LearningTarget, GrowthLog, VisionBlock,
+    VisionaryProfile, LearningTarget, GrowthLog, VisionBlock, Certification, Project, ProjectImage,
     FounderProfile, CompanyService, CompanyMilestone,
     ProjectGalleryImage, ServiceGalleryImage
 )
@@ -27,7 +27,7 @@ from .models import (
 from .forms import (
     ExpertBioForm, ExpertHeadlineForm, ExpertSkillForm, ExperienceForm,
     ProjectForm, JobPreferenceForm, ExpertCredentialForm, ExpertThoughtForm,
-    VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm,
+    VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm, CertificationForm, VisionaryProjectForm, VisionaryProjectImageForm,
     FounderBioForm, CompanyServiceForm, CompanyMilestoneForm,
     ProjectGalleryImageForm, ServiceGalleryImageForm, ExpertCVForm,
 )
@@ -47,20 +47,19 @@ logger = logging.getLogger(__name__)
 # 2. ENTITY CONFIGURATION (GENERIC CONTROLLER MAP)
 # Warning: Do not change keys or ctx_names as templates rely on them.
 # ==============================================================================
-# ==============================================================================
-# 2. ENTITY CONFIGURATION (GENERIC CONTROLLER MAP)
-# ==============================================================================
 ENTITY_CONFIG = {
     # --- OPERATIONS ---
-    'claim': {
+    # In views.py -> ENTITY_CONFIG
+'claim': {
     'model': AchievementClaim,
     'form': AchievementClaimForm,
     'owner': 'user',
-    'related_name': None,  # Robust logic now handles this correctly
+    'related_name': None,
+    # Make sure this path matches the file you just created:
     'template': 'dashboard/partials/operations/claim_list.html',
     'ctx_name': 'claims',
     'is_user_ctx': False,
-    'order_by': '-created_at'
+    'order_by': '-created_at' # Keeps newest at top
 },
 
     # --- WORKSPACE ---
@@ -134,6 +133,20 @@ ENTITY_CONFIG = {
     'block': {
         'model': VisionBlock, 'form': VisionBlockForm, 'owner': 'profile', 'related_name': 'vision_blocks',
         'template': 'dashboard/partials/visionary/vision_blocks.html', 'ctx_name': 'blocks', 'order_by': 'order'
+    },
+    'cert': {
+        'model': Certification, 'form': CertificationForm, 'owner': 'profile',
+        'related_name': 'certifications', 'template': 'dashboard/partials/visionary/cert_list.html',
+        'ctx_name': 'certifications', 'order_by': '-issue_date'
+    },
+    'vis_project': {
+        'model': Project, 'form': VisionaryProjectForm, 'owner': 'profile',
+        'related_name': 'projects', 'template': 'dashboard/partials/visionary/project_grid.html',
+        'ctx_name': 'projects', 'order_by': '-created_at'
+    },
+    'vis_project_image': {
+        'model': ProjectImage, 'form': VisionaryProjectImageForm, 'owner': 'project__profile',
+        'related_name': None, 'template': 'dashboard/partials/visionary/project_grid.html'
     },
 
     # --- FOUNDER ---
@@ -243,6 +256,8 @@ def dashboard_view(request):
             'targets': p.learning_targets.all(),
             'logs': p.growth_logs.all().order_by('-date'),
             'blocks': p.vision_blocks.all().order_by('order'),
+            'certifications': p.certifications.all().order_by('-issue_date'),
+            'projects': p.projects.all().prefetch_related('gallery').order_by('-created_at'),
             **common_context
         }
         return render(request, 'dashboard/visionary_main.html', context)
@@ -315,15 +330,17 @@ def manage_entity_data(request, model_name, item_id=None):
 
     config = ENTITY_CONFIG[model_name]
     user = request.user
-    profile = get_active_profile(user)  # Assumes this helper exists
+    profile = get_active_profile(user)
 
     # =========================================================
     # 3. SPECIAL CASE: IMAGE GALLERIES
     # =========================================================
-    if model_name in ['project_image', 'service_image']:
-        is_project = (model_name == 'project_image')
+    if model_name in ['project_image', 'service_image', 'vis_project_image']:
         # Determine parent logic
-        if is_project:
+        if model_name == 'vis_project_image':
+            parent_id = request.GET.get('project_id')
+            parent_obj = get_object_or_404(Project, id=parent_id, profile=profile)
+        elif model_name == 'project_image':
             parent_id = request.GET.get('project_id')
             parent_obj = get_object_or_404(ExpertProject, id=parent_id, profile=profile)
         else:
@@ -333,19 +350,26 @@ def manage_entity_data(request, model_name, item_id=None):
         form = config['form'](request.POST, request.FILES)
         if form.is_valid():
             img = form.save(commit=False)
-            if is_project:
+
+            # Assign parent based on model type
+            if model_name == 'vis_project_image' or model_name == 'project_image':
                 img.project = parent_obj
             else:
                 img.service = parent_obj
             img.save()
 
-            # Render specific gallery list
-            ctx_key = 'projects' if is_project else 'services'
-            ctx_queryset = profile.projects.all() if is_project else profile.services.all()
+            # Render specific gallery list - ADDED .distinct() TO FIX DUPLICATION
+            if model_name == 'vis_project_image':
+                ctx_key = 'projects'
+                ctx_queryset = profile.projects.all().prefetch_related('gallery').order_by('-created_at').distinct()
+            elif model_name == 'project_image':
+                ctx_key = 'projects'
+                ctx_queryset = profile.projects.all().prefetch_related('gallery').order_by('order').distinct()
+            else:
+                ctx_key = 'services'
+                ctx_queryset = profile.services.all().prefetch_related('gallery').order_by('order').distinct()
 
-            return render(request, config['template'], {
-                ctx_key: ctx_queryset.prefetch_related('gallery').order_by('order')
-            })
+            return render(request, config['template'], {ctx_key: ctx_queryset})
         return HttpResponse("Gallery Upload Error", status=400)
 
     # =========================================================
@@ -362,7 +386,7 @@ def manage_entity_data(request, model_name, item_id=None):
         # Fallback for complex relationships or direct use
         owner_obj = user
 
-        # Fetch Instance if editing
+    # Fetch Instance if editing
     instance = None
     if item_id:
         filter_kwargs = {'id': item_id}
@@ -411,7 +435,6 @@ def manage_entity_data(request, model_name, item_id=None):
         obj = form.save(commit=False)
 
         # Assign owner dynamically based on config
-        # e.g., obj.user = user, or obj.profile = profile
         setattr(obj, config['owner'], owner_obj)
         obj.save()
 
@@ -424,19 +447,17 @@ def manage_entity_data(request, model_name, item_id=None):
 
         # B. Standard List Retrieval
         else:
-            # 1. Try to get data via Reverse Relationship (e.g., profile.projects.all())
+            # 1. Try to get data via Reverse Relationship
             rel_name = config.get('related_name')
 
             if rel_name and hasattr(owner_obj, rel_name):
                 queryset = getattr(owner_obj, rel_name).all()
             else:
-                # 2. Fallback: Direct Filter (e.g., AchievementClaim.objects.filter(user=user))
-                # This handles 'claim' specifically since related_name is None
+                # 2. Fallback: Direct Filter
                 lookup = {config['owner']: owner_obj}
                 queryset = config['model'].objects.filter(**lookup)
 
             # 3. Apply Ordering
-            # This handles the 'claim' fix: using config['order_by'] which is now '-created_at'
             if 'order_by' in config:
                 queryset = queryset.order_by(config['order_by'])
 
@@ -445,7 +466,6 @@ def manage_entity_data(request, model_name, item_id=None):
             context[ctx_name] = queryset
 
         return render(request, config['template'], context)
-
     # =========================================================
     # 7. ERROR HANDLING
     # =========================================================
@@ -497,6 +517,11 @@ def get_dashboard_form(request, model_name, item_id=None):
         'target': '#target-list',
         'log': '#log-list',
         'block': '#vision-blocks',
+        'cert': '#cert-list',
+
+        'certification': '#cert-list',
+        'vis_project': '#project-list',
+        'vis_project_image': '#project-list',
         'service': '#service-list',
         'service_image': '#service-list',
         'milestone': '#milestone-list',
@@ -527,8 +552,6 @@ def get_dashboard_form(request, model_name, item_id=None):
         'hx_swap': hx_swap  # <-- Passed to template
     }
     return render(request, 'dashboard/partials/modal_form_base.html', context)
-
-
 @login_required
 @require_POST
 def delete_entity_item(request, model_name, item_id):
@@ -570,6 +593,8 @@ def delete_entity_item(request, model_name, item_id):
         parent_obj = item.project
     elif model_name == 'service_image':
         parent_obj = item.service
+    elif model_name == 'vis_project_image':
+        parent_obj = item.project
 
     item.delete()
 
@@ -601,6 +626,8 @@ def delete_entity_item(request, model_name, item_id):
     elif model_name == 'project_image' and parent_obj:
         # Return the whole project list to refresh the gallery state properly
         context['projects'] = profile.projects.all().prefetch_related('gallery').order_by('order')
+    elif model_name == 'vis_project_image' and parent_obj:
+        context['projects'] = profile.projects.all().prefetch_related('gallery').order_by('-created_at')
     elif model_name == 'service_image' and parent_obj:
         context['services'] = profile.services.all().prefetch_related('gallery').order_by('order')
 
@@ -832,7 +859,168 @@ def public_profile_view(request, identifier):
             'targets': profile.learning_targets.all(),
             'blocks': profile.vision_blocks.all().order_by('order'),
             'logs': profile.growth_logs.all().order_by('-date'),
+            'certifications': profile.certifications.all().order_by('-issue_date'),
+            'projects': profile.projects.all().prefetch_related('gallery').order_by('-created_at'),
         }
         return render(request, 'profiles/public_visionary.html', context)
 
     raise Http404("Profile not found")
+
+
+@login_required
+def edit_profile(request):
+    """
+    HANDLES SETTINGS MODAL (Bio, Location, Headlines).
+    Added specifically to fix ImportError.
+    """
+    user = request.user
+    profile = get_active_profile(user)
+
+    # Select Form based on Role
+    if user.role == 'VISIONARY':
+        FormClass = VisionaryBioForm
+    elif user.role == 'EXPERT':
+        FormClass = ExpertBioForm
+    else:
+        FormClass = FounderBioForm
+
+    if request.method == "POST":
+        form = FormClass(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+
+            # Determine which card to refresh
+            if user.role == 'VISIONARY':
+                template = 'dashboard/partials/visionary/id_card.html'
+                target_id = "identity-section"  # Visionary uses specific partial
+            else:
+                template = 'dashboard/partials/identity/identity_card.html'
+                target_id = "identity-section"
+
+            context = {
+                'user': user,
+                'profile': profile,
+                'avatar_url': user.get_avatar_url,
+                'cover_image_url': user.get_cover_image_url
+            }
+
+            card_html = render_to_string(template, context, request=request)
+            return HttpResponse(f"""
+                <div id="{target_id}" hx-swap-oob="outerHTML">{card_html}</div>
+                <div id="modal-dialog" hx-swap-oob="innerHTML"></div>
+            """)
+    else:
+        form = FormClass(instance=profile)
+
+    return render(request, 'dashboard/partials/modal_form_base.html', {
+        'form': form,
+        'title': 'Edit Profile Settings',
+        'target_url': 'edit_profile',
+        'hx_target': '#modal-dialog',
+        'hx_swap': 'innerHTML'
+    })
+
+
+# ... existing imports ...
+
+# ==============================================================================
+# EXISTING ENTITY_CONFIG (Ensure these keys exist as you had them)
+# ==============================================================================
+# No changes needed to ENTITY_CONFIG for: 'target', 'log', 'block', 'cert', 'vis_project'
+# They are correctly mapped to your models.
+
+# ==============================================================================
+# SPECIFIC UPDATE VIEWS
+# ==============================================================================
+
+@login_required
+def update_bio(request):
+    """
+    Handles Narrative Updates.
+    GET: Returns the edit form or read-only view.
+    POST: Saves the changes.
+    """
+    user = request.user
+    profile = get_active_profile(user)
+
+    # 1. Select Form and Template based on Role
+    if user.role == 'VISIONARY':
+        FormClass = VisionaryBioForm
+        template = 'dashboard/partials/visionary/bio_section.html'
+    elif user.role == 'EXPERT':
+        FormClass = ExpertBioForm
+        template = 'dashboard/partials/expert/bio_section.html'
+    else:
+        FormClass = FounderBioForm
+        template = 'dashboard/partials/founder/bio_section.html'
+
+    # 2. Handle POST (Save Changes)
+    if request.method == 'POST':
+        form = FormClass(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            # Return read-only view after successful save
+            return render(request, template, {'profile': profile})
+
+        # If invalid, return form with errors
+        return render(request, template, {
+            'profile': profile,
+            'form': form,
+            'edit_mode': True
+        })
+
+    # 3. Handle GET (Edit Button Click)
+    # Check if we are requesting "Edit Mode"
+    if request.GET.get('mode') == 'edit':
+        form = FormClass(instance=profile)
+        return render(request, template, {
+            'profile': profile,
+            'form': form,
+            'edit_mode': True
+        })
+
+    # 4. Default GET (Read-Only / Cancel)
+    return render(request, template, {'profile': profile})
+
+
+from django.urls import reverse  # <--- Make sure this is imported at the top
+
+
+@login_required
+def update_status(request):
+    profile = get_object_or_404(VisionaryProfile, user=request.user)
+
+    class StatusForm(django.forms.ModelForm):
+        class Meta:
+            model = VisionaryProfile
+            fields = ['right_now', 'current_search']
+            widgets = {
+                'right_now': django.forms.TextInput(attrs={'placeholder': 'e.g., Building the new API...'}),
+            }
+
+    if request.method == "POST":
+        # Note: request.FILES is required because the template sets enctype="multipart/form-data"
+        form = StatusForm(request.POST, request.FILES, instance=profile)
+
+        if form.is_valid():
+            form.save()
+            return render(request, 'dashboard/partials/visionary/status_bar.html', {'profile': profile})
+        else:
+            # Errors will now properly render in the modal because we are in the correct view
+            pass
+    else:
+        form = StatusForm(instance=profile)
+
+    return render(request, 'dashboard/partials/modal_form_base.html', {
+        'form': form,
+        'title': 'Update Current Focus',
+
+        # --- THE FIX ---
+        # We explicitly tell the template where to POST.
+        # This bypasses 'manage_entity_data' and sends it back to this view.
+        'submit_url': reverse('update_status'),
+
+        'target_url': 'update_status',  # Kept for reference/title logic
+        'hx_target': '#status-section',
+        'hx_swap': 'innerHTML'
+    })
