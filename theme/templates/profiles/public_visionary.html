@@ -1,6 +1,27 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block meta_tags %}
+<!-- 1. ESSENTIAL METADATA FOR TELEGRAM & SOCIALS -->
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="CoreLink">
+<meta property="og:title" content="{{ user.full_name }} | CoreLink Visionary">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
 
+<!-- 2. THE DESCRIPTION (Logic: Headline + Short Bio) -->
+<meta property="og:description" content="{% if profile.headline %}{{ profile.headline }}{% else %}{{ profile.current_title }}{% endif %} — {{ profile.bio_narrative|truncatechars:120 }}">
+
+<!-- 3. THE IMAGE (Crucial: Must be an Absolute URL https://...) -->
+<!-- We prioritize the Cover Image for a 'Cinematic' wide preview -->
+<meta property="og:image" content="{% if request.is_secure %}https{% else %}http{% endif %}://{{ request.get_host }}{{ user.get_cover_image_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- 4. TWITTER / X CARD (Large Image Style) -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ user.full_name }}">
+<meta name="twitter:description" content="{{ profile.bio_narrative|truncatechars:120 }}">
+<meta name="twitter:image" content="{% if request.is_secure %}https{% else %}http{% endif %}://{{ request.get_host }}{{ user.get_cover_image_url }}">
+{% endblock %}
 {% block navbar %}
 <!-- Navbar -->
 <nav class="sticky top-0 z-[50] bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all duration-300 h-20 flex items-center print:hidden">
