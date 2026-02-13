@@ -354,7 +354,7 @@
 </div>
 
 <!-- =========================================================================
-     PART 2: PC VIEW (UPDATED: INDEPENDENT SCROLLING LEFT & RIGHT)
+     PART 2: PC VIEW (UPDATED: FIXED PROJECT LISTING LOGIC)
 ========================================================================== -->
 <!-- Main Wrapper: Fixed height (Screen - Navbar) and hidden overflow to allow children to scroll -->
 <div class="hidden lg:flex h-[calc(100vh-5rem)] overflow-hidden bg-[#F8FAFC]">
@@ -503,30 +503,49 @@
             </section>
             {% endif %}
 
-            <!-- PROJECTS -->
+            <!-- PROJECTS (UPDATED LOGIC: NO EMPTY PLACEHOLDER) -->
             {% if profile.projects.exists %}
             <section id="projects" class="max-w-5xl">
                 <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">Selected Works</p>
-                <div class="grid grid-cols-1 gap-20">
+                <div class="flex flex-col gap-16">
                     {% for project in profile.projects.all %}
-                    <div class="group cursor-pointer">
-                        <div class="overflow-hidden rounded-[2.5rem] border border-slate-200 mb-8 shadow-sm group-hover:shadow-xl transition-all duration-500">
-                            {% if project.gallery.first %}
-                            <img src="{{ project.gallery.first.file.url }}" class="w-full h-[28rem] object-cover transition-transform duration-1000 group-hover:scale-105">
-                            {% else %}
-                            <div class="w-full h-[20rem] bg-slate-100 flex items-center justify-center text-slate-400 font-bold uppercase tracking-widest">No Preview</div>
-                            {% endif %}
+                    <div class="group bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-500">
+
+                        <!-- CONDITIONAL IMAGE: Only shows if exists -->
+                        {% if project.gallery.first %}
+                        <div class="w-full h-[28rem] relative overflow-hidden border-b border-slate-100">
+                            <img src="{{ project.gallery.first.file.url }}"
+                                 class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                                 alt="{{ project.name }}">
                         </div>
-                        <div class="px-2">
-                            <div class="flex justify-between items-start mb-4">
-                                <h3 class="text-3xl font-black text-slate-900 group-hover:text-indigo-600 transition-colors">{{ project.name }}</h3>
+                        {% endif %}
+
+                        <!-- CONTENT BODY -->
+                        <div class="p-8 md:p-12">
+                            <div class="flex justify-between items-start gap-6 mb-6">
+                                <h3 class="text-3xl font-black text-slate-900 leading-tight group-hover:text-indigo-600 transition-colors">
+                                    {{ project.name }}
+                                </h3>
                                 {% if project.link %}
-                                <a href="{{ project.link }}" target="_blank" class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                                <a href="{{ project.link }}" target="_blank" class="shrink-0 w-12 h-12 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center hover:bg-black hover:text-white transition-all">
+                                    <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
                                 </a>
                                 {% endif %}
                             </div>
-                            <p class="text-slate-500 text-lg leading-relaxed max-w-3xl">{{ project.problem }}</p>
+
+                            {% if project.problem %}
+                            <div class="space-y-2">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Description</p>
+                                <p class="text-lg text-slate-600 leading-relaxed font-medium">{{ project.problem }}</p>
+                            </div>
+                            {% endif %}
+
+                            {% if project.solution %}
+                            <div class="mt-6 space-y-2">
+                                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Solution</p>
+                                 <p class="text-base text-slate-500 leading-relaxed">{{ project.solution }}</p>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
                     {% endfor %}
@@ -575,7 +594,7 @@
             </section>
             {% endif %}
 
-            <!-- GROWTH LOGS (RESTORED) -->
+            <!-- GROWTH LOGS -->
             {% if profile.growth_logs.exists %}
             <section id="updates" class="max-w-4xl pb-10">
                 <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">Dev Log</p>
