@@ -1,34 +1,32 @@
 <div id="status-section" class="h-full bg-[#0F172A] rounded-xl border border-slate-800 p-8 flex flex-col justify-between shadow-xl">
 
-    <!-- Header Area -->
     <div class="flex justify-between items-start gap-4 mb-4">
-        <h4 class="text-xs font-medium text-slate-500 py-2.5">
-            What are you currently focused on...
-        </h4>
+        <div class="flex flex-col gap-1">
+            <h4 class="text-xs font-black text-slate-400 uppercase tracking-tight">At the moment</h4>
+            <p class="text-[11px] text-slate-500 leading-relaxed max-w-[240px]">
+                A simple space to share what you're doing right now whether it's reading, coding, or working on a project. This helps others understand your current flow.
+            </p>
+        </div>
 
-        <!-- HIGH VISIBILITY BUTTON -->
-        <!-- Solid White Background = Maximum Contrast -->
         <button hx-get="{% url 'update_status' %}"
                 hx-target="#modal-content"
                 onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                class="bg-white text-slate-900 hover:bg-slate-200 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-lg shadow-white/5 whitespace-nowrap">
-            Edit Focus
+                class="bg-white/10 text-slate-300 hover:bg-white hover:text-slate-900 px-4 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide transition-all border border-white/10">
+            Edit
         </button>
     </div>
 
-    <!-- Main Content -->
     <div class="flex-grow flex flex-col justify-center min-h-[80px]">
         <p class="text-xl md:text-2xl font-light text-slate-100 leading-relaxed">
-            "{{ profile.right_now|default:'Define your focus...' }}"
+            {{ profile.right_now|default:'Currently focused on...' }}
         </p>
     </div>
 
-    <!-- Bottom Section -->
-    <div class="mt-8 pt-6 border-t border-slate-800">
-        <span class="block text-xs font-medium text-slate-500 mb-1.5">
+    <div class="mt-8 pt-6 border-t border-slate-800/50">
+        <span class="block text-[10px] font-semibold text-slate-500 mb-1.5 uppercase tracking-widest">
             What I need now
         </span>
-        <span class="text-base font-medium text-indigo-200 tracking-wide">
+        <span class="text-base font-medium text-indigo-300/80 tracking-wide">
             {{ profile.get_current_search_display }}
         </span>
     </div>
