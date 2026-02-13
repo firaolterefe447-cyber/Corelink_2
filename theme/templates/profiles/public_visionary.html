@@ -78,7 +78,7 @@
 </style>
 
 <!-- =========================================================================
-     PART 1: MOBILE VIEW (EXACTLY AS REQUESTED - NO CHANGES)
+     PART 1: MOBILE VIEW (UPDATED WITH VISION SECTION)
      (lg:hidden class ensures this vanishes on PC)
 ========================================================================== -->
 <div class="lg:hidden w-full">
@@ -94,7 +94,7 @@
         <div class="absolute inset-x-0 bottom-0 z-30 h-48 bg-gradient-to-t from-[#F8FAFC] via-[#F8FAFC]/40 to-transparent"></div>
     </div>
 
-    <!-- 2. MAIN CONTENT FIX -->
+    <!-- 2. MAIN CONTENT -->
     <div class="flex-grow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 -mt-24 md:-mt-36 relative z-40 mb-20">
 
@@ -185,6 +185,7 @@
                     </div>
                 </div>
 
+                <!-- NAVIGATION (Updated with Vision) -->
                 <div class="w-full bg-white/80 backdrop-blur-md rounded-2xl p-1.5 border border-slate-200 shadow-sm sticky top-24 z-40">
                     <nav class="flex flex-row gap-2 overflow-x-auto no-scrollbar snap-x items-center">
                         <a href="#about" class="snap-start px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">About</a>
@@ -196,6 +197,10 @@
                         {% endif %}
                         {% if profile.certifications.exists %}
                         <a href="#certs" class="snap-start px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Credentials</a>
+                        {% endif %}
+                        <!-- ADDED VISION LINK -->
+                        {% if profile.vision_blocks.exists %}
+                        <a href="#vision" class="snap-start px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Vision</a>
                         {% endif %}
                         <a href="#contact" class="snap-start px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Contact</a>
                     </nav>
@@ -287,6 +292,23 @@
                 </div>
                 {% endif %}
 
+                <!-- ADDED VISION SECTION FOR MOBILE -->
+                {% if profile.vision_blocks.exists %}
+                <div id="vision" class="bg-slate-900 rounded-[2rem] p-8 shadow-sm w-full scroll-mt-32 text-white">
+                    <h3 class="text-xs font-black text-indigo-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4 text-indigo-400"></i> My Vision
+                    </h3>
+                    <div class="space-y-8">
+                        {% for block in profile.vision_blocks.all %}
+                        <div>
+                            <h4 class="text-lg font-black text-white mb-2">{{ block.title }}</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed text-justify">{{ block.content }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
                 {% if profile.growth_logs.exists %}
                 <div id="updates" class="order-5 space-y-8 w-full scroll-mt-32">
                     <div class="px-2">
@@ -354,7 +376,7 @@
 </div>
 
 <!-- =========================================================================
-     PART 2: PC VIEW (UPDATED: FIXED PROJECT LISTING LOGIC)
+     PART 2: PC VIEW (NO CHANGES TO PROJECTS, VISION IS ALREADY THERE)
 ========================================================================== -->
 <!-- Main Wrapper: Fixed height (Screen - Navbar) and hidden overflow to allow children to scroll -->
 <div class="hidden lg:flex h-[calc(100vh-5rem)] overflow-hidden bg-[#F8FAFC]">
@@ -471,7 +493,7 @@
             <!-- NARRATIVE -->
             {% if profile.bio_narrative %}
             <section id="about" class="max-w-4xl">
-                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-8">My Narrative</p>
+                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-8">The Narrative</p>
                 <div class="text-xl md:text-2xl leading-relaxed font-medium text-slate-800 space-y-8 whitespace-pre-line text-justify">
                     {{ profile.bio_narrative }}
                 </div>
@@ -506,7 +528,7 @@
             <!-- PROJECTS (UPDATED LOGIC: NO EMPTY PLACEHOLDER) -->
             {% if profile.projects.exists %}
             <section id="projects" class="max-w-5xl">
-                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">Projects</p>
+                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">Selected Works</p>
                 <div class="flex flex-col gap-16">
                     {% for project in profile.projects.all %}
                     <div class="group bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-500">
@@ -556,7 +578,7 @@
             <!-- CERTIFICATIONS -->
             {% if profile.certifications.exists %}
             <section id="certs" class="max-w-4xl">
-                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">Certifications and Credential</p>
+                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">Credentials</p>
                 <div class="space-y-6">
                     {% for cert in profile.certifications.all %}
                     <div class="flex items-start gap-6 p-8 bg-white rounded-[2rem] border border-slate-100 hover:border-slate-300 transition-colors">
@@ -577,7 +599,7 @@
             </section>
             {% endif %}
 
-            <!-- VISION -->
+            <!-- VISION (ENSURED IT IS PRESENT IN PC VIEW) -->
             {% if profile.vision_blocks.exists %}
             <section id="vision" class="max-w-5xl">
                 <div class="bg-slate-900 rounded-[3rem] p-12 md:p-16 text-white">
@@ -597,7 +619,7 @@
             <!-- GROWTH LOGS -->
             {% if profile.growth_logs.exists %}
             <section id="updates" class="max-w-4xl pb-10">
-                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">My Daily updates</p>
+                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-12">Dev Log</p>
                 <div class="border-l-2 border-slate-200 pl-8 space-y-12">
                     {% for log in profile.growth_logs.all %}
                     <div class="relative">
