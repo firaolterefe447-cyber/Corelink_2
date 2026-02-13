@@ -63,23 +63,43 @@
 
 {% block content %}
 <style>
+    img#main-cover-img,
+.profile-cover-img {
+    image-rendering: -webkit-optimize-contrast; /* Webkit (Safari/Chrome) */
+    image-rendering: high-quality;             /* Standard */
+    transform: translateZ(0);                  /* Triggers Hardware Acceleration */
+}
     /* Professional Typography & Scroll */
     html { scroll-behavior: smooth; }
     body { -webkit-font-smoothing: antialiased; background-color: #F8FAFC; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
+<style>
+    /* Professional Typography & Scroll */
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; background-color: #F8FAFC; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-<div class="min-h-screen font-sans text-slate-800 flex flex-col">
+    /* --- ADD THIS FIX BELOW --- */
+    .profile-cover-img {
+        object-fit: cover;
+        /* Keeps the top 20% of the image (the laptop screen/text) in view */
+        object-position: center 20% !important;
+    }
+</style>
 
-    <!-- 1. HEADER / COVER -->
-    <div class="relative w-full h-[20rem] md:h-[28rem] overflow-hidden bg-slate-100 group shrink-0">
-        <img src="{{ user.get_cover_image_url }}?v={% now 'U' %}"
-             class="w-full h-full object-cover relative z-0 opacity-90"
-             alt="Cover"
-             onerror="this.style.display='none'">
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-50 via-transparent to-transparent"></div>
-    </div>
+<!-- CLEAN HERO SECTION -->
+<div class="relative w-full h-[28rem] md:h-[35rem] overflow-hidden bg-slate-50">
+    <!-- Removed the blur layer and dark background for a clean look -->
+    <img src="{{ user.get_cover_image_url }}?v={% now 'U' %}"
+         class="absolute inset-0 z-10 w-full h-full object-cover profile-cover-img"
+         style="object-position: center 20%;"
+         alt="Cover">
+
+    <div class="absolute inset-0 z-20 bg-gradient-to-t from-slate-50 via-transparent to-transparent"></div>
+</div>
 
     <!-- MAIN CONTENT -->
     <div class="flex-grow">
