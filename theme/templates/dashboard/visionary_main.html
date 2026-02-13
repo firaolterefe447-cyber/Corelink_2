@@ -2,9 +2,9 @@
 {% load static %}
 {% block navbar %}
 <!-- ==============================================
-SECTION: PROFESSIONAL NAVBAR (APP-FEEL / BORDERLESS)
+SECTION: PROFESSIONAL NAVBAR (NATIVE APP FEEL)
 ============================================== -->
-<nav class="sticky top-0 z-[50] bg-white/95 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.01)] transition-all duration-300 border-none">
+<nav class="sticky top-0 z-[50] bg-white/95 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.01)] transition-all duration-300 border-none outline-none ring-0">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-20 items-center">
 
@@ -59,25 +59,21 @@ SECTION: STYLES & LAYOUT
     /* Clean Professional Styling */
     html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 
-    /* VISUAL SEPARATION: Standardizing background */
-    /* CRITICAL FIX: Overflow-x hidden prevents the "sway" of the whole page */
-    body, html {
+    /* CRITICAL: PAGE SWAY PREVENTION & GLOBAL SETTINGS */
+    html, body {
         background-color: #F1F5F9;
         color: #0F172A;
         -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
+        overflow-x: hidden; /* Stops page sway */
         width: 100%;
+        max-width: 100vw;
         position: relative;
+        touch-action: pan-y;
     }
 
     /* UTILITY: Hide Scrollbar (Clean Look) */
-    .no-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-    .no-scrollbar {
-        -ms-overflow-style: none;  /* IE and Edge */
-        scrollbar-width: none;  /* Firefox */
-    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* CRITICAL: GLOBAL BORDER KILL SWITCH */
     * { border-color: transparent !important; }
@@ -107,7 +103,6 @@ SECTION: STYLES & LAYOUT
         transition: transform 0.2s ease, box-shadow 0.2s ease;
         will-change: transform, box-shadow;
         border: none !important;
-        /* Ultra subtle shadow for "floating" effect - Clean & Airy */
         box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03) !important;
         background: white;
     }
@@ -150,23 +145,23 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 2. Mobile Nav Sticky Header (Order 2 on Mobile) -->
-                <!-- FIXED: Independent Scroll, No Borders, Hidden Scrollbar, Padding Separation -->
-                <div class="order-2 md:hidden sticky top-20 z-[30] bg-[#F1F5F9]/95 backdrop-blur-md -mx-4 shadow-[0_4px_15px_-5px_rgba(0,0,0,0.02)]">
-                    <!-- The container uses -mx-4 to go full bleed, but inside is padded to align content -->
-                    <div class="py-4"> <!-- Vertical breathing room -->
-                        <div class="flex items-center gap-3 overflow-x-auto no-scrollbar px-6 w-full snap-x">
-                            <!-- Buttons: Floating Pills, Shadow-sm, No Borders -->
-                            <a href="#bio-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">About</a>
-                            <a href="#vision-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Vision</a>
-                            <a href="#project-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Projects</a>
-                            <a href="#log-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Logs</a>
-                            <a href="#team-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Team</a>
-                            <a href="#support-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Mentor</a>
-                            <a href="#skills-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Skills</a>
-                            <a href="#cert-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Certs</a>
-                            <a href="#contact-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Contact</a>
-                            <a href="#social-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Socials</a>
-                            <a href="#share-section" class="flex-shrink-0 snap-start px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Share</a>
+                <!-- CRITICAL FIX: Overflow Auto + Webkit Scrolling Touch + No Borders -->
+                <div class="order-2 md:hidden sticky top-20 z-[30] bg-[#F1F5F9]/95 backdrop-blur-md w-full border-none outline-none ring-0">
+                    <!-- Increased Padding for Open Canvas Feel -->
+                    <div class="py-5 w-full">
+                        <div class="flex flex-nowrap items-center gap-4 overflow-x-auto hide-scrollbar px-6 w-full" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
+                            <!-- Items: Flex Shrink 0 (Rigidity Removed), Rounded Full (Pill), Border None -->
+                            <a href="#bio-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">About</a>
+                            <a href="#vision-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Vision</a>
+                            <a href="#project-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Projects</a>
+                            <a href="#log-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Logs</a>
+                            <a href="#team-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Team</a>
+                            <a href="#support-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Mentor</a>
+                            <a href="#skills-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Skills</a>
+                            <a href="#cert-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Certs</a>
+                            <a href="#contact-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Contact</a>
+                            <a href="#social-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Socials</a>
+                            <a href="#share-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Share</a>
                         </div>
                     </div>
                 </div>
