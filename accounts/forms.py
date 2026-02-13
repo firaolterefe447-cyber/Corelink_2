@@ -398,13 +398,6 @@ class VisionaryApplicationForm(BaseRegistrationForm):
         widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell us about your learning journey and habits...'}),
         label=_("Deep-Self Narrative")
     )
-    vision_2030 = forms.CharField(
-        widget=forms.Textarea(
-            attrs={'rows': 6, 'placeholder': 'Where do you want to see yourself? What is your vision?'}),
-        label=_("My main  Vision"),
-        min_length=200,
-        help_text=_("Minimum 200 characters.")
-    )
 
     def save(self, commit=True):
         with transaction.atomic():
@@ -423,16 +416,10 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 field_of_interest=self.cleaned_data['field_of_interest']
             )
 
-            # 3. Create Vision Block
-            VisionBlock.objects.create(
-                profile=profile,
-                title="My Main Vision",
-                content=self.cleaned_data['vision_2030'],
-                order=1
-            )
+            # [REMOVED] Vision Block creation logic has been deleted.
 
             # ============================================================
-            # 4. DUPLICATE CONTACT INFO TO UniversalContactMethod TABLE
+            # 3. DUPLICATE CONTACT INFO TO UniversalContactMethod TABLE
             # ============================================================
 
             # Save Phone Number (Double-saved: User Table + Here)
@@ -453,7 +440,8 @@ class VisionaryApplicationForm(BaseRegistrationForm):
 
             # ============================================================
 
-            # 5. Snapshot Data
+            # 4. Snapshot Data
+            # (Vision data removed from snapshot)
             snapshot_data = {
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
@@ -462,11 +450,10 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 "institution": self.cleaned_data['institution'],
                 "field_of_interest": self.cleaned_data['field_of_interest'],
                 "current_status": self.cleaned_data['current_status'],
-                "journey_narrative": self.cleaned_data['journey_narrative'],
-                "vision_2030": self.cleaned_data['vision_2030']
+                "journey_narrative": self.cleaned_data['journey_narrative']
             }
 
-            # 6. Application Request
+            # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.VISIONARY,
