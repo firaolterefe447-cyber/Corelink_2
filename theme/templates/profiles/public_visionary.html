@@ -33,7 +33,7 @@
         <!-- CENTER: CoreLink Ethiopia (PC ONLY - Absolute Center) -->
         <div class="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
             <span class="font-black text-3xl tracking-tighter text-slate-900">
-                CoreLink <span class="text-slate-300">Ethiopia</span>
+                CoreLink Ethiopia
             </span>
         </div>
 
@@ -407,18 +407,18 @@
                     {% endif %}
                 </div>
 
-                <!-- Current Status -->
+                <!-- Current Status (Terminology Matches Mobile) -->
                 {% if profile.current_search or profile.right_now %}
                 <div class="space-y-4 pt-4">
                     {% if profile.current_search %}
                     <div>
-                        <span class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Focus</span>
+                        <span class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Currently</span>
                         <span class="text-base font-bold text-slate-900">{{ profile.get_current_search_display }}</span>
                     </div>
                     {% endif %}
                     {% if profile.right_now %}
                     <div>
-                        <span class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Status</span>
+                        <span class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Right Now</span>
                         <span class="text-base font-medium italic text-slate-600">"{{ profile.right_now }}"</span>
                     </div>
                     {% endif %}
@@ -426,29 +426,38 @@
                 {% endif %}
 
                 <!-- Links -->
-                <div class="pt-8">
+                <div class="pt-8 space-y-8">
+
+                    <!-- Socials (Clean Layout) -->
                     {% if social_links %}
-                    <div class="flex flex-wrap gap-6 mb-8">
+                    <div class="flex flex-wrap gap-6">
                         {% for link in social_links %}
-                        <a href="{{ link.url }}" target="_blank" class="text-sm font-bold text-slate-400 hover:text-black transition-colors uppercase tracking-wider">
-                            {{ link.platform_name }}
+                        <a href="{{ link.url }}" target="_blank" class="text-sm font-bold text-slate-400 hover:text-black transition-colors uppercase tracking-wider flex items-center gap-2">
+                             {{ link.platform_name }}
                         </a>
                         {% endfor %}
                     </div>
                     {% endif %}
 
-                    <!-- Contact Minimal -->
+                    <!-- Contact Logic (Matches Mobile Authentication Check) -->
                     {% if request.user.is_authenticated %}
-                    <div class="space-y-2">
-                        {% for method in contact_methods %}
-                        <div class="text-sm text-slate-500 font-medium">
-                            {{ method.value }}
+                        <div class="space-y-3">
+                            <p class="text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-2">Contact</p>
+                            {% for method in contact_methods %}
+                            <div class="flex items-center gap-3 text-sm text-slate-600 font-medium">
+                                <i data-lucide="{{ method.icon_name }}" class="w-4 h-4 text-slate-400"></i>
+                                {{ method.value }}
+                            </div>
+                            {% endfor %}
                         </div>
-                        {% endfor %}
-                    </div>
+                    {% else %}
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 text-center">
+                            <p class="text-xs font-bold text-slate-500 mb-3">Contact info is private.</p>
+                            <a href="{% url 'login' %}" class="inline-block px-6 py-2 bg-black text-white text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-slate-800 transition-colors">Login to View</a>
+                        </div>
                     {% endif %}
 
-                    <div class="mt-8 text-[10px] text-slate-300 font-mono">
+                    <div class="pt-8 text-[10px] text-slate-300 font-mono">
                         ID: {% if profile.slug %}{{ profile.slug }}{% else %}{{ user.pk }}{% endif %}
                     </div>
                 </div>
@@ -503,7 +512,7 @@
                         {% if project.gallery.exists %}
                         <div class="w-full flex overflow-x-auto gap-4 no-scrollbar snap-x snap-mandatory mb-10 pb-4">
                             {% for img in project.gallery.all %}
-                            <div class="snap-center shrink-0 w-full md:w-[90%] h-[40rem] overflow-hidden bg-slate-50 relative">
+                            <div class="snap-center shrink-0 w-full md:w-[90%] h-[30rem] md:h-[40rem] overflow-hidden bg-slate-50 relative">
                                 <img src="{{ img.file.url }}" class="w-full h-full object-cover">
                             </div>
                             {% endfor %}
