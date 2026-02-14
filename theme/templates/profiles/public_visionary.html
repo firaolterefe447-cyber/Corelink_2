@@ -85,7 +85,7 @@
 </style>
 
 <!-- =========================================================================
-     PART 1: MOBILE VIEW (LOCKED)
+     PART 1: MOBILE VIEW (LOCKED & UPDATED)
 ========================================================================== -->
 <div class="lg:hidden w-full bg-slate-50 pb-20">
 
@@ -149,7 +149,7 @@
             <nav class="bg-white/95 backdrop-blur border border-slate-200 rounded-xl p-1.5 shadow-sm overflow-x-auto no-scrollbar flex gap-1">
                 <a href="#about-mobile" class="shrink-0 px-4 py-2.5 rounded-lg bg-slate-100 text-slate-900 text-[10px] font-bold uppercase tracking-widest">About</a>
                 {% if profile.learning_targets.exists %}
-                <a href="#skills-mobile" class="shrink-0 px-4 py-2.5 rounded-lg text-slate-500 hover:bg-slate-50 text-[10px] font-bold uppercase tracking-widest transition-colors">Skills</a>
+                <a href="#skills-mobile" class="shrink-0 px-4 py-2.5 rounded-lg text-slate-500 hover:bg-slate-50 text-[10px] font-bold uppercase tracking-widest transition-colors">My skill</a>
                 {% endif %}
                 {% if profile.projects.exists %}
                 <a href="#projects-mobile" class="shrink-0 px-4 py-2.5 rounded-lg text-slate-500 hover:bg-slate-50 text-[10px] font-bold uppercase tracking-widest transition-colors">Projects</a>
@@ -178,10 +178,10 @@
             </div>
             {% endif %}
 
-            <!-- Skills -->
+            <!-- Skills (UPDATED: "My skill") -->
             {% if profile.learning_targets.exists %}
             <div id="skills-mobile" class="bg-white rounded-2xl p-6 border border-slate-200 scroll-mt-32">
-                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6">Competencies</span>
+                <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6">My skill</span>
                 <div class="space-y-6">
                     {% for target in profile.learning_targets.all %}
                     <div>
@@ -199,7 +199,7 @@
             </div>
             {% endif %}
 
-            <!-- Projects -->
+            <!-- Projects (FULL VISIBILITY) -->
             {% if profile.projects.exists %}
             <div id="projects-mobile" class="space-y-6 scroll-mt-32">
                 <div class="px-2"><h2 class="text-lg font-bold text-slate-900">Selected Works</h2></div>
@@ -217,7 +217,7 @@
                     <div class="p-6">
                         <h3 class="text-xl font-bold text-slate-900 mb-2">{{ project.name }}</h3>
                         <p class="text-sm text-slate-500 leading-relaxed mb-4">
-                            {% if project.problem %}{{ project.problem|truncatechars:100 }}{% endif %}
+                            {% if project.problem %}{{ project.problem }}{% endif %}
                         </p>
                         {% if project.link %}
                         <a href="{{ project.link }}" class="text-[10px] font-bold text-slate-900 uppercase tracking-widest border-b border-slate-900 pb-0.5">View Project</a>
@@ -228,17 +228,17 @@
             </div>
             {% endif %}
 
-            <!-- Certifications (Mobile) -->
+            <!-- Certifications (UPDATED HEADER, BUTTON & FULL VISIBILITY) -->
             {% if profile.certifications.exists %}
             <div id="certs-mobile" class="space-y-6 scroll-mt-32">
-                <div class="px-2"><h2 class="text-lg font-bold text-slate-900">Credentials</h2></div>
+                <div class="px-2"><h2 class="text-lg font-bold text-slate-900">My certificate and achievements</h2></div>
                 {% for cert in profile.certifications.all %}
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                     <span class="inline-block px-2 py-1 bg-slate-50 text-slate-500 text-[9px] font-bold uppercase rounded mb-3 border border-slate-100">{{ cert.issuing_organization }}</span>
                     <h4 class="text-base font-bold text-slate-900 mb-2">{{ cert.name }}</h4>
-                    <p class="text-sm text-slate-500 mb-4 leading-relaxed">{{ cert.learning_reflection|truncatechars:140 }}</p>
+                    <p class="text-sm text-slate-500 mb-4 leading-relaxed">{{ cert.learning_reflection }}</p>
                     {% if cert.certificate_link or cert.certificate_file %}
-                    <a href="{% firstof cert.certificate_link cert.certificate_file.url %}" target="_blank" class="text-[10px] font-bold text-slate-900 uppercase tracking-widest border-b border-slate-900 pb-0.5">Verify Credential</a>
+                    <a href="{% firstof cert.certificate_link cert.certificate_file.url %}" target="_blank" class="text-[10px] font-bold text-slate-900 uppercase tracking-widest border-b border-slate-900 pb-0.5">View the certificate</a>
                     {% endif %}
                 </div>
                 {% endfor %}
@@ -258,7 +258,7 @@
             </div>
             {% endif %}
 
-            <!-- Updates (Mobile) -->
+            <!-- Updates (FULL VISIBILITY) -->
             {% if profile.growth_logs.exists %}
             <div id="updates-mobile" class="scroll-mt-32">
                 <div class="px-2 mb-4"><h2 class="text-lg font-bold text-slate-900">Latest Updates</h2></div>
@@ -269,7 +269,7 @@
                             <div class="absolute -left-[29px] top-1.5 w-2.5 h-2.5 bg-slate-900 rounded-full ring-4 ring-white"></div>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ log.date|date:"M d" }}</span>
                             <h4 class="text-base font-bold text-slate-900 mt-1 mb-2">{{ log.title }}</h4>
-                            <p class="text-sm text-slate-500 mb-3">{{ log.narrative|truncatechars:100 }}</p>
+                            <p class="text-sm text-slate-500 mb-3">{{ log.narrative }}</p>
                             {% if log.daily_photo %}
                             <div class="rounded-lg overflow-hidden border border-slate-100">
                                 <img src="{{ log.daily_photo.url }}" class="w-full h-32 object-cover">
@@ -309,14 +309,11 @@
                 {% endif %}
             </div>
 
-            <!-- Mobile Footer -->
+            <!-- Mobile Footer (ID REMOVED) -->
             <div class="text-center py-8 text-slate-400">
                 <p class="text-[10px] font-medium leading-relaxed">
                     Official CoreLink Profile for <span class="text-slate-900 font-bold">{{ user.full_name }}</span>.
                 </p>
-                <div class="text-[9px] font-mono text-slate-300 mt-2">
-                    ID: {% if profile.slug %}{{ profile.slug }}{% else %}{{ user.pk }}{% endif %}
-                </div>
             </div>
 
         </div>
@@ -372,7 +369,7 @@
                 </div>
             </div>
 
-            <!-- Bottom Details (UPDATED: Clean Buttons & Structure) -->
+            <!-- Bottom Details (Clean Buttons & Structure) -->
             <div id="contact-pc" class="space-y-8 mt-12">
                 <!-- Socials: Grid of Buttons -->
                 {% if social_links %}
@@ -411,40 +408,39 @@
                     </a>
                 </div>
                 {% endif %}
-
-                <div class="text-[9px] font-mono text-slate-300 pt-4">
-                    ID: {% if profile.slug %}{{ profile.slug }}{% else %}{{ user.pk }}{% endif %}
-                </div>
             </div>
         </div>
 
-        <!-- === CENTER: VERTICAL NAVIGATION === -->
+        <!-- === CENTER: VERTICAL NAVIGATION (FIXED ORIENTATION & TEXT) === -->
         <div class="absolute left-[450px] top-0 h-full w-24 -translate-x-1/2 hidden lg:flex flex-col justify-center items-center z-50 pointer-events-none">
             <nav class="pointer-events-auto bg-white border border-slate-100 shadow-xl shadow-slate-100/50 rounded-2xl py-8 px-4 flex flex-col gap-6 items-center">
-                <a href="#about" class="text-[9px] font-black text-slate-300 uppercase tracking-widest hover:text-slate-900 transition-colors writing-mode-vertical rotate-180">About</a>
+                <!-- FIXED: Removed 'writing-mode-vertical rotate-180'. Text is now horizontal. -->
+                <a href="#about" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors">About</a>
 
                 {% if profile.learning_targets.exists %}
-                <a href="#skills" class="text-[9px] font-black text-slate-300 uppercase tracking-widest hover:text-slate-900 transition-colors">Skills</a>
+                <!-- UPDATED: 'My skill' -->
+                <a href="#skills" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors text-center">My skill</a>
                 {% endif %}
 
                 {% if profile.projects.exists %}
-                <a href="#projects" class="text-[9px] font-black text-slate-300 uppercase tracking-widest hover:text-slate-900 transition-colors">Projects</a>
+                <a href="#projects" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors">Projects</a>
                 {% endif %}
 
                 {% if profile.certifications.exists %}
-                <a href="#certs" class="text-[9px] font-black text-slate-300 uppercase tracking-widest hover:text-slate-900 transition-colors">Certs</a>
+                <a href="#certs" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors">Certs</a>
                 {% endif %}
 
                 {% if profile.vision_blocks.exists %}
-                <a href="#vision" class="text-[9px] font-black text-slate-300 uppercase tracking-widest hover:text-slate-900 transition-colors">Vision</a>
+                <a href="#vision" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors">Vision</a>
                 {% endif %}
 
                 {% if profile.growth_logs.exists %}
-                <a href="#updates" class="text-[9px] font-black text-slate-300 uppercase tracking-widest hover:text-slate-900 transition-colors">Updates</a>
+                <!-- UPDATED: 'My updates' -->
+                <a href="#updates" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors text-center">My updates</a>
                 {% endif %}
 
                 <a href="#contact-pc" class="pt-4 border-t border-slate-100 mt-2">
-                     <i data-lucide="mail" class="w-4 h-4 text-slate-300 hover:text-slate-900 transition-colors"></i>
+                     <i data-lucide="mail" class="w-4 h-4 text-slate-500 hover:text-slate-900 transition-colors"></i>
                 </a>
             </nav>
         </div>
@@ -462,10 +458,10 @@
             </section>
             {% endif %}
 
-            <!-- 2. Skills -->
+            <!-- 2. Skills (UPDATED: "My skill") -->
             {% if profile.learning_targets.exists %}
             <section id="skills" class="max-w-5xl scroll-mt-24">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-12 block">Competencies</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-12 block">My skill</span>
                 <div class="grid grid-cols-2 gap-x-20 gap-y-12">
                     {% for target in profile.learning_targets.all %}
                     <div>
@@ -518,10 +514,10 @@
             </section>
             {% endif %}
 
-            <!-- 4. Credentials -->
+            <!-- 4. Certifications (UPDATED HEADER & BUTTON) -->
             {% if profile.certifications.exists %}
             <section id="certs" class="max-w-4xl scroll-mt-24">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-12 block">Credentials</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-12 block">My certificate and achievements</span>
                 <div class="grid gap-8">
                     {% for cert in profile.certifications.all %}
                     <div class="border-b border-slate-50 pb-8 last:border-0">
@@ -532,7 +528,7 @@
                          <p class="text-slate-600 leading-relaxed mb-4">{{ cert.learning_reflection }}</p>
                          {% if cert.certificate_link or cert.certificate_file %}
                          <a href="{% firstof cert.certificate_link cert.certificate_file.url %}" target="_blank" class="text-[10px] font-bold text-slate-900 underline decoration-slate-200 hover:decoration-slate-900 underline-offset-4 uppercase tracking-widest">
-                             Verify Credential
+                             View the certificate
                          </a>
                          {% endif %}
                     </div>
