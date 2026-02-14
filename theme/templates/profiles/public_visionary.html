@@ -52,7 +52,8 @@
                 </a>
             {% else %}
                 <a href="{% url 'login' %}" class="text-xs font-bold text-slate-500 hover:text-slate-900 uppercase tracking-widest transition-colors">Log In</a>
-                <a href="/#join" class="text-xs font-bold text-white bg-slate-900 px-8 py-2.5 rounded-full hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10">Join</a>
+                <!-- UPDATED: Button text changed to 'Join CoreLink' -->
+                <a href="/#join" class="text-xs font-bold text-white bg-slate-900 px-8 py-2.5 rounded-full hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10">Join CoreLink</a>
             {% endif %}
         </div>
     </div>
@@ -85,7 +86,7 @@
 </style>
 
 <!-- =========================================================================
-     PART 1: MOBILE VIEW (LOCKED & UPDATED)
+     PART 1: MOBILE VIEW (LOCKED)
 ========================================================================== -->
 <div class="lg:hidden w-full bg-slate-50 pb-20">
 
@@ -178,7 +179,7 @@
             </div>
             {% endif %}
 
-            <!-- Skills (UPDATED: "My skill") -->
+            <!-- Skills -->
             {% if profile.learning_targets.exists %}
             <div id="skills-mobile" class="bg-white rounded-2xl p-6 border border-slate-200 scroll-mt-32">
                 <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6">My skill</span>
@@ -199,7 +200,7 @@
             </div>
             {% endif %}
 
-            <!-- Projects (FULL VISIBILITY) -->
+            <!-- Projects (CLEANED) -->
             {% if profile.projects.exists %}
             <div id="projects-mobile" class="space-y-6 scroll-mt-32">
                 <div class="px-2"><h2 class="text-lg font-bold text-slate-900">Selected Works</h2></div>
@@ -216,9 +217,11 @@
                     {% endif %}
                     <div class="p-6">
                         <h3 class="text-xl font-bold text-slate-900 mb-2">{{ project.name }}</h3>
-                        <p class="text-sm text-slate-500 leading-relaxed mb-4">
-                            {% if project.problem %}{{ project.problem }}{% endif %}
-                        </p>
+                        <!-- UPDATED: Removed Headers, Full Content -->
+                        <div class="text-sm text-slate-500 leading-relaxed space-y-4 mb-4">
+                            {% if project.problem %}<p>{{ project.problem }}</p>{% endif %}
+                            {% if project.solution %}<p>{{ project.solution }}</p>{% endif %}
+                        </div>
                         {% if project.link %}
                         <a href="{{ project.link }}" class="text-[10px] font-bold text-slate-900 uppercase tracking-widest border-b border-slate-900 pb-0.5">View Project</a>
                         {% endif %}
@@ -228,7 +231,7 @@
             </div>
             {% endif %}
 
-            <!-- Certifications (UPDATED HEADER, BUTTON & FULL VISIBILITY) -->
+            <!-- Certifications -->
             {% if profile.certifications.exists %}
             <div id="certs-mobile" class="space-y-6 scroll-mt-32">
                 <div class="px-2"><h2 class="text-lg font-bold text-slate-900">My certificate and achievements</h2></div>
@@ -258,7 +261,7 @@
             </div>
             {% endif %}
 
-            <!-- Updates (FULL VISIBILITY) -->
+            <!-- Updates -->
             {% if profile.growth_logs.exists %}
             <div id="updates-mobile" class="scroll-mt-32">
                 <div class="px-2 mb-4"><h2 class="text-lg font-bold text-slate-900">Latest Updates</h2></div>
@@ -309,7 +312,7 @@
                 {% endif %}
             </div>
 
-            <!-- Mobile Footer (ID REMOVED) -->
+            <!-- Mobile Footer -->
             <div class="text-center py-8 text-slate-400">
                 <p class="text-[10px] font-medium leading-relaxed">
                     Official CoreLink Profile for <span class="text-slate-900 font-bold">{{ user.full_name }}</span>.
@@ -411,14 +414,12 @@
             </div>
         </div>
 
-        <!-- === CENTER: VERTICAL NAVIGATION (FIXED ORIENTATION & TEXT) === -->
+        <!-- === CENTER: VERTICAL NAVIGATION === -->
         <div class="absolute left-[450px] top-0 h-full w-24 -translate-x-1/2 hidden lg:flex flex-col justify-center items-center z-50 pointer-events-none">
             <nav class="pointer-events-auto bg-white border border-slate-100 shadow-xl shadow-slate-100/50 rounded-2xl py-8 px-4 flex flex-col gap-6 items-center">
-                <!-- FIXED: Removed 'writing-mode-vertical rotate-180'. Text is now horizontal. -->
                 <a href="#about" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors">About</a>
 
                 {% if profile.learning_targets.exists %}
-                <!-- UPDATED: 'My skill' -->
                 <a href="#skills" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors text-center">My skill</a>
                 {% endif %}
 
@@ -435,7 +436,6 @@
                 {% endif %}
 
                 {% if profile.growth_logs.exists %}
-                <!-- UPDATED: 'My updates' -->
                 <a href="#updates" class="text-[9px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-900 transition-colors text-center">My updates</a>
                 {% endif %}
 
@@ -458,7 +458,7 @@
             </section>
             {% endif %}
 
-            <!-- 2. Skills (UPDATED: "My skill") -->
+            <!-- 2. Skills -->
             {% if profile.learning_targets.exists %}
             <section id="skills" class="max-w-5xl scroll-mt-24">
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-12 block">My skill</span>
@@ -479,7 +479,7 @@
             </section>
             {% endif %}
 
-            <!-- 3. Projects -->
+            <!-- 3. Projects (CLEANED - HEADERS REMOVED) -->
             {% if profile.projects.exists %}
             <section id="projects" class="max-w-6xl scroll-mt-24">
                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-16 block">Selected Works</span>
@@ -498,9 +498,10 @@
 
                         <div class="max-w-3xl">
                             <h3 class="text-3xl font-bold text-slate-900 mb-4">{{ project.name }}</h3>
+                            <!-- UPDATED: Removed 'Problem' and 'Solution' sub-headers -->
                             <div class="grid md:grid-cols-2 gap-8 text-base text-slate-600 leading-relaxed">
-                                {% if project.problem %}<div><span class="block text-[9px] font-bold text-slate-300 uppercase tracking-wider mb-1">Problem</span><p>{{ project.problem }}</p></div>{% endif %}
-                                {% if project.solution %}<div><span class="block text-[9px] font-bold text-slate-300 uppercase tracking-wider mb-1">Solution</span><p>{{ project.solution }}</p></div>{% endif %}
+                                {% if project.problem %}<div><p>{{ project.problem }}</p></div>{% endif %}
+                                {% if project.solution %}<div><p>{{ project.solution }}</p></div>{% endif %}
                             </div>
                             {% if project.link %}
                             <a href="{{ project.link }}" target="_blank" class="inline-block mt-6 text-xs font-bold bg-slate-900 text-white px-6 py-3 rounded-full uppercase tracking-wider hover:bg-slate-700 transition-colors">
@@ -514,7 +515,7 @@
             </section>
             {% endif %}
 
-            <!-- 4. Certifications (UPDATED HEADER & BUTTON) -->
+            <!-- 4. Certifications -->
             {% if profile.certifications.exists %}
             <section id="certs" class="max-w-4xl scroll-mt-24">
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-12 block">My certificate and achievements</span>
