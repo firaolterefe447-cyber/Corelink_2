@@ -5,7 +5,7 @@ from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 
 # --- VIEW IMPORTS ---
-from core.views import index_view
+from core.views import index_view,telegram_webhook
 from content import views as content_views
 from operations import views as ops_views
 
@@ -135,13 +135,14 @@ urlpatterns += i18n_patterns(
     path('ops/toggle-verify/<uuid:user_id>/', ops_views.toggle_verify, name='ops_toggle_verify'),
     path('ops/toggle-active/<uuid:user_id>/', ops_views.toggle_active, name='ops_toggle_active'),
     path('ops/rate/<uuid:user_id>/<int:rating_value>/', ops_views.update_rating, name='ops_update_rating'),
-
+    path('telegram-webhook/', telegram_webhook, name='telegram_webhook'),
     # Generic Ops Items
     path('ops/approve/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status, name='ops_approve_item'),
     path('ops/toggle-status/<str:model_type>/<uuid:item_id>/', ops_views.toggle_cluster_item_status,
          name='ops_toggle_item_status'),
 
     prefix_default_language=False
+
 )
 
 # --- Static & Media (Dev Mode) ---

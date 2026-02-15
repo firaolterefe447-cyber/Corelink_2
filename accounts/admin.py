@@ -238,3 +238,38 @@ class CommunityContributorAdmin(SecurityAuditMixin, ModelAdmin):
 @admin.register(IDSequence)
 class IDSequenceAdmin(ModelAdmin):
     list_display = ['prefix', 'year', 'last_number']
+
+
+# admin.py
+
+from django.db.models import Count
+from django.utils.translation import gettext_lazy as _
+from .models import CustomUser
+
+
+def dashboard_callback(request, context):
+    """
+    Callback to provide KPI data to the Unfold dashboard.
+    """
+    # 1. Get the total count
+    total_users = CustomUser.objects.count()
+
+    # Optional: Get other stats (e.g., verified users)
+    verified_users = CustomUser.objects.filter(is_verified=True).count()
+
+    # 2. Update context with 'kpi'
+    context.update({
+        "kpi": [
+            {
+                "title": _("Total Users"),
+                "metric": total_users,
+                "footer": format_html(
+                    '<strong style="color: green;">{}</strong> verified users',
+                    verified_users
+                ),
+                # Unfold uses Heroicons (optional)
+                # "svg": "user-group",
+            },
+        ]
+    })
+    return context

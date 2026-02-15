@@ -303,3 +303,10 @@ LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'home'
 # settings.py
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# settings.py
+
+# Paste the token you got from BotFather inside the quotes
+TELEGRAM_BOT_TOKEN = '8233897962:AAFgzSfOQCj6RJAp3P4PT1j-AQRA1roFQJA'
+
+# Your website address (We will fix this in Step 6, leave it blank for now)
+TELEGRAM_WEBHOOK_URL = 'https://corelink.et/telegram-webhook/'

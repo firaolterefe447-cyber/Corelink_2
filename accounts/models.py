@@ -479,3 +479,4 @@ def trigger_image_optimization(sender, instance, created, **kwargs):
     # Trigger only if media files exist
     if instance.avatar or instance.cover_image:
         transaction.on_commit(lambda: _process_user_images(instance.pk))
+
