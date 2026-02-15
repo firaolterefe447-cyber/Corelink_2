@@ -4,9 +4,9 @@
 <!-- ==============================================
 SECTION: PROFESSIONAL NAVBAR (NATIVE APP FEEL)
 ============================================== -->
-<nav class="sticky top-0 z-[50] bg-white/95 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.01)] transition-all duration-300 border-none outline-none ring-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-20 items-center">
+<nav class="sticky top-0 z-[50] bg-white/95 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.01)] transition-all duration-300 border-none outline-none ring-0 h-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+        <div class="flex justify-between h-full items-center">
 
             <!-- Brand Identity -->
             <div class="flex items-center gap-4 min-w-0">
@@ -51,13 +51,14 @@ SECTION: PROFESSIONAL NAVBAR (NATIVE APP FEEL)
     </div>
 </nav>
 {% endblock navbar %}
+
 {% block content %}
 <!-- ==============================================
 SECTION: STYLES & LAYOUT
 ============================================== -->
 <style>
     /* Clean Professional Styling */
-    html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+    html { scroll-behavior: smooth; }
 
     /* CRITICAL: PAGE SWAY PREVENTION & GLOBAL SETTINGS */
     html, body {
@@ -120,15 +121,32 @@ SECTION: STYLES & LAYOUT
     }
 </style>
 
-<div class="min-h-screen pb-32 md:pb-20 font-sans w-full">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <!-- ==============================================
-         SECTION: MAIN GRID LAYOUT (Top-Sticky Locked)
-         ============================================== -->
-        <div class="flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-10 items-start w-full mb-12">
+<!--
+    MODIFIED LAYOUT CONTAINER
+    1. min-h-screen for mobile
+    2. lg:h-[calc(100vh-5rem)] -> Locks height on PC (Screen - Navbar)
+    3. lg:overflow-hidden -> Prevents body scroll on PC
+-->
+<div class="min-h-screen pb-32 md:pb-20 lg:pb-0 font-sans w-full lg:h-[calc(100vh-5rem)] lg:overflow-hidden bg-[#F1F5F9]">
 
-            <!-- === LEFT COLUMN (SIDEBAR) === -->
-            <div class="contents lg:block lg:col-span-4 lg:sticky lg:top-24 lg:self-start z-30 space-y-8 w-full">
+    <!-- Added h-full to inner container to propagate height -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:py-0 lg:h-full">
+
+        <!-- ==============================================
+         SECTION: MAIN GRID LAYOUT
+         Modified: lg:h-full to ensure grid fills the locked container
+         ============================================== -->
+        <div class="flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-10 items-start w-full mb-12 lg:mb-0 lg:h-full">
+
+            <!-- === LEFT COLUMN (SIDEBAR) ===
+                 Modified:
+                 1. Removed 'sticky'
+                 2. Added 'lg:h-full' (Fill vertical space)
+                 3. Added 'lg:overflow-y-auto' (Independent Scroll)
+                 4. Added 'hide-scrollbar'
+                 5. Added 'lg:pb-20 lg:pt-12' (Internal Padding for spacing)
+            -->
+            <div class="contents lg:block lg:col-span-4 z-30 space-y-8 w-full lg:h-full lg:overflow-y-auto hide-scrollbar lg:pb-32 lg:pt-12 lg:pr-2">
 
                 <!-- 1. Identity & Rating -->
                 <div class="order-1 w-full relative z-10">
@@ -144,13 +162,10 @@ SECTION: STYLES & LAYOUT
                     </div>
                 </div>
 
-                <!-- 2. Mobile Nav Sticky Header (Order 2 on Mobile) -->
-                <!-- CRITICAL FIX: Overflow Auto + Webkit Scrolling Touch + No Borders -->
+                <!-- 2. Mobile Nav Sticky Header (Visible only on Mobile) -->
                 <div class="order-2 md:hidden sticky top-20 z-[30] bg-[#F1F5F9]/95 backdrop-blur-md w-full border-none outline-none ring-0">
-                    <!-- Increased Padding for Open Canvas Feel -->
                     <div class="py-5 w-full">
                         <div class="flex flex-nowrap items-center gap-4 overflow-x-auto hide-scrollbar px-6 w-full" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
-                            <!-- Items: Flex Shrink 0 (Rigidity Removed), Rounded Full (Pill), Border None -->
                             <a href="#bio-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">About</a>
                             <a href="#vision-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Vision</a>
                             <a href="#project-section" class="flex-shrink-0 px-6 py-2.5 bg-white rounded-full text-[11px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border-none">Projects</a>
@@ -308,9 +323,15 @@ SECTION: STYLES & LAYOUT
                 </div>
             </div>
 
-            <!-- === RIGHT COLUMN (MAIN CONTENT) === -->
-            <!-- sticky top-24: Ensures this side sticks to the screen if it is shorter than the sidebar -->
-            <div class="contents lg:block lg:col-span-8 lg:sticky lg:top-24 lg:self-start z-30 space-y-10 w-full">
+            <!-- === RIGHT COLUMN (MAIN CONTENT) ===
+                 Modified:
+                 1. Removed 'sticky'
+                 2. Added 'lg:h-full'
+                 3. Added 'lg:overflow-y-auto' (Independent Scroll)
+                 4. Added 'hide-scrollbar'
+                 5. Added 'lg:pb-32 lg:pt-12' (Internal Padding)
+            -->
+            <div class="contents lg:block lg:col-span-8 z-30 space-y-10 w-full lg:h-full lg:overflow-y-auto hide-scrollbar lg:pb-32 lg:pt-12 lg:pl-2">
 
                 <!-- 1. Bio Section -->
                 <div id="bio-section" class="order-3 lg:order-none premium-card bg-white rounded-[2rem] scroll-mt-32 relative overflow-hidden group border-none">
