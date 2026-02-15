@@ -87,7 +87,7 @@ def telegram_webhook(request):
                     'one_time_keyboard': True
                 }
                 send_telegram_message(chat_id,
-                                      "Welcome to CoreLink! 🔐\nTo recover your password, please share your phone number.",
+                                      "Welcome to CoreLink! 🔐\nTo recover your password, please share your phone number.  To recover password  you telegram account phone number and the one you used for corelink should be the same!   ",
                                       reply_markup=keyboard)
 
             # 2. Contact Shared
