@@ -248,7 +248,13 @@ class CustomUser(AbstractUser, TimeStampedModel):
 
         super().save(*args, **kwargs)
 
+class StaffUser(CustomUser):
+    class Meta:
+        proxy = True
+        verbose_name = _("Admin Staff")
+        verbose_name_plural = _("Admin Staff")
 
+    objects = CustomUserManager() # Use your existing manager
 # ==============================================================================
 # 2. SOCIAL LINKS MODEL
 # ==============================================================================

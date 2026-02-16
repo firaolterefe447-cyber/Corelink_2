@@ -199,7 +199,7 @@ UNFOLD = {
     "SITE_TITLE": "CoreLink Nexus",
     "SITE_HEADER": "CORE.LINK",
     "SITE_URL": "/",
-    # SITE_ICON is omitted to favor text-based branding
+    # COLORS configuration
     "COLORS": {
         "primary": {
             "50": "236 253 245",
@@ -231,17 +231,43 @@ UNFOLD = {
                 "title": _("Talent Ecosystem"),
                 "separator": True,
                 "items": [
-                    {"title": _("Expert Profiles"), "icon": "engineering", "link": "/admin/profiles/expertprofile/"},
-                    {"title": _("Visionary Profiles"), "icon": "school", "link": "/admin/profiles/visionaryprofile/"},
-                    {"title": _("Founder Profiles"), "icon": "business", "link": "/admin/profiles/founderprofile/"},
+                    {
+                        "title": _("Expert Profiles"),
+                        "icon": "engineering",
+                        "link": "/admin/profiles/expertprofile/",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("Visionary Profiles"),
+                        "icon": "school",
+                        "link": "/admin/profiles/visionaryprofile/",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("Founder Profiles"),
+                        "icon": "business",
+                        "link": "/admin/profiles/founderprofile/",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
                 ],
             },
             {
                 "title": _("Inbound Streams"),
                 "separator": True,
                 "items": [
-                    {"title": _("Applications"), "icon": "approval", "link": "/admin/accounts/applicationrequest/", "badge": "action"},
-                    {"title": _("Volunteers"), "icon": "volunteer_activism", "link": "/admin/accounts/communitycontributor/"},
+                    {
+                        "title": _("Applications"),
+                        "icon": "approval",
+                        "link": "/admin/accounts/applicationrequest/",
+                        "badge": "action",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("Volunteers"),
+                        "icon": "volunteer_activism",
+                        "link": "/admin/accounts/communitycontributor/",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
                 ],
             },
             {
@@ -249,9 +275,25 @@ UNFOLD = {
                 "separator": True,
                 "collapsible": True,
                 "items": [
-                    {"title": _("Browse Expert Pool"), "icon": "manage_search", "link": "/ops/pool/EXPERT/", "badge": "View Mode"},
-                    {"title": _("Browse Visionary Pool"), "icon": "manage_search", "link": "/ops/pool/VISIONARY/"},
-                    {"title": _("Browse Founder Pool"), "icon": "manage_search", "link": "/ops/pool/FOUNDER/"},
+                    {
+                        "title": _("Browse Expert Pool"),
+                        "icon": "manage_search",
+                        "link": "/ops/pool/EXPERT/",
+                        "badge": "View Mode",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("Browse Visionary Pool"),
+                        "icon": "manage_search",
+                        "link": "/ops/pool/VISIONARY/",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": _("Browse Founder Pool"),
+                        "icon": "manage_search",
+                        "link": "/ops/pool/FOUNDER/",
+                        "permission": lambda request: request.user.is_superuser,
+                    },
                 ],
             },
             {
@@ -270,6 +312,7 @@ UNFOLD = {
                         "title": _("Staff Control"),
                         "icon": "admin_panel_settings",
                         "link": "/admin/accounts/customuser/?is_staff__exact=1",
+                        "permission": lambda request: request.user.is_superuser,
                     },
                 ],
             },

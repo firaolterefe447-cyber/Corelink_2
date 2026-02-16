@@ -26,7 +26,26 @@ logger = logging.getLogger(__name__)
 # ==============================================================================
 # 0. UI MIXINS & UTILITIES
 # ==============================================================================
+from django import forms
+from .models import StaffUser
 
+class StaffUserForm(forms.ModelForm):
+    # Use a password widget so the characters are hidden while typing
+    password = forms.CharField(widget=forms.PasswordInput(), required=False)
+
+    class Meta:
+        model = StaffUser
+        fields = ('full_name', 'phone_number', 'password', 'is_active', 'is_staff', 'is_superuser', 'groups')
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        # Only set/update the password if the field is not empty
+        if self.cleaned_data["password"]:
+            user.set_password(self.cleaned_data["password"])
+        if commit:
+            user.save()
+            self.save_m2m() # Required for the 'groups' field to save
+        return user
 class TailwindFormMixin:
     """
     Supercharged Mixin: Adds Icons, Hover Effects, and Pro Typography.

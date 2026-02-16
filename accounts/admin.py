@@ -79,7 +79,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     list_display = [
         'display_header',
         'role',
-        'public_link',  # Clickable Link + Bold COPY word
+        'public_link',  # Your Custom Copy Button
         'phone_number',
         'is_verified',
         'has_cv',
@@ -92,6 +92,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     inlines = [ContactMethodInline, SocialLinkInline, ApplicationRequestInline]
     readonly_fields = ['public_link']
 
+    # Standard fieldsets for Superusers
     fieldsets = (
         (_("Identity & Role"), {
             "fields": (
@@ -114,7 +115,55 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         }),
     )
 
-    # --- THE CLICKABLE LINK + BOLD "COPY" WORD ---
+    # =========================================================
+    # THE "ONLY AND ONLY" LOCKDOWN LOGIC
+    # =========================================================
+
+    def get_readonly_fields(self, request, obj=None):
+        """
+        For Staff: Locks EVERY field so they can't edit names/roles.
+        They can only toggle the 'Verification Status' switch.
+        """
+        if not request.user.is_superuser:
+            return [
+                'full_name', 'phone_number', 'telegram_handle', 'role',
+                'corelink_id', 'public_link', 'current_location',
+                'avatar', 'cover_image', 'is_active', 'is_staff',
+                'is_superuser', 'groups', 'user_permissions',
+                'date_joined', 'last_login', 'password'
+            ]
+        return self.readonly_fields
+
+    def get_fieldsets(self, request, obj=None):
+        """
+        For Staff: Hides the Security, Permissions, and Timestamp tabs.
+        They will see ONLY the 'Identity & Role' tab.
+        """
+        fieldsets = super().get_fieldsets(request, obj)
+        if not request.user.is_superuser:
+            # Return only the first tab (Identity & Role)
+            return [fs for fs in fieldsets if fs[0] == _("Identity & Role")]
+        return fieldsets
+
+    def has_delete_permission(self, request, obj=None):
+        """
+        Removes the red 'Delete' button for Staff.
+        """
+        return request.user.is_superuser
+
+    def get_inlines(self, request, obj=None):
+        """
+        Optional: Hides the bottom sections (Social Links, Applications)
+        if you want the page to be extremely clean for staff.
+        """
+        if not request.user.is_superuser:
+            return [] # Returns no inline tables for staff
+        return self.inlines
+
+    # =========================================================
+    # YOUR CUSTOM DISPLAY METHODS (PRESERVED)
+    # =========================================================
+
     @display(description=_("Public Profile URL"))
     def public_link(self, obj):
         url_path = obj.get_absolute_url()
@@ -128,12 +177,10 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                    style="font-family: monospace; font-size: 11px; color: #4f46e5; font-weight: bold; text-decoration: underline;">
                    {}
                 </a>
-
                 <button type="button" id="{}" onclick="copyToClipboard('{}', '{}')" 
                     style="cursor: pointer; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 4px; transition: all 0.2s;">
                     <b id="text-{}" style="font-size: 10px; letter-spacing: 0.5px;">COPY</b>
                 </button>
-
                 <script>
                     if (typeof window.copyToClipboard === 'undefined') {{
                         window.copyToClipboard = function(text, btnId) {{
@@ -143,7 +190,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                                 label.innerText = 'DONE!';
                                 label.parentElement.style.background = '#dcfce7';
                                 label.parentElement.style.color = '#16a34a';
-
                                 setTimeout(() => {{ 
                                     label.innerText = originalText; 
                                     label.parentElement.style.background = '#f1f5f9';
@@ -158,7 +204,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             full_url, url_path, btn_id, full_url, btn_id, btn_id
         )
 
-    # --- REMAINDER OF YOUR ADMIN METHODS ---
     @display(description=_("User Identity"))
     def display_header(self, obj):
         image_url = obj.avatar.url if obj.avatar else f"https://ui-avatars.com/api/?name={obj.full_name}&background=EBF4FF&color=7F9CF5"
@@ -273,3 +318,104 @@ def dashboard_callback(request, context):
         ]
     })
     return context
+
+
+from .models import StaffUser
+
+from django import forms
+from django.contrib.auth.hashers import make_password
+from .models import StaffUser
+
+
+# =========================================================
+# 1. STAFF FORM (Ensures passwords are encrypted correctly)
+# =========================================================
+
+class StaffUserForm(forms.ModelForm):
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+        required=False,
+        help_text=_("Leave blank to keep current password. Enter a new one to change it.")
+    )
+
+    class Meta:
+        model = StaffUser
+        fields = ('full_name', 'phone_number', 'password', 'is_active', 'is_staff', 'is_superuser', 'groups')
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        # Only encrypt if a password was actually typed in
+        if self.cleaned_data["password"]:
+            user.set_password(self.cleaned_data["password"])
+
+        if commit:
+            user.save()
+            self.save_m2m()  # Required for the 'groups' field
+        return user
+
+
+# =========================================================
+# 2. STAFF ADMIN (The "Special Place" for Admins)
+# =========================================================
+
+@admin.register(StaffUser)
+class StaffUserAdmin(SecurityAuditMixin, ModelAdmin):
+    form = StaffUserForm
+    ordering = ('-last_login',)
+
+    # Filters the list to show ONLY people who have is_staff=True
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(is_staff=True)
+
+    list_display = [
+        'display_header',
+        'phone_number',
+        'is_active',
+        'is_superuser',
+        'last_login_display'  # This shows the time
+    ]
+
+    search_fields = ['full_name', 'phone_number']
+
+    fieldsets = (
+        (_("Staff Identity"), {
+            "fields": ('full_name', 'phone_number', 'password'),
+            "classes": ["tab-identity"]
+        }),
+        (_("Access Level"), {
+            "fields": ('is_active', 'is_staff', 'is_superuser', 'groups'),
+            "classes": ["tab-permissions"]
+        }),
+    )
+
+    # Automatically set is_staff for new entries created here
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.is_staff = True
+        super().save_model(request, obj, form, change)
+
+    # --- CUSTOM DISPLAYS ---
+
+    @display(description=_("Staff Member"))
+    def display_header(self, obj):
+        image_url = obj.avatar.url if obj.avatar else f"https://ui-avatars.com/api/?name={obj.full_name}&background=EBF4FF&color=7F9CF5"
+        return format_html(
+            '<div style="display: flex; align-items: center; gap: 12px;">'
+            '<div style="width: 35px; height: 35px; border-radius: 50%; overflow: hidden;">'
+            '<img src="{}" style="width: 100%; height: 100%; object-fit: cover;" />'
+            '</div>'
+            '<span style="font-weight: 600; color: #111827;">{}</span>'
+            '</div>',
+            image_url, obj.full_name
+        )
+
+    @display(description=_("Last Login Time"), ordering="last_login")
+    def last_login_display(self, obj):
+        """
+        Displays the exact time and date of the last login.
+        """
+        if not obj.last_login:
+            return format_html('<span style="color: #9ca3af;">Never Logged In</span>')
+
+        # Formats as: Feb 16, 2026, 7:53 PM
+        return obj.last_login.strftime("%b %d, %Y, %I:%M %p")
