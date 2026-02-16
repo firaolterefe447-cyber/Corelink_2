@@ -402,11 +402,11 @@ class ExpertApplicationForm(BaseRegistrationForm):
 # --- ROLE B: VISIONARY FORM ---
 class VisionaryApplicationForm(BaseRegistrationForm):
     institution = forms.CharField(
-        label=_("Current Institution"),
+        label=_("Current Institution/school"),
         widget=forms.TextInput(attrs={'placeholder': 'Addis Ababa University ,AASTU ,Self-Taught,College...'})
     )
     field_of_interest = forms.CharField(
-        label=_("Field of Interest"),
+        label=_("Field of Interest/Study"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. Computer science, Medicine, Economics, Law'})
     )
     current_status = forms.CharField(
@@ -414,8 +414,8 @@ class VisionaryApplicationForm(BaseRegistrationForm):
         widget=forms.TextInput(attrs={'placeholder': 'e.g. 3rd year Computer Science student'})
     )
     journey_narrative = forms.CharField(
-        widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell us about your learning journey and habits...'}),
-        label=_("Deep-Self Narrative")
+        widget=forms.Textarea(attrs={'rows': 4, 'placeholder': ''}),
+        label=_("Explain Yourself")
     )
 
     def save(self, commit=True):
