@@ -2,7 +2,7 @@
 {% load static %}
 {% block navbar %}
 <!-- ==============================================
-SECTION: PROFESSIONAL NAVBAR (CLEAN & MINIMAL)
+SECTION: PROFESSIONAL NAVBAR (OFFICIAL CLEAN VER.)
 ============================================== -->
 <nav class="sticky top-0 z-[50] bg-white/95 backdrop-blur-md shadow-sm transition-all duration-300 h-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
@@ -117,18 +117,12 @@ SECTION: STYLES & LAYOUT
         <!-- ==============================================
          SECTION: MAIN GRID LAYOUT
          ============================================== -->
-        <!--
-            MOBILE ARCHITECTURE:
-            Using 'flex-col' and 'contents' to flatten the layout for Mobile Reordering.
-            The 'order-x' classes now reside on WRAPPER divs, not the ID divs, to prevent layout jumps on HTMX swaps.
-        -->
         <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-10 items-start w-full mb-12 lg:mb-0 lg:h-full">
 
-            <!-- === LEFT COLUMN (SIDEBAR) === -->
+            <!-- === LEFT COLUMN (SIDEBAR - Independent Scroll) === -->
             <div class="contents lg:block lg:col-span-4 z-30 lg:h-full lg:overflow-y-auto hide-scrollbar lg:pb-32 lg:pt-4 lg:pr-2 lg:space-y-8">
 
                 <!-- 1. Identity & Rating (WRAPPER) -->
-                <!-- MOBILE ORDER: 2 (Restored to Top, below Nav) -->
                 <div class="order-2 lg:order-none w-full relative z-10 lg:mb-6">
                     {% if is_inspector %}
                     <div id="admin-rating-box" class="mb-6 flex justify-center lg:justify-start">
@@ -143,7 +137,6 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 2. Mobile Nav Sticky Header (WRAPPER) -->
-                <!-- MOBILE ORDER: 1 (Sticky Top) -->
                 <div class="order-1 lg:hidden sticky top-20 z-[30] bg-[#F1F5F9]/95 backdrop-blur-md w-full -mx-4 px-4 sm:mx-0 sm:px-0 mb-2">
                     <div class="py-2 w-full">
                         <div class="flex flex-nowrap items-center gap-3 overflow-x-auto hide-scrollbar w-full py-2" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
@@ -158,7 +151,6 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 3. Sidebar Widgets (WRAPPER) -->
-                <!-- MOBILE ORDER: 5 (Bottom) -->
                 <div id="sidebar-content" class="order-5 lg:order-none space-y-6 lg:space-y-8 w-full mt-2 lg:mt-0">
 
                     <!-- Skills Widget -->
@@ -283,11 +275,10 @@ SECTION: STYLES & LAYOUT
                 </div>
             </div>
 
-            <!-- === RIGHT COLUMN (MAIN CONTENT) === -->
+            <!-- === RIGHT COLUMN (MAIN CONTENT - Independent Scroll) === -->
             <div class="contents lg:block lg:col-span-8 z-30 lg:h-full lg:overflow-y-auto hide-scrollbar lg:pb-32 lg:pt-4 lg:pl-2 lg:space-y-10">
 
                 <!-- 1. Bio Section (WRAPPER) -->
-                <!-- MOBILE ORDER: 4 (Below Identity & Status) -->
                 <div class="order-4 lg:order-none w-full relative z-10 mt-2 lg:mt-0">
                     <div id="bio-section" class="premium-card rounded-[2rem] scroll-mt-32 relative group w-full">
                         <div class="relative z-10">
@@ -297,7 +288,6 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 2. Status Bar (WRAPPER) -->
-                <!-- MOBILE ORDER: 3 (Below Identity) -->
                 <div class="order-3 lg:order-none w-full relative z-10 mt-2 lg:mt-0">
                     <div id="status-section" class="scroll-mt-32 w-full">
                         {% include 'dashboard/partials/visionary/status_bar.html' %}
@@ -305,7 +295,6 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 3. Vision Section (WRAPPER) -->
-                <!-- MOBILE ORDER: 6 -->
                 <div class="order-6 lg:order-none w-full mt-2 lg:mt-0">
                     <div id="vision-section" class="premium-card rounded-[2.5rem] overflow-hidden scroll-mt-32 w-full">
                         <div class="px-8 py-8 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -328,7 +317,6 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 4. Project Portfolio (WRAPPER) -->
-                <!-- MOBILE ORDER: 7 -->
                 <div class="order-7 lg:order-none w-full mt-2 lg:mt-0">
                     <div id="project-section" class="premium-card rounded-[2.5rem] overflow-hidden scroll-mt-32 w-full">
                         <div class="px-8 py-8 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -351,7 +339,6 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 5. Progress Log (WRAPPER) -->
-                <!-- MOBILE ORDER: 8 -->
                 <div class="order-8 lg:order-none w-full mt-2 lg:mt-0">
                     <div id="log-section" class="premium-card rounded-[2.5rem] overflow-hidden scroll-mt-32">
                         <div class="px-8 py-10 bg-white">
@@ -380,7 +367,6 @@ SECTION: STYLES & LAYOUT
                 </div>
 
                 <!-- 6. Share Section (WRAPPER) -->
-                <!-- MOBILE ORDER: 9 -->
                 <div class="order-9 lg:order-none w-full mb-12 mt-2 lg:mt-0">
                     <div id="share-section" class="scroll-mt-32">
                         <div class="bg-slate-900 rounded-[3rem] p-10 md:p-16 text-center relative overflow-hidden shadow-2xl shadow-slate-900/20 group">
@@ -515,7 +501,8 @@ SECTION: MODALS & SCRIPTS
     <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
     <span class="font-bold text-sm tracking-wide">Link copied to clipboard!</span>
 </div>
-<!-- New Restriction Modal (Clean PDF Style) -->
+
+<!-- FEATURE TRANSPLANT: IDENTITY NARRATIVE & POP-UP -->
 <div id="restriction-modal" class="fixed inset-0 z-[100] hidden bg-slate-50/95 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
     <div class="min-h-screen w-full flex flex-col items-center justify-center p-4 md:p-8">
         <!-- PDF-like Container -->
@@ -532,7 +519,7 @@ SECTION: MODALS & SCRIPTS
                 </button>
             </div>
 
-            <!-- Content -->
+            <!-- Content: TRANSPLANTED NARRATIVE -->
             <div class="p-8 md:p-12 prose prose-slate max-w-none">
                 <h2 class="text-2xl md:text-3xl font-serif font-medium text-slate-900 mb-8 tracking-tight">Currently, your profile is not recognized</h2>
 
@@ -552,6 +539,7 @@ SECTION: MODALS & SCRIPTS
         </div>
     </div>
 </div>
+
 <!-- Generic Form Modal -->
 <div id="generic-modal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" onclick="document.getElementById('generic-modal').classList.add('hidden')"></div>
@@ -566,12 +554,10 @@ SECTION: MODALS & SCRIPTS
 <script>
     // CRITICAL FIX: Add CSRF Token for Log Deletion
     document.body.addEventListener('htmx:configRequest', (event) => {
-        // Try to get token from the form input first (most reliable)
         const csrfTokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
         if (csrfTokenInput) {
             event.detail.headers['X-CSRFToken'] = csrfTokenInput.value;
         } else {
-            // Fallback to template variable
             event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
         }
     });
@@ -580,16 +566,18 @@ SECTION: MODALS & SCRIPTS
     document.body.addEventListener('htmx:afterSwap', function(evt) { lucide.createIcons(); });
     const userRating = parseInt("{{ profile.admin_rating|default:0 }}");
 
-    // Logic: Handle Restriction
+    // FEATURE TRANSPLANT: USER RATING LOGIC
     function handleRestrictedFeature() {
         if (navigator.vibrate) navigator.vibrate(10);
+
+        // Strict Logic Check from Original File
         if (userRating < 3) {
-            // Show new PDF-style modal if rating is low
+            // Trigger Modal for Low Rating
             document.getElementById('restriction-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         } else {
-            // Show toast if rating is high enough
-            showComing soonToast();
+            // Trigger Toast for High Rating
+            showComingSoonToast();
         }
     }
 
