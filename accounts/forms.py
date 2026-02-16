@@ -476,7 +476,7 @@ class FounderApplicationForm(BaseRegistrationForm):
     industry = forms.CharField(label=_("Industry"))
 
     website = forms.CharField(
-        label=_("Website / Social Link"),
+        label=_("Website / Social Link (OPTIONAL"),
         required=False,
         widget=forms.TextInput(attrs={'placeholder': 'e.g. www.company.com'})
     )
