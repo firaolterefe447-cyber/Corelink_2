@@ -7,9 +7,18 @@ import uuid
 from .models import VisionaryProfile, ExpertProfile, FounderProfile
 
 
-def generate_unique_slug(klass, field_name, full_name):
-    origin_slug = slugify(full_name)
+def generate_unique_slug(klass, field_name, source_text):
+    """
+    Renamed 'full_name' argument to 'source_text' to reflect
+    that it can be a company name or a person's name.
+    """
+    origin_slug = slugify(source_text)
     unique_slug = origin_slug
+
+    # If slugify returns empty (e.g. source_text was special chars), use uuid
+    if not unique_slug:
+        unique_slug = uuid.uuid4().hex[:8]
+
     while klass.objects.filter(**{field_name: unique_slug}).exists():
         unique_slug = f"{origin_slug}-{uuid.uuid4().hex[:4]}"
     return unique_slug
@@ -21,8 +30,18 @@ def generate_unique_slug(klass, field_name, full_name):
 def manage_slug_generation(sender, instance, created, **kwargs):
     # If the profile was just created, or slug is missing
     if created or not instance.slug:
-        # Generate slug based on the User's full_name
-        new_slug = generate_unique_slug(sender, 'slug', instance.user.full_name)
 
-        # We use .update() instead of .save() to avoid re-triggering this signal
-        sender.objects.filter(pk=instance.pk).update(slug=new_slug)
+        # 1. Determine the source text based on the model class
+        if sender == FounderProfile:
+            # For Founder, use the Company Name
+            source_text = instance.company_name
+        else:
+            # For Visionary and Expert, use the User's Full Name
+            source_text = instance.user.full_name
+
+        # 2. Generate slug based on the determined source
+        if source_text:
+            new_slug = generate_unique_slug(sender, 'slug', source_text)
+
+            # 3. Update using .update() to avoid signal recursion
+            sender.objects.filter(pk=instance.pk).update(slug=new_slug)
