@@ -326,7 +326,7 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
 # --- ROLE A: EXPERT FORM ---
 class ExpertApplicationForm(BaseRegistrationForm):
     current_role = forms.CharField(
-        label=_("Current Professional Role"),
+        label=_("Current Professional Role/Title"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. Senior Backend Developer, Medical Doctor'})
     )
     key_skills = forms.CharField(
