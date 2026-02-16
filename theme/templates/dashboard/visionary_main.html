@@ -1,565 +1,469 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block navbar %}
-<!-- ==============================================
-SECTION: PROFESSIONAL NAVBAR (CLEAN & MINIMAL)
-============================================== -->
-<nav class="sticky top-0 z-[50] bg-white/95 backdrop-blur-md shadow-sm transition-all duration-300 h-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
-        <div class="flex justify-between h-full items-center">
+<!--
+    SECTION: FLOATING ISLAND NAVIGATION
+    Design: Centered, Glassmorphism, Elevated
+-->
+<div class="fixed top-6 left-0 right-0 z-[50] flex justify-center pointer-events-none">
+    <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-2.5 px-3 rounded-full shadow-[0_20px_40px_-10px_rgba(0,0,0,0.3)] border border-white/10 flex items-center gap-1 transition-all duration-300 hover:scale-[1.02]">
 
-            <!-- Brand Identity -->
-            <div class="flex items-center min-w-0">
-                <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="group flex items-center select-none">
-                    <span class="font-black text-2xl tracking-tight text-slate-900 group-hover:text-slate-700 transition-colors">
-                        CoreLink
-                    </span>
-                </a>
-            </div>
+        <!-- Brand Icon -->
+        <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="w-10 h-10 bg-white text-slate-900 rounded-full flex items-center justify-center mr-2 shadow-inner">
+            <span class="font-black text-lg tracking-tighter">CL</span>
+        </a>
 
-            <!-- Desktop Navigation -->
-            <div class="hidden md:flex items-center gap-1 bg-slate-50 p-1.5 rounded-xl border border-slate-100">
-                {% if not is_inspector %}
-                <button onclick="handleRestrictedFeature()" class="px-5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm transition-all flex items-center gap-2">
-                    <i data-lucide="home" class="w-3.5 h-3.5 text-slate-400"></i> Home
+        <!-- Desktop Links -->
+        <div class="hidden md:flex items-center gap-1">
+            {% if not is_inspector %}
+                <button onclick="handleRestrictedFeature()" class="px-5 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+                    <i data-lucide="home" class="w-3.5 h-3.5 opacity-70"></i> Home
                 </button>
-                <button onclick="handleRestrictedFeature()" class="px-5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm transition-all flex items-center gap-2">
-                    <i data-lucide="briefcase" class="w-3.5 h-3.5 text-slate-400"></i> Jobs
+                <button onclick="handleRestrictedFeature()" class="px-5 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+                    <i data-lucide="briefcase" class="w-3.5 h-3.5 opacity-70"></i> Jobs
                 </button>
-                <button onclick="handleRestrictedFeature()" class="px-5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm transition-all flex items-center gap-2">
-                    <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400"></i> My Team
+                <button onclick="handleRestrictedFeature()" class="px-5 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+                    <i data-lucide="users" class="w-3.5 h-3.5 opacity-70"></i> Team
                 </button>
-                <div class="h-5 w-px bg-slate-200 mx-2"></div>
-                <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-all shadow-sm flex items-center gap-2">
-                    <i data-lucide="globe" class="w-3.5 h-3.5"></i> Profile
+                <div class="w-px h-4 bg-white/20 mx-2"></div>
+                <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="px-5 py-2.5 bg-white text-slate-900 text-xs font-black rounded-full hover:bg-slate-100 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)] flex items-center gap-2">
+                    Profile <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                 </a>
-                {% else %}
-                <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2 rounded-lg text-xs font-bold text-slate-600 bg-white hover:bg-slate-50 transition-all flex items-center gap-2 shadow-sm">
+            {% else %}
+                <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Pool
                 </a>
-                <a href="/admin/" class="ml-1 px-5 py-2 text-xs font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-all flex items-center gap-2">
+                <a href="/admin/" class="px-5 py-2.5 bg-red-500 text-white text-xs font-bold rounded-full hover:bg-red-400 transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)] flex items-center gap-2">
                     <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin
                 </a>
-                {% endif %}
-            </div>
-
-            <!-- Dashboard Identifier -->
-            <div class="flex items-center pl-4">
-                <span class="font-bold text-lg tracking-tight text-slate-900">Dashboard</span>
-            </div>
-
+            {% endif %}
         </div>
-    </div>
-</nav>
+
+        <!-- Mobile Title -->
+        <div class="md:hidden px-4 font-bold text-sm tracking-wide">
+            Dashboard
+        </div>
+    </nav>
+</div>
 {% endblock navbar %}
 
 {% block content %}
 <!-- ==============================================
-SECTION: STYLES & LAYOUT
+SECTION: GLOBAL STYLES & ARCHITECTURE
 ============================================== -->
 <style>
-    /* Clean Professional Styling */
-    html { scroll-behavior: smooth; }
+    /*
+       DESIGN SYSTEM: "ELITE CLEAN"
+       Variables & Utilities
+    */
+    :root {
+        --bg-surface: #F8FAFC;
+        --card-surface: #FFFFFF;
+        --text-primary: #0F172A;
+        --text-secondary: #64748B;
+    }
 
-    /* CRITICAL: PAGE SWAY PREVENTION & GLOBAL SETTINGS */
+    /* Lock body for Independent Scrolling Architecture on PC */
     html, body {
-        background-color: #F1F5F9;
-        color: #0F172A;
+        height: 100%;
+        overflow: hidden; /* Prevent window scroll on PC */
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
-        overflow-x: hidden; /* Stops page sway */
-        width: 100%;
-        max-width: 100vw;
+    }
+
+    /* Scrollbar Aesthetics */
+    .custom-scroll::-webkit-scrollbar { width: 0px; background: transparent; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Card Physics */
+    .elite-card {
+        background: var(--card-surface);
+        border: 1px solid rgba(255,255,255,0.8);
+        border-radius: 1.75rem;
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.03), 0 4px 10px -2px rgba(0,0,0,0.01);
+        transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
         position: relative;
-        touch-action: pan-y;
+        overflow: hidden;
+    }
+    .elite-card:hover {
+        transform: translateY(-4px) scale(1.005);
+        box-shadow: 0 20px 40px -12px rgba(0,0,0,0.06);
+        z-index: 10;
     }
 
-    /* UTILITY: Hide Scrollbar (Clean Look) */
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Mobile Enhancements */
-    @media (max-width: 768px) {
-        .group-hover\:opacity-100 { opacity: 1 !important; }
-        .group-hover\:visible { visibility: visible !important; }
-        .invisible { visibility: visible !important; }
-    }
-
-    button, a { touch-action: manipulation; }
-
-    /* Modal Animation */
-    @keyframes modalPop {
-        0% { opacity: 0; transform: scale(0.95) translateY(10px); }
-        100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .animate-modal { animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-    /* Card Interactions */
-    .premium-card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        will-change: transform, box-shadow;
-        background: white;
-        border: 1px solid rgba(255,255,255,0.5);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-    }
-    .premium-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.01);
+    /* Mobile Unlocks: Allow native scroll and reset display modes */
+    @media (max-width: 1024px) {
+        html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
+        .lg-scroll-lock { height: auto !important; overflow: visible !important; }
     }
 </style>
 
 <!--
-    LAYOUT CONTAINER
-    (Independent Side-Scrolling Enabled)
+    MASTER CONTAINER
+    Architecture: Flex Column on Mobile (Ordered), Grid on Desktop
 -->
-<div class="min-h-screen pb-32 md:pb-20 lg:pb-0 font-sans w-full lg:h-[calc(100vh-5rem)] lg:overflow-hidden bg-[#F1F5F9]" id="dashboard-container">
+<div class="h-full w-full max-w-[1600px] mx-auto pt-24 pb-0 lg:h-screen lg:overflow-hidden lg:pt-28 lg:pb-6 px-4 sm:px-6 lg:px-8">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12 lg:py-0 lg:h-full">
+    <!-- Using Flex on Mobile to control precise order, Grid on Desktop -->
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 h-full">
 
         <!-- ==============================================
-         SECTION: MAIN GRID LAYOUT
+         LEFT COLUMN (Sidebar Content)
+         Desktop: Independent Scroll, Left Side
+         Mobile: Order 4 (Injected between Status and Vision)
          ============================================== -->
-        <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-10 items-start w-full mb-12 lg:mb-0 lg:h-full">
+        <div class="contents lg:block lg:col-span-4 lg:h-full lg:overflow-y-auto custom-scroll lg:pr-2 lg:order-1">
 
-            <!-- === LEFT COLUMN (SIDEBAR) === -->
-            <div class="contents lg:block lg:col-span-4 z-30 lg:h-full lg:overflow-y-auto hide-scrollbar lg:pb-32 lg:pt-4 lg:pr-2 lg:space-y-8">
+            <!-- Mobile Wrapper for Ordering: Order 4 -->
+            <div class="order-4 lg:order-none space-y-6 lg:pb-0">
 
-                <!-- 1. Identity & Rating (WRAPPER) -->
-                <!-- MOBILE ORDER: 2 -->
-                <div class="order-2 lg:order-none w-full relative z-10 lg:mb-6">
-                    {% if is_inspector %}
-                    <div id="admin-rating-box" class="mb-6 flex justify-center lg:justify-start">
-                        {% include 'ops/partials/rating_stars.html' with current_rating=profile.admin_rating target_user=profile.user %}
-                    </div>
-                    {% endif %}
-
-                    <!-- Identity Card Target -->
-                    <div id="identity-wrapper" class="bg-white border border-white/50 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.02)] rounded-[2rem] relative z-20 scroll-mt-32 h-fit w-full flex flex-col overflow-visible">
-                        {% include 'dashboard/partials/identity/identity_card.html' %}
-                    </div>
-                </div>
-
-                <!-- 2. Mobile Nav Sticky Header (WRAPPER) -->
-                <!-- MOBILE ORDER: 1 -->
-                <div class="order-1 lg:hidden sticky top-20 z-[30] bg-[#F1F5F9]/95 backdrop-blur-md w-full -mx-4 px-4 sm:mx-0 sm:px-0 mb-2">
-                    <div class="py-2 w-full">
-                        <div class="flex flex-nowrap items-center gap-3 overflow-x-auto hide-scrollbar w-full py-2" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
-                            <a href="#bio-section" class="flex-shrink-0 px-5 py-2 bg-white rounded-full text-[10px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border border-slate-100">About</a>
-                            <a href="#vision-section" class="flex-shrink-0 px-5 py-2 bg-white rounded-full text-[10px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border border-slate-100">Vision</a>
-                            <a href="#project-section" class="flex-shrink-0 px-5 py-2 bg-white rounded-full text-[10px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border border-slate-100">Projects</a>
-                            <a href="#log-section" class="flex-shrink-0 px-5 py-2 bg-white rounded-full text-[10px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border border-slate-100">Logs</a>
-                            <a href="#skills-section" class="flex-shrink-0 px-5 py-2 bg-white rounded-full text-[10px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border border-slate-100">Skills</a>
-                            <a href="#contact-section" class="flex-shrink-0 px-5 py-2 bg-white rounded-full text-[10px] font-black text-slate-700 uppercase tracking-wider shadow-sm active:bg-slate-100 active:scale-95 transition-all whitespace-nowrap border border-slate-100">Contact</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Sidebar Widgets (WRAPPER) -->
-                <!-- MOBILE ORDER: 5 -->
-                <div id="sidebar-content" class="order-5 lg:order-none space-y-6 lg:space-y-8 w-full mt-2 lg:mt-0">
-
-                    <!-- Skills Widget -->
-                    <div id="skills-section" class="premium-card rounded-[2rem] overflow-hidden scroll-mt-48">
-                        <div class="px-6 py-5 flex justify-between items-center bg-white border-b border-slate-50">
-                            <h2 class="text-sm font-black text-slate-900 tracking-tight uppercase">Skills & Interests</h2>
+                <!-- 1. Skills Module -->
+                <div id="skills-section" class="elite-card">
+                    <div class="p-6 md:p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Skills & Interests</h3>
+                                <p class="text-xs font-medium text-slate-400 mt-2 leading-relaxed">
+                                    Highlight your technical expertise, soft skills, and personal interests. This helps us match you with the right projects, team, and opportunities.
+                                </p>
+                            </div>
                             {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'target' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-50 text-slate-600 hover:bg-slate-900 hover:text-white transition-all active:scale-90">
+                            <button hx-get="{% url 'get_dashboard_form' 'target' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="w-8 h-8 rounded-full bg-slate-50 text-slate-600 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm">
                                 <i data-lucide="plus" class="w-4 h-4"></i>
                             </button>
                             {% endif %}
                         </div>
-                        <!-- CONTENT RESTORED -->
-                        <div class="px-6 pb-4">
-                            <p class="text-xs text-slate-500 leading-relaxed">
-                                Highlight your technical expertise, soft skills, and personal interests. This helps us match you with the right projects,Team, and opportunities.
-                            </p>
-                        </div>
-                        <div id="target-list" class="px-6 pb-6 pt-0">
+                        <div id="target-list" class="-mx-2">
                             {% include 'dashboard/partials/visionary/target_list.html' %}
                         </div>
                     </div>
+                </div>
 
-                    <!-- Certifications Widget -->
-                    <div id="cert-section" class="premium-card rounded-[2rem] overflow-hidden scroll-mt-48">
-                        <div class="px-6 py-5 flex justify-between items-center bg-white border-b border-slate-50">
-                            <h2 class="text-sm font-black text-slate-900 tracking-tight uppercase">Certifications</h2>
+                <!-- 2. Certifications Module -->
+                <div id="cert-section" class="elite-card">
+                    <div class="p-6 md:p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Certifications</h3>
+                                <p class="text-xs font-medium text-slate-400 mt-2 leading-relaxed">
+                                    Upload certificates, achievements, or recognition from your past or present to showcase your expertise and build a stronger profile.
+                                </p>
+                            </div>
                             {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'cert' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-50 text-slate-600 hover:bg-slate-900 hover:text-white transition-all active:scale-90">
+                            <button hx-get="{% url 'get_dashboard_form' 'cert' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="w-8 h-8 rounded-full bg-slate-50 text-slate-600 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm">
                                 <i data-lucide="plus" class="w-4 h-4"></i>
                             </button>
                             {% endif %}
                         </div>
-                        <!-- CONTENT RESTORED -->
-                        <div class="px-6 pb-4">
-                            <p class="text-xs text-slate-500 leading-relaxed">
-                                Upload certificates, achievements, or recognition from your past or present to showcase your expertise and build a stronger profile.
-                            </p>
-                        </div>
-                        <div id="cert-list" class="px-6 pb-6 pt-0">
+                        <div id="cert-list">
                             {% include 'dashboard/partials/visionary/cert_list.html' %}
                         </div>
                     </div>
+                </div>
 
-                    <!-- Contact Info Widget -->
-                    <div id="contact-section" class="premium-card rounded-[2rem] overflow-hidden scroll-mt-48">
-                        <div class="px-6 py-5 flex justify-between items-center bg-white border-b border-slate-50">
-                            <h2 class="text-sm font-black text-slate-900 tracking-tight uppercase">Contact Info</h2>
+                <!-- 3. Contact & Socials -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6">
+                    <!-- Contact -->
+                    <div id="contact-section" class="elite-card p-6 md:p-8">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xs font-black text-slate-900 uppercase tracking-widest">Contact Info</h3>
                             {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-50 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition-all active:scale-95 uppercase tracking-wide">
-                                Add
-                            </button>
+                            <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-full transition-colors">Add</button>
                             {% endif %}
                         </div>
-                        <!-- CONTENT RESTORED -->
-                        <div class="px-6 pb-4">
-                            <p class="text-xs text-slate-500 leading-relaxed">
-                                Add your primary contact methods—like email, phone, or WhatsApp to keep your communication lines open and professional.
-                            </p>
-                        </div>
-                        <div id="contact-list" class="px-6 pb-6 pt-0">
-                            {% include 'dashboard/partials/identity/contact_list.html' %}
-                        </div>
+                        <p class="text-[11px] text-slate-400 mb-4 leading-relaxed">
+                            Add your primary contact methods—like email, phone, or WhatsApp to keep your communication lines open.
+                        </p>
+                        <div id="contact-list">{% include 'dashboard/partials/identity/contact_list.html' %}</div>
                     </div>
 
-                    <!-- Social Links Widget -->
-                    <div id="social-section" class="premium-card rounded-[2rem] overflow-hidden scroll-mt-48">
-                        <div class="px-6 py-5 flex justify-between items-center bg-white border-b border-slate-50">
-                            <h2 class="text-sm font-black text-slate-900 tracking-tight uppercase">Social Links</h2>
+                    <!-- Socials -->
+                    <div id="social-section" class="elite-card p-6 md:p-8">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xs font-black text-slate-900 uppercase tracking-widest">Social Links</h3>
                             {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'social' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-50 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition-all active:scale-95 uppercase tracking-wide">
-                                Add
-                            </button>
+                            <button hx-get="{% url 'get_dashboard_form' 'social' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-full transition-colors">Add</button>
                             {% endif %}
                         </div>
-                        <!-- CONTENT RESTORED -->
-                        <div class="px-6 pb-4">
-                            <p class="text-xs text-slate-500 leading-relaxed">
-                                Connect your social profiles like LinkedIn, Instagram, or Facebook to showcase your online presence and professional personality.
-                            </p>
-                        </div>
-                        <div id="social-list" class="px-6 pb-6 pt-0">
-                            {% include 'dashboard/partials/identity/social_list.html' %}
-                        </div>
+                        <p class="text-[11px] text-slate-400 mb-4 leading-relaxed">
+                            Connect your social profiles like LinkedIn or Instagram to showcase your online presence.
+                        </p>
+                        <div id="social-list">{% include 'dashboard/partials/identity/social_list.html' %}</div>
                     </div>
+                </div>
 
-                    <!-- Team Application Widget -->
-                    <div id="team-section" class="premium-card rounded-[2rem] overflow-hidden scroll-mt-48">
-                        <div class="px-6 py-5 bg-white relative overflow-hidden border-b border-slate-50">
-                            <div class="flex flex-col gap-3 relative z-10">
-                                <div class="flex justify-between items-center">
-                                    <h2 class="text-sm font-black tracking-tight text-slate-900 uppercase">Team Application</h2>
-                                    {% if not is_inspector %}
-                                    <button
-                                        {% if profile.admin_rating >= 3 %}
-                                        hx-get="{% url 'get_dashboard_form' 'team_req' %}"
-                                        hx-target="#modal-content"
-                                        onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                                        {% else %}
-                                        onclick="handleRestrictedFeature()"
-                                        {% endif %}
-                                        class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold rounded-lg shadow-sm shadow-blue-200 active:scale-95 transition-all uppercase tracking-wide">
-                                        Form Team
-                                    </button>
-                                    {% endif %}
-                                </div>
-                                <!-- CONTENT RESTORED -->
-                                <p class="text-xs text-slate-500 font-medium">Apply to join team for collaborations or to form your own team for specific project , to start start_up or business together with like-minded people </p>
+                <!-- 4. Ecosystem Actions -->
+                <div class="elite-card overflow-hidden">
+                    <div class="bg-slate-900 p-6 md:p-8 text-white">
+                        <h3 class="text-lg font-bold mb-1">Growth Ecosystem</h3>
+                        <p class="text-xs text-slate-400 opacity-80">Connect, build, and grow with the community.</p>
+                    </div>
+                    <div class="p-6 md:p-8 space-y-6">
+                        <!-- Team -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-900">Team Application</span>
+                                {% if not is_inspector %}
+                                <button {% if profile.admin_rating >= 3 %} hx-get="{% url 'get_dashboard_form' 'team_req' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" {% else %} onclick="handleRestrictedFeature()" {% endif %} class="text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-full transition-colors">Apply</button>
+                                {% endif %}
                             </div>
+                            <p class="text-[11px] text-slate-500 leading-relaxed mb-3">Apply to join team for collaborations or to form your own team for specific project, to start start_up or business together.</p>
+                            <div id="team-list">{% include 'dashboard/partials/workspace/team_list.html' with requests=requests %}</div>
                         </div>
-                        <div id="team-list" class="px-6 pb-6 pt-4">
-                            {% include 'dashboard/partials/workspace/team_list.html' with requests=requests %}
-                        </div>
-                    </div>
-
-                    <!-- Mentorship Widget -->
-                    <div id="support-section" class="premium-card rounded-[2rem] overflow-hidden scroll-mt-48">
-                        <div class="px-6 py-5 bg-white border-b border-slate-50">
-                            <div class="flex flex-col gap-3">
-                                <div class="flex justify-between items-center">
-                                    <h2 class="text-sm font-black tracking-tight text-slate-900 uppercase">Mentorship</h2>
-                                    {% if not is_inspector %}
-                                    <button
-                                        {% if profile.admin_rating >= 3 %}
-                                        hx-get="{% url 'get_dashboard_form' 'support_req' %}"
-                                        hx-target="#modal-content"
-                                        onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                                        {% else %}
-                                        onclick="handleRestrictedFeature()"
-                                        {% endif %}
-                                        class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold rounded-lg shadow-sm active:scale-95 transition-all uppercase tracking-wide">
-                                        Get Support
-                                    </button>
-                                    {% endif %}
-                                </div>
-                                <!-- CONTENT RESTORED -->
-                                <p class="text-xs text-slate-500 font-medium">Apply for mentorship and guidance from experienced leaders in our community who can help you reach your full potential</p>
+                        <div class="h-px bg-slate-100 w-full"></div>
+                        <!-- Mentorship -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-900">Mentorship</span>
+                                {% if not is_inspector %}
+                                <button {% if profile.admin_rating >= 3 %} hx-get="{% url 'get_dashboard_form' 'support_req' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" {% else %} onclick="handleRestrictedFeature()" {% endif %} class="text-[10px] font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-full transition-colors">Request</button>
+                                {% endif %}
                             </div>
-                        </div>
-                        <div id="support-list" class="px-6 pb-6 pt-4">
-                            {% include 'dashboard/partials/workspace/support_list.html' with requests=requests %}
+                            <p class="text-[11px] text-slate-500 leading-relaxed mb-3">Apply for mentorship and guidance from experienced leaders in our community who can help you reach your full potential.</p>
+                            <div id="support-list">{% include 'dashboard/partials/workspace/support_list.html' with requests=requests %}</div>
                         </div>
                     </div>
+                </div>
 
+            </div>
+        </div>
+
+        <!-- ==============================================
+         RIGHT COLUMN (Main Feed)
+         Desktop: Independent Scroll, Right Side
+         Mobile: Interleaved Orders (1, 2, 3, 5, 6, 7, 8)
+         ============================================== -->
+        <div class="contents lg:block lg:col-span-8 lg:h-full lg:overflow-y-auto custom-scroll lg:pl-2 lg:order-2">
+
+            <!-- 1. Bio & Ecosystem Statement (Order 1: TOP) -->
+            <div id="bio-section" class="order-1 lg:order-none elite-card relative overflow-hidden group mb-6 lg:mb-8">
+                <!-- Decorative Blur -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-blue-500/10 transition-all duration-700"></div>
+                <div class="relative z-10">
+                    {% include 'dashboard/partials/visionary/bio_section.html' %}
                 </div>
             </div>
 
-            <!-- === RIGHT COLUMN (MAIN CONTENT) === -->
-            <div class="contents lg:block lg:col-span-8 z-30 lg:h-full lg:overflow-y-auto hide-scrollbar lg:pb-32 lg:pt-4 lg:pl-2 lg:space-y-10">
+            <!-- 2. Identity Module (Order 2: BELOW BIO) -->
+            <div class="order-2 lg:order-none elite-card p-1 mb-6 lg:mb-8">
+                {% if is_inspector %}
+                <div id="admin-rating-box" class="p-4 flex justify-center border-b border-slate-50">
+                    {% include 'ops/partials/rating_stars.html' with current_rating=profile.admin_rating target_user=profile.user %}
+                </div>
+                {% endif %}
+                <!-- Identity Content -->
+                <div class="rounded-[1.5rem] overflow-hidden">
+                    {% include 'dashboard/partials/identity/identity_card.html' %}
+                </div>
+            </div>
 
-                <!-- 1. Bio Section (Identity Description & Narrative) -->
-                <!-- MOBILE ORDER: 4 -->
-                <div class="order-4 lg:order-none w-full relative z-10 mt-2 lg:mt-0">
-                    <div id="bio-section" class="premium-card rounded-[2rem] scroll-mt-32 relative group w-full">
-                        <div class="relative z-10">
-                            {% include 'dashboard/partials/visionary/bio_section.html' %}
+            <!-- 3. Status Bar (Order 3) -->
+            <div id="status-section" class="order-3 lg:order-none w-full mb-6 lg:mb-8">
+                {% include 'dashboard/partials/visionary/status_bar.html' %}
+            </div>
+
+            <!--
+                NOTE: Order 4 is the Sidebar Content injected here on mobile
+            -->
+
+            <!-- 5. Vision Section (Order 5) -->
+            <div id="vision-section" class="order-5 lg:order-none elite-card mb-6 lg:mb-8">
+                <div class="p-8 md:p-10 border-b border-slate-50 bg-white">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div class="max-w-xl">
+                            <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-3">Your Vision</h2>
+                            <p class="text-sm font-medium text-slate-500 leading-relaxed">
+                                Write your vision here to connect with like-minded people and clarify your future direction. Sharing your path helps you attract the <strong>support, team, and opportunities</strong> you need to achieve your goals. You can add more than one.
+                            </p>
                         </div>
+                        {% if not is_inspector %}
+                        <button hx-get="{% url 'get_dashboard_form' 'block' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="flex-shrink-0 bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl text-xs font-bold shadow-lg shadow-slate-200 active:scale-95 transition-all flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> <span>Add Vision</span>
+                        </button>
+                        {% endif %}
                     </div>
                 </div>
+                <div id="vision-blocks" class="bg-slate-50/50 p-6 md:p-8 min-h-[100px]">
+                    {% include 'dashboard/partials/visionary/vision_blocks.html' %}
+                </div>
+            </div>
 
-                <!-- 2. Status Bar (WRAPPER) -->
-                <!-- MOBILE ORDER: 3 -->
-                <div class="order-3 lg:order-none w-full relative z-10 mt-2 lg:mt-0">
-                    <div id="status-section" class="scroll-mt-32 w-full">
-                        {% include 'dashboard/partials/visionary/status_bar.html' %}
+            <!-- 6. Projects Section (Order 6) -->
+            <div id="project-section" class="order-6 lg:order-none elite-card mb-6 lg:mb-8">
+                <div class="p-8 md:p-10 border-b border-slate-50 bg-white">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div class="max-w-xl">
+                            <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-3">Project Portfolio</h2>
+                            <p class="text-sm font-medium text-slate-500 leading-relaxed">
+                                List your past or present projects to showcase your practical skills. Whether it’s a personal side project or a professional collaboration, show the community what you’ve built and achieved.
+                            </p>
+                        </div>
+                        {% if not is_inspector %}
+                        <button hx-get="{% url 'get_dashboard_form' 'vis_project' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="flex-shrink-0 bg-white hover:bg-slate-50 text-slate-900 px-6 py-3 rounded-xl text-xs font-bold shadow-md ring-1 ring-slate-100 active:scale-95 transition-all flex items-center gap-2">
+                            <i data-lucide="folder-plus" class="w-4 h-4 text-blue-600"></i> <span>Add Project</span>
+                        </button>
+                        {% endif %}
                     </div>
                 </div>
+                <div id="project-list" class="bg-slate-50/50 p-6 md:p-8 min-h-[100px]">
+                    {% include 'dashboard/partials/visionary/project_grid.html' %}
+                </div>
+            </div>
 
-                <!-- 3. Vision Section (WRAPPER) -->
-                <!-- MOBILE ORDER: 6 -->
-                <div class="order-6 lg:order-none w-full mt-2 lg:mt-0">
-                    <div id="vision-section" class="premium-card rounded-[2.5rem] overflow-hidden scroll-mt-32 w-full">
-                        <div class="px-8 py-8 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                            <div>
-                                <h2 class="text-2xl font-black text-slate-900 tracking-tighter">Your Vision</h2>
-                                <!-- CONTENT RESTORED -->
-                                <p class="text-xs text-slate-500 leading-relaxed mt-2">
-                                    Write your vision here to connect with like-minded people and clarify your future direction. Sharing your path helps you attract the <strong>support, team, and opportunities</strong> you need to achieve your goals. You can add more than one.
-                                </p>
-                            </div>
-                            {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'block' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="flex-shrink-0 bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition-all flex items-center gap-2 uppercase tracking-wide">
-                                <i data-lucide="plus" class="w-4 h-4"></i> Add Vision
+            <!-- 7. Growth Log (Order 7) -->
+            <div id="log-section" class="order-7 lg:order-none elite-card mb-6 lg:mb-8">
+                <div class="p-8 md:p-10 border-b border-slate-50 bg-white">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div class="max-w-2xl">
+                            <h2 class="text-3xl font-black text-slate-900 tracking-tighter mb-4">Progress Log</h2>
+                            <p class="text-sm font-medium text-slate-500 leading-relaxed">
+                                Write your daily <strong>progress, insights, learnings, surprises, or thoughts</strong> here. When we form new teams for startups or share job opportunities, we look at this section first to understand your work ethic and growth. Sharing these updates helps us provide the <strong>right support, team connections, and opportunities</strong> for your journey.
+                            </p>
+                        </div>
+                        {% if not is_inspector %}
+                        <button
+                            hx-get="{% url 'get_dashboard_form' 'log' %}"
+                            hx-target="#modal-content"
+                            onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                            class="flex-shrink-0 bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-2xl text-xs font-black shadow-lg shadow-blue-200 active:scale-95 transition-all flex items-center gap-2 tracking-wide uppercase">
+                            <i data-lucide="pen-tool" class="w-4 h-4"></i> New Entry
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div id="log-list" class="bg-slate-50/50 p-6 md:p-10 min-h-[200px]">
+                    {% include 'dashboard/partials/visionary/log_list.html' %}
+                </div>
+            </div>
+
+            <!-- 8. Share & Footer (Order 8) -->
+            <div id="share-section" class="order-8 lg:order-none elite-card bg-slate-900 text-white overflow-hidden relative group mb-24 lg:mb-0">
+                <!-- Dynamic Backdrops -->
+                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-black opacity-60"></div>
+                <div class="absolute -top-40 -right-40 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[100px] animate-pulse"></div>
+
+                <div class="relative z-10 p-12 md:p-20 text-center flex flex-col items-center">
+                    <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md mb-8 ring-1 ring-white/20">
+                        <i data-lucide="share-2" class="w-8 h-8 text-blue-300"></i>
+                    </div>
+
+                    <h2 class="text-3xl md:text-5xl font-black mb-8 tracking-tighter">
+                        Share your profile<br>with the world.
+                    </h2>
+
+                    <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md mx-auto">
+                        <button onclick="copyLinkOnly()" class="flex-1 px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl backdrop-blur-sm transition-all active:scale-95 flex items-center justify-center gap-3">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Copy Link
+                        </button>
+                        <button onclick="shareNative()" class="flex-1 px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg shadow-blue-900/50 transition-all active:scale-95 flex items-center justify-center gap-3">
+                            <i data-lucide="send" class="w-4 h-4"></i> Share
+                        </button>
+                    </div>
+
+                    <div class="mt-16 pt-8 border-t border-white/10 w-full max-w-lg">
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="text-sm font-bold text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-2 w-full">
+                                <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
                             </button>
-                            {% endif %}
-                        </div>
-                        <div id="vision-blocks" class="p-6 md:p-8 bg-slate-50/30">
-                            {% include 'dashboard/partials/visionary/vision_blocks.html' %}
-                        </div>
+                        </form>
                     </div>
                 </div>
-
-                <!-- 4. Project Portfolio (WRAPPER) -->
-                <!-- MOBILE ORDER: 7 -->
-                <div class="order-7 lg:order-none w-full mt-2 lg:mt-0">
-                    <div id="project-section" class="premium-card rounded-[2.5rem] overflow-hidden scroll-mt-32 w-full">
-                        <div class="px-8 py-8 bg-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                            <div>
-                                <h2 class="text-2xl font-black text-slate-900 tracking-tighter">Project Portfolio</h2>
-                                <!-- CONTENT RESTORED -->
-                                <p class="text-xs text-slate-500 leading-relaxed mt-2">
-                                    List your past or present projects to showcase your practical skills. Whether it’s a personal side project or a professional collaboration, show the community what you’ve built and achieved.
-                                </p>
-                            </div>
-                            {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'vis_project' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="flex-shrink-0 bg-white hover:bg-slate-50 text-slate-900 px-6 py-3 rounded-xl text-xs font-bold shadow-sm active:scale-95 transition-all flex items-center gap-2 uppercase tracking-wide border border-slate-100">
-                                <i data-lucide="folder-plus" class="w-4 h-4 text-blue-600"></i> Add Project
-                            </button>
-                            {% endif %}
-                        </div>
-                        <div id="project-list" class="p-6 md:p-8 bg-slate-50/30">
-                            {% include 'dashboard/partials/visionary/project_grid.html' %}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 5. Progress Log (WRAPPER) -->
-                <!-- MOBILE ORDER: 8 -->
-                <div class="order-8 lg:order-none w-full mt-2 lg:mt-0">
-                    <div id="log-section" class="premium-card rounded-[2.5rem] overflow-hidden scroll-mt-32">
-                        <div class="px-8 py-10 bg-white">
-                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                                <div class="max-w-2xl">
-                                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tighter mb-3">Progress Log</h2>
-                                    <!-- CONTENT RESTORED -->
-                                    <p class="text-xs text-slate-500 leading-relaxed">
-                                        Write your daily <strong>progress, insights, learnings, surprises, or thoughts</strong> here. When we form new teams for startups or share job opportunities, we look at this section first to understand your work ethic and growth. Sharing these updates helps us provide the <strong>right support, team connections, and opportunities</strong> for your journey.
-                                    </p>
-                                </div>
-                                {% if not is_inspector %}
-                                <button
-                                    hx-get="{% url 'get_dashboard_form' 'log' %}"
-                                    hx-target="#modal-content"
-                                    onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                                    class="flex-shrink-0 bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl text-xs font-black shadow-lg shadow-blue-200 active:scale-95 transition-all uppercase tracking-widest flex items-center gap-2">
-                                    <i data-lucide="pen-tool" class="w-4 h-4"></i> New Entry
-                                </button>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div id="log-list" class="p-6 md:p-10 bg-slate-50/30">
-                            {% include 'dashboard/partials/visionary/log_list.html' %}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 6. Share Section (WRAPPER) -->
-                <!-- MOBILE ORDER: 9 -->
-                <div class="order-9 lg:order-none w-full mb-12 mt-2 lg:mt-0">
-                    <div id="share-section" class="scroll-mt-32">
-                        <div class="bg-slate-900 rounded-[3rem] p-10 md:p-16 text-center relative overflow-hidden shadow-2xl shadow-slate-900/20 group">
-                            <!-- Background Effects -->
-                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-black opacity-80 pointer-events-none"></div>
-                            <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 group-hover:bg-blue-500/15 transition-all duration-1000"></div>
-
-                            <div class="relative z-10 flex flex-col items-center">
-                                <div class="w-20 h-20 bg-white/5 rounded-3xl flex items-center justify-center text-white mb-8 backdrop-blur-md shadow-[0_0_40px_-10px_rgba(255,255,255,0.1)]">
-                                    <i data-lucide="share-2" class="w-8 h-8 text-blue-300"></i>
-                                </div>
-
-                                <h2 class="text-3xl md:text-5xl font-black text-white mb-10 tracking-tighter leading-tight">
-                                    Share your profile<br class="hidden md:block"> with others.
-                                </h2>
-
-                                <!-- Action Buttons -->
-                                <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto justify-center">
-                                    <button onclick="copyLinkOnly()" class="w-full md:w-64 px-8 py-4 bg-white hover:bg-slate-100 text-slate-900 font-black text-base rounded-2xl shadow-[0_0_40px_-10px_rgba(255,255,255,0.2)] transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3">
-                                        <i data-lucide="copy" class="w-5 h-5 text-slate-400"></i>
-                                        <span>Copy Link</span>
-                                    </button>
-                                    <button onclick="shareNative()" class="w-full md:w-64 px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-black text-base rounded-2xl shadow-[0_0_40px_-10px_rgba(37,99,235,0.3)] transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3">
-                                        <i data-lucide="send" class="w-5 h-5 text-blue-200"></i>
-                                        <span>Share Profile</span>
-                                    </button>
-                                </div>
-
-                                <!-- Sign Out Button -->
-                                <div class="mt-16 w-full pt-10 flex justify-center">
-                                    <form action="{% url 'logout' %}" method="post">
-                                        {% csrf_token %}
-                                        <button type="submit" class="flex items-center gap-2 text-slate-400 hover:text-white font-bold text-sm px-6 py-2 rounded-xl hover:bg-white/5 transition-all">
-                                            <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
 
         </div>
-
     </div>
 </div>
 
 <!-- ==============================================
-SECTION: ADMIN & MOBILE NAVIGATION
+SECTION: MOBILE BOTTOM NAVIGATION
 ============================================== -->
-
-{% if is_inspector %}
-<!-- ADMIN CONTROL PANEL -->
-<div class="fixed bottom-6 left-4 right-4 h-20 bg-slate-900/90 backdrop-blur-2xl text-white rounded-2xl flex justify-between items-center px-4 md:px-8 z-[6000] shadow-[0_20px_50px_rgba(0,0,0,0.5)] animate-modal">
-
-    <!-- Context Info -->
-    <div class="flex items-center gap-4">
-        <div class="hidden md:block p-3 bg-red-500/20 rounded-xl text-red-400 animate-pulse">
-            <i data-lucide="eye" class="h-6 w-6"></i>
-        </div>
-        <div>
-            <p class="text-[10px] font-black uppercase tracking-[0.2em] text-red-400">Admin Mode</p>
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                {{ profile.user.full_name }}
-            </h3>
-        </div>
-    </div>
-
-    <!-- Status Toggles -->
-    <div class="hidden md:flex items-center gap-4">
-        <button hx-post="{% url 'ops_toggle_verify' profile.user.id %}" hx-swap="outerHTML" class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-all {% if profile.user.is_verified %}bg-emerald-500/20 text-emerald-400{% else %}bg-slate-800 text-slate-400{% endif %}">
-            <i data-lucide="badge-check" class="h-4 w-4"></i> {% if profile.user.is_verified %}Verified{% else %}Unverified{% endif %}
-        </button>
-        <button hx-post="{% url 'ops_toggle_active' profile.user.id %}" hx-swap="outerHTML" class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-all {% if profile.user.is_active %}bg-blue-500/20 text-blue-400{% else %}bg-red-500/20 text-red-400{% endif %}">
-            <i data-lucide="power" class="h-4 w-4"></i> {% if profile.user.is_active %}Active{% else %}Banned{% endif %}
-        </button>
-    </div>
-
-    <!-- Rating Controls -->
-    <div class="flex items-center gap-3 pl-4 md:pl-8">
-        <div class="bg-slate-800 p-2 rounded-xl flex items-center justify-between shadow-lg htmx-indicator-parent mr-2">
-            <div class="flex gap-1">
-                {% for i in "12345" %}
-                <button type="button" hx-post="{% url 'ops_update_rating' profile.user.id forloop.counter %}" hx-target="#admin-rating-box" class="group p-1 hover:scale-125 transition-transform">
-                    <i data-lucide="star" class="w-5 h-5 {% if forloop.counter <= profile.admin_rating %}fill-amber-400 text-amber-400{% else %}fill-slate-900 text-slate-600 group-hover:fill-slate-600{% endif %}"></i>
-                </button>
-                {% endfor %}
-            </div>
-        </div>
-        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-4 py-3 bg-slate-800 text-slate-300 font-bold rounded-xl hover:bg-slate-700 transition-colors text-sm">Exit</a>
-    </div>
-</div>
-{% else %}
-<!-- MOBILE USER NAV -->
-<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl shadow-[0_-5px_30px_rgba(0,0,0,0.015)] z-50 safe-area-bottom pb-[env(safe-area-inset-bottom)] border-t border-slate-100">
+{% if not is_inspector %}
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl border-t border-slate-100 z-50 safe-area-pb">
     <div class="grid grid-cols-4 h-16">
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-900 relative">
-            <i data-lucide="home" class="w-5 h-5"></i>
-            <span class="text-[10px] font-bold uppercase tracking-wide">Home</span>
+        <a href="#dashboard-container" class="flex flex-col items-center justify-center gap-1 text-slate-900">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Dash</span>
         </a>
-        <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 w-full active:bg-slate-50">
+        <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400">
             <i data-lucide="briefcase" class="w-5 h-5"></i>
-            <span class="text-[10px] font-bold uppercase tracking-wide">Jobs</span>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Jobs</span>
         </button>
-        <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 w-full active:bg-slate-50">
+        <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400">
             <i data-lucide="users" class="w-5 h-5"></i>
-            <span class="text-[10px] font-bold uppercase tracking-wide">My Team</span>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Team</span>
         </button>
-        <a href="{% url 'public_profile' user.corelink_id %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-900 w-full active:bg-slate-50">
-            <i data-lucide="user" class="w-5 h-5"></i>
-            <span class="text-[10px] font-bold uppercase tracking-wide">Profile</span>
+        <a href="{% url 'public_profile' user.corelink_id %}" class="flex flex-col items-center justify-center gap-1 text-slate-400">
+            <i data-lucide="user-circle" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Profile</span>
         </a>
     </div>
 </div>
 {% endif %}
-</div>
 
 <!-- ==============================================
-SECTION: MODALS & SCRIPTS
+SECTION: ADMIN & MODALS
 ============================================== -->
-<!-- Toast -->
-<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[110] transform transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
-    <div class="bg-slate-900/95 backdrop-blur-md text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3">
-        <i data-lucide="info" class="w-4 h-4 text-slate-300"></i>
-        <span class="text-xs font-bold tracking-wide">Coming Soon</span>
+
+{% if is_inspector %}
+<!-- Admin Control Bar -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl flex justify-between items-center p-2 pl-6 z-[6000] shadow-2xl animate-modal border border-white/10">
+    <div class="flex items-center gap-3">
+        <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+        <div>
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Admin Mode</p>
+            <h3 class="text-sm font-bold">{{ profile.user.full_name }}</h3>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        <!-- Verification Toggle -->
+        <button hx-post="{% url 'ops_toggle_verify' profile.user.id %}" hx-swap="outerHTML" class="p-2 rounded-lg hover:bg-white/10 transition-colors">
+            <i data-lucide="badge-check" class="w-5 h-5 {% if profile.user.is_verified %}text-emerald-400{% else %}text-slate-600{% endif %}"></i>
+        </button>
+        <!-- Ban Toggle -->
+        <button hx-post="{% url 'ops_toggle_active' profile.user.id %}" hx-swap="outerHTML" class="p-2 rounded-lg hover:bg-white/10 transition-colors">
+            <i data-lucide="power" class="w-5 h-5 {% if profile.user.is_active %}text-blue-400{% else %}text-red-400{% endif %}"></i>
+        </button>
+        <div class="h-8 w-px bg-white/10 mx-2"></div>
+        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-4 py-2 bg-white text-slate-900 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors">Exit</a>
     </div>
 </div>
-<!-- Share Toast -->
-<div id="share-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-4 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-500 transform translate-y-32 opacity-0 z-[110] pointer-events-none">
-    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
-    <span class="font-bold text-sm tracking-wide">Link copied to clipboard!</span>
+{% endif %}
+
+<!-- Notifications -->
+<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[110] transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
+    <div class="bg-slate-900/95 backdrop-blur-md text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-white/10">
+        <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
+        <span class="text-xs font-bold tracking-wide">Feature Locked: Complete Profile to Unlock</span>
+    </div>
+</div>
+<div id="share-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-500 transform translate-y-32 opacity-0 z-[110] pointer-events-none">
+    <i data-lucide="check" class="w-4 h-4"></i>
+    <span class="font-bold text-xs tracking-wide">Link copied to clipboard</span>
 </div>
 
-<!-- New Restriction Modal (TRANSPLANTED PDF STYLE) -->
-<div id="restriction-modal" class="fixed inset-0 z-[100] hidden bg-slate-50/95 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="min-h-screen w-full flex flex-col items-center justify-center p-4 md:p-8">
-        <!-- PDF-like Container -->
-        <div class="bg-white w-full max-w-3xl shadow-2xl rounded-xl overflow-hidden animate-modal ring-1 ring-slate-900/5 relative">
+<!-- Restriction PDF Modal (UPDATED CONTENT) -->
+<div id="restriction-modal" class="fixed inset-0 z-[100] hidden bg-slate-100/80 backdrop-blur-sm overflow-y-auto p-4" role="dialog" aria-modal="true">
+    <div class="min-h-full flex items-center justify-center">
+        <div class="bg-white w-full max-w-2xl shadow-2xl rounded-none md:rounded-xl overflow-hidden animate-modal ring-1 ring-black/5 relative">
 
-            <!-- Top Bar with Back Button -->
-            <div class="sticky top-0 bg-white px-6 py-4 flex justify-between items-center z-10 border-b border-slate-100">
-                <div class="flex items-center gap-2 text-slate-400">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    <span class="text-xs font-bold uppercase tracking-widest">System Notice</span>
+            <!-- Header -->
+            <div class="bg-slate-50 px-8 py-4 border-b border-slate-200 flex justify-between items-center sticky top-0">
+                <div class="flex items-center gap-2 text-slate-500">
+                    <i data-lucide="file-warning" class="w-4 h-4"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">System Notice</span>
                 </div>
-                <button onclick="closeRestrictionModal()" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold uppercase tracking-wide transition-all">
-                    <i data-lucide="x" class="w-4 h-4"></i> Close
-                </button>
+                <button onclick="closeRestrictionModal()" class="text-slate-400 hover:text-slate-900 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
 
             <!-- Content -->
-            <div class="p-8 md:p-12 prose prose-slate max-w-none">
-                <h2 class="text-2xl md:text-3xl font-serif font-medium text-slate-900 mb-8 tracking-tight">Currently, your profile is not recognized</h2>
+            <div class="p-10 md:p-14 prose prose-slate max-w-none">
+                <h2 class="text-3xl font-serif font-medium text-slate-900 mb-6">Currently, your profile is not recognized</h2>
 
-                <div class="font-serif text-lg md:text-xl text-slate-600 leading-loose space-y-6 text-justify">
+                <div class="font-serif text-lg text-slate-600 leading-loose space-y-6 text-justify">
                     <p>
                         Your profile is the only way for our community to actually see who you are and what you’re capable of. Without a complete dashboard, your skills, your progress, and your vision stay hidden, which makes it impossible for the right opportunities to find their way to you. We use these sections to understand your work ethic and your direction before forming new teams for startups or suggesting project paths.
                     </p>
@@ -569,6 +473,10 @@ SECTION: MODALS & SCRIPTS
                     <p>
                         It is the most direct way to ensure that when a startup or a team needs someone exactly like you, you are visible to them. Please take the time to fill out all the sections of your dashboard as much as you can. Doing so is the only way to get the support you need, to join the right teams, and to stay eligible for both current openings and future job opportunities. Taking this time is just being honest about where you are and where you want to go.
                     </p>
+                </div>
+
+                <div class="mt-8 flex justify-center">
+                    <button onclick="closeRestrictionModal()" class="px-8 py-3 bg-slate-900 text-white text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-all">Close</button>
                 </div>
             </div>
 
@@ -581,49 +489,42 @@ SECTION: MODALS & SCRIPTS
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" onclick="document.getElementById('generic-modal').classList.add('hidden')"></div>
     <div class="fixed inset-0 z-[100] overflow-y-auto">
         <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
-            <div id="modal-content" class="relative bg-white text-left shadow-2xl w-full sm:max-w-xl rounded-t-[2rem] sm:rounded-[2.5rem] max-h-[90vh] overflow-y-auto animate-modal">
-                <!-- Content injected via HTMX -->
+            <div id="modal-content" class="relative bg-white text-left shadow-2xl w-full sm:max-w-xl rounded-t-[2rem] sm:rounded-[2.5rem] max-h-[85vh] overflow-y-auto animate-modal">
+                <!-- HTMX Injection -->
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // CRITICAL FIX: Add CSRF Token for Log Deletion
-    document.body.addEventListener('htmx:configRequest', (event) => {
-        // Try to get token from the form input first (most reliable)
-        const csrfTokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
-        if (csrfTokenInput) {
-            event.detail.headers['X-CSRFToken'] = csrfTokenInput.value;
-        } else {
-            // Fallback to template variable
-            event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
-        }
-    });
-
+    // System Initialization
     lucide.createIcons();
     document.body.addEventListener('htmx:afterSwap', function(evt) { lucide.createIcons(); });
+
+    // CSRF Protection for HTMX
+    document.body.addEventListener('htmx:configRequest', (event) => {
+        const csrfTokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (csrfTokenInput) event.detail.headers['X-CSRFToken'] = csrfTokenInput.value;
+        else event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+    });
+
+    // Rating Logic
     const userRating = parseInt("{{ profile.admin_rating|default:0 }}");
 
-    // Logic: Handle Restriction (TRANSPLANTED LOGIC)
     function handleRestrictedFeature() {
         if (navigator.vibrate) navigator.vibrate(10);
         if (userRating < 3) {
-            // Show new PDF-style modal if rating is low
             document.getElementById('restriction-modal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
         } else {
-            // Show toast if rating is high enough
             showComingSoonToast();
         }
     }
 
     function closeRestrictionModal() {
         document.getElementById('restriction-modal').classList.add('hidden');
-        document.body.style.overflow = '';
     }
 
-    // Toast Logic
+    // Toast System
     let toastTimeout;
     function showComingSoonToast() {
         const toast = document.getElementById('coming-soon-toast');
@@ -632,7 +533,7 @@ SECTION: MODALS & SCRIPTS
         toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2000);
     }
 
-    // Share Logic
+    // Sharing System
     const publicProfileUrl = "{{ request.scheme }}://{{ request.get_host }}{% url 'public_profile' profile.user.corelink_id %}";
 
     function copyLinkOnly() {
@@ -645,11 +546,10 @@ SECTION: MODALS & SCRIPTS
     function shareNative() {
         if (navigator.share) {
             navigator.share({
-                title: '{{ profile.user.full_name }} on CoreLink',
+                title: '{{ profile.user.full_name }} | CoreLink',
                 text: 'Check out my professional vision and progress.',
                 url: publicProfileUrl,
-            })
-            .catch((error) => console.log('Error sharing', error));
+            }).catch(console.error);
         } else {
             copyLinkOnly();
         }
