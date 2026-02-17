@@ -204,26 +204,91 @@ class VisionaryProfileAdmin(ModelAdmin):
         return rating_badge(obj.admin_rating)
 
 
+from django.contrib import admin
+from django.utils.html import format_html
+from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
+
+
 @admin.register(FounderProfile)
-class FounderProfileAdmin(ModelAdmin):
+class FounderProfileAdmin(admin.ModelAdmin):
+    # 1. Visual List View
+    list_display = [
+        'display_cover',
+        'company_name',
+        'founder_name',
+        'job_title', # New Role Field
+        'sector',
+        'location',
+        'is_verified_link'
+    ]
+    list_display_links = ['company_name']
+    list_filter = ['sector', 'location', 'created_at']
+    search_fields = ['company_name', 'founder_name', 'user__full_name', 'user__phone_number', 'mission_stmt']
     ordering = ['-created_at']
-    list_display = ['company_name', 'founder_name', 'sector', 'location', 'operating_since']
-    list_filter = ['sector', 'location', 'operating_since']
-    search_fields = ['company_name', 'founder_name', 'user__full_name', 'mission_stmt']
 
-    inlines = [CompanyServiceInline, CompanyMilestoneInline]
-
+    # 2. Organized Detail View
     fieldsets = (
-        ("Company Info", {
-            "fields": ('user', 'slug', 'company_name', 'founder_name', 'sector', 'location', 'operating_since',
-                       'cover_image'),
+        (_("Identity & Status"), {
+            "fields": ('user', 'slug', 'view_application_snapshot'),
+            "description": _("Linking the profile to the system user and original application.")
         }),
-        ("Mission", {
+        (_("Business Brochure"), {
+            "fields": (
+                ('company_name', 'founder_name'),
+                'job_title',
+                ('sector', 'operating_since'),
+                'location',
+            ),
+        }),
+        (_("Visuals"), {
+            "fields": ('cover_image', 'preview_cover_large'),
+        }),
+        (_("Narrative"), {
             "fields": ('mission_stmt',),
+            "classes": ('collapse',), # Hide by default to keep page clean
         }),
     )
-    readonly_fields = ['slug']
 
+    readonly_fields = ['slug', 'preview_cover_large', 'view_application_snapshot']
+    inlines = [CompanyServiceInline, CompanyMilestoneInline]
+
+    # --- CUSTOM HELPER METHODS ---
+
+    def display_cover(self, obj):
+        """Small thumbnail for the list view."""
+        if obj.cover_image:
+            return format_html('<img src="{}" style="width: 50px; height: 30px; object-fit: cover; border-radius: 4px;" />', obj.cover_image.url)
+        return "No Image"
+    display_cover.short_description = _("Cover")
+
+    def preview_cover_large(self, obj):
+        """Large preview inside the edit page."""
+        if obj.cover_image:
+            return format_html('<img src="{}" style="max-width: 400px; border-radius: 8px; border: 1px solid #ccc;" />', obj.cover_image.url)
+        return _("No cover image uploaded.")
+
+    def is_verified_link(self, obj):
+        """Quick check if the parent user is verified."""
+        status = obj.user.is_verified
+        color = "green" if status else "red"
+        icon = "✅" if status else "❌"
+        return format_html('<b style="color: {};">{} {}</b>', color, icon, "Verified" if status else "Pending")
+    is_verified_link.short_description = _("Status")
+
+    def view_application_snapshot(self, obj):
+        """Creates a link to the original ApplicationRequest JSON."""
+        try:
+            # Finding the application request linked to this user
+            from your_app.models import ApplicationRequest
+            app_req = ApplicationRequest.objects.filter(user=obj.user, role_type='FOUNDER').first()
+            if app_req:
+                url = reverse('admin:your_app_applicationrequest_change', args=[app_req.id])
+                return format_html('<a href="{}" class="button" style="background: #0f172a; color: white; padding: 5px 10px;">📄 View Original Snapshot</a>', url)
+        except Exception:
+            pass
+        return _("No snapshot found")
+    view_application_snapshot.short_description = _("Audit Trail")
 
 # =========================================================
 # 3. GLOBAL TABLE ADMINS
