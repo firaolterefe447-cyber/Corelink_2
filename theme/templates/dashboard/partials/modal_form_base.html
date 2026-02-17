@@ -1,89 +1,122 @@
 {% load static %}
 
 <!--
-    ★ MASTER FORM TEMPLATE (REDESIGNED)
-    - Fix: Uses 100dvh on mobile to prevent address bar scroll bugs
-    - Fix: Footer and Header are pinned, only body scrolls
-    - UI: Modern "Sheet" style on mobile, clean Modal on desktop
+    ★ ULTRA-FLUID "PARIS" FORM
+    - Mobile: Full immersive screen (no browser bars).
+    - Desktop: Floating glass modal.
+    - Physics: Momentum scrolling + Optical masking.
 -->
 
-<!-- MAIN WRAPPER: Full screen on mobile, limited height on desktop -->
-<div class="flex flex-col w-full bg-white h-[100dvh] md:h-auto md:max-h-[85vh] md:rounded-2xl shadow-2xl overflow-hidden relative">
+<style>
+    /* 1. iOS Spring Physics */
+    :root {
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-    <!-- 1. HEADER (Fixed at top) -->
-    <div class="flex-none px-6 py-4 md:py-5 border-b border-slate-100 flex justify-between items-center bg-white/80 backdrop-blur-md z-30 select-none">
+    /* 2. Main Sheet Slide Up */
+    @keyframes sheetEnter {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+    }
 
-        <!-- Mobile Drag Handle Visual -->
-        <div class="absolute top-2 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-slate-200 rounded-full md:hidden"></div>
+    /* 3. Staggered Field Animation (The "Waterfall") */
+    @keyframes fieldFadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-        <div class="flex flex-col gap-0.5 mt-2 md:mt-0">
-            <h3 class="text-lg md:text-2xl font-black text-slate-900 tracking-tight leading-tight">
+    .animate-sheet {
+        animation: sheetEnter 0.5s var(--ease-out-expo) forwards;
+        will-change: transform;
+    }
+
+    /* 4. The Magic Scroll Mask (Fades content at edges) */
+    .liquid-scroll {
+        -webkit-overflow-scrolling: touch; /* Momentum */
+        mask-image: linear-gradient(to bottom, transparent, black 20px, black 95%, transparent);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20px, black 90%, transparent 100%);
+    }
+
+    /* Hide Scrollbar visually */
+    .liquid-scroll::-webkit-scrollbar { display: none; }
+
+    /* 5. Safe Areas */
+    .pt-safe { padding-top: max(20px, env(safe-area-inset-top)); }
+    .pb-safe { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+</style>
+
+<!-- MAIN WRAPPER
+     fixed inset-0: Forces full screen on mobile, ignoring parent containers.
+     z-[100]: Ensures it sits on top of everything.
+-->
+<div class="animate-sheet fixed inset-0 z-[100] w-full h-[100dvh] md:h-auto md:relative md:inset-auto md:max-h-[85vh] md:rounded-3xl bg-[#F8F9FA] flex flex-col font-sans overflow-hidden shadow-2xl">
+
+    <!-- 1. HEADER (Frosted Glass) -->
+    <div class="flex-none relative z-50 px-6 py-4 pt-safe flex justify-between items-center bg-white/80 backdrop-blur-xl border-b border-black/5 select-none transition-all">
+
+        <div class="flex flex-col">
+            <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase mb-0.5">
+                {% if item_id %}Update{% else %}Create{% endif %}
+            </span>
+            <h3 class="text-xl font-black text-slate-900 tracking-tight leading-none">
                 {{ title|default:"Manage Entry" }}
             </h3>
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                {% if item_id or button_text %}
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Editing
-                {% else %}
-                    <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> New
-                {% endif %}
-            </span>
         </div>
 
         <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')"
-                class="group h-9 w-9 md:h-10 md:w-10 rounded-full bg-slate-50 border border-slate-200/60 flex items-center justify-center hover:bg-red-50 hover:border-red-100 transition-all active:scale-90 cursor-pointer z-40">
+                class="group w-9 h-9 rounded-full bg-slate-100 border border-white flex items-center justify-center active:scale-90 transition-all hover:bg-red-50">
             <i data-lucide="x" class="w-5 h-5 text-slate-400 group-hover:text-red-500 transition-colors"></i>
         </button>
     </div>
 
-    <!-- 2. BODY (Scrollable Area) -->
-    <!-- flex-1 ensures it takes remaining space. overflow-y-auto enables scrolling ONLY here. -->
-    <div class="flex-1 overflow-y-auto bg-white custom-scrollbar overscroll-contain relative scroll-smooth" id="form-scroll-container">
-        <form
-            id="dashboard-form"
-            method="post"
-            enctype="multipart/form-data"
-            {% if submit_url %}
-                hx-post="{{ submit_url }}"
-            {% elif item_id %}
-                hx-post="{% url 'manage_entity_data' target_url item_id %}"
-            {% else %}
-                hx-post="{% url 'manage_entity_data' target_url %}{% if project_id %}?project_id={{ project_id }}{% endif %}{% if service_id %}?service_id={{ service_id }}{% endif %}"
-            {% endif %}
-            hx-encoding="multipart/form-data"
-            hx-target="{{ hx_target }}"
-            hx-swap="{{ hx_swap|default:'innerHTML' }}"
-            hx-on::after-request="if(event.detail.successful) { document.getElementById('generic-modal').classList.add('hidden'); }"
-            class="flex flex-col md:grid md:grid-cols-2 gap-6 p-6 md:p-8 pb-32 md:pb-8"> <!-- Added large bottom padding (pb-32) for mobile spacing -->
+    <!-- 2. BODY (Liquid Scroll Area) -->
+    <div class="liquid-scroll flex-1 relative w-full overflow-y-auto bg-[#F8F9FA]" id="form-scroll-container">
+
+        <form id="dashboard-form"
+              method="post"
+              enctype="multipart/form-data"
+              {% if submit_url %} hx-post="{{ submit_url }}"
+              {% elif item_id %} hx-post="{% url 'manage_entity_data' target_url item_id %}"
+              {% else %} hx-post="{% url 'manage_entity_data' target_url %}{% if project_id %}?project_id={{ project_id }}{% endif %}{% if service_id %}?service_id={{ service_id }}{% endif %}"
+              {% endif %}
+              hx-encoding="multipart/form-data"
+              hx-target="{{ hx_target }}"
+              hx-swap="{{ hx_swap|default:'innerHTML' }}"
+              hx-on::after-request="if(event.detail.successful) { document.getElementById('generic-modal').classList.add('hidden'); }"
+              class="flex flex-col md:grid md:grid-cols-2 gap-6 p-6 pb-40 md:p-8 md:pb-10">
 
             {% csrf_token %}
-
             {% if project_id %}<input type="hidden" name="project_id" value="{{ project_id }}">{% endif %}
             {% if service_id %}<input type="hidden" name="service_id" value="{{ service_id }}">{% endif %}
 
+            <!-- YOUR EXACT FIELDS LOOP (With added animation class) -->
             {% for field in form %}
-            <div class="group relative form-item-wrapper transition-all duration-300">
+            <div class="group relative form-item-wrapper transition-all duration-300 md:col-span-{{ field.field.widget.attrs.colspan|default:'1' }}"
+                 style="opacity: 0; animation: fieldFadeUp 0.5s ease-out forwards; animation-delay: {{ forloop.counter0 }}00ms">
 
                 <!-- Label & Help Text Row -->
-                <div class="flex flex-col mb-1.5">
+                <div class="flex flex-col mb-2 pl-1">
                     <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest group-focus-within:text-indigo-600 transition-colors">
                         {{ field.label }}
                     </label>
 
                     {% if field.help_text %}
-                    <p class="text-[10px] md:text-xs font-medium text-slate-500 mt-0.5 opacity-80">
+                    <p class="text-[10px] font-medium text-slate-400 mt-0.5 leading-relaxed">
                         {{ field.help_text }}
                     </p>
                     {% endif %}
                 </div>
 
-                <!-- Input Container -->
-                <div class="relative input-container shadow-sm hover:shadow-md transition-shadow duration-200">
+                <!-- Input Container (Refined Shadows) -->
+                <div class="relative input-container transition-all duration-200 group-focus-within:scale-[1.01]">
                     {{ field }}
+                    <!-- Animated Bottom Border -->
+                    <div class="absolute bottom-0 left-0 h-0.5 w-0 bg-indigo-600 transition-all duration-500 group-focus-within:w-full rounded-full"></div>
                 </div>
 
                 <!-- Errors -->
                 {% if field.errors %}
-                <div class="mt-2 animate-in slide-in-from-left-2 fade-in duration-300">
+                <div class="mt-2 animate-[fadeIn_0.3s]">
                     {% for error in field.errors %}
                     <p class="text-xs font-bold text-red-500 flex items-center gap-2 bg-red-50 border border-red-100 p-2 rounded-lg">
                         <i data-lucide="alert-octagon" class="w-3 h-3"></i> {{ error }}
@@ -101,28 +134,31 @@
             </div>
             {% endif %}
 
-            <!-- Spacer to ensure scrolling past the last element on mobile -->
+            <!-- Spacer for mobile scrolling -->
             <div class="h-10 md:hidden w-full col-span-2"></div>
         </form>
     </div>
 
-    <!-- 3. FOOTER (Fixed at bottom) -->
-    <div class="flex-none p-4 md:px-8 md:py-6 border-t border-slate-100 bg-white/95 backdrop-blur-xl md:bg-slate-50 z-30 flex flex-col md:flex-row justify-end gap-3 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] pb-safe">
+    <!-- 3. FOOTER (Floating & Glassy) -->
+    <div class="flex-none relative z-50 border-t border-white/50 bg-white/85 backdrop-blur-xl p-4 pb-safe md:px-8 md:py-5 shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.05)]">
 
-        <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')"
-                class="order-2 md:order-1 px-6 py-4 md:py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-all w-full md:w-auto active:scale-95">
-            Cancel
-        </button>
+        <div class="flex flex-col md:flex-row gap-3">
+            <button type="button" onclick="document.getElementById('generic-modal').classList.add('hidden')"
+                    class="order-2 md:order-1 px-6 py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-500 bg-white border border-slate-200 hover:bg-slate-50 transition-all active:scale-95 w-full md:w-auto">
+                Cancel
+            </button>
 
-        <button type="submit" form="dashboard-form"
-                class="order-1 md:order-2 group relative px-8 py-4 md:py-3.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-black uppercase tracking-widest rounded-xl shadow-lg shadow-slate-900/20 hover:shadow-indigo-500/30 active:scale-95 transition-all w-full md:w-auto overflow-hidden">
-            <div class="relative z-10 flex items-center justify-center gap-2">
-                <span>{{ button_text|default:"Create Entry" }}</span>
-                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
-            </div>
-            <!-- Shiny effect -->
-            <div class="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent z-0"></div>
-        </button>
+            <!-- High-End Submit Button -->
+            <button type="submit" form="dashboard-form"
+                    class="order-1 md:order-2 group relative flex-1 px-8 py-4 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl shadow-lg shadow-slate-900/20 active:scale-95 transition-all overflow-hidden w-full md:w-auto">
+                <div class="relative z-10 flex items-center justify-center gap-2">
+                    <span>{% if item_id %}Save Changes{% else %}Create Entry{% endif %}</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                </div>
+                <!-- Shimmer -->
+                <div class="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent z-0"></div>
+            </button>
+        </div>
     </div>
 
 </div>
@@ -137,53 +173,43 @@
         }
     }
 
-    /* SMOOTH MOBILE SCROLLING */
-    .custom-scrollbar {
-        -webkit-overflow-scrolling: touch; /* Momentum scrolling on iOS */
-    }
-
-    /* Scrollbar Styling */
-    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #E2E8F0; border-radius: 20px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #94A3B8; }
-
-    /* FORM INPUT STYLES */
+    /* PREMIUM INPUT STYLES (Overrides) */
     #dashboard-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
     #dashboard-form select,
     #dashboard-form textarea {
         display: block;
         width: 100%;
-        background-color: #F8FAFC;
-        border: 2px solid #F1F5F9;
-        border-radius: 0.85rem;
-        padding: 1rem 1rem; /* Larger touch target */
-        font-size: 1rem; /* 16px to prevent iOS zoom */
-        font-weight: 500;
+        background-color: #ffffff;
+        border: 1px solid #E2E8F0; /* Thinner border = more elegant */
+        border-radius: 1rem;       /* More rounded = friendlier */
+        padding: 1.1rem 1rem;      /* Taller padding = easier to tap */
+        font-size: 16px;           /* CRITICAL: Prevents iOS zoom */
         color: #1E293B;
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         -webkit-appearance: none;
-        appearance: none;
         outline: none;
     }
 
-    /* Active/Focus States */
+    /* Active State (Glow) */
     #dashboard-form input:focus,
     #dashboard-form select:focus,
     #dashboard-form textarea:focus {
-        background-color: #FFFFFF;
+        background-color: #ffffff;
         border-color: #6366F1;
-        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15); /* Colored shadow */
         transform: translateY(-1px);
     }
 
     /* Textarea */
     #dashboard-form textarea {
-        min-height: 120px;
+        min-height: 140px;
         line-height: 1.6;
+        resize: none;
     }
 
-    /* Select Dropdown Arrow */
+    /* Select Dropdown */
     #dashboard-form select {
         background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748B' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
         background-position: right 1rem center;
@@ -192,80 +218,39 @@
         padding-right: 2.5rem;
     }
 
-    /* File Input Styling */
+    /* File Input */
     #dashboard-form input[type="file"] {
-        padding: 2rem;
+        padding: 1.5rem;
         background: #F8FAFC;
-        border: 2px dashed #CBD5E1;
+        border: 1px dashed #CBD5E1;
         border-radius: 1rem;
         width: 100%;
-        cursor: pointer;
         text-align: center;
-        color: transparent;
-        position: relative;
-    }
-    #dashboard-form input[type="file"]::file-selector-button {
-        visibility: visible;
-        background-color: #334155;
-        color: white;
-        padding: 0.75rem 1.5rem;
-        border-radius: 0.5rem;
-        border: none;
-        font-weight: bold;
-        font-size: 0.85rem;
-        cursor: pointer;
-        transition: transform 0.1s;
-        margin-right: 10px;
-    }
-    #dashboard-form input[type="file"]::after {
-        content: "or drag files here";
-        color: #94A3B8;
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-left: 10px;
+        font-size: 14px;
     }
 
-    /* Checkbox Styling */
+    /* Checkbox */
     #dashboard-form input[type="checkbox"] {
         width: 1.5rem;
         height: 1.5rem;
-        border-radius: 0.5rem;
-        border: 2px solid #CBD5E1;
-        cursor: pointer;
+        border-radius: 6px;
+        border: 1px solid #CBD5E1;
         accent-color: #6366F1;
     }
 
-    /* Safe Area for iPhone Home Bar */
-    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
-
-    /* Shimmer Animation for Button */
-    @keyframes shimmer {
-        100% { transform: translateX(100%); }
-    }
+    /* Shimmer */
+    @keyframes shimmer { 100% { transform: translateX(100%); } }
 </style>
 
 <script>
     if (typeof lucide !== 'undefined') lucide.createIcons();
 
     setTimeout(() => {
-        // Find first input but prevent auto-scrolling that jumps the page weirdly on mobile
+        // Wait for the slide-up animation to finish before focusing
+        // Focusing too early on mobile causes the keyboard to push the content up jerkily
         const firstInput = document.querySelector('#dashboard-form input:not([type="hidden"])');
         if(firstInput && window.innerWidth > 768) {
             firstInput.focus();
         }
-    }, 300);
-
-    // Mobile UX: Close modal if user swipes down forcefully on the header (Optional Enhancement)
-    const header = document.querySelector('.bg-white\\/90');
-    let touchStartY = 0;
-
-    if(header) {
-        header.addEventListener('touchstart', e => touchStartY = e.touches[0].clientY);
-        header.addEventListener('touchend', e => {
-            const touchEndY = e.changedTouches[0].clientY;
-            if(touchEndY - touchStartY > 100) { // Swipe down detected
-                document.getElementById('generic-modal').classList.add('hidden');
-            }
-        });
-    }
+    }, 600);
 </script>
