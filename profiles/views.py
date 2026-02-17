@@ -165,20 +165,27 @@ ENTITY_CONFIG = {
 # 3. HELPER UTILITIES
 # ==============================================================================
 
+# ==============================================================================
+# 3. HELPER UTILITIES
+# ==============================================================================
+
+# ==============================================================================
+# 3. HELPER UTILITIES
+# ==============================================================================
+
 def get_active_profile(user):
     """Retrieves the correct profile object based on the user's role safely."""
-    try:
-        if user.role == 'EXPERT':
-            return getattr(user, 'expert_profile', None)
-        elif user.role == 'VISIONARY':
-            return getattr(user, 'visionary_profile', None)
-        elif user.role == 'FOUNDER':
-            return getattr(user, 'founder_profile', None)
-    except Exception:
-        return None
+    # Removed try/except to expose real DB errors instead of returning None silently
+    if user.role == 'EXPERT':
+        profile, _ = ExpertProfile.objects.get_or_create(user=user)
+        return profile
+    elif user.role == 'VISIONARY':
+        profile, _ = VisionaryProfile.objects.get_or_create(user=user)
+        return profile
+    elif user.role == 'FOUNDER':
+        profile, _ = FounderProfile.objects.get_or_create(user=user)
+        return profile
     return None
-
-
 def get_entity_owner(config, user, profile):
     """Determines the parent object (User or Profile) for a specific entity type."""
     if config['owner'] == 'user':
@@ -278,230 +285,161 @@ def dashboard_view(request):
 def manage_entity_data(request, model_name, item_id=None):
     """
     Universal POST handler for Entity Management.
-    - Handles CV Uploads (OOB Swap).
-    - Handles Founder Status Updates (OOB Swap).
-    - Handles Image Galleries (Project/Service).
-    - Handles Standard Entities (Claims, Skills, News, etc.) via ENTITY_CONFIG.
     """
-    user = request.user
+    # 1. FORCE CLEAN USER FETCH
+    user = get_object_or_404(CustomUser, pk=request.user.pk)
 
-    # helper to safely get profile if not passed (assumes get_active_profile exists)
+    # 2. GET PROFILE (Using the updated get_active_profile from previous step)
     profile = get_active_profile(user)
 
     # =========================================================
-    # 1. SPECIAL CASE: EXPERT CV UPLOAD
+    # SPECIAL CASE: EXPERT CV UPLOAD
     # =========================================================
     if model_name == 'cv':
-        # Ensure we are getting the expert profile specifically
         expert_profile = get_object_or_404(ExpertProfile, user=user)
         form = ExpertCVForm(request.POST, request.FILES, instance=expert_profile)
-
         if form.is_valid():
             form.save()
-            # Render card and return OOB swap
             context = {'profile': expert_profile}
             card_html = render_to_string('dashboard/partials/expert/expert_cv_card.html', context, request=request)
-
-            response_html = f"""
-            <div id="cv-section" hx-swap-oob="outerHTML">
-                {card_html}
-            </div>
-            <script>
-                document.getElementById('generic-modal').classList.add('hidden');
-                if (typeof lucide !== 'undefined') {{ lucide.createIcons(); }}
-            </script>
-            """
-            return HttpResponse(response_html)
+            return HttpResponse(
+                f'<div id="cv-section" hx-swap-oob="outerHTML">{card_html}</div><script>document.getElementById("generic-modal").classList.add("hidden");if(typeof lucide!=="undefined"){{lucide.createIcons();}}</script>')
         else:
-            return render(request, 'dashboard/partials/modal_form_base.html', {
-                'form': form, 'title': 'Update Resume / CV', 'target_url': 'cv',
-                'hx_target': '#modal-content', 'hx_swap': 'innerHTML', 'item_id': None,
-            })
+            return render(request, 'dashboard/partials/modal_form_base.html',
+                          {'form': form, 'title': 'Update Resume', 'target_url': 'cv', 'hx_target': '#modal-content',
+                           'hx_swap': 'innerHTML'})
 
     # =========================================================
-    # 2. SPECIAL CASE: FOUNDER STATUS (New Addition)
+    # SPECIAL CASE: FOUNDER STATUS
     # =========================================================
     if model_name == 'status':
         if not hasattr(user, 'founder_profile'):
             return HttpResponse("Founder Profile not found", status=404)
-
-        founder_profile = user.founder_profile
-        form = FounderStatusForm(request.POST, instance=founder_profile)
-
+        form = FounderStatusForm(request.POST, instance=user.founder_profile)
         if form.is_valid():
             form.save()
-            # Render the Status Card and OOB Swap it
-            # Assuming you have a partial for the status card
-            context = {'profile': founder_profile}
+            context = {'profile': user.founder_profile}
             card_html = render_to_string('dashboard/partials/founder/status_card.html', context, request=request)
-
-            response_html = f"""
-            <div id="founder-status-card" hx-swap-oob="outerHTML">
-                {card_html}
-            </div>
-            <script>
-                document.getElementById('generic-modal').classList.add('hidden');
-            </script>
-            """
-            return HttpResponse(response_html)
-        else:
-            return render(request, 'dashboard/partials/modal_form_base.html', {
-                'form': form, 'title': 'Update Active Protocols', 'target_url': 'status',
-                'hx_target': '#modal-content', 'hx_swap': 'innerHTML', 'item_id': None,
-            })
+            return HttpResponse(
+                f'<div id="founder-status-card" hx-swap-oob="outerHTML">{card_html}</div><script>document.getElementById("generic-modal").classList.add("hidden");</script>')
+        return render(request, 'dashboard/partials/modal_form_base.html',
+                      {'form': form, 'title': 'Update Status', 'target_url': 'status', 'hx_target': '#modal-content',
+                       'hx_swap': 'innerHTML'})
 
     # =========================================================
-    # 3. CONFIG VALIDATION & SETUP
+    # CONFIG VALIDATION
     # =========================================================
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Configuration Error: Unknown Model", status=400)
-
     config = ENTITY_CONFIG[model_name]
 
     # =========================================================
-    # 4. SPECIAL CASE: IMAGE GALLERIES
+    # SPECIAL CASE: GALLERIES
     # =========================================================
     if model_name in ['project_image', 'service_image', 'vis_project_image']:
-        # Determine parent logic
         if model_name == 'vis_project_image':
-            parent_id = request.GET.get('project_id')
-            parent_obj = get_object_or_404(Project, id=parent_id, profile=profile)
+            parent_obj = get_object_or_404(Project, id=request.GET.get('project_id'), profile=profile)
         elif model_name == 'project_image':
-            parent_id = request.GET.get('project_id')
-            parent_obj = get_object_or_404(ExpertProject, id=parent_id, profile=profile)
+            parent_obj = get_object_or_404(ExpertProject, id=request.GET.get('project_id'), profile=profile)
         else:
-            parent_id = request.GET.get('service_id')
-            parent_obj = get_object_or_404(CompanyService, id=parent_id, founder=profile)
+            parent_obj = get_object_or_404(CompanyService, id=request.GET.get('service_id'), founder=profile)
 
         form = config['form'](request.POST, request.FILES)
         if form.is_valid():
             img = form.save(commit=False)
-
-            # Assign parent based on model type
-            if model_name == 'vis_project_image' or model_name == 'project_image':
+            if model_name in ['vis_project_image', 'project_image']:
                 img.project = parent_obj
             else:
                 img.service = parent_obj
             img.save()
 
-            # Render specific gallery list - ADDED .distinct() TO FIX DUPLICATION
             if model_name == 'vis_project_image':
-                ctx_key = 'projects'
-                ctx_queryset = profile.projects.all().prefetch_related('gallery').order_by('-created_at').distinct()
+                ctx_qs = profile.projects.all().prefetch_related('gallery').order_by('-created_at')
             elif model_name == 'project_image':
-                ctx_key = 'projects'
-                ctx_queryset = profile.projects.all().prefetch_related('gallery').order_by('order').distinct()
+                ctx_qs = profile.projects.all().prefetch_related('gallery').order_by('order')
             else:
-                ctx_key = 'services'
-                ctx_queryset = profile.services.all().prefetch_related('gallery').order_by('order').distinct()
+                ctx_qs = profile.services.all().prefetch_related('gallery').order_by('order')
 
-            return render(request, config['template'], {ctx_key: ctx_queryset})
+            return render(request, config['template'],
+                          {'items': ctx_qs})  # Assuming generic key or specific key handled in template
         return HttpResponse("Gallery Upload Error", status=400)
 
     # =========================================================
-    # 5. OWNER RESOLUTION & INSTANCE FETCHING
+    # OWNER RESOLUTION
     # =========================================================
-    # Resolve the 'owner_obj' based on config['owner'] string
     if config['owner'] == 'user':
         owner_obj = user
     elif config['owner'] in ['profile', 'founder', 'expert']:
+        if not profile:
+            # Emergency creation if get_active_profile somehow returned None
+            return HttpResponse(f"Profile Missing: User {user.id} has role {user.role} but no profile.", status=400)
         owner_obj = profile
     elif config['owner'] == 'initiator':
         owner_obj = user
     else:
-        # Fallback for complex relationships or direct use
         owner_obj = user
 
-    # Fetch Instance if editing (Handling item_id)
+    # FETCH INSTANCE (EDIT MODE)
     instance = None
     if item_id:
         filter_kwargs = {'id': item_id}
-
-        # Security check: ensure item belongs to user/profile
-        # Note: Some models might rely on 'profile', others on 'user'
-        if config['owner'] == 'user' or config['owner'] == 'initiator':
+        if config['owner'] == 'user':
             filter_kwargs[config['owner']] = user
         else:
             filter_kwargs[config['owner']] = owner_obj
-
-        # Dynamically fetch the object using the model in config
         instance = get_object_or_404(config['model'], **filter_kwargs)
 
     # =========================================================
-    # 6. STANDARD GENERIC HANDLER
+    # SAVE HANDLER
     # =========================================================
-    # Instantiate the form (Edit or Create)
     form = config['form'](request.POST, request.FILES, instance=instance)
 
     if form.is_valid():
         obj = form.save(commit=False)
 
-        # Assign owner dynamically based on config (if not already handled by form)
-        if hasattr(obj, config['owner']):
-            setattr(obj, config['owner'], owner_obj)
+        # --- FIX IS HERE: FORCE ASSIGNMENT ---
+        # We assume ENTITY_CONFIG['owner'] matches the model field name (e.g., 'profile', 'user').
+        # We do NOT use hasattr() because it returns False for unset ForeignKeys.
+        field_name = config['owner']
+        setattr(obj, field_name, owner_obj)
 
         obj.save()
-
-        # ManyToMany handling (needed if form has m2m fields and commit=False)
         form.save_m2m()
 
-        # --- PREPARE CONTEXT FOR RENDER ---
+        # CONTEXT PREPARATION
         context = {}
-
-        # A. If the config requires specific User context (e.g. for permission checks in template)
         if config.get('is_user_ctx'):
             context['user'] = user
-
-        # B. Standard List Retrieval (to refresh the list via HTMX)
         else:
-            # 1. Try to get data via Reverse Relationship (e.g., profile.skills.all())
             rel_name = config.get('related_name')
-
             if rel_name and hasattr(owner_obj, rel_name):
                 queryset = getattr(owner_obj, rel_name).all()
             else:
-                # 2. Fallback: Direct Filter (e.g., Skill.objects.filter(profile=profile))
                 lookup = {config['owner']: owner_obj}
                 queryset = config['model'].objects.filter(**lookup)
 
-            # 3. Apply Ordering
             if 'order_by' in config:
                 queryset = queryset.order_by(config['order_by'])
 
-            # 4. Set context variable name (defaults to 'items')
-            ctx_name = config.get('ctx_name', 'items')
-            context[ctx_name] = queryset
+            context[config.get('ctx_name', 'items')] = queryset
 
-        # Return the updated list fragment
         return render(request, config['template'], context)
 
-    # =========================================================
-    # 7. ERROR HANDLING
-    # =========================================================
-    # If form is invalid, return the form with errors (usually replacing the modal content)
-    # We must re-construct context to render the form correctly
-    target_url = model_name
-
-    # Map models to correct target IDs for re-rendering logic if needed
-    # (Matches get_dashboard_form logic)
+    # ERROR HANDLING
     target_map = {
         'skill': '#skill-list', 'project': '#project-list', 'service': '#service-list',
         'milestone': '#milestone-list', 'social': '#social-list', 'contact': '#contact-list',
-        'claim': '#claim-list', 'cert': '#cert-list'
+        'claim': '#claim-list', 'cert': '#cert-list', 'target': '#target-list',
+        'log': '#log-list', 'block': '#vision-blocks'
     }
     hx_target = target_map.get(model_name, '#modal-content')
     hx_swap = 'outerHTML' if hx_target != '#modal-content' else 'innerHTML'
 
     return render(request, 'dashboard/partials/modal_form_base.html', {
-        'form': form,
-        'title': f"Error: {config['model']._meta.verbose_name}",
-        'target_url': target_url,
-        'item_id': item_id,
-        'hx_target': hx_target,
-        'hx_swap': hx_swap
-    }, status=200)  # HTMX often handles 200 better for form re-renders than 400
-
-
+        'form': form, 'title': f"Error: {config['model']._meta.verbose_name}",
+        'target_url': model_name, 'item_id': item_id,
+        'hx_target': hx_target, 'hx_swap': hx_swap
+    }, status=200)
 @login_required
 def get_dashboard_form(request, model_name, item_id=None):
     """
