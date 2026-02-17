@@ -1,486 +1,345 @@
-{% extends 'base.html' %}
-{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.company_name }} | {{ profile.founder_name }}</title>
+    
+    <!-- SEO / Social Meta (Table 17) -->
+    <meta property="og:title" content="{{ profile.company_name }} | {{ profile.sector }}">
+    <meta property="og:description" content="{{ profile.mission_stmt|truncatechars:160 }}">
+    <meta property="og:image" content="{% if profile.cover_image %}{{ profile.cover_image.url }}{% endif %}">
 
-{% block meta_tags %}
-<meta property="og:title" content="{{ profile.company_name }} | {{ profile.industry }}">
-<meta property="og:description" content="{{ profile.bio_narrative|truncatechars:160 }}">
-<meta property="og:image" content="{% if profile.user.cover_image %}{{ profile.user.cover_image.url }}{% endif %}">
-{% endblock %}
+    <!-- CRITICAL ASSETS: Tailwind, Alpine, Fonts, Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
-{% block navbar %}
-<!-- ================================================================
-     MOBILE NAVBAR (Sticky & Fluid)
-================================================================= -->
-<nav class="lg:hidden sticky top-0 z-[100] bg-white/95 backdrop-blur-xl border-b border-slate-200 h-16 transition-all">
-    <div class="px-4 w-full h-full flex justify-between items-center">
-        <!-- Brand -->
-        <a href="#" onclick="window.scrollTo(0,0); return false;" class="flex items-center gap-2">
-            <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white font-serif font-bold italic">
-                {{ profile.company_name|slice:":1" }}
+    <!-- CUSTOM OVERRIDE STYLES -->
+    <style>
+        :root {
+            --font-sans: 'Manrope', sans-serif;
+            --font-serif: 'Playfair Display', serif;
+            --bg-deep: #020617; /* Slate 950 */
+            --color-text: #F8FAFC;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-deep);
+            color: var(--color-text);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .font-editorial { font-family: var(--font-serif); }
+
+        /* Hide scrollbar but allow scroll */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Glassmorphism Engine */
+        .glass-nav {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- =========================================================================
+         I. NAVIGATION OVERRIDE (Clean, No System Artifacts)
+    ========================================================================== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" 
+         x-data="{ scrolled: false }" 
+         @scroll.window="scrolled = (window.pageYOffset > 50)"
+         :class="scrolled ? 'glass-nav py-4' : 'bg-transparent py-8'">
+        
+        <div class="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+            
+            <!-- Brand Identity (Table 17) -->
+            <a href="#" class="group flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center font-editorial font-bold text-xl italic group-hover:scale-110 transition-transform">
+                    {{ profile.company_name|slice:":1" }}
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-widest uppercase text-white leading-none">
+                        {{ profile.company_name }}
+                    </h1>
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1 block">
+                        {{ profile.sector }}
+                    </span>
+                </div>
+            </a>
+
+            <!-- Editorial Links -->
+            <div class="hidden md:flex items-center gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                {% if profile.mission_stmt %}<a href="#vision" class="hover:text-white transition-colors">Vision</a>{% endif %}
+                {% if services %}<a href="#capabilities" class="hover:text-white transition-colors">Capabilities</a>{% endif %}
+                {% if milestones %}<a href="#legacy" class="hover:text-white transition-colors">Trajectory</a>{% endif %}
             </div>
-            <span class="font-bold text-sm tracking-tight text-slate-900 line-clamp-1">
-                {{ profile.company_name }}
-            </span>
-        </a>
 
-        <!-- Actions -->
-        <div class="flex items-center gap-3">
-            <button onclick="copyProfileLink()" class="w-9 h-9 flex items-center justify-center text-slate-500 bg-slate-50 border border-slate-100 rounded-full active:scale-95 transition-transform">
-                <i data-lucide="share-2" class="w-4 h-4"></i>
-            </button>
-            {% if request.user.is_authenticated %}
-            <a href="{% url 'dashboard' %}" class="text-[10px] font-bold text-white bg-slate-900 px-4 py-2 rounded-full shadow-lg shadow-slate-900/20 active:scale-95 transition-transform">
-                DASHBOARD
-            </a>
-            {% else %}
-            <a href="{% url 'login' %}" class="text-[10px] font-bold text-slate-900 bg-white border border-slate-200 px-4 py-2 rounded-full hover:bg-slate-50 transition-colors">
-                LOGIN
-            </a>
-            {% endif %}
-        </div>
-    </div>
-</nav>
-
-<!-- ================================================================
-     DESKTOP NAVBAR (The Floating "Command Pill")
-================================================================= -->
-<nav class="hidden lg:flex fixed top-6 left-0 right-0 z-50 justify-center px-4 pointer-events-none">
-    <div class="pointer-events-auto bg-white/80 backdrop-blur-xl border border-white/40 ring-1 ring-slate-900/5 shadow-2xl shadow-slate-200/50 rounded-full px-8 py-3 flex items-center gap-10 transition-all hover:scale-[1.005]">
-
-        <!-- Brand -->
-        <a href="#" onclick="window.scrollTo(0,0); return false;" class="flex items-center gap-2 group">
-            <span class="w-2 h-2 rounded-full bg-slate-900 group-hover:bg-blue-600 transition-colors"></span>
-            <span class="font-bold text-sm tracking-tight text-slate-900 font-sans">
-                {{ profile.company_name }}
-            </span>
-        </a>
-
-        <!-- Editorial Links -->
-        <div class="flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-slate-500 font-sans">
-            <a href="#mission" class="hover:text-slate-900 transition-colors">Mission</a>
-            {% if services %}<a href="#catalog" class="hover:text-slate-900 transition-colors">Capabilities</a>{% endif %}
-            {% if milestones %}<a href="#trajectory" class="hover:text-slate-900 transition-colors">Trajectory</a>{% endif %}
-            <a href="#inquire" class="hover:text-slate-900 transition-colors">Inquire</a>
-        </div>
-
-        <!-- System Actions -->
-        <div class="pl-6 border-l border-slate-200 flex items-center gap-4">
-            {% if request.user.is_authenticated %}
-                <a href="{% url 'dashboard' %}" class="bg-slate-900 text-white text-[10px] font-bold px-5 py-2.5 rounded-full hover:bg-slate-800 transition-all active:scale-95 uppercase tracking-widest shadow-lg shadow-slate-900/20">
-                    Dashboard
-                </a>
-            {% else %}
-                <a href="{% url 'login' %}" class="text-xs font-bold text-slate-500 hover:text-slate-900 uppercase tracking-widest">Login</a>
-            {% endif %}
-        </div>
-    </div>
-</nav>
-{% endblock navbar %}
-
-{% block content %}
-<!-- High-End Typography -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-
-<style>
-    :root {
-        --font-sans: 'Manrope', sans-serif;
-        --font-serif: 'Playfair Display', serif;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-        font-family: var(--font-sans);
-        background-color: #F8FAFC;
-        color: #0F172A;
-        -webkit-font-smoothing: antialiased;
-    }
-
-    .font-editorial { font-family: var(--font-serif); }
-
-    /* Scrollbar Polish */
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
-
-    /* Hide scrollbar for gallery */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-</style>
-
-<!-- =========================================================================
-     I. MOBILE VIEW (Stacked "Expert" Cards)
-========================================================================== -->
-<div class="lg:hidden pb-20">
-
-    <!-- Hero / Cover Image (Model: FounderProfile.cover_image) -->
-    <div class="relative h-[45vh] w-full bg-slate-900 overflow-hidden">
-        {% if profile.user.cover_image %}
-            <img src="{{ profile.user.cover_image.url }}" class="absolute inset-0 w-full h-full object-cover opacity-90">
-        {% else %}
-            <div class="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-900"></div>
-            <!-- Fallback Abstract -->
-            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
-        {% endif %}
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-50 via-transparent to-transparent"></div>
-    </div>
-
-    <!-- Content Stack -->
-    <div class="px-4 -mt-24 relative z-10 space-y-6">
-
-        <!-- 1. Identity Card -->
-        <div class="bg-white rounded-2xl p-6 shadow-xl shadow-slate-200/50 border border-slate-100 text-center">
-            <div class="relative inline-block mb-4">
-                <div class="w-24 h-24 rounded-2xl bg-white p-1 shadow-sm mx-auto">
-                    {% if profile.user.avatar %}
-                        <img src="{{ profile.user.avatar.url }}" class="w-full h-full object-cover rounded-xl bg-slate-100">
+            <!-- Explicit Action Area -->
+            <div>
+                {% if request.user.is_authenticated %}
+                    {% if request.user == profile.user %}
+                        <a href="{% url 'dashboard' %}" class="flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-slate-200 transition-colors">
+                            <span>Manage Profile</span>
+                            <i data-lucide="settings-2" class="w-3 h-3"></i>
+                        </a>
                     {% else %}
-                        <div class="w-full h-full bg-slate-900 rounded-xl flex items-center justify-center text-white font-serif text-3xl">
-                            {{ profile.company_name|slice:":1" }}
-                        </div>
+                        <span class="px-4 py-2 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 rounded-full text-[10px] font-bold uppercase tracking-widest">
+                            Verified Viewer
+                        </span>
                     {% endif %}
-                </div>
-                {% if profile.is_verified %}
-                <div class="absolute -bottom-2 -right-2 bg-blue-600 text-white p-1 rounded-full border-[3px] border-white shadow-sm">
-                    <i data-lucide="badge-check" class="w-3 h-3"></i>
-                </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-[11px] font-bold text-white uppercase tracking-widest hover:text-emerald-400 transition-colors">
+                        Login to System
+                    </a>
                 {% endif %}
-            </div>
-
-            <h1 class="text-xl font-bold text-slate-900 mb-1">{{ profile.company_name }}</h1>
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">
-                {{ profile.industry|default:"Enterprise" }}
-            </p>
-
-            <div class="flex justify-center gap-2 mb-6 flex-wrap">
-                {% if profile.location %}
-                <span class="px-3 py-1 bg-slate-50 border border-slate-100 rounded-full text-[10px] font-bold text-slate-600 flex items-center gap-1">
-                    <i data-lucide="map-pin" class="w-3 h-3"></i> {{ profile.location }}
-                </span>
-                {% endif %}
-                <span class="px-3 py-1 bg-slate-50 border border-slate-100 rounded-full text-[10px] font-bold text-slate-600">
-                    {{ profile.employee_count|default:"1-10" }} Employees
-                </span>
-            </div>
-
-            <a href="#inquire-mobile" class="block w-full py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest shadow-lg shadow-slate-900/20 active:scale-95 transition-transform">
-                Contact Office
-            </a>
-        </div>
-
-        <!-- 2. The Mission (Model: bio_narrative / mission_stmt) -->
-        {% if profile.bio_narrative %}
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 block">The Mission</span>
-            <div class="font-serif-display text-lg text-slate-800 leading-relaxed">
-                {{ profile.bio_narrative|linebreaksbr }}
             </div>
         </div>
-        {% endif %}
+    </nav>
 
-        <!-- 3. Capabilities Catalog (Model: CompanyService) -->
-        {% if services %}
-        <div class="space-y-4">
-            <div class="px-2"><span class="text-xs font-bold text-slate-900 uppercase tracking-widest">Capabilities</span></div>
+    <!-- =========================================================================
+         II. HERO SECTION: The Flagship Header (Table 17)
+    ========================================================================== -->
+    <header class="relative min-h-screen w-full flex items-end pb-24 overflow-hidden">
+        
+        <!-- 1. Immersive Cover Image -->
+        <div class="absolute inset-0 z-0">
+            {% if profile.cover_image %}
+                <img src="{{ profile.cover_image.url }}" class="w-full h-full object-cover opacity-60 scale-105 animate-[pulse_15s_ease-in-out_infinite]">
+            {% else %}
+                <div class="w-full h-full bg-gradient-to-br from-slate-900 to-black"></div>
+                <!-- Sophisticated Noise Texture -->
+                <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+');"></div>
+            {% endif %}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/50 to-transparent"></div>
+        </div>
 
-            {% for service in services %}
-            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-                <!-- Gallery Image -->
-                {% if service.images.exists %}
-                <div class="h-40 w-full bg-slate-100 relative">
-                    <img src="{{ service.images.first.image.url }}" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-black/10"></div>
-                </div>
-                {% endif %}
-
-                <div class="p-5">
-                    <div class="flex items-center gap-3 mb-2">
-                        {% if not service.images.exists %}
-                        <div class="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-900">
-                            <i data-lucide="layers" class="w-4 h-4"></i>
-                        </div>
-                        {% endif %}
-                        <h3 class="font-bold text-slate-900 text-sm">{{ service.name }}</h3>
-                    </div>
-                    <p class="text-xs text-slate-500 leading-relaxed mb-3">{{ service.description|truncatewords:25 }}</p>
-                    {% if service.price_range %}
-                    <span class="inline-block px-2 py-1 bg-slate-50 rounded text-[10px] font-bold text-slate-600 border border-slate-100">
-                        {{ service.price_range }}
+        <!-- 2. Content Layer -->
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12 items-end">
+            <div class="md:col-span-9 space-y-8">
+                
+                <!-- Metadata Pills -->
+                <div class="flex flex-wrap gap-3">
+                    <span class="px-3 py-1 glass-card rounded-full text-[10px] font-bold uppercase tracking-[0.15em] text-white flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-3 h-3 text-slate-400"></i> {{ profile.location|default:"Global HQ" }}
+                    </span>
+                    {% if profile.operating_since %}
+                    <span class="px-3 py-1 glass-card rounded-full text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-400 border-emerald-500/20">
+                        Est. {{ profile.operating_since }}
                     </span>
                     {% endif %}
                 </div>
+
+                <!-- Company Name (H1) -->
+                <h1 class="font-editorial text-5xl md:text-8xl lg:text-9xl text-white leading-[0.9] tracking-tight">
+                    {{ profile.company_name }}
+                </h1>
+
+                <!-- Founder Detail -->
+                <div class="pt-6 border-t border-white/10 w-full max-w-xl">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Executive Leadership</p>
+                    <div class="flex items-center gap-5">
+                        <div class="h-14 w-14 rounded-full bg-slate-800 flex items-center justify-center text-white font-serif text-2xl border border-white/10">
+                            {{ profile.founder_name|slice:":1" }}
+                        </div>
+                        <div>
+                            <p class="text-xl font-bold text-white">{{ profile.founder_name }}</p>
+                            <p class="text-xs text-slate-400 font-medium uppercase tracking-wider mt-0.5">
+                                {{ profile.job_title|default:"Founder" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            {% endfor %}
         </div>
+    </header>
+
+    <main class="relative z-20 max-w-7xl mx-auto px-6 md:px-12 space-y-40 pb-40 -mt-20">
+
+        <!-- =========================================================================
+             III. THE VISION (Table 17: Mission Statement)
+        ========================================================================== -->
+        {% if profile.mission_stmt %}
+        <section id="vision" class="grid grid-cols-1 md:grid-cols-12 gap-12 pt-32 border-t border-white/5">
+            <div class="md:col-span-3">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest sticky top-32 flex items-center gap-2">
+                    <span class="w-8 h-[1px] bg-slate-500"></span> 01. Vision
+                </span>
+            </div>
+            <div class="md:col-span-9">
+                <div class="glass-card p-10 md:p-16 rounded-[2px] relative overflow-hidden group hover:bg-white/5 transition-colors duration-500">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                    <h2 class="font-editorial text-3xl md:text-5xl text-white leading-relaxed font-light">
+                        "{{ profile.mission_stmt }}"
+                    </h2>
+                </div>
+            </div>
+        </section>
         {% endif %}
 
-        <!-- 4. Trajectory (Model: CompanyMilestone) -->
-        {% if milestones %}
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6 block">Trajectory</span>
-            <div class="space-y-6 border-l border-slate-100 pl-4">
-                {% for m in milestones %}
-                <div class="relative">
-                    <div class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 bg-slate-200 rounded-full border-2 border-white"></div>
-                    <span class="text-[10px] font-bold text-slate-400 block mb-0.5">{{ m.year }}</span>
-                    <h4 class="text-sm font-bold text-slate-900">{{ m.title }}</h4>
-                    <p class="text-xs text-slate-500 mt-1">{{ m.description }}</p>
+        <!-- =========================================================================
+             IV. CAPABILITIES (Table 18 & 19: Services & Galleries)
+        ========================================================================== -->
+        {% if services %}
+        <section id="capabilities">
+            <div class="mb-20">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-4">02. Capabilities</span>
+                <h3 class="font-editorial text-5xl text-white">Service Portfolio</h3>
+            </div>
+
+            <div class="space-y-32">
+                {% for service in services %}
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-20 items-start" x-data="{ activeSlide: 0 }">
+                    
+                    <!-- A. Sticky Text Content -->
+                    <div class="md:col-span-4 md:sticky md:top-32 order-2 md:order-1">
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="text-6xl font-editorial text-slate-800 font-bold opacity-50">{{ forloop.counter|stringformat:"02d" }}</span>
+                            {% if service.is_active %}
+                                <span class="px-2 py-1 bg-emerald-900/30 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 uppercase tracking-widest rounded">
+                                    Active
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <h4 class="text-3xl font-bold text-white mb-6">{{ service.name }}</h4>
+                        <p class="text-sm text-slate-400 leading-loose mb-8">
+                            {{ service.description }}
+                        </p>
+                    </div>
+
+                    <!-- B. Magic Gallery (Table 19) -->
+                    <div class="md:col-span-8 order-1 md:order-2">
+                        <div class="relative w-full aspect-[4/3] md:aspect-[16/9] bg-slate-900 rounded-sm overflow-hidden border border-white/5 shadow-2xl">
+                            {% if service.gallery.exists %}
+                                <!-- Slider -->
+                                <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar h-full w-full scroll-smooth"
+                                     @scroll.debounce="activeSlide = Math.round($el.scrollLeft / $el.clientWidth)">
+                                    {% for item in service.gallery.all %}
+                                    <div class="flex-shrink-0 w-full h-full snap-center relative">
+                                        <img src="{{ item.image.url }}" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                        
+                                        <!-- Explicit Caption -->
+                                        {% if item.caption %}
+                                        <div class="absolute bottom-0 left-0 w-full p-6">
+                                            <p class="inline-block px-3 py-1 bg-black/60 backdrop-blur border border-white/10 text-[10px] font-bold text-white uppercase tracking-widest">
+                                                {{ item.caption }}
+                                            </p>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                <!-- Pagination Controls -->
+                                <div class="absolute bottom-6 right-6 flex gap-2">
+                                    {% for item in service.gallery.all %}
+                                    <div class="w-2 h-2 rounded-full transition-all duration-300 border border-white/20"
+                                         :class="activeSlide === {{ forloop.counter0 }} ? 'bg-white scale-125' : 'bg-transparent'"></div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <!-- Fallback State -->
+                                <div class="w-full h-full flex flex-col items-center justify-center text-slate-700 bg-slate-900">
+                                    <i data-lucide="layers" class="w-12 h-12 mb-4 opacity-50"></i>
+                                    <span class="text-[10px] uppercase tracking-widest font-bold">Visuals Pending</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
         {% endif %}
 
-        <!-- 5. Inquire Footer -->
-        <div id="inquire-mobile" class="bg-slate-900 rounded-2xl p-6 text-center text-white shadow-xl">
-            <h3 class="font-serif-display text-2xl font-bold mb-2">Initiate Contact</h3>
-            <p class="text-xs text-slate-400 mb-6">Connect with {{ profile.user.full_name }} for strategic opportunities.</p>
-
-            {% if request.user.is_authenticated %}
-                <div class="space-y-3">
-                    {% for method in profile.user.contact_methods.all %}
-                    <div class="p-3 rounded-xl bg-white/10 border border-white/10 text-xs font-bold flex items-center justify-center gap-2">
-                        <i data-lucide="{{ method.icon_name|default:'mail' }}" class="w-3 h-3"></i>
-                        {{ method.value }}
-                    </div>
-                    {% endfor %}
+        <!-- =========================================================================
+             V. TRAJECTORY (Table 20: Milestones)
+        ========================================================================== -->
+        {% if milestones %}
+        <section id="legacy" class="grid grid-cols-1 md:grid-cols-12 gap-16 pt-32 border-t border-white/5">
+            <div class="md:col-span-4">
+                <div class="sticky top-32">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-4">03. Trajectory</span>
+                    <h3 class="font-editorial text-5xl text-white mb-6">Defined<br>Milestones</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed max-w-xs">
+                        The chronological evolution of {{ profile.company_name }} since {{ profile.operating_since|default:"inception" }}.
+                    </p>
                 </div>
-            {% else %}
-                <a href="{% url 'login' %}" class="block w-full py-3 bg-white text-slate-900 rounded-xl text-xs font-bold uppercase tracking-widest">
-                    Login to View
-                </a>
-            {% endif %}
-        </div>
+            </div>
 
-        <div class="text-center pb-8 pt-4">
-            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest opacity-50">Powered by CoreLink Ecosystem</p>
-        </div>
-    </div>
-</div>
+            <div class="md:col-span-8 border-l border-slate-800 ml-4 md:ml-0 pl-12 space-y-24 py-4">
+                {% for m in milestones %}
+                <div class="relative group">
+                    <!-- Marker -->
+                    <div class="absolute -left-[55px] top-3 w-3 h-3 bg-slate-900 border border-slate-600 rounded-full group-hover:bg-emerald-500 group-hover:border-emerald-400 transition-colors duration-500"></div>
+                    
+                    <!-- Year -->
+                    <span class="block text-7xl font-editorial font-bold text-slate-800 mb-6 group-hover:text-white transition-colors duration-500 select-none">
+                        {{ m.year }}
+                    </span>
+                    
+                    <!-- Narrative -->
+                    <h4 class="text-xl font-bold text-white mb-3">{{ m.title }}</h4>
+                    <p class="text-slate-400 text-sm leading-loose max-w-lg border-l-2 border-slate-800 pl-4 group-hover:border-emerald-500/50 transition-colors">
+                        {{ m.description }}
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
 
-<!-- =========================================================================
-     II. DESKTOP VIEW (Editorial Split)
-========================================================================== -->
-<div class="hidden lg:block min-h-screen bg-[#F8FAFC]">
-    <div class="max-w-7xl mx-auto px-8 pt-32 pb-24">
-        <div class="grid grid-cols-12 gap-16 items-start">
-
-            <!-- LEFT COLUMN: Sticky Identity (The "Anchor") -->
-            <aside class="col-span-4 sticky top-32">
-                <!-- Identity Card -->
-                <div class="bg-white rounded-[2rem] p-2 border border-slate-100 shadow-2xl shadow-slate-200/50 mb-8">
-                    <div class="aspect-[4/5] w-full rounded-[1.5rem] bg-slate-900 overflow-hidden relative group">
-                        {% if profile.user.avatar %}
-                            <img src="{{ profile.user.avatar.url }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-                        {% else %}
-                            <div class="w-full h-full flex items-center justify-center text-white font-serif text-8xl">
-                                {{ profile.company_name|slice:":1" }}
-                            </div>
-                        {% endif %}
-
-                        <!-- Overlay -->
-                        <div class="absolute bottom-0 left-0 w-full p-8 bg-gradient-to-t from-black/90 via-black/40 to-transparent">
-                            <h1 class="text-3xl font-bold text-white mb-2">{{ profile.company_name }}</h1>
-                            <p class="text-xs font-bold text-slate-300 uppercase tracking-widest">{{ profile.industry|default:"Enterprise" }}</p>
-                        </div>
-                    </div>
+        <!-- =========================================================================
+             VI. FOOTER OVERRIDE (Explicit, No Generic Branding)
+        ========================================================================== -->
+        <footer class="mt-40 pt-20 border-t border-white/10 pb-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
+                
+                <!-- Company Identity -->
+                <div>
+                    <h2 class="font-editorial text-3xl text-white mb-2">{{ profile.company_name }}</h2>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">
+                        {{ profile.sector }} &middot; {{ profile.location }}
+                    </p>
                 </div>
 
-                <!-- Founder Data -->
-                <div class="px-2 space-y-8">
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 block">Founder</span>
-                        <div class="flex items-center gap-3">
-                            <div class="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-900 font-bold border border-slate-200">
-                                {{ profile.user.full_name|slice:":1" }}
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-slate-900">{{ profile.user.full_name }}</p>
-                                <p class="text-xs text-slate-500">{{ profile.title|default:"Founder & Visionary" }}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 block">Operations</span>
-                        <div class="flex items-center gap-4 text-sm font-bold text-slate-900">
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> {{ profile.location|default:"Global" }}
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="users" class="w-4 h-4 text-slate-400"></i> {{ profile.employee_count|default:"1-10" }}
-                            </div>
-                        </div>
-                    </div>
-
-                    {% if profile.user.social_links.all %}
-                    <div class="pt-6 border-t border-slate-200">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 block">Presence</span>
-                        <div class="flex flex-col gap-2">
-                            {% for link in profile.user.social_links.all %}
-                            <a href="{{ link.url }}" target="_blank" class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-900 transition-all group shadow-sm">
-                                <span class="text-xs font-bold text-slate-700 group-hover:text-slate-900">{{ link.platform_name }}</span>
-                                <i data-lucide="arrow-up-right" class="w-3 h-3 text-slate-400 group-hover:text-slate-900"></i>
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
+                <!-- Contact Action -->
+                <div class="flex flex-col items-start md:items-end gap-6">
+                    <a href="mailto:?subject=Strategic Inquiry - {{ profile.company_name }}" class="group flex items-center gap-4 px-8 py-4 glass-card rounded-full hover:bg-white hover:text-slate-900 transition-all duration-300">
+                        <span class="text-xs font-bold uppercase tracking-widest">Connect via Email</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                    
+                    <!-- Explicit Copyright (No CoreLink) -->
+                    <p class="text-[10px] text-slate-700 uppercase tracking-widest font-bold">
+                        &copy; {% now "Y" %} {{ profile.company_name }} Digital Flagship. All Rights Reserved.
+                    </p>
                 </div>
-            </aside>
+            </div>
+        </footer>
 
-            <!-- RIGHT COLUMN: The Editorial Scroll -->
-            <main class="col-span-8 space-y-32 pt-4">
+    </main>
 
-                <!-- 1. The Mission (Model: bio_narrative) -->
-                {% if profile.bio_narrative %}
-                <section id="mission" class="scroll-mt-32">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6 block flex items-center gap-2">
-                        <span class="w-8 h-[1px] bg-slate-300"></span> 01. The Mission
-                    </span>
-                    <h2 class="font-editorial text-5xl text-slate-900 leading-[1.15] mb-8">
-                        {{ profile.company_name }} is defining the future of {{ profile.industry }}.
-                    </h2>
-                    <div class="prose prose-lg prose-slate text-slate-600 leading-loose font-light">
-                        {{ profile.bio_narrative|linebreaks }}
-                    </div>
-                </section>
-                {% endif %}
-
-                <!-- 2. Capabilities (Model: CompanyService) -->
-                {% if services %}
-                <section id="catalog" class="scroll-mt-32">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-8 block flex items-center gap-2">
-                        <span class="w-8 h-[1px] bg-slate-300"></span> 02. Capabilities
-                    </span>
-                    <div class="grid grid-cols-2 gap-8">
-                        {% for service in services %}
-                        <div class="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-500 overflow-hidden hover:-translate-y-1">
-
-                            <!-- Image Support -->
-                            {% if service.images.exists %}
-                            <div class="h-48 w-full bg-slate-100 relative overflow-hidden">
-                                <img src="{{ service.images.first.image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                                <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors"></div>
-                            </div>
-                            {% endif %}
-
-                            <div class="p-8">
-                                <div class="flex items-center gap-4 mb-4">
-                                    {% if not service.images.exists %}
-                                    <div class="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-900 group-hover:bg-slate-900 group-hover:text-white transition-colors">
-                                        <i data-lucide="layers" class="w-5 h-5"></i>
-                                    </div>
-                                    {% endif %}
-                                    <h3 class="text-xl font-bold text-slate-900">{{ service.name }}</h3>
-                                </div>
-                                <p class="text-sm text-slate-500 leading-relaxed mb-6">{{ service.description }}</p>
-
-                                {% if service.price_range %}
-                                <div class="pt-4 border-t border-slate-50 flex justify-between items-center">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Valuation</span>
-                                    <span class="text-sm font-bold text-slate-900">{{ service.price_range }}</span>
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </section>
-                {% endif %}
-
-                <!-- 3. Trajectory (Model: CompanyMilestone) -->
-                {% if milestones %}
-                <section id="trajectory" class="scroll-mt-32">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-8 block flex items-center gap-2">
-                        <span class="w-8 h-[1px] bg-slate-300"></span> 03. Trajectory
-                    </span>
-                    <div class="border-l border-slate-200 ml-4 space-y-16">
-                        {% for m in milestones %}
-                        <div class="relative pl-12 group">
-                            <!-- Timeline Dot -->
-                            <span class="absolute -left-[7px] top-2.5 w-3.5 h-3.5 rounded-full bg-white border-[3px] border-slate-300 group-hover:border-slate-900 transition-colors"></span>
-
-                            <!-- Year -->
-                            <span class="text-5xl font-editorial text-slate-200 font-bold absolute -left-32 top-0 group-hover:text-slate-900 transition-colors w-20 text-right">
-                                {{ m.year }}
-                            </span>
-
-                            <!-- Content -->
-                            <div>
-                                <h4 class="text-xl font-bold text-slate-900">{{ m.title }}</h4>
-                                <p class="text-slate-500 mt-2 max-w-lg leading-relaxed">{{ m.description }}</p>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </section>
-                {% endif %}
-
-                <!-- 4. Inquire Footer -->
-                <section id="inquire" class="scroll-mt-32 bg-slate-900 rounded-[2.5rem] p-16 text-white relative overflow-hidden">
-                    <div class="relative z-10">
-                        <span class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6 block">04. Inquire</span>
-                        <h2 class="font-editorial text-5xl mb-6">Initiate Partnership.</h2>
-                        <p class="text-slate-400 max-w-lg mb-12 leading-relaxed text-lg">
-                            Formalize your interest. Connect with {{ profile.company_name }} for strategic opportunities and high-level engagements.
-                        </p>
-
-                        {% if request.user.is_authenticated %}
-                            <div class="grid grid-cols-2 gap-6 max-w-lg">
-                                {% for method in profile.user.contact_methods.all %}
-                                <div class="p-5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4 hover:bg-white/10 transition-colors group">
-                                    <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 transition-colors">
-                                        <i data-lucide="{{ method.icon_name|default:'mail' }}" class="w-4 h-4"></i>
-                                    </div>
-                                    <span class="text-sm font-bold">{{ method.value }}</span>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <div class="p-8 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md max-w-md">
-                                <div class="flex items-center gap-3 text-slate-400 mb-6">
-                                    <i data-lucide="lock" class="w-5 h-5"></i>
-                                    <span class="text-xs font-bold uppercase tracking-widest">Restricted Access</span>
-                                </div>
-                                <a href="{% url 'login' %}" class="block w-full py-4 bg-white text-slate-900 text-center rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-200 transition-colors">
-                                    Authenticate to View
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <!-- Decorative Glow -->
-                    <div class="absolute top-0 right-0 w-96 h-96 bg-blue-600/20 blur-[120px] rounded-full translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
-                </section>
-
-                <footer class="pt-16 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400">
-                    <p>&copy; {% now "Y" %} {{ profile.company_name }}. All rights reserved.</p>
-                    <div class="flex items-center gap-2">
-                        <span class="uppercase tracking-widest font-bold opacity-70">Powered by CoreLink</span>
-                        <img src="{% static 'img/logo.png' %}" class="h-4 opacity-30 grayscale">
-                    </div>
-                </footer>
-
-            </main>
-        </div>
-    </div>
-</div>
-
-<!-- UTILS -->
-<div id="share-toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-500 transform translate-y-32 opacity-0 z-[100] font-bold text-xs uppercase tracking-widest flex items-center gap-3">
-    <i data-lucide="check" class="w-4 h-4"></i> Link Copied
-</div>
-
-<script>
-    lucide.createIcons();
-    function copyProfileLink() {
-        navigator.clipboard.writeText(window.location.href);
-        const toast = document.getElementById('share-toast');
-        toast.classList.remove('translate-y-32', 'opacity-0');
-        setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
-    }
-</script>
-{% endblock %}
+    <!-- Init Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
