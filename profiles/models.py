@@ -711,7 +711,7 @@ class FounderProfile(TimeStampedModel):
     founder_name = models.CharField(max_length=150)
     sector = models.CharField(max_length=100, db_index=True)
     location = models.CharField(max_length=100)
-
+    job_title = models.CharField(_("Job Title"), max_length=100, blank=True, null=True)
     # OPTIMIZATION: SmallInteger for years (1900-2100 fits easily)
     operating_since = models.PositiveSmallIntegerField(
         null=True,

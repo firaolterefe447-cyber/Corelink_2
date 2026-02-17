@@ -6,7 +6,6 @@
 
 {% block content %}
 
-<!-- FONTS: Inter + JetBrains Mono -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -123,58 +122,49 @@
     }
 </style>
 
-<!-- 1. HEADER -->
 <div class="page-header px-6">
     <div class="max-w-4xl mx-auto">
-        <!-- Back Button -->
         <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-8 font-medium text-xs uppercase tracking-widest font-mono">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             {% trans "Return to Selection" %}
         </a>
 
-        <!-- Title & Description -->
         <div>
             <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6 tracking-tight">
                 {% trans "Business & Founder Application" %}
             </h1>
             <p class="text-lg text-slate-600 leading-relaxed font-light">
-                {% trans "To apply for membership as a business owner or founder, please fill out the form below. Whether you are leading a tech project, a small trade, or a health service, we need accurate details to help establish your verified online presence. This information allows us to connect your organization with the right talent and partners." %}
+                {% trans "To apply for membership as a business owner or founder, please fill out the form below. Accurate details help us connect your organization with the right talent and partners." %}
             </p>
         </div>
     </div>
 </div>
 
-<!-- 2. MAIN FORM -->
 <div class="min-h-screen py-12 px-6">
     <div class="max-w-4xl mx-auto">
 
         <form method="POST" class="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden px-8 py-10 md:p-12 space-y-10">
             {% csrf_token %}
 
-            <!-- Global Errors -->
             {% if form.non_field_errors %}
             <div class="p-4 bg-red-50 border-l-4 border-red-600 flex gap-3 items-start rounded-r">
                 <div class="text-red-700 text-sm font-medium">{{ form.non_field_errors }}</div>
             </div>
             {% endif %}
 
-            <!-- SECTION: Founder Identity -->
-            <!-- ROW 1: Name & Phone -->
             <div class="grid md:grid-cols-2 gap-8">
                 <div class="form-group">
-                    <!-- Custom Label: Name -->
-                    <label for="{{ form.full_name.id_for_label }}">{% trans "Name" %}</label>
+                    <label for="{{ form.full_name.id_for_label }}">{% trans "Your Name" %}</label>
                     {{ form.full_name }}
                     {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors }}</div>{% endif %}
                 </div>
                 <div class="form-group">
-                    <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+                    <label for="{{ form.phone_number.id_for_label }}">{% trans "Phone Number" %}</label>
                     {{ form.phone_number }}
                     {% if form.phone_number.errors %}<div class="field-error">{{ form.phone_number.errors }}</div>{% endif %}
                 </div>
             </div>
 
-            <!-- ROW 2: Role & Telegram -->
             <div class="grid md:grid-cols-2 gap-8">
                 <div class="form-group">
                     <label for="{{ form.founder_role.id_for_label }}">{% trans "Your Role" %}</label>
@@ -182,13 +172,12 @@
                     {% if form.founder_role.errors %}<div class="field-error">{{ form.founder_role.errors }}</div>{% endif %}
                 </div>
                 <div class="form-group">
-                    <label for="{{ form.telegram_handle.id_for_label }}">{{ form.telegram_handle.label }}</label>
+                    <label for="{{ form.telegram_handle.id_for_label }}">{% trans "Telegram Handle" %}</label>
                     {{ form.telegram_handle }}
                     {% if form.telegram_handle.errors %}<div class="field-error">{{ form.telegram_handle.errors }}</div>{% endif %}
                 </div>
             </div>
 
-            <!-- ROW 3: Personal Location (Full Width) -->
             <div class="form-group">
                 <label for="{{ form.current_location.id_for_label }}">{% trans "Current City (Personal)" %}</label>
                 {{ form.current_location }}
@@ -197,25 +186,22 @@
 
             <hr class="border-slate-100">
 
-            <!-- SECTION: Organization Profile -->
-            <!-- ROW 4: Company Name & Industry -->
             <div class="grid md:grid-cols-2 gap-8">
                 <div class="form-group">
-                    <label for="{{ form.company_name.id_for_label }}">{% trans "Organization / Venture Name" %}</label>
+                    <label for="{{ form.company_name.id_for_label }}">{% trans "Company or Business Name" %}</label>
                     {{ form.company_name }}
                     {% if form.company_name.errors %}<div class="field-error">{{ form.company_name.errors }}</div>{% endif %}
                 </div>
                 <div class="form-group">
-                    <label for="{{ form.industry.id_for_label }}">{{ form.industry.label }}</label>
-                    {{ form.industry }}
-                    {% if form.industry.errors %}<div class="field-error">{{ form.industry.errors }}</div>{% endif %}
+                    <label for="{{ form.sector.id_for_label }}">{% trans "Industry/Sector" %}</label>
+                    {{ form.sector }}
+                    {% if form.sector.errors %}<div class="field-error">{{ form.sector.errors }}</div>{% endif %}
                 </div>
             </div>
 
-            <!-- ROW 5: Website & Company Location -->
             <div class="grid md:grid-cols-2 gap-8">
                 <div class="form-group">
-                    <label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label>
+                    <label for="{{ form.website.id_for_label }}">{% trans "Website / Social Link" %}</label>
                     {{ form.website }}
                     {% if form.website.errors %}<div class="field-error">{{ form.website.errors }}</div>{% endif %}
                 </div>
@@ -228,27 +214,22 @@
 
             <hr class="border-slate-100">
 
-            <!-- ROW 6: Goals (Narrative) -->
             <div class="form-group">
-                <label for="{{ form.reason_for_joining.id_for_label }}">{% trans "Primary Goals" %}</label>
-                <p class="help-text">{% trans "What does your organization do? (e.g., core products, services, or primary business activities)" %}</p>
-                {{ form.reason_for_joining }}
-                {% if form.reason_for_joining.errors %}<div class="field-error">{{ form.reason_for_joining.errors }}</div>{% endif %}
+                <label for="{{ form.mission_stmt.id_for_label }}">{% trans "Company Mission & Objective" %}</label>
+                <p class="help-text">{% trans "What does your organization do? Describe your core products or primary business activities." %}</p>
+                {{ form.mission_stmt }}
+                {% if form.mission_stmt.errors %}<div class="field-error">{{ form.mission_stmt.errors }}</div>{% endif %}
             </div>
 
             <hr class="border-slate-100">
 
-            <!-- ROW 7: Password Security -->
             <div class="grid md:grid-cols-2 gap-8">
                 <div class="form-group">
                     <label for="{{ form.password.id_for_label }}">{% trans "Create Password" %}</label>
                     {{ form.password }}
-
-                    <!-- Updated Description -->
                     <p class="help-text text-slate-500">
-                        {% trans "Store this password securely. You will use it to log in to your dashboard after your account is verified." %}
+                        {% trans "Store this securely. You will use it to log in after verification." %}
                     </p>
-
                     {% if form.password.errors %}<div class="field-error">{{ form.password.errors }}</div>{% endif %}
                 </div>
                 <div class="form-group">
@@ -258,7 +239,6 @@
                 </div>
             </div>
 
-            <!-- SUBMIT -->
             <div class="pt-6">
                 <button type="submit" class="submit-btn w-full py-5 px-6 rounded text-lg flex items-center justify-center gap-3 shadow-lg">
                     {% trans "Submit Application" %}

@@ -480,29 +480,42 @@ class VisionaryApplicationForm(BaseRegistrationForm):
             )
 
             return user
-# --- ROLE C: FOUNDER FORM ---
+
+
+from django import forms
+from django.utils.translation import gettext_lazy as _
+from django.db import transaction
+from django.utils.text import slugify
+import uuid
+
+
 class FounderApplicationForm(BaseRegistrationForm):
-    FOUNDER_ROLES = [
-        ('FOUNDER', 'Founder'),
-        ('CO_FOUNDER', 'Co-Founder'),
-        ('CEO', 'CEO'),
-        ('GM', 'General Manager')
-    ]
+    # 1. IDENTITY & CONTACT (Inherited or explicitly defined)
+    # Ensure full_name, phone_number, telegram_handle, current_location
+    # are handled in your BaseRegistrationForm or added here.
 
-    founder_role = forms.ChoiceField(choices=FOUNDER_ROLES, label=_("Your Role"))
-    company_name = forms.CharField(label=_("Company or Business Name"))
-    company_location = forms.CharField(label=_("Company Location"))
-    industry = forms.CharField(label=_("Industry"))
-
-    website = forms.CharField(
-        label=_("Website / Social Link (OPTIONAL)"),
-        required=False,
-        widget=forms.TextInput(attrs={'placeholder': 'e.g. www.company.com'})
+    # 2. ROLE (Free Text)
+    founder_role = forms.CharField(
+        max_length=100,
+        label=_("Your Role"),
+        widget=forms.TextInput(attrs={'placeholder': _('e.g. CEO, Founder, Managing Director')})
     )
 
-    reason_for_joining = forms.CharField(
+    # 3. ORGANIZATION DETAILS
+    company_name = forms.CharField(max_length=200, label=_("Company Name"))
+    company_location = forms.CharField(max_length=100, label=_("Office Location"))
+    sector = forms.CharField(max_length=100, label=_("Industry/Sector"))
+
+    website = forms.CharField(
+        label=_("Website / Social Link"),
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'https://...'})
+    )
+
+    # 4. THE MISSION
+    mission_stmt = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4}),
-        label=_("CoreLink Intent")
+        label=_("Company Mission")
     )
 
     def clean_website(self):
@@ -513,48 +526,53 @@ class FounderApplicationForm(BaseRegistrationForm):
 
     def save(self, commit=True):
         with transaction.atomic():
-            # 1. Create User
+            # A. CREATE THE USER
             user = self.save_user(role_type=CustomUser.Role.FOUNDER)
 
-            # --- ROBUSTNESS FIX: Get human-readable role label ---
-            # Using dict mapping to ensure we store "Co-Founder" not "CO_FOUNDER"
-            raw_role_value = self.cleaned_data.get('founder_role')
-            role_display_name = dict(self.FOUNDER_ROLES).get(raw_role_value, raw_role_value)
+            # B. SYNC IDENTITY FIELDS (From the form to the User Model)
+            user.telegram_handle = self.cleaned_data.get('telegram_handle')
+            user.current_location = self.cleaned_data.get('current_location')  # Personal City
+            user.save()
 
-            # 2. Create Public Profile
+            # C. GENERATE UNIQUE SLUG
+            base_slug = slugify(self.cleaned_data['company_name'])
+            unique_slug = f"{base_slug}-{str(uuid.uuid4())[:8]}"
+
+            # D. CREATE THE PROFILE (Mismatches fixed here)
             FounderProfile.objects.create(
                 user=user,
+                slug=unique_slug,
                 company_name=self.cleaned_data['company_name'],
                 founder_name=user.full_name,
-                sector=self.cleaned_data['industry'],
-                location=self.cleaned_data['company_location'],
-                mission_stmt=f"Role: {role_display_name}"
+                job_title=self.cleaned_data['founder_role'],  # Captured role
+                sector=self.cleaned_data['sector'],  # Captured industry
+                location=self.cleaned_data['company_location'],  # Office location
+                mission_stmt=self.cleaned_data['mission_stmt']
             )
 
-            # 3. Create Social Link
-            if self.cleaned_data.get('website'):
-                UniversalSocialLink.objects.create(
-                    user=user,
-                    platform_name="Website",
-                    url=self.cleaned_data['website'],
-                    icon_slug="globe"
-                )
-
-            # 4. Snapshot Data
+            # E. CAPTURE EVERYTHING IN SNAPSHOT (The "Master Record")
             snapshot_data = {
+                # Identity
                 "full_name": user.full_name,
-                "phone_number": user.phone_number,
+                "phone_number": str(user.phone_number),
                 "telegram_handle": user.telegram_handle,
-                "location": user.current_location,
-                "founder_role": role_display_name,  # Storing the readable label
+                "personal_location": self.cleaned_data.get('current_location'),
+
+                # Professional
+                "founder_role": self.cleaned_data['founder_role'],
                 "company_name": self.cleaned_data['company_name'],
                 "company_location": self.cleaned_data['company_location'],
-                "industry": self.cleaned_data['industry'],
-                "website": self.cleaned_data['website'],
-                "reason_for_joining": self.cleaned_data['reason_for_joining']
+                "sector": self.cleaned_data['sector'],
+                "website": self.cleaned_data.get('website'),
+
+                # Narrative
+                "mission_statement": self.cleaned_data['mission_stmt'],
+
+                # Metadata
+                "submitted_at": str(user.created_at if hasattr(user, 'created_at') else "Just now")
             }
 
-            # 5. Application Request
+            # F. SAVE THE APPLICATION REQUEST
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.FOUNDER,
@@ -562,9 +580,6 @@ class FounderApplicationForm(BaseRegistrationForm):
             )
 
             return user
-
-
-# --- ROLE D: COMMUNITY CONTRIBUTOR FORM (Standalone) ---
 class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
     """
     Simple form for volunteers. No User creation.
