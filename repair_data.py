@@ -4,7 +4,7 @@ import uuid
 from django.utils.text import slugify
 
 # Set up Django environment
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Core_Link.settings')  # Change 'corelink' to your project name
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')  # Change 'corelink' to your project name
 django.setup()
 
 from accounts.models import CustomUser
