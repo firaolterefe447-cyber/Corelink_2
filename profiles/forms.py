@@ -608,3 +608,49 @@ class ServiceGalleryImageForm(TailwindFormMixin, forms.ModelForm):
             'caption': forms.TextInput(attrs={'placeholder': 'Image Caption'}),
             'image': forms.FileInput(),
         }
+from django import forms
+from django.forms import inlineformset_factory
+from .models import CompanyNews, NewsGalleryImage
+
+# ==============================================================================
+# NEWS & GALLERY FORMS
+# ==============================================================================
+
+class CompanyNewsForm(forms.ModelForm):
+    class Meta:
+        model = CompanyNews
+        fields = ['title', 'excerpt', 'content', 'cover_image', 'is_published']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Article Headline'}),
+            'excerpt': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Short summary for list view...'}),
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': 'Main content...'}),
+            'cover_image': forms.FileInput(attrs={'class': 'form-control'}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+class NewsGalleryImageForm(forms.ModelForm):
+    class Meta:
+        model = NewsGalleryImage
+        fields = ['image', 'caption', 'order']
+        widgets = {
+            'image': forms.FileInput(attrs={'class': 'form-control form-control-sm'}),
+            'caption': forms.TextInput(attrs={'class': 'form-control form-control-sm', 'placeholder': 'Caption'}),
+            'order': forms.NumberInput(attrs={'class': 'form-control form-control-sm', 'style': 'width: 60px'}),
+        }
+
+# Factory to handle multiple images on the same page
+NewsGalleryFormSet = inlineformset_factory(
+    CompanyNews,
+    NewsGalleryImage,
+    form=NewsGalleryImageForm,
+    extra=3,  # Shows 3 empty rows for images by default
+    can_delete=True
+)
+class FounderStatusForm(forms.ModelForm):
+    class Meta:
+        model = FounderProfile
+        fields = ['is_hiring', 'looking_for']
+        widgets = {
+            'is_hiring': forms.CheckboxInput(attrs={'class': 'w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500'}),
+            'looking_for': forms.Select(attrs={'class': 'w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none'}),
+        }

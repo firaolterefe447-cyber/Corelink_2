@@ -354,6 +354,28 @@ class ExpertApplicationForm(BaseRegistrationForm):
             # 1. Create User
             user = self.save_user(role_type=CustomUser.Role.EXPERT)
 
+            # ============================================================
+            # NEW ADDITION: DUPLICATE CONTACT INFO TO UniversalContactMethod
+            # (Copied from Visionary Logic)
+            # ============================================================
+
+            # Save Phone Number
+            if self.cleaned_data.get('phone_number'):
+                UniversalContactMethod.objects.create(
+                    user=user,
+                    type="Phone",
+                    value=self.cleaned_data['phone_number']
+                )
+
+            # Save Telegram Handle
+            if self.cleaned_data.get('telegram_handle'):
+                UniversalContactMethod.objects.create(
+                    user=user,
+                    type="Telegram",
+                    value=self.cleaned_data['telegram_handle']
+                )
+            # ============================================================
+
             # ---------------------------------------------------------
             # CHANGE 2: Safely handle the file logic
             # ---------------------------------------------------------

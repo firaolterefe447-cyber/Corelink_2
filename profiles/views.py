@@ -28,13 +28,13 @@ from .forms import (
     ExpertBioForm, ExpertHeadlineForm, ExpertSkillForm, ExperienceForm,
     ProjectForm, JobPreferenceForm, ExpertCredentialForm, ExpertThoughtForm,
     VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm, CertificationForm, VisionaryProjectForm, VisionaryProjectImageForm,
-    FounderBioForm, CompanyServiceForm, CompanyMilestoneForm,
-    ProjectGalleryImageForm, ServiceGalleryImageForm, ExpertCVForm,
+    FounderBioForm, CompanyServiceForm, CompanyMilestoneForm,CompanyNewsForm,
+    NewsGalleryFormSet,
+    FounderStatusForm ,
+    ProjectGalleryImageForm, ServiceGalleryImageForm, ExpertCVForm,FounderStatusForm
 )
 
-# --- WORKSPACE DOMAIN ---
-from workspace.models import TeamFormationRequest, SupportRequest
-from workspace.forms import TeamFormationForm, SupportRequestForm
+
 
 # --- OPERATIONS DOMAIN ---
 from operations.models import AchievementClaim
@@ -62,15 +62,7 @@ ENTITY_CONFIG = {
     'order_by': '-created_at' # Keeps newest at top
 },
 
-    # --- WORKSPACE ---
-    'team_req': {
-        'model': TeamFormationRequest, 'form': TeamFormationForm, 'owner': 'initiator',
-        'template': 'dashboard/partials/workspace/team_list.html', 'is_user_ctx': False
-    },
-    'support_req': {
-        'model': SupportRequest, 'form': SupportRequestForm, 'owner': 'user',
-        'template': 'dashboard/partials/workspace/support_list.html', 'is_user_ctx': False
-    },
+
 
     # --- IDENTITY ---
     'social': {
@@ -217,13 +209,8 @@ def dashboard_view(request):
     avatar_url = user.get_avatar_url
     cover_image_url = user.get_cover_image_url
 
-    # 3. WORKSPACE REQUESTS (Aggregated)
-    team_reqs = TeamFormationRequest.objects.filter(initiator=user)
-    supp_reqs = SupportRequest.objects.filter(user=user)
 
-    # Merge and Sort (Newest first)
-    combined_requests = list(team_reqs) + list(supp_reqs)
-    combined_requests.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
+
 
     # 4. COMMON CONTEXT
     common_context = {
@@ -232,7 +219,7 @@ def dashboard_view(request):
         'cover_image_url': cover_image_url,
         'social_links': user.social_links.all(),
         'contact_methods': user.contact_methods.all(),
-        'requests': combined_requests,
+
     }
 
     # 5. ROLE DISPATCH
@@ -292,22 +279,27 @@ def manage_entity_data(request, model_name, item_id=None):
     """
     Universal POST handler for Entity Management.
     - Handles CV Uploads (OOB Swap).
+    - Handles Founder Status Updates (OOB Swap).
     - Handles Image Galleries (Project/Service).
-    - Handles Workspace Requests (Combined Lists).
-    - Handles Standard Entities (Claims, Skills, etc.) via ENTITY_CONFIG.
+    - Handles Standard Entities (Claims, Skills, News, etc.) via ENTITY_CONFIG.
     """
+    user = request.user
+
+    # helper to safely get profile if not passed (assumes get_active_profile exists)
+    profile = get_active_profile(user)
 
     # =========================================================
-    # 1. SPECIAL CASE: CV UPLOAD
+    # 1. SPECIAL CASE: EXPERT CV UPLOAD
     # =========================================================
     if model_name == 'cv':
-        profile = get_object_or_404(ExpertProfile, user=request.user)
-        form = ExpertCVForm(request.POST, request.FILES, instance=profile)
+        # Ensure we are getting the expert profile specifically
+        expert_profile = get_object_or_404(ExpertProfile, user=user)
+        form = ExpertCVForm(request.POST, request.FILES, instance=expert_profile)
 
         if form.is_valid():
             form.save()
             # Render card and return OOB swap
-            context = {'profile': profile}
+            context = {'profile': expert_profile}
             card_html = render_to_string('dashboard/partials/expert/expert_cv_card.html', context, request=request)
 
             response_html = f"""
@@ -323,21 +315,51 @@ def manage_entity_data(request, model_name, item_id=None):
         else:
             return render(request, 'dashboard/partials/modal_form_base.html', {
                 'form': form, 'title': 'Update Resume / CV', 'target_url': 'cv',
-                'hx_target': '#modal-content', 'item_id': None,
+                'hx_target': '#modal-content', 'hx_swap': 'innerHTML', 'item_id': None,
             })
 
     # =========================================================
-    # 2. CONFIG VALIDATION & SETUP
+    # 2. SPECIAL CASE: FOUNDER STATUS (New Addition)
+    # =========================================================
+    if model_name == 'status':
+        if not hasattr(user, 'founder_profile'):
+            return HttpResponse("Founder Profile not found", status=404)
+
+        founder_profile = user.founder_profile
+        form = FounderStatusForm(request.POST, instance=founder_profile)
+
+        if form.is_valid():
+            form.save()
+            # Render the Status Card and OOB Swap it
+            # Assuming you have a partial for the status card
+            context = {'profile': founder_profile}
+            card_html = render_to_string('dashboard/partials/founder/status_card.html', context, request=request)
+
+            response_html = f"""
+            <div id="founder-status-card" hx-swap-oob="outerHTML">
+                {card_html}
+            </div>
+            <script>
+                document.getElementById('generic-modal').classList.add('hidden');
+            </script>
+            """
+            return HttpResponse(response_html)
+        else:
+            return render(request, 'dashboard/partials/modal_form_base.html', {
+                'form': form, 'title': 'Update Active Protocols', 'target_url': 'status',
+                'hx_target': '#modal-content', 'hx_swap': 'innerHTML', 'item_id': None,
+            })
+
+    # =========================================================
+    # 3. CONFIG VALIDATION & SETUP
     # =========================================================
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Configuration Error: Unknown Model", status=400)
 
     config = ENTITY_CONFIG[model_name]
-    user = request.user
-    profile = get_active_profile(user)
 
     # =========================================================
-    # 3. SPECIAL CASE: IMAGE GALLERIES
+    # 4. SPECIAL CASE: IMAGE GALLERIES
     # =========================================================
     if model_name in ['project_image', 'service_image', 'vis_project_image']:
         # Determine parent logic
@@ -377,7 +399,7 @@ def manage_entity_data(request, model_name, item_id=None):
         return HttpResponse("Gallery Upload Error", status=400)
 
     # =========================================================
-    # 4. OWNER RESOLUTION & INSTANCE FETCHING
+    # 5. OWNER RESOLUTION & INSTANCE FETCHING
     # =========================================================
     # Resolve the 'owner_obj' based on config['owner'] string
     if config['owner'] == 'user':
@@ -390,74 +412,55 @@ def manage_entity_data(request, model_name, item_id=None):
         # Fallback for complex relationships or direct use
         owner_obj = user
 
-    # Fetch Instance if editing
+    # Fetch Instance if editing (Handling item_id)
     instance = None
     if item_id:
         filter_kwargs = {'id': item_id}
+
         # Security check: ensure item belongs to user/profile
+        # Note: Some models might rely on 'profile', others on 'user'
         if config['owner'] == 'user' or config['owner'] == 'initiator':
             filter_kwargs[config['owner']] = user
         else:
             filter_kwargs[config['owner']] = owner_obj
 
+        # Dynamically fetch the object using the model in config
         instance = get_object_or_404(config['model'], **filter_kwargs)
-
-    # =========================================================
-    # 5. SPECIAL CASE: WORKSPACE REQUESTS (Combined Lists)
-    # =========================================================
-    if model_name in ['team_req', 'support_req']:
-        form = config['form'](request.POST, instance=instance)
-        if form.is_valid():
-            obj = form.save(commit=False)
-
-            # Specific field setting
-            if model_name == 'team_req':
-                obj.initiator = user
-            elif model_name == 'support_req':
-                obj.user = user
-                # If creating new support req, maybe set timestamp
-                if not instance:
-                    obj.agreement_at = django.utils.timezone.now()
-
-            obj.save()
-
-            # Return combined sorted list
-            reqs = list(TeamFormationRequest.objects.filter(initiator=user)) + \
-                   list(SupportRequest.objects.filter(user=user))
-            reqs.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
-
-            return render(request, config['template'], {'requests': reqs})
-
-        return HttpResponse(f"<div class='text-red-500'>Error: {form.errors.as_text()}</div>", status=400)
 
     # =========================================================
     # 6. STANDARD GENERIC HANDLER
     # =========================================================
+    # Instantiate the form (Edit or Create)
     form = config['form'](request.POST, request.FILES, instance=instance)
 
     if form.is_valid():
         obj = form.save(commit=False)
 
-        # Assign owner dynamically based on config
-        setattr(obj, config['owner'], owner_obj)
+        # Assign owner dynamically based on config (if not already handled by form)
+        if hasattr(obj, config['owner']):
+            setattr(obj, config['owner'], owner_obj)
+
         obj.save()
+
+        # ManyToMany handling (needed if form has m2m fields and commit=False)
+        form.save_m2m()
 
         # --- PREPARE CONTEXT FOR RENDER ---
         context = {}
 
-        # A. If the config requires specific User context
+        # A. If the config requires specific User context (e.g. for permission checks in template)
         if config.get('is_user_ctx'):
             context['user'] = user
 
-        # B. Standard List Retrieval
+        # B. Standard List Retrieval (to refresh the list via HTMX)
         else:
-            # 1. Try to get data via Reverse Relationship
+            # 1. Try to get data via Reverse Relationship (e.g., profile.skills.all())
             rel_name = config.get('related_name')
 
             if rel_name and hasattr(owner_obj, rel_name):
                 queryset = getattr(owner_obj, rel_name).all()
             else:
-                # 2. Fallback: Direct Filter
+                # 2. Fallback: Direct Filter (e.g., Skill.objects.filter(profile=profile))
                 lookup = {config['owner']: owner_obj}
                 queryset = config['model'].objects.filter(**lookup)
 
@@ -465,25 +468,53 @@ def manage_entity_data(request, model_name, item_id=None):
             if 'order_by' in config:
                 queryset = queryset.order_by(config['order_by'])
 
-            # 4. Set context variable name
+            # 4. Set context variable name (defaults to 'items')
             ctx_name = config.get('ctx_name', 'items')
             context[ctx_name] = queryset
 
+        # Return the updated list fragment
         return render(request, config['template'], context)
+
     # =========================================================
     # 7. ERROR HANDLING
     # =========================================================
-    return HttpResponse(f"<div class='text-red-600 font-bold p-4'>Error: {form.errors.as_text()}</div>", status=400)
+    # If form is invalid, return the form with errors (usually replacing the modal content)
+    # We must re-construct context to render the form correctly
+    target_url = model_name
+
+    # Map models to correct target IDs for re-rendering logic if needed
+    # (Matches get_dashboard_form logic)
+    target_map = {
+        'skill': '#skill-list', 'project': '#project-list', 'service': '#service-list',
+        'milestone': '#milestone-list', 'social': '#social-list', 'contact': '#contact-list',
+        'claim': '#claim-list', 'cert': '#cert-list'
+    }
+    hx_target = target_map.get(model_name, '#modal-content')
+    hx_swap = 'outerHTML' if hx_target != '#modal-content' else 'innerHTML'
+
+    return render(request, 'dashboard/partials/modal_form_base.html', {
+        'form': form,
+        'title': f"Error: {config['model']._meta.verbose_name}",
+        'target_url': target_url,
+        'item_id': item_id,
+        'hx_target': hx_target,
+        'hx_swap': hx_swap
+    }, status=200)  # HTMX often handles 200 better for form re-renders than 400
+
+
 @login_required
 def get_dashboard_form(request, model_name, item_id=None):
     """
     Renders the Modal Form with dynamic HTMX targets and swap logic.
+    Handles Expert CV, Founder Status, News Redirect, and Standard Entity Forms.
     """
+    user = request.user
+
     # =========================================================
-    # 1. CV FORM CONFIG (Special Case)
+    # 1. CV FORM CONFIG (Expert Profile Special Case)
     # =========================================================
     if model_name == 'cv':
-        profile = get_object_or_404(ExpertProfile, user=request.user)
+        profile = get_object_or_404(ExpertProfile, user=user)
         form = ExpertCVForm(instance=profile)
 
         return render(request, 'dashboard/partials/modal_form_base.html', {
@@ -496,7 +527,33 @@ def get_dashboard_form(request, model_name, item_id=None):
         })
 
     # =========================================================
-    # 2. STANDARD FORM CONFIG
+    # 2. FOUNDER: STATUS & PROTOCOLS (New Addition)
+    # =========================================================
+    if model_name == 'status':
+        # Ensure user has a founder profile to avoid attribute errors
+        if hasattr(user, 'founder_profile'):
+            form = FounderStatusForm(instance=user.founder_profile)
+
+            return render(request, 'dashboard/partials/modal_form_base.html', {
+                'form': form,
+                'title': 'Update Active Protocols',
+                'target_url': 'status',
+                # Ensure your dashboard HTML has a container with this ID for the swap to work
+                'hx_target': '#founder-status-card',
+                'hx_swap': 'outerHTML',
+                'item_id': None,
+            })
+        else:
+            return HttpResponse("Founder Profile not found", status=404)
+
+    # =========================================================
+    # 3. FOUNDER: NEWS REDIRECT (New Addition)
+    # =========================================================
+    if model_name == 'news':
+        return redirect('news_create')
+
+    # =========================================================
+    # 4. STANDARD FORM CONFIG (Existing Logic)
     # =========================================================
     if model_name not in ENTITY_CONFIG:
         return HttpResponse("Invalid Request", status=400)
@@ -531,16 +588,15 @@ def get_dashboard_form(request, model_name, item_id=None):
         'milestone': '#milestone-list',
         'social': '#social-list',
         'contact': '#contact-list',
-        'team_req': '#team-list',
-        'support_req': '#support-list',
+
         'claim': '#claim-list'
     }
 
     # 1. Determine Target
     hx_target = target_map.get(model_name, '#modal-content')
 
-    # 2. Determine Swap Strategy (CRITICAL FIX)
-    # If we are targeting the modal content (e.g., error), use innerHTML.
+    # 2. Determine Swap Strategy
+    # If we are targeting the modal content (default), use innerHTML.
     # If we are targeting a List Container (e.g., #claim-list), use outerHTML
     # to prevent nesting the new list inside the old one.
     hx_swap = 'outerHTML' if hx_target != '#modal-content' else 'innerHTML'
@@ -555,6 +611,8 @@ def get_dashboard_form(request, model_name, item_id=None):
         'hx_target': hx_target,
         'hx_swap': hx_swap  # <-- Passed to template
     }
+
+    # Kept as 'modal_form_base.html' to match your existing partials structure
     return render(request, 'dashboard/partials/modal_form_base.html', context)
 @login_required
 @require_POST
@@ -573,14 +631,11 @@ def delete_entity_item(request, model_name, item_id):
 
     # 2. Security Setup: Determine Owner & Filters
     filter_kwargs = {'id': item_id}
-
     # We need to determine the owner object for standard cases later
     owner_obj = None
 
     # Special handling for models linked directly to User vs Profile
-    if model_name == 'team_req':
-        filter_kwargs['initiator'] = user
-    elif model_name in ['support_req', 'claim', 'social', 'contact']:
+    if model_name in ['claim', 'social', 'contact']:
         filter_kwargs['user'] = user
     else:
         # Standard Profile-linked entities (Skills, Projects, etc.)
@@ -605,18 +660,8 @@ def delete_entity_item(request, model_name, item_id):
     # 4. Re-Fetch Data & Render Response (THE FIX APPLIED HERE)
     context = {}
 
-    # --- Case A: Workspace Requests (Team/Support) ---
-    # These often share lists or need sorting by date
-    if model_name in ['team_req', 'support_req']:
-        team_reqs = list(TeamFormationRequest.objects.filter(initiator=user))
-        sup_reqs = list(SupportRequest.objects.filter(user=user))
-        # Merge and sort by creation date (newest first)
-        combined = team_reqs + sup_reqs
-        combined.sort(key=lambda x: getattr(x, 'created_at', ''), reverse=True)
-        context['requests'] = combined
-
     # --- Case B: Identity Items (Social/Contact) ---
-    elif model_name == 'social':
+    if model_name == 'social':
         context['social_links'] = user.social_links.all()
     elif model_name == 'contact':
         context['contact_methods'] = user.contact_methods.all()
@@ -871,11 +916,19 @@ def public_profile_view(request, identifier):
     raise Http404("Profile not found")
 
 
+from django.urls import reverse  # <--- CRITICAL IMPORT
+
+from django.urls import reverse
+from django.template.loader import render_to_string
+from django.http import HttpResponse
+
+
+# ... (keep your other imports) ...
+
 @login_required
 def edit_profile(request):
     """
     HANDLES SETTINGS MODAL (Bio, Location, Headlines).
-    Added specifically to fix ImportError.
     """
     user = request.user
     profile = get_active_profile(user)
@@ -896,8 +949,9 @@ def edit_profile(request):
             # Determine which card to refresh
             if user.role == 'VISIONARY':
                 template = 'dashboard/partials/visionary/id_card.html'
-                target_id = "identity-section"  # Visionary uses specific partial
+                target_id = "identity-section"
             else:
+                # Everyone else uses the standard identity card
                 template = 'dashboard/partials/identity/identity_card.html'
                 target_id = "identity-section"
 
@@ -905,13 +959,27 @@ def edit_profile(request):
                 'user': user,
                 'profile': profile,
                 'avatar_url': user.get_avatar_url,
-                'cover_image_url': user.get_cover_image_url
+                'cover_image_url': user.get_cover_image_url,
+                # Persist these lists so they don't disappear on refresh
+                'social_links': user.social_links.all(),
+                'contact_methods': user.contact_methods.all(),
             }
 
             card_html = render_to_string(template, context, request=request)
+
+            # --- CRITICAL FIX IS HERE ---
+            # Instead of trying to swap the modal DOM (which causes bugs),
+            # we simply send a script to add the 'hidden' class.
             return HttpResponse(f"""
                 <div id="{target_id}" hx-swap-oob="outerHTML">{card_html}</div>
-                <div id="modal-dialog" hx-swap-oob="innerHTML"></div>
+                <script>
+                    // 1. Close the modal forcefully
+                    document.getElementById('generic-modal').classList.add('hidden');
+                    // 2. Clear the form content (optional cleanup)
+                    document.getElementById('modal-content').innerHTML = "";
+                    // 3. Re-initialize icons
+                    if(typeof lucide !== 'undefined') lucide.createIcons();
+                </script>
             """)
     else:
         form = FormClass(instance=profile)
@@ -919,13 +987,11 @@ def edit_profile(request):
     return render(request, 'dashboard/partials/modal_form_base.html', {
         'form': form,
         'title': 'Edit Profile Settings',
+        'submit_url': reverse('edit_profile'),  # Force post back to this view
+        'button_text': 'Save Changes',
         'target_url': 'edit_profile',
-        'hx_target': '#modal-dialog',
-        'hx_swap': 'innerHTML'
+        'hx_target': '#modal-content',
     })
-
-
-# ... existing imports ...
 
 # ==============================================================================
 # EXISTING ENTITY_CONFIG (Ensure these keys exist as you had them)
@@ -1028,3 +1094,127 @@ def update_status(request):
         'hx_target': '#status-section',
         'hx_swap': 'innerHTML'
     })
+
+
+from django.shortcuts import get_object_or_404
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.db import transaction
+from django.utils.text import slugify
+from django.contrib import messages
+from .models import FounderProfile, CompanyNews
+from .forms import CompanyNewsForm, NewsGalleryFormSet
+
+
+# ==============================================================================
+# FOUNDER NEWS MANAGEMENT (DASHBOARD)
+# ==============================================================================
+
+class ManageNewsListView(LoginRequiredMixin, ListView):
+    """List all news articles created by the logged-in founder."""
+    model = CompanyNews
+    template_name = 'profiles/news/manage_list.html'
+    context_object_name = 'news_list'
+
+    def get_queryset(self):
+        # Safety: Ensure user has a founder profile
+        if hasattr(self.request.user, 'founder_profile'):
+            return CompanyNews.objects.filter(founder=self.request.user.founder_profile)
+        return CompanyNews.objects.none()
+
+
+class NewsCreateView(LoginRequiredMixin, CreateView):
+    """Create a new article and upload gallery images."""
+    model = CompanyNews
+    form_class = CompanyNewsForm
+    template_name = 'profiles/news/form.html'
+    success_url = reverse_lazy('manage_news_list')
+
+    def get_context_data(self, **kwargs):
+        data = super().get_context_data(**kwargs)
+        if self.request.POST:
+            data['gallery_formset'] = NewsGalleryFormSet(self.request.POST, self.request.FILES)
+        else:
+            data['gallery_formset'] = NewsGalleryFormSet()
+        return data
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        gallery_formset = context['gallery_formset']
+
+        with transaction.atomic():
+            # 1. Attach to Founder Profile
+            founder = get_object_or_404(FounderProfile, user=self.request.user)
+            form.instance.founder = founder
+
+            # 2. Auto-generate Slug if missing
+            if not form.instance.slug:
+                form.instance.slug = slugify(form.instance.title) + f"-{founder.user.id}"
+
+            self.object = form.save()
+
+            # 3. Save Gallery Images
+            if gallery_formset.is_valid():
+                gallery_formset.instance = self.object
+                gallery_formset.save()
+
+        messages.success(self.request, "News article published!")
+        return super().form_valid(form)
+
+
+class NewsUpdateView(LoginRequiredMixin, UpdateView):
+    """Edit article and modify gallery."""
+    model = CompanyNews
+    form_class = CompanyNewsForm
+    template_name = 'profiles/news/form.html'
+    success_url = reverse_lazy('manage_news_list')
+
+    def get_queryset(self):
+        # Security: Only allow editing own news
+        return CompanyNews.objects.filter(founder__user=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        data = super().get_context_data(**kwargs)
+        if self.request.POST:
+            data['gallery_formset'] = NewsGalleryFormSet(self.request.POST, self.request.FILES, instance=self.object)
+        else:
+            data['gallery_formset'] = NewsGalleryFormSet(instance=self.object)
+        return data
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        gallery_formset = context['gallery_formset']
+
+        with transaction.atomic():
+            self.object = form.save()
+            if gallery_formset.is_valid():
+                gallery_formset.save()
+
+        messages.success(self.request, "Article updated.")
+        return super().form_valid(form)
+
+
+class NewsDeleteView(LoginRequiredMixin, DeleteView):
+    model = CompanyNews
+    template_name = 'profiles/news/confirm_delete.html'
+    success_url = reverse_lazy('manage_news_list')
+
+    def get_queryset(self):
+        return CompanyNews.objects.filter(founder__user=self.request.user)
+
+
+# ==============================================================================
+# PUBLIC NEWS VIEWS
+# ==============================================================================
+
+class NewsDetailView(DetailView):
+    """Public view for a single news article."""
+    model = CompanyNews
+    template_name = 'profiles/news/detail.html'
+    context_object_name = 'article'
+    query_pk_and_slug = True
+
+    def get_queryset(self):
+        # Public only sees published news
+        return CompanyNews.objects.filter(is_published=True)

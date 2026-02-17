@@ -251,7 +251,67 @@ SECTION: THE CANVAS (GLOBAL STYLES)
                 {% include 'dashboard/partials/visionary/status_bar.html' %}
             </div>
 
-            <!-- [MOBILE INSERTION POINT: Order 4 is the Sidebar Content] -->
+            <!-- 4. WORKSPACE HISTORY (NEW SECTION: Order 4) -->
+            <div id="workspace-section" class="order-4 lg:order-none master-card mb-6 lg:mb-10 group">
+                <div class="p-8 border-b border-slate-50 bg-white/50">
+                    <h2 class="text-3xl font-black text-slate-900 tracking-tighter">Workspace History</h2>
+                </div>
+                <div class="p-8 space-y-8 min-h-[150px]">
+
+                    <!-- Team History -->
+                    {% if team_requests %}
+                    <div>
+                        <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i> Team Protocols
+                        </h3>
+                        <div class="space-y-3">
+                            {% for req in team_requests %}
+                            <div class="p-5 bg-slate-50/80 rounded-2xl border border-slate-100 flex justify-between items-center transition-all hover:border-slate-300 hover:shadow-sm">
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm">Team Request #{{ req.id }}</div>
+                                    <div class="text-[11px] font-medium text-slate-500 mt-1 uppercase tracking-wide">{{ req.created_at|date:"M d, Y" }}</div>
+                                </div>
+                                <span class="px-4 py-1.5 bg-white border border-slate-200 rounded-full text-[10px] font-black text-slate-700 uppercase tracking-widest shadow-sm">
+                                    {{ req.get_status_display|default:"Active" }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Support History -->
+                    {% if support_requests %}
+                    <div class="{% if team_requests %}pt-8 border-t border-slate-100{% endif %}">
+                        <h3 class="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                            <i data-lucide="life-buoy" class="w-3.5 h-3.5"></i> Support Tickets
+                        </h3>
+                        <div class="space-y-3">
+                            {% for ticket in support_requests %}
+                            <div class="p-5 bg-emerald-50/30 rounded-2xl border border-emerald-100/50 flex justify-between items-center transition-all hover:border-emerald-200 hover:shadow-sm">
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm">{{ ticket.request_type|title }}</div>
+                                    <div class="text-[11px] font-medium text-slate-500 mt-1 uppercase tracking-wide">{{ ticket.created_at|date:"M d, Y" }}</div>
+                                </div>
+                                <span class="px-4 py-1.5 bg-white border border-emerald-100 rounded-full text-[10px] font-black text-emerald-600 uppercase tracking-widest shadow-sm">
+                                    Active
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if not team_requests and not support_requests %}
+                    <div class="flex flex-col items-center justify-center py-6 opacity-60">
+                        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-3">
+                            <i data-lucide="inbox" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-400">No active initiatives.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
 
             <!-- 5. Vision Section (Order 5) -->
             <div id="vision-section" class="order-5 lg:order-none master-card mb-6 lg:mb-10">
@@ -618,25 +678,25 @@ SECTION: ACTION HUB OVERLAY (COSMIC GLASS)
                 document.getElementById('restriction-modal').classList.remove('hidden');
             }, 200); // Slight delay for smooth transition
         } else {
-            // Pass: Logic for each action
-            const target = document.getElementById('modal-content');
-            let url = "";
+            // Pass: Redirect to Dedicated Pages (No HTMX for these)
 
-            // Map types to HTMX endpoints
             if(type === 'team_req') {
-                url = "{% url 'get_dashboard_form' 'team_req' %}";
-            } else if (type === 'support_req') {
-                url = "{% url 'get_dashboard_form' 'support_req' %}";
-            } else if (type === 'my_team') {
-                url = "{% url 'get_dashboard_form' 'team_req' %}";
-            } else if (type === 'job_req') {
-                url = "{% url 'get_dashboard_form' 'job_req' %}";
+                window.location.href = "{% url 'create_team' %}";
             }
-
-            // Execute HTMX AJAX
-            htmx.ajax('GET', url, {target: '#modal-content', swap: 'innerHTML'}).then(() => {
-                document.getElementById('generic-modal').classList.remove('hidden');
-            });
+            else if (type === 'support_req') {
+                window.location.href = "{% url 'create_support' %}";
+            }
+            else if (type === 'my_team') {
+                // Route to Team Creation/Management (Consolidated for now)
+                window.location.href = "{% url 'create_team' %}";
+            }
+            else if (type === 'job_req') {
+                // Keep Job Requests on HTMX (Legacy Modal)
+                let url = "{% url 'get_dashboard_form' 'job_req' %}";
+                htmx.ajax('GET', url, {target: '#modal-content', swap: 'innerHTML'}).then(() => {
+                    document.getElementById('generic-modal').classList.remove('hidden');
+                });
+            }
         }
     }
 

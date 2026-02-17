@@ -1,4 +1,3 @@
-
 import uuid
 import logging
 from typing import Final, Optional
@@ -15,7 +14,7 @@ from django.utils.text import slugify
 from django.db.models import CheckConstraint, UniqueConstraint, Q, Index
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-
+from django.utils import timezone
 # ==============================================================================
 # EXTERNAL DEPENDENCIES
 # ==============================================================================
@@ -70,7 +69,13 @@ def service_gallery_path(instance, filename: str) -> str:
     """Generates path for Service Gallery: public/services/<random>.<ext>"""
     ext = filename.split('.')[-1]
     return f"public/services/{uuid.uuid4().hex[:12]}.{ext}"
+def news_cover_path(instance, filename):
+    # file will be uploaded to MEDIA_ROOT/founder_<id>/news/covers/<filename>
+    return f'founder_{instance.founder.user.id}/news/covers/{filename}'
 
+def news_gallery_path(instance, filename):
+    # file will be uploaded to MEDIA_ROOT/founder_<id>/news/gallery/<filename>
+    return f'founder_{instance.news.founder.user.id}/news/gallery/{filename}'
 
 # ==============================================================================
 # 1. DOMAIN: THE EXPERT CLUSTER
@@ -712,6 +717,7 @@ class FounderProfile(TimeStampedModel):
     sector = models.CharField(max_length=100, db_index=True)
     location = models.CharField(max_length=100)
     job_title = models.CharField(_("Job Title"), max_length=100, blank=True, null=True)
+
     # OPTIMIZATION: SmallInteger for years (1900-2100 fits easily)
     operating_since = models.PositiveSmallIntegerField(
         null=True,
@@ -720,8 +726,26 @@ class FounderProfile(TimeStampedModel):
     )
     mission_stmt = models.TextField(blank=True)
     cover_image = models.ImageField(upload_to=founder_cover_path, null=True, blank=True)
+    is_hiring = models.BooleanField(
+        default=False,
+        help_text="Activates the 'Hiring Beacon' on your dashboard and public profile."
+    )
 
-    # Optimization handled via signals
+    class Objective(models.TextChoices):
+        BUILDING = 'BUILDING', 'Heads Down / Building'
+        FUNDRAISING = 'FUNDRAISING', 'Seeking Investment'
+        HIRING = 'HIRING', 'Aggressively Hiring'
+        PARTNERING = 'PARTNERING', 'Seeking Co-Founders'
+        SALES = 'SALES', 'Seeking B2B Clients'
+
+    looking_for = models.CharField(
+        max_length=20,
+        choices=Objective.choices,
+        default=Objective.BUILDING,
+        verbose_name="Current Objective"
+    )
+    def __str__(self):
+        return self.company_name
 
 
 class CompanyService(models.Model):
@@ -735,6 +759,12 @@ class CompanyService(models.Model):
     is_active = models.BooleanField(default=True, db_index=True)
     order = models.PositiveIntegerField(default=0)
 
+    class Meta:
+        ordering = ['order', 'name']
+
+    def __str__(self):
+        return f"{self.name} ({self.founder.company_name})"
+
 
 class ServiceGalleryImage(models.Model):
     """
@@ -744,6 +774,9 @@ class ServiceGalleryImage(models.Model):
     service = models.ForeignKey(CompanyService, on_delete=models.CASCADE, related_name='gallery')
     image = models.ImageField(upload_to=service_gallery_path)
     caption = models.CharField(max_length=200, blank=True)
+
+    def __str__(self):
+        return f"Img: {self.service.name}"
 
 
 class CompanyMilestone(models.Model):
@@ -756,6 +789,136 @@ class CompanyMilestone(models.Model):
     title = models.CharField(max_length=100)
     description = models.TextField()
 
+    class Meta:
+        ordering = ['-year']
+
+    def __str__(self):
+        return f"{self.year}: {self.title}"
+
+
+# ==============================================================================
+# 3.1 SUB-DOMAIN: NEWS & UPDATES
+# ==============================================================================
+
+class CompanyNews(TimeStampedModel):
+    """
+    Table 21: Company News / Blog / Press Releases.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    founder = models.ForeignKey(
+        FounderProfile,
+        on_delete=models.CASCADE,
+        related_name='news_articles'
+    )
+
+    title = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, unique=True, db_index=True)
+
+    content = models.TextField(_("Article Content"))
+    excerpt = models.TextField(_("Short Summary"), blank=True, help_text="Text shown in the news list view")
+
+    # Uses the news_cover_path helper defined at the top of your file
+    cover_image = models.ImageField(upload_to=news_cover_path, null=True, blank=True)
+
+    # Publishing Controls
+    is_published = models.BooleanField(default=True, db_index=True)
+    published_date = models.DateTimeField(
+        default=timezone.now,
+        db_index=True,
+        help_text="Used for sorting the news feed"
+    )
+
+    class Meta:
+        ordering = ['-published_date']
+        verbose_name = "Company News"
+        verbose_name_plural = "Company News"
+
+    def __str__(self):
+        return f"{self.title} - {self.founder.company_name}"
+
+
+class NewsGalleryImage(models.Model):
+    """
+    Table 22: Gallery for specific News Articles (e.g., Event photos).
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    news = models.ForeignKey(
+        CompanyNews,
+        on_delete=models.CASCADE,
+        related_name='gallery'
+    )
+    # Uses the news_gallery_path helper defined at the top of your file
+    image = models.ImageField(upload_to=news_gallery_path)
+    caption = models.CharField(max_length=200, blank=True)
+    order = models.PositiveIntegerField(default=0, help_text="Order to display images")
+
+    class Meta:
+        ordering = ['order']
+
+    def __str__(self):
+        return f"Image for {self.news.title}"
+
+
+# ==============================================================================
+# SCALING & SIGNAL HANDLERS
+# ==============================================================================
+
+def _perform_optimization(instance_id, model_class, field_name: str):
+    """
+    Internal helper to perform the actual heavy lifting.
+    In a true microservices setup, this logic would live in a Celery Worker.
+    """
+    try:
+        # Re-fetch the object to ensure we have the latest committed data
+        instance = model_class.objects.get(pk=instance_id)
+        image_field = getattr(instance, field_name)
+
+        if not image_field or not hasattr(image_field, 'file'):
+            return
+
+        # Check file extension to avoid redundant processing
+        if not image_field.name.lower().endswith('.webp'):
+            optimized = optimize_standard_image(image_field)
+            if optimized:
+                # Save the new file content to storage
+                # save=False avoids triggering the signal loop recursively
+                image_field.save(optimized.name, optimized, save=False)
+
+                # ATOMIC UPDATE: Only update the image column.
+                # This prevents overwriting text changes made by the user
+                # while the image was processing.
+                model_class.objects.filter(pk=instance.pk).update(
+                    **{field_name: image_field.name}
+                )
+    except model_class.DoesNotExist:
+        logger.warning(f"Optimization failed: {model_class.__name__} {instance_id} not found.")
+    except Exception as e:
+        logger.error(f"Image optimization error for {model_class.__name__} {instance_id}: {str(e)}")
+
+
+@receiver(post_save, sender=ProjectGalleryImage)
+@receiver(post_save, sender=FounderProfile)
+@receiver(post_save, sender=ServiceGalleryImage)
+@receiver(post_save, sender=CompanyNews)  # NEW: Added
+@receiver(post_save, sender=NewsGalleryImage)  # NEW: Added
+def optimize_images_async_placeholder(sender, instance, created, **kwargs):
+    """
+    Handles image optimization robustly.
+    Uses transaction.on_commit to ensure the DB row exists before processing starts.
+    """
+
+    # Determine the field name based on the sender model
+    target_field = 'image'  # Default for galleries
+
+    if sender == FounderProfile or sender == CompanyNews:
+        target_field = 'cover_image'
+
+    # Only schedule if the field actually has data
+    if getattr(instance, target_field, None):
+        # transaction.on_commit is CRITICAL for Hahu/Postgres.
+        transaction.on_commit(
+            lambda: _perform_optimization(instance.pk, sender, target_field)
+        )
 
 # ==============================================================================
 # SCALING & SIGNAL HANDLERS

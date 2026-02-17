@@ -2,485 +2,310 @@
 {% load static %}
 
 {% block navbar %}
-<!-- Top Nav Removed per "Clean Slate" Mandate -->
 {% endblock navbar %}
 
 {% block content %}
-<!-- ==============================================
-    THE "EXECUTIVE AETHER" DESIGN SYSTEM
-    Refined for Clarity, Depth, and Operation.
-============================================== -->
 <style>
     :root {
-        --bg-core: #F8FAFC;
-        --bg-gradient: #F1F5F9;
-        --glass-surface: rgba(255, 255, 255, 0.65);
-        --glass-border: rgba(255, 255, 255, 0.6);
+        --bg-gradient-start: #F8FAFC;
+        --bg-gradient-end: #E2E8F0;
+        --card-bg: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.8);
         --text-primary: #0F172A;
         --text-secondary: #475569;
-        --accent-primary: #0F172A; /* Slate 900 - The "Executive" Black */
-        --accent-hover: #1E293B;
+        --accent-dark: #1E293B;
     }
 
-    /* The Canvas */
     html, body {
         height: 100%;
-        background: radial-gradient(circle at 0% 0%, #F1F5F9, #E2E8F0);
+        background: radial-gradient(circle at 10% 10%, var(--bg-gradient-start), var(--bg-gradient-end));
         background-attachment: fixed;
         color: var(--text-primary);
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        overflow-x: hidden;
+        overflow: hidden;
     }
 
-    /* The Executive Tile - Sharper, cleaner than the previous iteration */
-    .exec-tile {
-        background: var(--glass-surface);
-        backdrop-filter: blur(30px);
-        -webkit-backdrop-filter: blur(30px);
+    .master-card {
+        background: var(--card-bg);
         border: 1px solid var(--glass-border);
-        box-shadow:
-            0 4px 6px -1px rgba(0, 0, 0, 0.02),
-            0 20px 25px -5px rgba(0, 0, 0, 0.02),
-            inset 0 0 0 1px rgba(255, 255, 255, 0.6);
-        border-radius: 1.5rem; /* Slightly tighter radius for professional feel */
-        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border-radius: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         overflow: hidden;
         position: relative;
     }
 
-    .exec-tile:hover {
+    .master-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.06);
-        border-color: #fff;
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+        border-color: #ffffff;
     }
 
-    /* Primary Action Button (The "Do It" Button) */
+    .custom-scroll::-webkit-scrollbar { display: none; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
     .btn-exec {
-        background: var(--accent-primary);
-        color: white;
+        background: white;
+        color: var(--text-primary);
         font-weight: 700;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        font-size: 0.7rem;
-        padding: 0.75rem 1.5rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.025em;
+        padding: 0.75rem 1.25rem;
         border-radius: 0.75rem;
-        transition: all 0.2s ease;
+        border: 1px solid #E2E8F0;
+        transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.2);
     }
     .btn-exec:hover {
-        background: var(--accent-hover);
+        border-color: #CBD5E1;
+        background: #F8FAFC;
         transform: translateY(-1px);
-        box-shadow: 0 15px 20px -3px rgba(15, 23, 42, 0.25);
     }
 
-    /* Secondary/Ghost Button */
-    .btn-ghost {
-        background: rgba(255,255,255,0.5);
-        color: var(--text-secondary);
-        font-weight: 700;
-        font-size: 0.7rem;
-        text-transform: uppercase;
-        padding: 0.5rem 1rem;
-        border-radius: 0.75rem;
-        border: 1px solid rgba(0,0,0,0.05);
-        transition: all 0.2s ease;
-    }
-    .btn-ghost:hover {
-        background: white;
-        color: var(--text-primary);
-        border-color: rgba(0,0,0,0.1);
+    .btn-primary {
+        background: var(--accent-dark);
+        color: white;
+        border: 1px solid var(--accent-dark);
     }
 
-    /* Scrollbar Hiding */
-    .no-scroll::-webkit-scrollbar { display: none; }
-    .no-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Command Rail (Desktop) */
-    .command-rail {
-        height: calc(100vh - 4rem);
-        position: sticky;
-        top: 2rem;
-    }
+    .chapter-title { font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+    .label-muted { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: #94A3B8; }
 
     @media (max-width: 1024px) {
-        .command-rail { display: none; }
-        body { padding-bottom: 7rem; }
+        html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
     }
 </style>
 
-<div class="min-h-screen w-full p-4 lg:p-8 flex gap-8">
+<div class="h-full w-full max-w-[1800px] mx-auto pt-6 pb-0 lg:h-screen lg:overflow-hidden lg:pt-10 lg:pb-6 px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 h-full">
 
-    <!-- ==============================================
-         I. THE COMMAND RAIL (DESKTOP)
-         Explicit. Text-based. Clear.
-    ============================================== -->
-    <aside class="hidden lg:flex flex-col w-64 command-rail z-50 transition-all duration-300">
-        <!-- Brand Identity (Minimal) -->
-        <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="flex items-center gap-3 mb-12 px-2 group">
-            <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <span class="font-black text-sm tracking-tighter">CL</span>
+        <div class="contents lg:block lg:col-span-4 lg:h-full lg:overflow-y-auto custom-scroll lg:pr-2 lg:order-1">
+            <div class="space-y-6 lg:pb-24">
+
+                <div id="identity-section" class="master-card group flex flex-col relative">
+                    <div class="h-40 w-full relative bg-slate-900 overflow-hidden group/cover">
+                        {% if user.cover_image %}
+                            <img src="{{ user.cover_image.url }}" class="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover/cover:scale-105">
+                        {% else %}
+                            <div class="w-full h-full bg-gradient-to-r from-slate-200 to-slate-300"></div>
+                        {% endif %}
+
+                        <form enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <label class="absolute top-4 right-4 cursor-pointer bg-white/90 backdrop-blur text-slate-900 px-3 py-1.5 rounded-lg text-[10px] font-bold shadow-lg opacity-0 group-hover/cover:opacity-100 transition-all z-20 hover:bg-white">
+                                CHANGE COVER
+                                <input type="file" name="cover_image" class="hidden" accept="image/*"
+                                       hx-post="{% url 'update_cover' %}" hx-encoding="multipart/form-data"
+                                       hx-target="#identity-section" hx-swap="outerHTML"
+                                       onchange="this.form.requestSubmit()">
+                            </label>
+                        </form>
+                    </div>
+
+                    <div class="relative z-10 px-8 pb-8 -mt-12 flex flex-col">
+                        <div class="relative group/avatar self-start">
+                            <div class="w-24 h-24 rounded-2xl overflow-hidden border-[4px] border-white shadow-xl bg-white relative">
+                                <img src="{{ user.get_avatar_url }}" class="w-full h-full object-cover">
+                                <form enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <label class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover/avatar:opacity-100 cursor-pointer transition-opacity z-10">
+                                        <i data-lucide="camera" class="w-6 h-6 text-white"></i>
+                                        <input type="file" name="avatar" class="hidden" accept="image/*"
+                                               hx-post="{% url 'update_avatar' %}" hx-encoding="multipart/form-data"
+                                               hx-target="#identity-section" hx-swap="outerHTML"
+                                               onchange="this.form.requestSubmit()">
+                                    </label>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 mb-6">
+                            <h2 class="text-3xl font-black text-slate-900 leading-tight tracking-tight mb-1">{{ user.full_name }}</h2>
+                            <p class="label-muted">{{ profile.job_title|default:"Founder & Owner" }}</p>
+                        </div>
+
+                        <button hx-get="{% url 'edit_profile' %}"
+                                hx-target="#modal-content"
+                                onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                                class="w-full btn-exec justify-center border-slate-300 text-slate-700 hover:text-slate-900 mb-2">
+                            Update Business Details
+                        </button>
+
+                        <div class="relative border-t border-slate-100 pt-6 mb-6">
+                             {% include 'dashboard/partials/founder/bio_section.html' %}
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="label-muted">Direct Contact</h3>
+                                <button hx-get="{% url 'get_dashboard_form' 'contact' %}"
+                                        hx-target="#modal-content"
+                                        onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                                        class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded hover:bg-blue-100 transition-colors">
+                                    EDIT
+                                </button>
+                            </div>
+                            {% include 'dashboard/partials/identity/contact_list.html' %}
+                        </div>
+                    </div>
+                </div>
+
+                <div id="founder-status-card" class="master-card p-6 border-l-4 border-l-blue-600">
+                    {% include 'dashboard/partials/founder/status_card.html' %}
+                </div>
+
+                <div class="master-card p-6">
+                    <h3 class="label-muted mb-4">Navigation</h3>
+                    <nav class="flex flex-col gap-2">
+                        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 text-slate-900 font-bold text-sm">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400"></i> Overview
+                        </a>
+                        <button onclick="document.getElementById('action-hub-overlay').classList.remove('hidden')" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 text-slate-600 font-bold text-sm transition-colors text-left">
+                            <i data-lucide="layers" class="w-4 h-4 text-slate-400"></i> Operations Hub
+                        </button>
+                        <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="flex items-center gap-3 p-3 rounded-xl hover:bg-blue-50 text-blue-700 font-black text-xs uppercase tracking-widest transition-colors mt-2 border border-transparent hover:border-blue-100">
+                            PUBLIC VIEW <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                        </a>
+                    </nav>
+                </div>
             </div>
-            <span class="font-bold text-slate-900 tracking-tight text-lg">CoreLink</span>
-        </a>
+        </div>
 
-        <!-- Navigation Stack -->
-        <nav class="flex-1 flex flex-col gap-3">
+        <div class="contents lg:block lg:col-span-8 lg:h-full lg:overflow-y-auto custom-scroll lg:pl-2 lg:order-2">
+            <div class="space-y-6 lg:pb-24">
 
-            {% if not is_inspector %}
-                <!-- Dashboard (Active) -->
-                <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/80 shadow-sm border border-white/50 text-slate-900 font-bold text-sm transition-all">
-                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                    <span>Dashboard</span>
-                </a>
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4 lg:mb-8 pt-2">
+                    <div>
+                        <h1 class="text-4xl lg:text-5xl font-black text-slate-900 tracking-tighter leading-none mb-2">
+                            {{ profile.company_name|default:"New Enterprise" }}
+                        </h1>
+                        <div class="flex items-center gap-3 text-slate-500 font-medium text-sm">
+                            <span>{{ profile.sector|default:"General Industry" }}</span>
+                            <span class="text-slate-300">|</span>
+                            <span>{{ profile.location|default:"Global Operations" }}</span>
+                        </div>
+                    </div>
+                </div>
 
-                <!-- Talent -->
-                <button onclick="showComingSoon()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 hover:bg-white/50 hover:text-slate-900 font-medium text-sm transition-all text-left">
-                    <i data-lucide="user-plus" class="w-4 h-4"></i>
-                    <span>Recruit Talent</span>
-                    <i data-lucide="lock" class="w-3 h-3 ml-auto opacity-30"></i>
-                </button>
+                <div class="master-card flex flex-col min-h-[400px]">
+                    <div class="px-8 py-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center bg-white/50 backdrop-blur-sm">
+                        <div>
+                            <h3 class="chapter-title text-xl">Service Catalog</h3>
+                            <p class="label-muted mt-1">Core Offerings</p>
+                        </div>
+                        <button hx-get="{% url 'get_dashboard_form' 'service' %}"
+                                hx-target="#modal-content"
+                                onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                                class="btn-exec btn-primary mt-4 md:mt-0">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Register New Service
+                        </button>
+                    </div>
+                    <div id="service-list" class="p-8 bg-slate-50/30 flex-grow">
+                        {% include 'dashboard/partials/founder/service_list.html' %}
+                    </div>
+                </div>
 
-                <!-- Team -->
-                <button onclick="showComingSoon()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 hover:bg-white/50 hover:text-slate-900 font-medium text-sm transition-all text-left">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>Manage Team</span>
-                    <i data-lucide="lock" class="w-3 h-3 ml-auto opacity-30"></i>
-                </button>
+                <div class="master-card">
+                    <div class="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white/50 backdrop-blur-sm">
+                        <div>
+                            <h3 class="chapter-title text-lg">Newsroom</h3>
+                            <p class="label-muted mt-1">Public Articles & Updates</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <a href="{% url 'manage_news_list' %}" class="btn-exec text-xs text-slate-600">
+                                <i data-lucide="layout-list" class="w-3 h-3"></i> Manage All
+                            </a>
+                            <a href="{% url 'news_create' %}" class="btn-exec btn-primary text-xs">
+                                <i data-lucide="newspaper" class="w-3 h-3"></i> New Post
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-8 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-900">Company Narrative Control</p>
+                            <p class="text-xs text-slate-500 mt-1">Share press releases, event galleries, and blog updates.</p>
+                        </div>
+                        <div class="hidden sm:block">
+                            <i data-lucide="rss" class="w-8 h-8 text-slate-200"></i>
+                        </div>
+                    </div>
+                </div>
 
-                <!-- THE TRIGGER (Action Hub) -->
-                <button onclick="openActionOverlay()" class="mt-4 flex items-center gap-3 px-4 py-4 rounded-xl bg-slate-900 text-white shadow-xl shadow-slate-900/20 hover:translate-y-[-2px] transition-all text-left group">
-                    <i data-lucide="zap" class="w-4 h-4 text-yellow-400 fill-current group-hover:animate-pulse"></i>
-                    <span class="font-bold text-xs tracking-widest uppercase">Action Hub</span>
-                </button>
-            {% else %}
-                <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white shadow-sm text-slate-900 font-bold text-sm">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span>Return to Pool</span>
-                </a>
-                <a href="/admin/" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold text-sm transition-all">
-                    <i data-lucide="shield" class="w-4 h-4"></i>
-                    <span>Admin Panel</span>
-                </a>
-            {% endif %}
+                <div class="master-card">
+                    <div class="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white/50 backdrop-blur-sm">
+                        <div>
+                            <h3 class="chapter-title text-lg">Company History</h3>
+                            <p class="label-muted mt-1">Timeline & Milestones</p>
+                        </div>
+                        <button hx-get="{% url 'get_dashboard_form' 'milestone' %}"
+                                hx-target="#modal-content"
+                                onclick="document.getElementById('generic-modal').classList.remove('hidden')"
+                                class="btn-exec text-xs">
+                            <i data-lucide="flag" class="w-3 h-3"></i> Log History Event
+                        </button>
+                    </div>
+                    <div id="milestone-list" class="p-8">
+                        {% include 'dashboard/partials/founder/milestone_list.html' %}
+                    </div>
+                </div>
 
-        </nav>
+                <div class="h-24 flex items-center justify-center text-slate-300 text-xs font-medium uppercase tracking-widest">
+                    End of Operations Stream
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-        <!-- Explicit Public Link (Text Button) -->
-        <div class="mt-auto">
-             <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="flex items-center justify-center gap-2 w-full py-3 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-white hover:text-blue-600 hover:border-blue-100 transition-all uppercase tracking-wide bg-white/30 backdrop-blur-sm">
-                <span>Open Public View</span>
-                <i data-lucide="external-link" class="w-3 h-3"></i>
+<div id="action-hub-overlay" class="fixed inset-0 z-[5000] hidden bg-slate-950/90 backdrop-blur-3xl transition-opacity duration-500">
+    <div class="h-full w-full overflow-y-auto custom-scroll flex flex-col items-center justify-center p-6 relative">
+        <button onclick="document.getElementById('action-hub-overlay').classList.add('hidden')" class="absolute top-8 right-8 w-12 h-12 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center border border-white/10 transition-all hover:rotate-90">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <h2 class="text-3xl md:text-5xl font-black text-white tracking-tighter mb-12">Operational Control</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl">
+            <button hx-get="{% url 'get_dashboard_form' 'service' %}" hx-target="#modal-content"
+                    onclick="document.getElementById('action-hub-overlay').classList.add('hidden'); document.getElementById('generic-modal').classList.remove('hidden')"
+                    class="p-10 rounded-[2rem] bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-left group">
+                <i data-lucide="briefcase" class="w-10 h-10 text-blue-400 mb-6 group-hover:scale-110 transition-transform"></i>
+                <h3 class="text-2xl font-bold text-white mb-2">Register Service</h3>
+                <p class="text-slate-400 font-medium">Add a commercial offering.</p>
+            </button>
+            <button hx-get="{% url 'get_dashboard_form' 'status' %}" hx-target="#modal-content"
+                    onclick="document.getElementById('action-hub-overlay').classList.add('hidden'); document.getElementById('generic-modal').classList.remove('hidden')"
+                    class="p-10 rounded-[2rem] bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-left group">
+                <i data-lucide="activity" class="w-10 h-10 text-orange-400 mb-6 group-hover:scale-110 transition-transform"></i>
+                <h3 class="text-2xl font-bold text-white mb-2">Update Protocols</h3>
+                <p class="text-slate-400 font-medium">Manage active business status.</p>
+            </button>
+            <a href="{% url 'news_create' %}" class="p-10 rounded-[2rem] bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-left group block">
+                <i data-lucide="newspaper" class="w-10 h-10 text-purple-400 mb-6 group-hover:scale-110 transition-transform"></i>
+                <h3 class="text-2xl font-bold text-white mb-2">Post News</h3>
+                <p class="text-slate-400 font-medium">Publish a press release or update.</p>
             </a>
         </div>
-    </aside>
-
-
-    <!-- ==============================================
-         II. THE EXECUTIVE GRID (MAIN CONTENT)
-         Restructured for "Management", not just viewing.
-    ============================================== -->
-    <main class="flex-1 max-w-[1400px] mx-auto pt-4 lg:pt-0">
-
-        <!-- Header: Clean, Typography Driven, No "Command Center" labels -->
-        <header class="mb-10 lg:mb-14 px-1 animate-in slide-in-from-bottom-2 duration-700">
-            <h1 class="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter leading-none mb-2">
-                Building <br class="md:hidden"> The Future.
-            </h1>
-            <p class="text-slate-500 font-medium text-sm md:text-base max-w-xl">
-                Manage your ventures, oversee operations, and expand your digital footprint.
-            </p>
-        </header>
-
-        <!-- THE GRID -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-auto pb-20">
-
-            <!-- 1. IDENTITY & BIO (The Founder) -->
-            <div class="md:col-span-12 lg:col-span-4 exec-tile p-8 flex flex-col group">
-                <div class="flex justify-between items-start mb-6">
-                    <div class="w-20 h-20 rounded-2xl overflow-hidden border border-slate-100 shadow-md">
-                         {% if profile.user.avatar %}
-                            <img src="{{ profile.user.avatar.url }}" class="w-full h-full object-cover">
-                        {% else %}
-                            <div class="w-full h-full bg-slate-100 flex items-center justify-center text-xl font-bold text-slate-400">{{ profile.user.full_name|slice:":1" }}</div>
-                        {% endif %}
-                    </div>
-                    {% if not is_inspector %}
-                    <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="btn-ghost text-[10px]">
-                        Edit Contact Info
-                    </button>
-                    {% endif %}
-                </div>
-
-                <h2 class="text-2xl font-black text-slate-900 leading-tight mb-1">{{ profile.user.full_name }}</h2>
-                <p class="text-xs font-bold text-slate-400 tracking-widest uppercase mb-6">{{ profile.title|default:"Founder" }}</p>
-
-                <!-- Bio Snippet -->
-                <div id="bio-section" class="flex-1 text-sm text-slate-600 leading-relaxed relative border-t border-slate-100/50 pt-6">
-                     {% include 'dashboard/partials/founder/bio_section.html' %}
-                </div>
-
-                <div class="mt-6">
-                     <div id="social-contact-list" class="flex flex-wrap gap-2">
-                        {% include 'dashboard/partials/identity/social_contact_list.html' %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. MANAGED VENTURES (The Empire) -->
-            <div class="md:col-span-12 lg:col-span-8 exec-tile p-8 min-h-[400px]">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-                    <div>
-                        <h3 class="text-xl font-black text-slate-900 tracking-tight">Managed Ventures</h3>
-                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">Sub-Websites & Services</p>
-                    </div>
-                    {% if not is_inspector %}
-                    <button hx-get="{% url 'get_dashboard_form' 'service' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="btn-exec shadow-indigo-500/20 bg-indigo-600 hover:bg-indigo-700">
-                        <i data-lucide="rocket" class="w-3 h-3"></i> Launch New Venture
-                    </button>
-                    {% endif %}
-                </div>
-
-                <!-- The "Mini-Websites" Grid -->
-                <div id="service-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {% include 'dashboard/partials/founder/service_list.html' %}
-                </div>
-            </div>
-
-            <!-- 3. PROFESSIONAL TIMELINE -->
-            <div class="md:col-span-6 lg:col-span-6 exec-tile p-8">
-                <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Professional Timeline</h3>
-                    {% if not is_inspector %}
-                    <button hx-get="{% url 'get_dashboard_form' 'milestone' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="btn-ghost py-1 px-3 text-[10px]">
-                        Add Event
-                    </button>
-                    {% endif %}
-                </div>
-                <div id="milestone-list" class="space-y-4">
-                     {% include 'dashboard/partials/founder/milestone_list.html' %}
-                </div>
-            </div>
-
-            <!-- 4. ACTIVE OPERATIONS (Requests) -->
-            <div class="md:col-span-6 lg:col-span-6 exec-tile p-8 relative overflow-hidden bg-gradient-to-br from-slate-50 to-white">
-                <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Active Operations</h3>
-                    {% if not is_inspector %}
-                     <button hx-get="{% url 'get_dashboard_form' 'team_req' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="btn-ghost py-1 px-3 text-[10px] text-indigo-600 bg-indigo-50 border-indigo-100 hover:bg-indigo-100">
-                        Start Operation
-                    </button>
-                    {% endif %}
-                </div>
-
-                <div id="workspace-list" class="space-y-3">
-                    {% include 'dashboard/partials/workspace/request_list.html' with requests=requests %}
-                </div>
-
-                {% if not requests %}
-                <div class="flex flex-col items-center justify-center h-32 text-center opacity-40 border-2 border-dashed border-slate-200 rounded-xl">
-                    <p class="text-xs font-bold text-slate-400">System Idle. No active operations.</p>
-                </div>
-                {% endif %}
-            </div>
-
-            <!-- CLAIMS SECTION DELETED AS REQUESTED -->
-
-        </div>
-
-    </main>
-
-</div>
-
-<!-- ==============================================
-     III. MOBILE NAVIGATION (Bottom Glass)
-     Explicit labeling, no mystery icons.
-============================================== -->
-{% if not is_inspector %}
-<div class="lg:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 safe-area-pb shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.1)]">
-    <div class="grid grid-cols-5 h-16 sm:h-20">
-        <!-- Dash -->
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-900 relative">
-             <div class="absolute top-0 w-12 h-0.5 bg-slate-900"></div>
-            <i data-lucide="layout-grid" class="w-5 h-5"></i>
-            <span class="text-[9px] font-bold uppercase tracking-widest">Dash</span>
-        </a>
-
-        <!-- Talent -->
-        <button onclick="showComingSoon()" class="flex flex-col items-center justify-center gap-1 text-slate-400 active:text-slate-900">
-            <i data-lucide="user-plus" class="w-5 h-5"></i>
-            <span class="text-[9px] font-bold uppercase tracking-widest">Talent</span>
-        </button>
-
-        <!-- ACTION HUB (Center) -->
-        <button onclick="openActionOverlay()" class="flex flex-col items-center justify-center gap-1 text-indigo-600 relative group">
-            <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-900/30 group-active:scale-95 transition-transform mb-2 absolute -top-4 border-2 border-white">
-                <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
-            </div>
-            <span class="text-[9px] font-bold uppercase tracking-widest mt-7">Action</span>
-        </button>
-
-        <!-- Public -->
-        <a href="{% url 'public_profile' user.corelink_id %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 active:text-slate-900">
-            <i data-lucide="external-link" class="w-5 h-5"></i>
-            <span class="text-[9px] font-bold uppercase tracking-widest">Public</span>
-        </a>
-
-        <!-- Profile -->
-        <button onclick="showComingSoon()" class="flex flex-col items-center justify-center gap-1 text-slate-400 active:text-slate-900">
-            <i data-lucide="settings" class="w-5 h-5"></i>
-            <span class="text-[9px] font-bold uppercase tracking-widest">Settings</span>
-        </button>
-    </div>
-</div>
-{% else %}
-<div class="lg:hidden fixed bottom-0 left-0 w-full bg-slate-900 text-white z-50">
-    <div class="grid grid-cols-2 h-16">
-        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="flex items-center justify-center gap-2 border-r border-white/10 font-bold text-xs uppercase tracking-widest">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Return
-        </a>
-        <a href="/admin/" class="flex items-center justify-center gap-2 bg-red-900/50 font-bold text-xs uppercase tracking-widest">
-            <i data-lucide="shield" class="w-4 h-4"></i> Admin
-        </a>
-    </div>
-</div>
-{% endif %}
-
-<!-- ==============================================
-     IV. ACTION HUB (Explicit Command)
-============================================== -->
-<div id="action-hub-overlay" class="fixed inset-0 z-[5000] hidden bg-slate-900/95 backdrop-blur-3xl transition-all duration-300 animate-in fade-in zoom-in-95" role="dialog" aria-modal="true">
-
-    <div class="h-full w-full overflow-y-auto no-scroll overscroll-contain">
-
-        <!-- Close -->
-        <button onclick="document.getElementById('action-hub-overlay').classList.add('hidden')" class="fixed top-6 right-6 lg:top-10 lg:right-10 px-4 py-2 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center gap-2 transition-all z-[5010] border border-white/10 text-xs font-bold uppercase tracking-widest">
-            <span>Close Hub</span>
-            <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-
-        <div class="min-h-full flex flex-col items-center justify-center p-6 lg:p-10">
-
-            <div class="text-center mb-12 max-w-3xl">
-                <h2 class="text-3xl lg:text-5xl font-black text-white tracking-tighter mb-4">
-                    Select Directive
-                </h2>
-                <p class="text-slate-400 text-sm font-medium tracking-wide uppercase">Operational Control</p>
-            </div>
-
-            <!-- The Command Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-4xl">
-
-                <!-- 1. New Venture -->
-                <button hx-get="{% url 'get_dashboard_form' 'service' %}" hx-target="#modal-content" onclick="document.getElementById('action-hub-overlay').classList.add('hidden'); document.getElementById('generic-modal').classList.remove('hidden')" class="group relative overflow-hidden bg-white/5 border border-white/10 p-8 rounded-2xl text-left hover:bg-white/10 transition-all">
-                    <div class="flex items-center gap-4 mb-4">
-                        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-900/50">
-                            <i data-lucide="rocket" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-white">Launch Venture</h3>
-                            <p class="text-xs text-blue-200">New Service / Website</p>
-                        </div>
-                    </div>
-                    <div class="text-sm text-slate-400 group-hover:text-white transition-colors">
-                        Create a new commercial offering or sub-website.
-                    </div>
-                </button>
-
-                <!-- 2. Form Team -->
-                <button hx-get="{% url 'get_dashboard_form' 'team_req' %}" hx-target="#modal-content" onclick="document.getElementById('action-hub-overlay').classList.add('hidden'); document.getElementById('generic-modal').classList.remove('hidden')" class="group relative overflow-hidden bg-white/5 border border-white/10 p-8 rounded-2xl text-left hover:bg-white/10 transition-all">
-                    <div class="flex items-center gap-4 mb-4">
-                        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-900/50">
-                            <i data-lucide="users" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-white">Recruit Talent</h3>
-                            <p class="text-xs text-emerald-200">Team Building</p>
-                        </div>
-                    </div>
-                    <div class="text-sm text-slate-400 group-hover:text-white transition-colors">
-                        Open a requisition for experts to join your project.
-                    </div>
-                </button>
-
-                <!-- 3. Get Support -->
-                <button hx-get="{% url 'get_dashboard_form' 'support_req' %}" hx-target="#modal-content" onclick="document.getElementById('action-hub-overlay').classList.add('hidden'); document.getElementById('generic-modal').classList.remove('hidden')" class="group relative overflow-hidden bg-white/5 border border-white/10 p-8 rounded-2xl text-left hover:bg-white/10 transition-all">
-                    <div class="flex items-center gap-4 mb-4">
-                        <div class="w-12 h-12 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-lg shadow-amber-900/50">
-                            <i data-lucide="life-buoy" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-white">Get Support</h3>
-                            <p class="text-xs text-amber-200">Operational Assistance</p>
-                        </div>
-                    </div>
-                    <div class="text-sm text-slate-400 group-hover:text-white transition-colors">
-                        Request help with billing, technical issues, or strategy.
-                    </div>
-                </button>
-
-                 <!-- 4. Add Milestone -->
-                <button hx-get="{% url 'get_dashboard_form' 'milestone' %}" hx-target="#modal-content" onclick="document.getElementById('action-hub-overlay').classList.add('hidden'); document.getElementById('generic-modal').classList.remove('hidden')" class="group relative overflow-hidden bg-white/5 border border-white/10 p-8 rounded-2xl text-left hover:bg-white/10 transition-all">
-                    <div class="flex items-center gap-4 mb-4">
-                        <div class="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-lg shadow-purple-900/50">
-                            <i data-lucide="flag" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-white">Add Milestone</h3>
-                            <p class="text-xs text-purple-200">Timeline Event</p>
-                        </div>
-                    </div>
-                    <div class="text-sm text-slate-400 group-hover:text-white transition-colors">
-                        Record a significant achievement or event in your timeline.
-                    </div>
-                </button>
-
-            </div>
-
-             <div class="h-24 w-full"></div>
-        </div>
     </div>
 </div>
 
-<!-- ==============================================
-     V. UTILITIES
-============================================== -->
-<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[6000] transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
-    <div class="bg-slate-900 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700">
-        <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
-        <span class="text-xs font-bold tracking-wide uppercase">Module Locked</span>
-    </div>
-</div>
-
-<div id="generic-modal" class="fixed inset-0 z-[6000] hidden" role="dialog" aria-modal="true">
+<div id="generic-modal" class="fixed inset-0 z-[6000] hidden">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" onclick="document.getElementById('generic-modal').classList.add('hidden')"></div>
-    <div class="fixed inset-0 z-[6000] overflow-y-auto">
-        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
-            <div id="modal-content" class="relative bg-white text-left shadow-2xl w-full sm:max-w-xl rounded-t-[2rem] sm:rounded-[2rem] max-h-[85vh] overflow-y-auto animate-modal">
-                <!-- HTMX Injection -->
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+        <div id="modal-content" class="relative bg-white w-full max-w-xl rounded-2xl shadow-2xl max-h-[85vh] overflow-y-auto animate-in zoom-in-95 duration-200">
             </div>
-        </div>
     </div>
 </div>
 
 <script>
-    lucide.createIcons();
-    document.body.addEventListener('htmx:afterSwap', function(evt) { lucide.createIcons(); });
-
-    let toastTimeout;
-    function showComingSoon() {
-        const toast = document.getElementById('coming-soon-toast');
-        clearTimeout(toastTimeout);
-        toast.classList.remove('translate-y-24', 'opacity-0');
-        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2000);
-    }
-
-    function openActionOverlay() {
-        if (navigator.vibrate) navigator.vibrate(10);
-        document.getElementById('action-hub-overlay').classList.remove('hidden');
-    }
+    if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+    document.body.addEventListener('htmx:afterSwap', function(evt) {
+        if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+    });
 </script>
-
 {% endblock content %}
