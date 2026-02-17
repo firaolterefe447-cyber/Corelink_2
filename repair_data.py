@@ -4,12 +4,12 @@ import uuid
 from django.utils.text import slugify
 
 # Set up Django environment
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'corelink.settings')  # Change 'corelink' to your project name
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Core_Link.settings')  # Change 'corelink' to your project name
 django.setup()
 
 from accounts.models import CustomUser
 from profiles.models import FounderProfile
-from your_app.models import ApplicationRequest  # Change 'your_app' to the app containing ApplicationRequest
+from accounts.models import ApplicationRequest  # Change 'your_app' to the app containing ApplicationRequest
 
 
 def repair_founder_data():
