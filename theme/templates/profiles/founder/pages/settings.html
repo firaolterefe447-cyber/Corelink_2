@@ -1,72 +1,337 @@
 {% extends 'layouts/founder_manage_base.html' %}
 
 {% block console_content %}
-<form method="post" enctype="multipart/form-data" class="space-y-8">
-    {% csrf_token %}
+<div class="max-w-7xl mx-auto animate-fade-in-up">
+    <form method="post" enctype="multipart/form-data" class="space-y-8 relative">
+        {% csrf_token %}
 
-    <!-- Header -->
-    <div class="flex justify-between items-start">
-        <div>
-            <h1 class="text-4xl font-black text-slate-900 mb-2">Company Settings</h1>
-            <p class="text-slate-500">Manage your brand identity and public appearance.</p>
-        </div>
-        <button type="submit" class="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg transition-all">
-            Save Changes
-        </button>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <!-- LEFT COL: Identity -->
-        <div class="space-y-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <h3 class="font-bold text-slate-900 mb-4">Visual Identity</h3>
-                
-                <!-- Cover Image Logic -->
-                <div class="mb-6">
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Cover Image</label>
-                    {{ form.cover_image }}
-                </div>
-            </div>
-
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <h3 class="font-bold text-slate-900 mb-4">Protocols</h3>
-                <div class="space-y-4">
-                    {{ status_form.as_p }}
+        <!-- GLOBAL ERROR FEEDBACK -->
+        {% if form.errors or status_form.errors %}
+        <div class="p-4 mb-6 bg-red-50 border-l-4 border-red-500 rounded-xl shadow-lg shadow-red-100 transition-all duration-300 animate-bounce-in">
+            <div class="flex items-start gap-3">
+                <svg class="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div>
+                    <h3 class="text-red-800 font-bold mb-1">Please correct the following errors:</h3>
+                    <ul class="text-red-700 text-sm list-disc list-inside space-y-1">
+                        {% for field, errors in form.errors.items %}
+                            <li><strong>{{ field|title }}:</strong> {{ errors|striptags }}</li>
+                        {% endfor %}
+                        {% for field, errors in status_form.errors.items %}
+                            <li><strong>{{ field|title }}:</strong> {{ errors|striptags }}</li>
+                        {% endfor %}
+                    </ul>
                 </div>
             </div>
         </div>
+        {% endif %}
+        <!-- END ERROR FEEDBACK -->
 
-        <!-- RIGHT COL: Details -->
-        <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <h3 class="font-bold text-slate-900 mb-4">Company Details</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Company Name</label>
-                        {{ form.company_name }}
+        <!-- Floating Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sticky top-0 z-20 bg-slate-50/90 backdrop-blur-xl py-4 -mx-4 px-4 rounded-b-2xl transition-all duration-300 border-b border-slate-200/50">
+            <div>
+                <h1 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 mb-1">
+                    Company Settings
+                </h1>
+                <p class="text-slate-500 font-medium text-sm">Manage your brand identity and public appearance.</p>
+            </div>
+
+            <button type="submit" class="group relative px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 hover:shadow-blue-600/40 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0">
+                <span class="relative z-10 flex items-center gap-2">
+                    <span>Save Changes</span>
+                    <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- LEFT COL: Identity & Protocols -->
+            <div class="space-y-6">
+
+                <!-- BRAND IDENTITY CARD (Logo & Cover) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/40 hover:shadow-2xl hover:shadow-slate-200/60 transition-all duration-300 group">
+
+                    <!-- Header -->
+                    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg group-hover:scale-110 transition-transform duration-300">
+                            <!-- Building Icon -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-800">Brand Identity</h3>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Sector</label>
-                        {{ form.sector }}
+
+                    <!-- LOGO UPLOAD SECTION -->
+                    <div class="mb-6 pb-6 border-b border-slate-100">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 group-hover:text-blue-600 transition-colors">
+                            Company Logo
+                        </label>
+
+                        <div class="flex items-center gap-5">
+                            <!-- Preview Circle with styling -->
+                            <div class="w-20 h-20 rounded-full bg-slate-50 border-4 border-white shadow-lg flex items-center justify-center overflow-hidden flex-shrink-0 ring-1 ring-slate-200 group-hover:ring-blue-200 transition-all duration-300">
+                                {% if object.logo %}
+                                    <img src="{{ object.logo.url }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <!-- Fallback Icon (Building) -->
+                                    <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7a2 2 0 012-2h14a2 2 0 012 2v14M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path></svg>
+                                {% endif %}
+                            </div>
+
+                            <!-- Input Field -->
+                            <div class="flex-grow form-file-input">
+                                {{ form.logo }}
+                                <p class="text-[10px] text-slate-400 mt-2 font-medium">Recommended: 500x500px Square PNG</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- END LOGO SECTION -->
+
+                    <!-- Cover Image Logic (Styled) -->
+                    <div class="mb-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 group-hover:text-blue-600 transition-colors">Cover Image</label>
+                        <!-- Gradient Border Wrapper -->
+                        <div class="relative p-1 rounded-xl bg-gradient-to-r from-slate-200 to-slate-200 hover:from-blue-400 hover:to-indigo-400 transition-all duration-500">
+                            <div class="relative p-4 bg-slate-50 rounded-lg overflow-hidden form-file-input">
+                                {{ form.cover_image }}
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="mb-4">
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Mission Statement</label>
-                    {{ form.mission_stmt }}
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Location</label>
-                        {{ form.location }}
+
+                <!-- Protocols Card -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/40 hover:shadow-2xl hover:shadow-slate-200/60 transition-all duration-300 group">
+                    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+                        <div class="p-2 bg-purple-50 text-purple-600 rounded-lg group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-800">Protocols</h3>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Founded Year</label>
-                        {{ form.operating_since }}
+
+                    <div class="space-y-3 form-checkbox-wrapper">
+                        {{ status_form.as_p }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COL: Details -->
+            <div class="lg:col-span-2 space-y-8">
+
+                <!-- === MASSIVE MISSION SECTION === -->
+                <div class="relative group z-10">
+                    <div class="flex justify-between items-end mb-3 px-1">
+                        <label class="block text-sm font-black text-slate-700 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">
+                            Mission Statement
+                        </label>
+                        <span class="text-[10px] font-bold text-white bg-gradient-to-r from-indigo-500 to-purple-500 px-3 py-1 rounded-full uppercase tracking-widest shadow-md transform group-hover:scale-110 transition-transform">
+                            Your Vision
+                        </span>
+                    </div>
+
+                    <div class="relative p-[4px] rounded-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 shadow-xl shadow-indigo-500/20 group-hover:shadow-indigo-500/40 transition-all duration-500">
+                        <div class="bg-white rounded-[14px] relative overflow-hidden h-full">
+                            <div class="absolute top-4 left-4 opacity-5 pointer-events-none text-slate-900">
+                                <svg width="100" height="100" viewBox="0 0 24 24" fill="currentColor"><path d="M14.017 21L14.017 18C14.017 16.8954 14.9124 16 16.017 16H19.017C19.5693 16 20.017 15.5523 20.017 15V9C20.017 8.44772 19.5693 8 19.017 8H15.017C14.4647 8 14.017 7.55228 14.017 7V3H19.017C20.6739 3 22.017 4.34315 22.017 6V15C22.017 16.6569 20.6739 18 19.017 18H16.017V21H14.017ZM5.0166 21L5.0166 18C5.0166 16.8954 5.91203 16 7.0166 16H10.0166C10.5689 16 11.0166 15.5523 11.0166 15V9C11.0166 8.44772 10.5689 8 10.0166 8H6.0166C5.46432 8 5.0166 7.55228 5.0166 7V3H10.0166C11.6735 3 13.0166 4.34315 13.0166 6V15C13.0166 16.6569 11.6735 18 10.0166 18H7.0166V21H5.0166Z" /></svg>
+                            </div>
+                            <div class="mission-textarea-wrapper relative z-10">
+                                {{ form.mission_stmt }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/40 hover:shadow-2xl hover:shadow-slate-200/60 transition-all duration-300 relative overflow-hidden">
+                    <div class="flex items-center gap-3 mb-8 border-b border-slate-100 pb-4 relative z-10">
+                        <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-800">Company Details</h3>
+                    </div>
+
+                    <!-- FIXED: ADDED FOUNDER NAME FIELD -->
+                    <div class="mb-6 group relative z-10">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 group-hover:text-indigo-600 transition-colors">Founder Name</label>
+                        <div class="transform transition-all duration-200 focus-within:translate-y-[-2px]">
+                            {{ form.founder_name }}
+                        </div>
+                    </div>
+                    <!-- END FIXED -->
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 relative z-10">
+                        <div class="group">
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 group-hover:text-indigo-600 transition-colors">Company Name</label>
+                            <div class="transform transition-all duration-200 focus-within:translate-y-[-2px]">
+                                {{ form.company_name }}
+                            </div>
+                        </div>
+                        <div class="group">
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 group-hover:text-indigo-600 transition-colors">Sector</label>
+                            <div class="transform transition-all duration-200 focus-within:translate-y-[-2px]">
+                                {{ form.sector }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+                        <div class="group">
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 group-hover:text-indigo-600 transition-colors">Location</label>
+                            <div class="transform transition-all duration-200 focus-within:translate-y-[-2px]">
+                                {{ form.location }}
+                            </div>
+                        </div>
+                        <div class="group">
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 group-hover:text-indigo-600 transition-colors">Founded Year</label>
+                            <div class="transform transition-all duration-200 focus-within:translate-y-[-2px]">
+                                {{ form.operating_since }}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</form>
+    </form>
+</div>
+
+<!-- STYLES & SCRIPTS -->
+<style>
+    /* Custom Scrollbar */
+    textarea::-webkit-scrollbar { width: 6px; }
+    textarea::-webkit-scrollbar-track { background: transparent; }
+    textarea::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    textarea::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Page Entrance Animation */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes bounceIn {
+        0% { transform: scale(0.9); opacity: 0; }
+        60% { transform: scale(1.02); opacity: 1; }
+        100% { transform: scale(1); }
+    }
+    .animate-bounce-in {
+        animation: bounceIn 0.5s ease-out forwards;
+    }
+
+    /* Checkbox Styling */
+    .form-checkbox-wrapper p {
+        display: flex;
+        align-items: center;
+        padding: 0.85rem;
+        background-color: #f8fafc;
+        border-radius: 0.75rem;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+    }
+    .form-checkbox-wrapper p:hover {
+        background-color: #f0f9ff;
+        border-color: #e0f2fe;
+    }
+    .form-checkbox-wrapper label {
+        margin-left: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+        flex: 1;
+    }
+    .form-checkbox-wrapper input[type="checkbox"] {
+        width: 1.15rem;
+        height: 1.15rem;
+        border-radius: 0.35rem;
+        border-color: #cbd5e1;
+        accent-color: #4f46e5;
+        cursor: pointer;
+    }
+
+    /* Mission Textarea Style (Big and Great) */
+    .mission-textarea-wrapper textarea {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 2rem;
+        font-size: 1.25rem;
+        line-height: 1.75;
+        color: #1e293b;
+        width: 100%;
+        min-height: 280px;
+        resize: vertical;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .mission-textarea-wrapper textarea:focus {
+        ring: 0 !important;
+        outline: none !important;
+    }
+    @media (min-width: 768px) {
+        .mission-textarea-wrapper textarea {
+            font-size: 1.5rem;
+            min-height: 320px;
+        }
+    }
+
+    /* File Input Styling */
+    .form-file-input input[type="file"] {
+        width: 100%;
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+    .form-file-input input[type="file"]::file-selector-button {
+        margin-right: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        background-color: #e2e8f0;
+        color: #475569;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .form-file-input input[type="file"]::file-selector-button:hover {
+        background-color: #cbd5e1;
+        color: #1e293b;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('input[type="text"], input[type="number"], input[type="url"], input[type="email"], select, textarea');
+
+        inputs.forEach(input => {
+            const isMission = input.name === 'mission_stmt';
+
+            if (!isMission) {
+                // Apply Standard Modern Style
+                input.classList.add(
+                    'w-full',
+                    'bg-slate-50',
+                    'hover:bg-slate-100',
+                    'text-slate-800',
+                    'text-sm',
+                    'font-medium',
+                    'px-4',
+                    'py-3.5',
+                    'rounded-xl',
+                    'border',
+                    'border-slate-200',
+                    'outline-none',
+                    'focus:ring-2',
+                    'focus:ring-indigo-500/20',
+                    'focus:border-indigo-500',
+                    'focus:bg-white',
+                    'transition-all',
+                    'duration-200',
+                    'placeholder-slate-400'
+                );
+            } else {
+                // Mission input just needs w-full, rest is in CSS
+                input.classList.add('w-full', 'outline-none');
+                input.placeholder = "Describe your company's purpose and vision...";
+            }
+        });
+    });
+</script>
 {% endblock %}

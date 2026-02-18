@@ -1056,6 +1056,7 @@ from .forms import (
 # ==============================================================================
 # 1. FOUNDER SETTINGS CONSOLE
 # ==============================================================================
+from .utils import optimize_for_web, optimize_company_logo
 class FounderSettingsView(LoginRequiredMixin, UpdateView):
     model = FounderProfile
     form_class = FounderBioForm
@@ -1076,12 +1077,24 @@ class FounderSettingsView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         context = self.get_context_data()
         status_form = context['status_form']
+
+        # --- UPDATE THIS SECTION ---
+
+        # 1. LOGO: Use the specialized Logo Optimizer
+        if 'logo' in self.request.FILES:
+            form.instance.logo = optimize_company_logo(self.request.FILES['logo'])
+
+        # 2. COVER: Use the standard Photo Optimizer
+        if 'cover_image' in self.request.FILES:
+            form.instance.cover_image = optimize_for_web(self.request.FILES['cover_image'])
+
+        # ---------------------------
+
         if status_form.is_valid():
             status_form.save()
-            messages.success(self.request, "Company settings updated successfully.")
+            messages.success(self.request, "Company settings updated.")
+
         return super().form_valid(form)
-
-
 # ==============================================================================
 # 2. SERVICE MANAGEMENT (Full Page + Gallery)
 # ==============================================================================

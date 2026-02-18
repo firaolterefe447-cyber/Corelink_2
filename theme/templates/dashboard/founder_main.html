@@ -11,17 +11,32 @@
         <div class="absolute -right-20 -top-20 w-96 h-96 bg-blue-600/30 rounded-full blur-3xl group-hover:bg-blue-600/40 transition-all duration-1000"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-            <div class="space-y-4">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[10px] font-bold uppercase tracking-widest">
-                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                    Command Center
+
+            <div class="flex items-start gap-6">
+                <!-- NEW: LOGO DISPLAY -->
+                <div class="hidden md:block w-24 h-24 bg-white rounded-2xl p-1 shadow-lg flex-shrink-0">
+                    {% if profile.logo %}
+                        <img src="{{ profile.logo.url }}" class="w-full h-full object-contain rounded-xl">
+                    {% else %}
+                        <div class="w-full h-full bg-slate-100 rounded-xl flex items-center justify-center text-slate-300">
+                            <i data-lucide="building" class="w-10 h-10"></i>
+                        </div>
+                    {% endif %}
                 </div>
-                <h1 class="text-4xl md:text-6xl font-black text-white tracking-tighter leading-none">
-                    {{ profile.company_name|default:"Your Enterprise" }}
-                </h1>
-                <p class="text-slate-400 font-medium max-w-xl">
-                    {{ profile.mission_stmt|default:"Define your mission in settings."|truncatechars:100 }}
-                </p>
+                <!-- END NEW LOGO -->
+
+                <div class="space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[10px] font-bold uppercase tracking-widest">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        Command Center
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-black text-white tracking-tighter leading-none">
+                        {{ profile.company_name|default:"Your Enterprise" }}
+                    </h1>
+                    <p class="text-slate-400 font-medium max-w-xl">
+                        {{ profile.mission_stmt|default:"Define your mission in settings."|truncatechars:100 }}
+                    </p>
+                </div>
             </div>
 
             <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="px-8 py-4 bg-white text-slate-900 font-black rounded-xl hover:bg-slate-200 transition-all shadow-xl flex items-center gap-2">

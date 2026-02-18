@@ -558,28 +558,43 @@ class MultipleFileInput(forms.ClearableFileInput):
 class FounderBioForm(forms.ModelForm):
     class Meta:
         model = FounderProfile
+        # I added 'logo' to the end of this list
         fields = ['company_name', 'founder_name', 'sector', 'location', 'operating_since', 'mission_stmt',
-                  'cover_image']
+                  'cover_image', 'logo']
+
         widgets = {
+            'logo': forms.FileInput(attrs={
+                'class': 'block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer',
+                'accept': 'image/*'
+            }),
             'company_name': forms.TextInput(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}
+            ),
             'founder_name': forms.TextInput(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}
+            ),
             'sector': forms.TextInput(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}
+            ),
             'location': forms.TextInput(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}
+            ),
             'operating_since': forms.NumberInput(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold',
-                       'placeholder': 'YYYY'}),
+                attrs={
+                    'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold',
+                    'placeholder': 'YYYY'
+                }
+            ),
             'mission_stmt': forms.Textarea(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
-                       'rows': 4}),
+                attrs={
+                    'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
+                    'rows': 4
+                }
+            ),
             'cover_image': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'}),
+                'class': 'block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'
+            }),
         }
-
-
 class FounderStatusForm(forms.ModelForm):
     class Meta:
         model = FounderProfile

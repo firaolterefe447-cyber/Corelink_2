@@ -46,7 +46,10 @@ def expert_cv_path(instance, filename: str) -> str:
     ext = filename.split('.')[-1]
     return f"public/resumes/{instance.pk}/{uuid.uuid4().hex[:12]}.{ext}"
 
-
+def founder_logo_path(instance, filename: str) -> str:
+    """Generates path for Company Logos: public/logos/<pk>/<random>.<ext>"""
+    ext = filename.split('.')[-1]
+    return f"public/logos/{instance.pk}/{uuid.uuid4().hex[:12]}.{ext}"
 def expert_credential_path(instance, filename: str) -> str:
     """Generates path for Private Docs: private/docs/<pk>/<random>.<ext>"""
     ext = filename.split('.')[-1]
@@ -726,6 +729,13 @@ class FounderProfile(TimeStampedModel):
     )
     mission_stmt = models.TextField(blank=True)
     cover_image = models.ImageField(upload_to=founder_cover_path, null=True, blank=True)
+    logo = models.ImageField(
+        _("Company Logo"),
+        upload_to=founder_logo_path,
+        null=True,
+        blank=True,
+        help_text="Upload a square image (PNG or JPG) for best results."
+    )
     is_hiring = models.BooleanField(
         default=False,
         help_text="Activates the 'Hiring Beacon' on your dashboard and public profile."
