@@ -1,0 +1,83 @@
+{% extends 'layouts/founder_manage_base.html' %}
+
+{% block console_content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900">Service Catalog</h1>
+            <p class="text-slate-500">Manage your B2B offerings and portfolios.</p>
+        </div>
+        <a href="{% url 'service_create' %}" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg flex items-center gap-2 transition-all">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Service
+        </a>
+    </div>
+
+    <!-- Service Grid -->
+    <div class="grid gap-6">
+        {% for service in services %}
+        <div class="group bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all">
+            <div class="flex flex-col md:flex-row gap-8">
+                
+                <!-- Info Section -->
+                <div class="flex-grow space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-3">
+                            <h3 class="text-2xl font-black text-slate-900 group-hover:text-blue-600 transition-colors">
+                                {{ service.name }}
+                            </h3>
+                            {% if service.is_active %}
+                                <span class="px-2 py-1 rounded bg-green-100 text-green-700 text-[10px] font-black uppercase tracking-widest">Active</span>
+                            {% else %}
+                                <span class="px-2 py-1 rounded bg-slate-100 text-slate-500 text-[10px] font-black uppercase tracking-widest">Hidden</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="{% url 'service_edit' service.id %}" class="p-2 bg-slate-50 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all">
+                                <i data-lucide="edit-2" class="w-5 h-5"></i>
+                            </a>
+                            <a href="{% url 'service_delete' service.id %}" class="p-2 bg-slate-50 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <p class="text-slate-500 leading-relaxed font-medium">
+                        {{ service.description|truncatechars:200 }}
+                    </p>
+                </div>
+
+                <!-- Mini Gallery Preview -->
+                {% if service.gallery.all %}
+                <div class="flex-shrink-0 flex gap-2">
+                    {% for img in service.gallery.all|slice:":3" %}
+                    <div class="w-20 h-20 rounded-xl overflow-hidden border-2 border-white shadow-md">
+                        <img src="{{ img.image.url }}" class="w-full h-full object-cover">
+                    </div>
+                    {% endfor %}
+                    {% if service.gallery.count > 3 %}
+                    <div class="w-20 h-20 rounded-xl bg-slate-50 border-2 border-slate-100 flex items-center justify-center text-slate-400 font-bold text-xs">
+                        +{{ service.gallery.count|add:"-3" }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm text-slate-300">
+                <i data-lucide="briefcase" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Catalog Empty</h3>
+            <p class="text-slate-500 mb-8 max-w-sm mx-auto">Define your core services to show clients what you do.</p>
+            <a href="{% url 'service_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition-colors shadow-lg shadow-blue-900/20">
+                Create First Service
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

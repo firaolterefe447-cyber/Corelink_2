@@ -1,126 +1,256 @@
-{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full antialiased bg-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initialize Team | Workspace</title>
 
-{% block content %}
-<div class="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
+    <!-- 1. Design System -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 
-    <!-- Header Section -->
-    <div class="max-w-7xl mx-auto mb-10 flex flex-col md:flex-row justify-between items-center border-b border-gray-200 pb-6">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Workspace Dashboard</h1>
-            <p class="mt-2 text-sm text-gray-500">Manage your venture applications and support requests.</p>
+    <style>
+        /* Custom Input Styling */
+        .magic-input-group input[type="text"],
+        .magic-input-group input[type="url"],
+        .magic-input-group input[type="email"],
+        .magic-input-group select,
+        .magic-input-group textarea {
+            width: 100%;
+            background-color: transparent;
+            border-bottom: 2px solid #E2E8F0;
+            border-top: 0;
+            border-left: 0;
+            border-right: 0;
+            padding: 1rem 0;
+            font-size: 1.125rem;
+            font-family: 'Inter', sans-serif;
+            color: #0F172A;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            border-radius: 0;
+        }
+
+        .magic-input-group input:focus,
+        .magic-input-group select:focus,
+        .magic-input-group textarea:focus {
+            border-color: #000000;
+            padding-left: 0.5rem;
+        }
+
+        .magic-checkbox input[type="checkbox"] {
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 0.25rem;
+            border-color: #CBD5E1;
+            color: #0F172A;
+        }
+
+        .font-editorial { family: 'Playfair Display', serif; }
+        .font-tech { family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="h-full flex flex-col md:flex-row overflow-hidden font-tech">
+
+    <!-- LEFT PANEL: Inspiration -->
+    <div class="hidden md:flex w-full md:w-5/12 lg:w-1/3 bg-slate-900 text-white flex-col justify-between relative overflow-hidden p-12">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <svg class="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M0 100 C 20 0 50 0 100 100 Z" fill="currentColor"/>
+            </svg>
         </div>
-        <div class="mt-4 md:mt-0 flex space-x-3">
-            <a href="{% url 'create_team' %}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
-                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                New Team Venture
+
+        <div class="relative z-10">
+            <!-- Explicit Return Link -->
+            <a href="{% url 'workspace_dashboard' %}" class="inline-flex items-center text-sm font-medium text-slate-400 hover:text-white transition-colors group">
+                <svg class="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Return to Mission Control
             </a>
-            <a href="{% url 'create_support' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
-                <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                Request Support
-            </a>
+        </div>
+
+        <div class="relative z-10 my-auto">
+            <h2 class="font-editorial text-4xl lg:text-5xl italic leading-tight mb-6">
+                "Great things are done by a series of small things brought together."
+            </h2>
+            <p class="text-slate-400 text-lg font-light">
+                Define the vessel for your next venture. Structure your team with precision.
+            </p>
+        </div>
+
+        <div class="relative z-10">
+            <div class="flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-slate-500">
+                <span class="text-white">01 Identity</span>
+                <span class="w-8 h-px bg-slate-700"></span>
+                <span>02 Vision</span>
+                <span class="w-8 h-px bg-slate-700"></span>
+                <span>03 Launch</span>
+            </div>
         </div>
     </div>
 
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- RIGHT PANEL: Form Action -->
+    <div class="flex-1 h-full overflow-y-auto bg-white relative">
+        <div class="max-w-2xl mx-auto px-6 py-12 md:py-20 lg:px-12">
 
-        <!-- LEFT COLUMN: Team Requests -->
-        <div class="bg-white overflow-hidden shadow rounded-lg border border-gray-100">
-            <div class="px-5 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-                <h3 class="text-lg leading-6 font-medium text-gray-900">Team Ventures</h3>
-                <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">{{ team_requests.count }} Active</span>
+            <!-- Mobile Return Link -->
+            <div class="md:hidden mb-8">
+                <a href="{% url 'workspace_dashboard' %}" class="text-slate-500 flex items-center text-sm">
+                    &larr; Return to Mission Control
+                </a>
             </div>
-            <div class="p-5">
-                {% if team_requests %}
-                    <ul class="divide-y divide-gray-100">
-                        {% for req in team_requests %}
-                        <li class="py-4 hover:bg-gray-50 transition duration-150 ease-in-out -mx-5 px-5">
-                            <div class="flex items-center space-x-4">
-                                <div class="flex-shrink-0">
-                                    <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                                    </div>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-medium text-gray-900 truncate">
-                                        ID: <span class="font-mono">{{ req.id|truncatechars:10 }}</span>
-                                    </p>
-                                    <p class="text-sm text-gray-500 truncate">
-                                        {{ req.objective_narrative|truncatewords:8 }}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                                        {% if req.status == 'Pending' %}bg-yellow-100 text-yellow-800
-                                        {% elif req.status == 'Approved' %}bg-green-100 text-green-800
-                                        {% else %}bg-gray-100 text-gray-800{% endif %}">
-                                        {{ req.status }}
-                                    </span>
-                                </div>
+
+            <div class="mb-12">
+                <h1 class="font-editorial text-4xl text-slate-900 mb-2">Initialize New Team</h1>
+                <p class="text-slate-500">Complete the manifesto below to establish your new organization unit.</p>
+            </div>
+
+            <!--
+               IMPORTANT FIX:
+               1. Added `?next=` to the action URL.
+               2. Added hidden `next` input inside the form.
+            -->
+            <form method="post" action="{% url 'submit_team' %}?next={% url 'workspace_dashboard' %}" class="space-y-12" novalidate>
+                {% csrf_token %}
+
+                <!-- HIDDEN NEXT FIELD: Directs backend to return to dashboard -->
+                <input type="hidden" name="next" value="{% url 'workspace_dashboard' %}">
+
+                <!-- VISIBLE ERROR REPORTING -->
+                {% if form.errors %}
+                <div class="rounded-md bg-red-50 p-4 border-l-4 border-red-500 animate-pulse">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-red-800">Submission Failed</h3>
+                            <div class="mt-2 text-sm text-red-700">
+                                <ul role="list" class="list-disc pl-5 space-y-1">
+                                    {% for field in form %}
+                                        {% for error in field.errors %}
+                                            <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% for error in form.non_field_errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
                             </div>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <div class="text-center py-10">
-                        <svg class="mx-auto h-12 w-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                        <p class="mt-2 text-sm text-gray-500">No active ventures.</p>
-                        <a href="{% url 'create_team' %}" class="mt-2 text-sm font-medium text-indigo-600 hover:text-indigo-500">Start one now &rarr;</a>
+                        </div>
                     </div>
+                </div>
                 {% endif %}
-            </div>
-        </div>
 
-        <!-- RIGHT COLUMN: Support Requests -->
-        <div class="bg-white overflow-hidden shadow rounded-lg border border-gray-100">
-            <div class="px-5 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-                <h3 class="text-lg leading-6 font-medium text-gray-900">Support & Mentorship</h3>
-                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">{{ support_requests.count }} Active</span>
-            </div>
-            <div class="p-5">
-                {% if support_requests %}
-                    <ul class="divide-y divide-gray-100">
-                        {% for req in support_requests %}
-                        <li class="py-4 hover:bg-gray-50 transition duration-150 ease-in-out -mx-5 px-5">
-                            <div class="flex items-center space-x-4">
-                                <div class="flex-shrink-0">
-                                    <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                                        {% if req.request_type == 'FAMILY' %}
-                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                                        {% else %}
-                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-medium text-gray-900 truncate">
-                                        {{ req.get_request_type_display }}
-                                    </p>
-                                    <p class="text-sm text-gray-500 truncate">
-                                        {{ req.personal_narrative|truncatewords:8 }}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                                        {% if req.status == 'Pending' %}bg-yellow-100 text-yellow-800
-                                        {% elif req.status == 'Approved' %}bg-green-100 text-green-800
-                                        {% else %}bg-gray-100 text-gray-800{% endif %}">
-                                        {{ req.status }}
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <div class="text-center py-10">
-                        <svg class="mx-auto h-12 w-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        <p class="mt-2 text-sm text-gray-500">No support requests.</p>
-                        <a href="{% url 'create_support' %}" class="mt-2 text-sm font-medium text-green-600 hover:text-green-500">Ask for help &rarr;</a>
+                <!-- GROUP 1: ESSENTIALS -->
+                <div class="space-y-8">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">
+                        Core Identity
+                    </h3>
+
+                    <div class="magic-input-group">
+                        <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">
+                            Team Designation / Name
+                        </label>
+                        {{ form.name }}
                     </div>
-                {% endif %}
-            </div>
-        </div>
 
+                    <div class="magic-input-group">
+                        <label for="{{ form.type.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">
+                            Operational Classification
+                        </label>
+                        {{ form.type }}
+                    </div>
+                </div>
+
+                <!-- GROUP 2: VISION -->
+                <div class="space-y-8">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2 mt-12">
+                        Strategic Vision
+                    </h3>
+
+                    {% if form.objective_narrative %}
+                    <div class="magic-input-group">
+                        <label for="{{ form.objective_narrative.id_for_label }}" class="block text-lg font-editorial italic text-slate-900 mb-2">
+                            "What is the primary objective?"
+                        </label>
+                        {{ form.objective_narrative }}
+                    </div>
+                    {% endif %}
+
+                    {% if form.composition_narrative %}
+                    <div class="magic-input-group">
+                        <label for="{{ form.composition_narrative.id_for_label }}" class="block text-lg font-editorial italic text-slate-900 mb-2">
+                            "Who do you need to succeed?"
+                        </label>
+                        {{ form.composition_narrative }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Fallback Mission -->
+                    {% if form.mission and not form.objective_narrative %}
+                    <div class="magic-input-group">
+                        <label for="{{ form.mission.id_for_label }}" class="block text-lg font-editorial italic text-slate-900 mb-2">
+                            Mission Statement
+                        </label>
+                        {{ form.mission }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Safety Loop for Missing Fields -->
+                    {% for field in form %}
+                        {% if field.name not in "name,type,mission,objective_narrative,composition_narrative,is_recruiting" %}
+                        <div class="magic-input-group">
+                            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- GROUP 3: SETTINGS -->
+                <div class="bg-slate-50 p-6 rounded-none border-l-4 border-slate-900">
+                    <div class="flex items-start magic-checkbox">
+                        <div class="flex items-center h-5">
+                            {{ form.is_recruiting }}
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label for="{{ form.is_recruiting.id_for_label }}" class="font-bold text-slate-900">
+                                Open for Recruitment
+                            </label>
+                            <p class="text-slate-500 mt-1">
+                                Check to list on "Joinable Squads".
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="pt-8 pb-24">
+                    <button type="submit" class="w-full group relative flex justify-center py-4 px-4 border border-transparent text-sm font-bold text-white bg-slate-900 hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 transition-all duration-200 shadow-xl hover:shadow-2xl">
+                        <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                            <svg class="h-5 w-5 text-slate-400 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                        </span>
+                        INITIALIZE TEAM
+                    </button>
+
+                    <p class="mt-4 text-center text-xs text-slate-400">
+                        By proceeding, you agree to the <a href="#" class="underline hover:text-slate-600">Collaboration Agreement</a>.
+                    </p>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
-{% endblock %}
+
+</body>
+</html>

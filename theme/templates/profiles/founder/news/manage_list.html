@@ -1,0 +1,83 @@
+{% extends 'layouts/founder_manage_base.html' %}
+
+{% block console_content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900">Newsroom</h1>
+            <p class="text-slate-500">Manage press releases and company updates.</p>
+        </div>
+        <a href="{% url 'news_create' %}" class="px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl shadow-lg flex items-center gap-2 transition-all">
+            <i data-lucide="pen-tool" class="w-4 h-4"></i> Write Article
+        </a>
+    </div>
+
+    <!-- News Grid -->
+    <div class="grid gap-4">
+        {% for article in news_list %}
+        <div class="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row gap-6 items-start md:items-center">
+            
+            <!-- Thumbnail -->
+            <div class="w-full md:w-32 h-20 bg-slate-100 rounded-lg overflow-hidden flex-shrink-0 relative">
+                {% if article.cover_image %}
+                    <img src="{{ article.cover_image.url }}" class="w-full h-full object-cover">
+                {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-slate-300">
+                        <i data-lucide="image" class="w-8 h-8"></i>
+                    </div>
+                {% endif %}
+                
+                {% if not article.is_published %}
+                <div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center backdrop-blur-[1px]">
+                    <span class="text-[10px] font-black text-white uppercase tracking-widest bg-black/50 px-2 py-1 rounded">Draft</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Content -->
+            <div class="flex-grow">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        {{ article.created_at|date:"M d, Y" }}
+                    </span>
+                    {% if article.is_published %}
+                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                    {% else %}
+                        <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                    {% endif %}
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-1 group-hover:text-purple-600 transition-colors">
+                    {{ article.title }}
+                </h3>
+                <p class="text-sm text-slate-500 line-clamp-1">{{ article.excerpt }}</p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-2 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                <a href="{% url 'news_detail' article.slug %}" target="_blank" class="p-2 text-slate-400 hover:text-blue-600" title="View Live">
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                </a>
+                <a href="{% url 'news_edit' article.slug %}" class="p-2 text-slate-400 hover:text-purple-600" title="Edit">
+                    <i data-lucide="edit-3" class="w-5 h-5"></i>
+                </a>
+                <a href="{% url 'news_delete' article.slug %}" class="p-2 text-slate-400 hover:text-red-600" title="Delete">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-24 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm text-slate-300">
+                <i data-lucide="newspaper" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">No News Yet</h3>
+            <p class="text-slate-500 mb-6">Start building your company narrative.</p>
+            <a href="{% url 'news_create' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-500 transition-colors">
+                Create First Article
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

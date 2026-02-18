@@ -29,10 +29,11 @@
                 </button>
 
                 <!-- 5th ACTION BUTTON (PC - Integrated) -->
-                <button onclick="openActionOverlay()" class="mx-2 px-6 py-2.5 rounded-full text-xs font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-900/50 transition-all flex items-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 group">
+                <!-- UPDATED: Direct Link to Dedicated Workspace Page -->
+                <a href="{% url 'visionary_action_page' %}" class="mx-2 px-6 py-2.5 rounded-full text-xs font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-900/50 transition-all flex items-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 group">
                     <i data-lucide="zap" class="w-3.5 h-3.5 text-blue-100 group-hover:text-white fill-current"></i>
                     <span class="tracking-widest uppercase">Actions</span>
-                </button>
+                </a>
 
                 <div class="w-px h-5 bg-white/10 mx-1"></div>
 
@@ -438,13 +439,13 @@ SECTION: MOBILE BOTTOM NAVIGATION
             <span class="text-[9px] font-bold uppercase tracking-widest">Jobs</span>
         </button>
 
-        <!-- THE ACTION HUB (Center - 5th Element) - Triggers Full Screen Overlay -->
-        <button onclick="openActionOverlay()" class="flex flex-col items-center justify-center gap-1 text-blue-600 relative group">
+        <!-- THE ACTION HUB (Center - 5th Element) - UPDATED: Direct Link to Dedicated Workspace Page -->
+        <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center gap-1 text-blue-600 relative group">
             <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shadow-lg shadow-blue-100 group-active:scale-95 transition-transform mb-2 absolute -top-4 border border-white">
                 <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
             </div>
             <span class="text-[9px] font-bold uppercase tracking-widest mt-7">Action</span>
-        </button>
+        </a>
 
         <!-- Network (Replaces Team) -->
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 active:text-slate-900">
@@ -540,89 +541,6 @@ SECTION: ADMIN & MODALS
     </div>
 </div>
 
-<!-- ==============================================
-SECTION: ACTION HUB OVERLAY (COSMIC GLASS)
-============================================== -->
-<div id="action-hub-overlay" class="fixed inset-0 z-[5000] hidden bg-slate-950/90 backdrop-blur-3xl transition-all duration-500 animate-in fade-in zoom-in-95" role="dialog" aria-modal="true">
-
-    <!-- Ultra-Smooth Scroll Container -->
-    <div class="h-full w-full overflow-y-auto custom-scroll overscroll-contain">
-
-        <!-- Close Button (Fixed relative to scroll container but sticky effect via flex) -->
-        <button onclick="document.getElementById('action-hub-overlay').classList.add('hidden')" class="fixed top-6 right-6 lg:top-10 lg:right-10 w-12 h-12 rounded-full bg-white/5 text-white hover:bg-white/20 flex items-center justify-center transition-all z-[5010] backdrop-blur-md border border-white/10 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:rotate-90">
-            <i data-lucide="x" class="w-6 h-6"></i>
-        </button>
-
-        <div class="min-h-full flex flex-col items-center justify-center p-6 lg:p-10">
-
-            <!-- Header -->
-            <div class="text-center mb-12 lg:mb-20 max-w-2xl relative">
-                <!-- Atmospheric Light Behind Header -->
-                <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 bg-blue-500/20 rounded-full blur-[100px] pointer-events-none"></div>
-
-                <h2 class="relative text-4xl lg:text-6xl font-black text-white tracking-tighter mb-4 drop-shadow-2xl">Action Hub</h2>
-                <p class="relative text-slate-400 text-lg lg:text-xl font-medium tracking-wide">Select an initiative to begin your journey.</p>
-            </div>
-
-            <!-- 2x2 Grid Layout -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8 w-full max-w-5xl">
-
-                <!-- 1. Form Team (Creation Energy - Blue/Electric) -->
-                <button onclick="attemptAction('team_req')" class="relative overflow-hidden bg-white/5 border border-white/10 p-8 lg:p-12 rounded-[2.5rem] text-left transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] group flex flex-col justify-between min-h-[220px]">
-                    <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div class="relative z-10 w-16 h-16 rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center mb-6 shadow-2xl shadow-blue-500/30 group-hover:scale-110 transition-transform">
-                        <i data-lucide="users" class="w-8 h-8"></i>
-                    </div>
-                    <div class="relative z-10">
-                        <h3 class="text-2xl lg:text-3xl font-black text-white mb-2 tracking-tight group-hover:text-blue-200 transition-colors">Form a Team</h3>
-                        <p class="text-slate-400 text-sm lg:text-base font-medium">For a new project or startup venture.</p>
-                    </div>
-                </button>
-
-                <!-- 2. Expert Guidance (Growth Energy - Emerald/Teal) -->
-                <button onclick="attemptAction('support_req')" class="relative overflow-hidden bg-white/5 border border-white/10 p-8 lg:p-12 rounded-[2.5rem] text-left transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] group flex flex-col justify-between min-h-[220px]">
-                    <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div class="relative z-10 w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center mb-6 shadow-2xl shadow-emerald-500/30 group-hover:scale-110 transition-transform">
-                        <i data-lucide="life-buoy" class="w-8 h-8"></i>
-                    </div>
-                    <div class="relative z-10">
-                        <h3 class="text-2xl lg:text-3xl font-black text-white mb-2 tracking-tight group-hover:text-emerald-200 transition-colors">Expert Guidance</h3>
-                        <p class="text-slate-400 text-sm lg:text-base font-medium">Get support from experienced mentors.</p>
-                    </div>
-                </button>
-
-                <!-- 3. My Team (Command Energy - Violet/Fuchsia) -->
-                <button onclick="attemptAction('my_team')" class="relative overflow-hidden bg-white/5 border border-white/10 p-8 lg:p-12 rounded-[2.5rem] text-left transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] group flex flex-col justify-between min-h-[220px]">
-                    <div class="absolute inset-0 bg-gradient-to-br from-violet-600/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div class="relative z-10 w-16 h-16 rounded-3xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white flex items-center justify-center mb-6 shadow-2xl shadow-violet-500/30 group-hover:scale-110 transition-transform">
-                        <i data-lucide="flag" class="w-8 h-8"></i>
-                    </div>
-                    <div class="relative z-10">
-                        <h3 class="text-2xl lg:text-3xl font-black text-white mb-2 tracking-tight group-hover:text-violet-200 transition-colors">My Team</h3>
-                        <p class="text-slate-400 text-sm lg:text-base font-medium">Manage your active squad and projects.</p>
-                    </div>
-                </button>
-
-                <!-- 4. Find Opportunity (Value Energy - Amber/Gold) -->
-                <button onclick="attemptAction('job_req')" class="relative overflow-hidden bg-white/5 border border-white/10 p-8 lg:p-12 rounded-[2.5rem] text-left transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] group flex flex-col justify-between min-h-[220px]">
-                    <div class="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div class="relative z-10 w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-600 text-white flex items-center justify-center mb-6 shadow-2xl shadow-amber-500/30 group-hover:scale-110 transition-transform">
-                        <i data-lucide="briefcase" class="w-8 h-8"></i>
-                    </div>
-                    <div class="relative z-10">
-                        <h3 class="text-2xl lg:text-3xl font-black text-white mb-2 tracking-tight group-hover:text-amber-200 transition-colors">Find Opportunity</h3>
-                        <p class="text-slate-400 text-sm lg:text-base font-medium">Submit the type of job or internship you need.</p>
-                    </div>
-                </button>
-
-            </div>
-
-            <!-- Bottom Spacer for easy scroll -->
-            <div class="h-24 w-full"></div>
-        </div>
-    </div>
-</div>
-
 <!-- Generic Form Modal -->
 <div id="generic-modal" class="fixed inset-0 z-[6000] hidden" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" onclick="document.getElementById('generic-modal').classList.add('hidden')"></div>
@@ -656,47 +574,6 @@ SECTION: ACTION HUB OVERLAY (COSMIC GLASS)
             document.getElementById('restriction-modal').classList.remove('hidden');
         } else {
             showComingSoonToast();
-        }
-    }
-
-    // --- ACTION HUB LOGIC (FULL SCREEN) ---
-
-    // 1. Open the Action Hub Overlay (Always Allowed)
-    function openActionOverlay() {
-        if (navigator.vibrate) navigator.vibrate(10);
-        document.getElementById('action-hub-overlay').classList.remove('hidden');
-    }
-
-    // 2. Attempt Specific Action (Threshold Checked Here)
-    function attemptAction(type) {
-        // Close the Hub first
-        document.getElementById('action-hub-overlay').classList.add('hidden');
-
-        if (userRating < 3) {
-            // Fail: Show Restriction
-            setTimeout(() => {
-                document.getElementById('restriction-modal').classList.remove('hidden');
-            }, 200); // Slight delay for smooth transition
-        } else {
-            // Pass: Redirect to Dedicated Pages (No HTMX for these)
-
-            if(type === 'team_req') {
-                window.location.href = "{% url 'create_team' %}";
-            }
-            else if (type === 'support_req') {
-                window.location.href = "{% url 'create_support' %}";
-            }
-            else if (type === 'my_team') {
-                // Route to Team Creation/Management (Consolidated for now)
-                window.location.href = "{% url 'create_team' %}";
-            }
-            else if (type === 'job_req') {
-                // Keep Job Requests on HTMX (Legacy Modal)
-                let url = "{% url 'get_dashboard_form' 'job_req' %}";
-                htmx.ajax('GET', url, {target: '#modal-content', swap: 'innerHTML'}).then(() => {
-                    document.getElementById('generic-modal').classList.remove('hidden');
-                });
-            }
         }
     }
 
@@ -736,3 +613,4 @@ SECTION: ACTION HUB OVERLAY (COSMIC GLASS)
     }
 </script>
 {% endblock %}
+

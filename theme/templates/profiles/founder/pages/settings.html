@@ -1,0 +1,72 @@
+{% extends 'layouts/founder_manage_base.html' %}
+
+{% block console_content %}
+<form method="post" enctype="multipart/form-data" class="space-y-8">
+    {% csrf_token %}
+
+    <!-- Header -->
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 mb-2">Company Settings</h1>
+            <p class="text-slate-500">Manage your brand identity and public appearance.</p>
+        </div>
+        <button type="submit" class="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg transition-all">
+            Save Changes
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- LEFT COL: Identity -->
+        <div class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 mb-4">Visual Identity</h3>
+                
+                <!-- Cover Image Logic -->
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Cover Image</label>
+                    {{ form.cover_image }}
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 mb-4">Protocols</h3>
+                <div class="space-y-4">
+                    {{ status_form.as_p }}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COL: Details -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-slate-900 mb-4">Company Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Company Name</label>
+                        {{ form.company_name }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Sector</label>
+                        {{ form.sector }}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Mission Statement</label>
+                    {{ form.mission_stmt }}
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Location</label>
+                        {{ form.location }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Founded Year</label>
+                        {{ form.operating_since }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

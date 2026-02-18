@@ -1,0 +1,30 @@
+{% extends 'layouts/founder_manage_base.html' %}
+
+{% block console_content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-black text-slate-900 mb-6">
+        {% if object %}Edit Event{% else %}Log History{% endif %}
+    </h1>
+    
+    <form method="post" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 space-y-6">
+        {% csrf_token %}
+        <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Year</label>
+            {{ form.year }}
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Event Title</label>
+            {{ form.title }}
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Description</label>
+            {{ form.description }}
+        </div>
+        
+        <div class="flex justify-end gap-4 pt-4">
+            <a href="{% url 'manage_milestones' %}" class="px-6 py-3 text-slate-500 font-bold">Cancel</a>
+            <button type="submit" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg">Save Event</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

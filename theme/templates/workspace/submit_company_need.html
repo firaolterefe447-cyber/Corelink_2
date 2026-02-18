@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div class="max-w-4xl mx-auto">
+        
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight sm:text-4xl">
+                Define a Company Need
+            </h1>
+            <p class="mt-3 text-lg text-slate-600 max-w-2xl mx-auto">
+                Create a role, internship, or project requirement to find the perfect talent match.
+            </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+            <div class="bg-emerald-600 h-2 w-full"></div>
+
+            <div class="p-8 sm:p-10">
+                <form method="post" class="space-y-8" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
+                            <p class="text-red-700 font-bold">Please correct the errors below.</p>
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Section 1: Role Logistics -->
+                    <div>
+                        <h3 class="text-lg leading-6 font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-6">Role Details</h3>
+
+                        <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.title.label }}*</label>
+                                {{ form.title }}
+                                {{ form.title.errors }}
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.category.label }}</label>
+                                {{ form.category }}
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.arrangement.label }}</label>
+                                {{ form.arrangement }}
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.location.label }}</label>
+                                {{ form.location }}
+                                <p class="text-xs text-slate-500 mt-1">{{ form.location.help_text }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Skills & Description -->
+                    <div>
+                        <h3 class="text-lg leading-6 font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-6 mt-4">Requirements</h3>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.skills_input.label }}</label>
+                            {{ form.skills_input }}
+                            <p class="text-xs text-slate-500 mt-1 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                {{ form.skills_input.help_text }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">{{ form.description.label }}*</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+
+                    <div class="pt-6 flex items-center justify-between border-t border-slate-100">
+                        <!-- FIXED URL -->
+                        <a href="{% url 'workspace_dashboard' %}" class="text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors">
+                            &larr; Cancel
+                        </a>
+                        <button type="submit" class="inline-flex justify-center py-3 px-8 border border-transparent shadow-md text-sm font-bold rounded-lg text-white bg-slate-900 hover:bg-slate-800 focus:ring-2 focus:ring-emerald-500 transition-all">
+                            Publish Need
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

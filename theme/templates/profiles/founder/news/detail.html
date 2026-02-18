@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-white pt-24 pb-20">
+    <div class="max-w-4xl mx-auto px-6">
+        
+        <!-- Navigation -->
+        <a href="{% url 'public_profile' article.founder.user.corelink_id %}" class="inline-flex items-center text-slate-500 hover:text-blue-600 font-bold text-sm mb-8 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Back to {{ article.founder.company_name }}
+        </a>
+
+        <!-- Header -->
+        <header class="mb-12">
+            <div class="flex items-center gap-3 text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">
+                <span>{{ article.published_date|date:"F d, Y" }}</span>
+                <span>&bull;</span>
+                <span class="text-blue-600">Press Release</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-slate-900 leading-tight mb-6">
+                {{ article.title }}
+            </h1>
+            {% if article.excerpt %}
+            <p class="text-xl md:text-2xl text-slate-500 font-medium leading-relaxed max-w-2xl">
+                {{ article.excerpt }}
+            </p>
+            {% endif %}
+        </header>
+
+        <!-- Cover Image -->
+        {% if article.cover_image %}
+        <div class="rounded-3xl overflow-hidden mb-12 shadow-2xl">
+            <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" class="w-full h-auto object-cover">
+        </div>
+        {% endif %}
+
+        <!-- Content Body -->
+        <article class="prose prose-lg prose-slate max-w-none mb-16">
+            {{ article.content|linebreaks }}
+        </article>
+
+        <!-- Gallery Grid -->
+        {% if article.gallery.all %}
+        <div class="border-t border-slate-100 pt-12">
+            <h3 class="text-2xl font-black text-slate-900 mb-8">Event Gallery</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for img in article.gallery.all %}
+                <div class="rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow">
+                    <img src="{{ img.image.url }}" class="w-full h-auto object-cover">
+                    {% if img.caption %}
+                    <p class="p-4 bg-slate-50 text-sm font-bold text-slate-600 italic">
+                        {{ img.caption }}
+                    </p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

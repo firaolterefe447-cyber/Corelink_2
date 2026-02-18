@@ -2,7 +2,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
-
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
 # ==============================================================================
 # 0. MODEL IMPORTS
 # ==============================================================================
@@ -541,31 +542,121 @@ class VisionBlockForm(TailwindFormMixin, forms.ModelForm):
 # 5. FOUNDER DASHBOARD ENTITY FORMS
 # ==============================================================================
 
-class CompanyServiceForm(TailwindFormMixin, forms.ModelForm):
+from django import forms
+from .models import (
+    FounderProfile, CompanyService, ServiceGalleryImage,
+    CompanyNews, NewsGalleryImage
+)
+
+
+# --- 1. UTILITY: MULTI-FILE UPLOAD WIDGET ---
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+# --- 2. SETTINGS FORMS ---
+class FounderBioForm(forms.ModelForm):
+    class Meta:
+        model = FounderProfile
+        fields = ['company_name', 'founder_name', 'sector', 'location', 'operating_since', 'mission_stmt',
+                  'cover_image']
+        widgets = {
+            'company_name': forms.TextInput(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+            'founder_name': forms.TextInput(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+            'sector': forms.TextInput(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+            'location': forms.TextInput(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+            'operating_since': forms.NumberInput(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold',
+                       'placeholder': 'YYYY'}),
+            'mission_stmt': forms.Textarea(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
+                       'rows': 4}),
+            'cover_image': forms.FileInput(attrs={
+                'class': 'block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'}),
+        }
+
+
+class FounderStatusForm(forms.ModelForm):
+    class Meta:
+        model = FounderProfile
+        fields = ['is_hiring', 'looking_for']
+        widgets = {
+            'looking_for': forms.Select(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold'}),
+            'is_hiring': forms.CheckboxInput(
+                attrs={'class': 'w-5 h-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300'}),
+        }
+
+
+# --- 3. SERVICE FORM (With Gallery Logic) ---
+class CompanyServiceForm(forms.ModelForm):
     class Meta:
         model = CompanyService
         fields = ['name', 'description', 'is_active']
         widgets = {
-            'description': forms.Textarea(attrs={'rows': 4}),
+            'name': forms.TextInput(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-lg'}),
+            'description': forms.Textarea(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
+                       'rows': 5}),
+            'is_active': forms.CheckboxInput(
+                attrs={'class': 'w-5 h-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300'}),
         }
 
-
-class CompanyMilestoneForm(TailwindFormMixin, forms.ModelForm):
+    # Extra field for handling multiple images at once
+    gallery_images = forms.FileField(
+        required=False,
+        # This widget is crucial for "As many as they can"
+        widget=MultipleFileInput(attrs={
+            'class': 'hidden',
+            'accept': 'image/*',
+            'multiple': True  # <--- CRITICAL
+        }),
+        label="Add Gallery Images"
+    )
+class CompanyMilestoneForm(forms.ModelForm):
     class Meta:
         model = CompanyMilestone
         fields = ['year', 'title', 'description']
         widgets = {
-            'description': forms.Textarea(attrs={'rows': 3}),
-            'year': forms.NumberInput(attrs={'placeholder': 'YYYY'}),
+            'year': forms.NumberInput(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold', 'placeholder': 'YYYY'}),
+            'title': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold', 'placeholder': 'e.g. Series A Funding'}),
+            'description': forms.Textarea(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium', 'rows': 3, 'placeholder': 'What happened?'}),
         }
 
-    def clean_year(self):
-        year = self.cleaned_data.get('year')
-        current_year = timezone.now().year
-        if year and (year < 1900 or year > current_year + 10):
-            raise ValidationError(_("Please enter a valid year."))
-        return year
+# --- 4. NEWS FORM (With Gallery Logic) ---
+class CompanyNewsForm(forms.ModelForm):
+    class Meta:
+        model = CompanyNews
+        fields = ['title', 'excerpt', 'content', 'cover_image', 'is_published']
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-black text-xl placeholder-slate-400'}),
+            'excerpt': forms.Textarea(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
+                       'rows': 2, 'placeholder': 'Short summary...'}),
+            'content': forms.Textarea(
+                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
+                       'rows': 10}),
+            'cover_image': forms.FileInput(attrs={
+                'class': 'block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100'}),
+            'is_published': forms.CheckboxInput(
+                attrs={'class': 'w-5 h-5 text-purple-600 rounded focus:ring-purple-500 border-gray-300'}),
+        }
 
+    gallery_images = forms.FileField(
+        required=False,
+        widget=MultipleFileInput(attrs={
+            'class': 'hidden',
+            'accept': 'image/*',
+            'multiple': True  # <--- CRITICAL
+        }),
+        label="Add Event Photos"
+    )
 
 # ==============================================================================
 # 6. GALLERY / MEDIA FORMS
@@ -597,55 +688,8 @@ class VisionaryProjectImageForm(TailwindFormMixin, forms.ModelForm):
         }
 
 
-class ServiceGalleryImageForm(TailwindFormMixin, forms.ModelForm):
-    """
-    For CompanyService Gallery.
-    """
-    class Meta:
-        model = ServiceGalleryImage
-        fields = ['image', 'caption']
-        widgets = {
-            'caption': forms.TextInput(attrs={'placeholder': 'Image Caption'}),
-            'image': forms.FileInput(),
-        }
-from django import forms
-from django.forms import inlineformset_factory
-from .models import CompanyNews, NewsGalleryImage
 
-# ==============================================================================
-# NEWS & GALLERY FORMS
-# ==============================================================================
 
-class CompanyNewsForm(forms.ModelForm):
-    class Meta:
-        model = CompanyNews
-        fields = ['title', 'excerpt', 'content', 'cover_image', 'is_published']
-        widgets = {
-            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Article Headline'}),
-            'excerpt': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Short summary for list view...'}),
-            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': 'Main content...'}),
-            'cover_image': forms.FileInput(attrs={'class': 'form-control'}),
-            'is_published': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-        }
-
-class NewsGalleryImageForm(forms.ModelForm):
-    class Meta:
-        model = NewsGalleryImage
-        fields = ['image', 'caption', 'order']
-        widgets = {
-            'image': forms.FileInput(attrs={'class': 'form-control form-control-sm'}),
-            'caption': forms.TextInput(attrs={'class': 'form-control form-control-sm', 'placeholder': 'Caption'}),
-            'order': forms.NumberInput(attrs={'class': 'form-control form-control-sm', 'style': 'width: 60px'}),
-        }
-
-# Factory to handle multiple images on the same page
-NewsGalleryFormSet = inlineformset_factory(
-    CompanyNews,
-    NewsGalleryImage,
-    form=NewsGalleryImageForm,
-    extra=3,  # Shows 3 empty rows for images by default
-    can_delete=True
-)
 class FounderStatusForm(forms.ModelForm):
     class Meta:
         model = FounderProfile
@@ -653,4 +697,24 @@ class FounderStatusForm(forms.ModelForm):
         widgets = {
             'is_hiring': forms.CheckboxInput(attrs={'class': 'w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500'}),
             'looking_for': forms.Select(attrs={'class': 'w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none'}),
+        }
+from accounts.models import UniversalSocialLink, UniversalContactMethod
+
+class SocialLinkForm(forms.ModelForm):
+    class Meta:
+        model = UniversalSocialLink
+        fields = ['platform_name', 'url', 'icon_slug']
+        widgets = {
+            'platform_name': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold', 'placeholder': 'e.g. LinkedIn'}),
+            'url': forms.URLInput(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium', 'placeholder': 'https://...'}),
+            'icon_slug': forms.TextInput(attrs={'class': 'hidden'}), # Hidden, or handle via JS selection
+        }
+
+class ContactMethodForm(forms.ModelForm):
+    class Meta:
+        model = UniversalContactMethod
+        fields = ['type', 'value']
+        widgets = {
+            'type': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold', 'placeholder': 'e.g. WhatsApp / Office Phone'}),
+            'value': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium', 'placeholder': '+251...'}),
         }

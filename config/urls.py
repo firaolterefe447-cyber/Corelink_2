@@ -10,20 +10,31 @@ from content import views as content_views
 from operations import views as ops_views
 from workspace.views import (
     WorkspaceDashboardView,
-    TeamRequestCreateView,
-    SupportRequestCreateView
+
+    visionary_action_page,
+    # --- NEW FORM VIEWS ---
+    BusinessChallengeCreateView,
+    CompanyNeedCreateView,
+    TeamCreateView,
+    TeamMembershipCreateView,
+    PreferenceApplicationCreateView,
+    ConnectionRequestCreateView
 )
 
 # --- PROFILE VIEW IMPORTS ---
 from profiles.views import (
     # Core Profile Views
     public_profile_view,
-    dashboard_view,
+    dashboard_view,FounderSettingsView, MilestoneListView, MilestoneCreateView, MilestoneUpdateView, MilestoneDeleteView,
+    ServiceListView, ServiceCreateView, ServiceUpdateView, ServiceDeleteView,
+    NewsListView, NewsCreateView, NewsUpdateView, NewsDeleteView,NewsDetailView,
 
     # Universal Engines (HTMX)
     get_dashboard_form,
     manage_entity_data,
-    delete_entity_item,
+    delete_entity_item,NetworkListView,
+    SocialCreateView, SocialUpdateView, SocialDeleteView,
+    ContactCreateView, ContactUpdateView, ContactDeleteView,
 
     # Profile Specifics (HTMX)
     update_avatar,
@@ -32,11 +43,11 @@ from profiles.views import (
     edit_profile,
     update_status,
     update_cv,
-    ManageNewsListView,
+
     NewsCreateView,
     NewsUpdateView,
     NewsDeleteView,
-    NewsDetailView,
+
 )
 
 # --- ACCOUNTS VIEWS ---
@@ -69,7 +80,8 @@ urlpatterns += i18n_patterns(
     # --- Public Pages ---
     path("", index_view, name="home"),
     path('p/<str:identifier>/', public_profile_view, name='public_profile'),
-
+# VISIONARY WORKSPACE
+    path('workspace/visionary/actions/', visionary_action_page, name='visionary_action_page'),
     # --- NEW ONBOARDING ---
     path('join/', join_gate_view, name='join_gate'),
     path('join/expert/', apply_expert_view, name='apply_expert'),
@@ -81,10 +93,25 @@ urlpatterns += i18n_patterns(
     # --- Authentication ---
     path("login/", login_view, name="login"),
     path("logout/", logout_view, name="logout"),
-
+# 4. Milestones (Replaces Modal)
+    path('dashboard/founder/timeline/', MilestoneListView.as_view(), name='manage_milestones'),
+    path('dashboard/founder/timeline/new/', MilestoneCreateView.as_view(), name='milestone_create'),
+    path('dashboard/founder/timeline/<uuid:pk>/edit/', MilestoneUpdateView.as_view(), name='milestone_edit'),
+    path('dashboard/founder/timeline/<uuid:pk>/delete/', MilestoneDeleteView.as_view(), name='milestone_delete'),
     # --- Main Dashboard ---
     path("dashboard/", dashboard_view, name="dashboard"),
+    # 5. Network Console (Replaces Social/Contact Modals)
+    path('dashboard/founder/network/', NetworkListView.as_view(), name='manage_network'),
 
+    # Social CRUD
+    path('dashboard/founder/network/social/new/', SocialCreateView.as_view(), name='social_create'),
+    path('dashboard/founder/network/social/<uuid:pk>/edit/', SocialUpdateView.as_view(), name='social_edit'),
+    path('dashboard/founder/network/social/<uuid:pk>/delete/', SocialDeleteView.as_view(), name='social_delete'),
+
+    # Contact CRUD
+    path('dashboard/founder/network/contact/new/', ContactCreateView.as_view(), name='contact_create'),
+    path('dashboard/founder/network/contact/<uuid:pk>/edit/', ContactUpdateView.as_view(), name='contact_edit'),
+    path('dashboard/founder/network/contact/<uuid:pk>/delete/', ContactDeleteView.as_view(), name='contact_delete'),
     # ====================================================
     # HTMX: THE UNIVERSAL ENGINE (FIXED)
     # ====================================================
@@ -92,15 +119,50 @@ urlpatterns += i18n_patterns(
     # so {% url %} works for both without changing the template.
     # FOUNDER NEWS ENGINE
     # ====================================================
+    # ====================================================
+    # WORKSPACE & REQUESTS
+    # ====================================================
+    path('workspace/dashboard/', WorkspaceDashboardView.as_view(), name='workspace_dashboard'),
 
+    # --- NEW CREATION FORMS ---
+    path('workspace/challenge/new/', BusinessChallengeCreateView.as_view(), name='submit_challenge'),
+    path('workspace/need/new/', CompanyNeedCreateView.as_view(), name='submit_need'),
+    path('workspace/team/new/', TeamCreateView.as_view(), name='submit_team'),
+
+    # Note: This URL captures the team_id to know which team the user is joining
+    path('workspace/team/<uuid:team_id>/join/', TeamMembershipCreateView.as_view(), name='join_team'),
+
+    path('workspace/waitlist/apply/', PreferenceApplicationCreateView.as_view(), name='submit_preference'),
+    path('workspace/connect/request/', ConnectionRequestCreateView.as_view(), name='submit_connection'),
+
+path('dashboard/founder/settings/', FounderSettingsView.as_view(), name='founder_settings'),
+
+    # 2. Service Management (Replaces Service Modal)
+    path('dashboard/founder/services/', ServiceListView.as_view(), name='manage_services'),
+    path('dashboard/founder/services/new/', ServiceCreateView.as_view(), name='service_create'),
+    path('dashboard/founder/services/<uuid:pk>/edit/', ServiceUpdateView.as_view(), name='service_edit'),
+    path('dashboard/founder/services/<uuid:pk>/delete/', ServiceDeleteView.as_view(), name='service_delete'),
+path('dashboard/founder/news/', NewsListView.as_view(), name='manage_news_list'),
+    path('dashboard/founder/news/create/', NewsCreateView.as_view(), name='news_create'),
+    path('dashboard/founder/news/<slug:slug>/edit/', NewsUpdateView.as_view(), name='news_edit'),
+    path('dashboard/founder/news/<slug:slug>/delete/', NewsDeleteView.as_view(), name='news_delete'),
+
+    # --- ADD THIS MISSING LINE BELOW ---
+    # Public News Article View
+    path('news/<slug:slug>/', NewsDetailView.as_view(), name='news_detail'),
+    # 3. News Management (Replaces News Modal)
+    path('dashboard/founder/news/', NewsListView.as_view(), name='manage_news_list'),
+    path('dashboard/founder/news/create/', NewsCreateView.as_view(), name='news_create'),
+    path('dashboard/founder/news/<slug:slug>/edit/', NewsUpdateView.as_view(), name='news_edit'),
+    path('dashboard/founder/news/<slug:slug>/delete/', NewsDeleteView.as_view(), name='news_delete'),
     # Dashboard (Management)
-    path('dashboard/news/', ManageNewsListView.as_view(), name='manage_news_list'),
+
     path('dashboard/news/create/', NewsCreateView.as_view(), name='news_create'),
     path('dashboard/news/<slug:slug>/edit/', NewsUpdateView.as_view(), name='news_edit'),
     path('dashboard/news/<slug:slug>/delete/', NewsDeleteView.as_view(), name='news_delete'),
 path("dashboard/form/<str:model_name>/<uuid:item_id>/", get_dashboard_form, name="get_dashboard_form_edit"),
     # Public View
-    path('news/<slug:slug>/', NewsDetailView.as_view(), name='news_detail'),
+
     # 1. FORM LOADER (Modal)
     path("dashboard/form/<str:model_name>/", get_dashboard_form, name="get_dashboard_form"),
     path("dashboard/form/<str:model_name>/<int:item_id>/", get_dashboard_form, name="get_dashboard_form"),
@@ -131,8 +193,7 @@ path("dashboard/form/<str:model_name>/<uuid:item_id>/", get_dashboard_form, name
 
     # Workspace & Requests
     path('workspace/dashboard/', WorkspaceDashboardView.as_view(), name='workspace_dashboard'),
-    path('apply/team/', TeamRequestCreateView.as_view(), name='create_team'),
-    path('apply/support/', SupportRequestCreateView.as_view(), name='create_support'),
+
 # Backward Compatibility Aliases (Add these if your old buttons break)
     path("htmx/add/log/", get_dashboard_form, {'model_name': 'log'}, name="add_log"),
     path("htmx/add/project/", get_dashboard_form, {'model_name': 'vis_project'}, name="add_project"),

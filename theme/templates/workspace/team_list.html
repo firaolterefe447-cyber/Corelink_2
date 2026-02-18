@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-10">
+            <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Explore Teams
+                </h1>
+                <p class="mt-2 text-lg text-slate-600">
+                    Join a startup, find a hackathon squad, or collaborate on a research project.
+                </p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <!-- URL FIXED HERE -->
+                <a href="{% url 'create_team' %}" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-bold rounded-lg text-white bg-slate-900 hover:bg-slate-800 transition-all shadow-md hover:shadow-lg">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Create New Team
+                </a>
+            </div>
+        </div>
+
+        <!-- Team Grid -->
+        {% if object_list %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for team in object_list %}
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow duration-300 flex flex-col h-full group">
+
+                <!-- Card Header -->
+                <div class="p-6 border-b border-slate-100">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <!-- Type Badge -->
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 uppercase tracking-wide">
+                                {{ team.get_type_display }}
+                            </span>
+                        </div>
+                        {% if team.is_recruiting %}
+                        <span class="flex h-3 w-3 relative">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" title="Recruiting"></span>
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="mt-4 text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                        <!-- URL FIXED HERE -->
+                        <a href="{% url 'team_detail' team.id %}">
+                            {{ team.name }}
+                        </a>
+                    </h3>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Founded {{ team.created|date:"M Y" }}
+                    </p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-6 flex-1">
+                    <p class="text-slate-600 text-sm line-clamp-3">
+                        {{ team.mission }}
+                    </p>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="bg-slate-50 px-6 py-4 rounded-b-xl border-t border-slate-100 flex items-center justify-between">
+                    <div class="flex -space-x-2 overflow-hidden">
+                        <!-- Show first 3 members as circles -->
+                        {% for member in team.members.all|slice:":3" %}
+                        <div class="inline-block h-8 w-8 rounded-full ring-2 ring-white bg-indigo-100 flex items-center justify-center text-xs font-bold text-indigo-800" title="{{ member.user.username }}">
+                            {{ member.user.username|make_list|first|upper }}
+                        </div>
+                        {% endfor %}
+                        {% if team.members.count > 3 %}
+                        <div class="inline-block h-8 w-8 rounded-full ring-2 ring-white bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">
+                            +{{ team.members.count|add:"-3" }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- URL FIXED HERE -->
+                    <a href="{% url 'team_detail' team.id %}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-900 flex items-center">
+                        View Details <span aria-hidden="true" class="ml-1">&rarr;</span>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-20 bg-white rounded-xl border border-dashed border-slate-300">
+            <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-slate-900">No teams found</h3>
+            <p class="mt-1 text-sm text-slate-500">Get started by creating a new team.</p>
+            <div class="mt-6">
+                <!-- URL FIXED HERE -->
+                <a href="{% url 'create_team' %}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    Create Team
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

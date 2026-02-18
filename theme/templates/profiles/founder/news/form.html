@@ -1,0 +1,120 @@
+{% extends 'layouts/founder_manage_base.html' %}
+
+{% block console_content %}
+<div class="max-w-5xl mx-auto">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900">News Editor</h1>
+                <p class="text-slate-500">Share your story.</p>
+            </div>
+            <div class="flex gap-3">
+                 <a href="{% url 'manage_news_list' %}" class="px-5 py-2 rounded-lg bg-slate-100 text-slate-600 font-bold text-sm">Cancel</a>
+                 <button type="submit" class="px-6 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg shadow-lg">Publish</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left: Content -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Title & Slug -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    {{ form.title }}
+                </div>
+                
+                <!-- Main Body -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm min-h-[400px]">
+                     <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Article Content</label>
+                    {{ form.content }}
+                </div>
+
+                <!-- Gallery -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-4">Event Gallery</h3>
+
+                    <!-- RELIABLE UPLOAD BLOCK -->
+                    <div class="bg-slate-50 p-8 rounded-2xl border-2 border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/30 transition-all text-center group cursor-pointer relative">
+
+                        <!-- 1. The Actual Input (Hidden but covering the area) -->
+                        <input type="file"
+                               name="gallery_images"
+                               multiple
+                               accept="image/*"
+                               class="absolute inset-0 w-full h-full opacity-0 z-50 cursor-pointer"
+                               onchange="updateFileCount(this)">
+
+                        <!-- 2. The Visuals -->
+                        <div class="pointer-events-none">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                                <i data-lucide="images" class="w-8 h-8 text-blue-500"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-1">Click to Upload Photos</h3>
+                            <p class="text-slate-500 text-sm mb-4">Select 1 or 20 images. We optimize them automatically.</p>
+                            <span id="file-count-label" class="inline-block px-3 py-1 bg-slate-200 text-slate-600 rounded-full text-xs font-bold">
+                                No files selected
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Simple JS to show count -->
+                    <script>
+                    function updateFileCount(input) {
+                        const label = input.parentElement.querySelector('#file-count-label');
+                        if (input.files && input.files.length > 0) {
+                            label.textContent = input.files.length + " files ready to upload";
+                            label.classList.replace('bg-slate-200', 'bg-green-100');
+                            label.classList.replace('text-slate-600', 'text-green-700');
+                        } else {
+                            label.textContent = "No files selected";
+                            label.classList.replace('bg-green-100', 'bg-slate-200');
+                            label.classList.replace('text-green-700', 'text-slate-600');
+                        }
+                    }
+                    </script>
+
+                    {% if object and object.gallery.all %}
+                        <div class="grid grid-cols-4 gap-2 mt-4">
+                            {% for img in object.gallery.all %}
+                                <div class="relative aspect-square rounded overflow-hidden group">
+                                    <img src="{{ img.image.url }}" class="w-full h-full object-cover">
+                                    <label class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer">
+                                        <input type="checkbox" name="delete_images" value="{{ img.id }}">
+                                        <i data-lucide="trash-2" class="w-5 h-5 text-white ml-2"></i>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right: Meta -->
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-4">Publishing</h3>
+                    <div class="flex items-center gap-3 mb-4">
+                        {{ form.is_published }}
+                        <span class="text-sm font-medium">Publish Immediately</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Cover Image</label>
+                    {{ form.cover_image }}
+                    {% if object.cover_image %}
+                        <img src="{{ object.cover_image.url }}" class="mt-4 rounded-lg w-full h-32 object-cover">
+                    {% endif %}
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Excerpt</label>
+                    {{ form.excerpt }}
+                    <p class="text-[10px] text-slate-400 mt-2">Used for card previews.</p>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
