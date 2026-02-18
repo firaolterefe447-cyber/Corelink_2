@@ -107,23 +107,47 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
 @login_required
 def visionary_action_page(request):
     """
-    Landing page for Visionaries to choose their path (Team vs Job).
+    Dashboard for Visionaries (Builders/Talent).
     """
-    return render(request, 'workspace/visionary_action_page.html', {
-        'page_title': 'Visionary Workspace'
-    })
+    user = request.user
+
+    context = {
+        'page_title': 'Visionary Workspace',
+
+        # 1. Fetch Career Preferences (Using the related_name from models.py)
+        'preferences': user.placement_preferences.all().order_by('-created'),
+
+        # 2. Fetch Connection Requests (Using the related_name from models.py)
+        'my_requests': user.connection_applications.all().order_by('-created'),
+
+        # 3. Fetch Teams (Where the user is a member)
+        'my_teams': Team.objects.filter(members__user=user).distinct(),
+    }
+
+    return render(request, 'workspace/visionary_action_page.html', context)
 
 
 @login_required
 def expert_action_page(request):
     """
-    Landing page for Experts to choose their path (Mentorship vs Gig).
+    Dashboard for Experts (Mentors/Consultants).
     """
-    return render(request, 'workspace/expert_action_page.html', {
-        'page_title': 'Expert Workspace'
-    })
+    user = request.user
 
+    context = {
+        'page_title': 'Expert Workspace',
 
+        # 1. Consulting/Gig Availability (Reusing Preference Model)
+        'preferences': user.placement_preferences.all().order_by('-created'),
+
+        # 2. Connection Requests
+        'my_requests': user.connection_applications.all().order_by('-created'),
+
+        # 3. Advisory/Team Roles
+        'my_teams': Team.objects.filter(members__user=user).distinct(),
+    }
+
+    return render(request, 'workspace/expert_action_page.html', context)
 # ==============================================================================
 # SECTION 2: FOUNDER ACTIONS (Challenges & Needs)
 # ==============================================================================
@@ -241,20 +265,37 @@ class TeamDetailView(LoginRequiredMixin, DetailView):
 
 class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     """
-    Used by Experts/Visionaries to say "I'm available for work".
+    Handles the 'Career' button for Visionaries.
     """
     model = PreferenceApplication
     form_class = PreferenceApplicationForm
     template_name = 'workspace/submit_preference_application.html'
-    success_message = "Your preferences have been saved."
+    success_message = "Your career preferences have been saved."
 
     def form_valid(self, form):
         form.instance.user = self.request.user
         return super().form_valid(form)
 
     def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
+        # Redirect back to the Visionary Dashboard
+        return reverse('visionary_action_page')
 
+class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """
+    Handles the 'Network' button for Visionaries.
+    """
+    model = ConnectionRequest
+    form_class = ConnectionRequestForm
+    template_name = 'workspace/submit_connection_request.html'
+    success_message = "Your connection request has been submitted."
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        # Redirect back to the Visionary Dashboard
+        return reverse('visionary_action_page')
 
 class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     """
@@ -448,6 +489,16 @@ class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     model = ConnectionRequest
     template_name = 'workspace/confirm_delete.html'
     success_message = "Request cancelled."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+# In workspace/views.py
+
+
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
 
     def get_success_url(self):
         return get_role_specific_dashboard(self.request.user)

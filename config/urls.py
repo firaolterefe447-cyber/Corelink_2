@@ -15,8 +15,8 @@ from workspace.views import (
     FounderWorkspaceView,
     WorkspaceDashboardView,
     visionary_action_page,
-    expert_action_page,  # <--- NEWLY ADDED
-# Update Views
+    expert_action_page,
+    # Update Views
     BusinessChallengeUpdateView, BusinessChallengeDeleteView,
     CompanyNeedUpdateView, CompanyNeedDeleteView,
     TeamUpdateView, TeamDeleteView,
@@ -105,21 +105,23 @@ urlpatterns += i18n_patterns(
     # ====================================================
     # WORKSPACE & REQUESTS (ROLE BASED)
     # ====================================================
-    # Dashboards
+
+    # --- DASHBOARDS ---
     path('workspace/founder/', FounderWorkspaceView.as_view(), name='founder_workspace'),
     path('workspace/dashboard/', WorkspaceDashboardView.as_view(), name='workspace_dashboard'),
-
-    # Action/Landing Pages
     path('workspace/visionary/actions/', visionary_action_page, name='visionary_action_page'),
     path('workspace/expert/actions/', expert_action_page, name='expert_action_page'),
 
-    # Creation Forms
+    # --- CREATION FORMS (Names Fixed to Match Dashboard) ---
     path('workspace/challenge/new/', BusinessChallengeCreateView.as_view(), name='submit_challenge'),
     path('workspace/need/new/', CompanyNeedCreateView.as_view(), name='submit_need'),
     path('workspace/team/new/', TeamCreateView.as_view(), name='submit_team'),
     path('workspace/team/<uuid:team_id>/join/', TeamMembershipCreateView.as_view(), name='join_team'),
-    path('workspace/waitlist/apply/', PreferenceApplicationCreateView.as_view(), name='submit_preference'),
-    path('workspace/connect/request/', ConnectionRequestCreateView.as_view(), name='submit_connection'),
+
+    # FIXED: These names now match the Visionary Dashboard template calls
+    path('workspace/waitlist/apply/', PreferenceApplicationCreateView.as_view(), name='submit_preference_application'),
+    path('workspace/connect/request/', ConnectionRequestCreateView.as_view(), name='submit_connection_request'),
+
     # --- UPDATE & DELETE ROUTES ---
 
     # 1. Challenges
@@ -142,9 +144,10 @@ urlpatterns += i18n_patterns(
     path('workspace/waitlist/<uuid:pk>/edit/', PreferenceApplicationUpdateView.as_view(), name='edit_preference'),
     path('workspace/waitlist/<uuid:pk>/delete/', PreferenceApplicationDeleteView.as_view(), name='delete_preference'),
 
-    # 6. Connection Requests
-    path('workspace/connect/<uuid:pk>/edit/', ConnectionRequestUpdateView.as_view(), name='edit_connection'),
-    path('workspace/connect/<uuid:pk>/delete/', ConnectionRequestDeleteView.as_view(), name='delete_connection'),
+    # 6. Connection Requests (FIXED: Matched names to Dashboard)
+    path('workspace/connect/<uuid:pk>/edit/', ConnectionRequestUpdateView.as_view(), name='edit_request'),
+    path('workspace/connect/<uuid:pk>/delete/', ConnectionRequestDeleteView.as_view(), name='delete_request'),
+
     # ====================================================
     # PROFILE MANAGEMENT
     # ====================================================

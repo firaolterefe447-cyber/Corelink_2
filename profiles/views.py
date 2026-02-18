@@ -1056,7 +1056,12 @@ from .forms import (
 # ==============================================================================
 # 1. FOUNDER SETTINGS CONSOLE
 # ==============================================================================
+# In profiles/views.py
+
+# 1. ENSURE THESE ARE IMPORTED AT THE TOP
 from .utils import optimize_for_web, optimize_company_logo
+
+
 class FounderSettingsView(LoginRequiredMixin, UpdateView):
     model = FounderProfile
     form_class = FounderBioForm
@@ -1075,26 +1080,32 @@ class FounderSettingsView(LoginRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
+        # 1. Prepare the object (Don't save to DB yet)
+        founder_profile = form.save(commit=False)
+
+        # 2. LOGO: Handle & Optimize
+        if 'logo' in self.request.FILES:
+            logo_file = self.request.FILES['logo']
+            optimized_logo = optimize_company_logo(logo_file)
+            founder_profile.logo.save(optimized_logo.name, optimized_logo, save=False)
+
+        # 3. COVER IMAGE: Handle & Optimize (THIS WAS LIKELY MISSING OR BROKEN)
+        if 'cover_image' in self.request.FILES:
+            cover_file = self.request.FILES['cover_image']
+            optimized_cover = optimize_for_web(cover_file)
+            founder_profile.cover_image.save(optimized_cover.name, optimized_cover, save=False)
+
+        # 4. Final Save
+        founder_profile.save()
+
+        # 5. Handle Status Form
         context = self.get_context_data()
         status_form = context['status_form']
-
-        # --- UPDATE THIS SECTION ---
-
-        # 1. LOGO: Use the specialized Logo Optimizer
-        if 'logo' in self.request.FILES:
-            form.instance.logo = optimize_company_logo(self.request.FILES['logo'])
-
-        # 2. COVER: Use the standard Photo Optimizer
-        if 'cover_image' in self.request.FILES:
-            form.instance.cover_image = optimize_for_web(self.request.FILES['cover_image'])
-
-        # ---------------------------
-
         if status_form.is_valid():
             status_form.save()
-            messages.success(self.request, "Company settings updated.")
 
-        return super().form_valid(form)
+        messages.success(self.request, "Profile updated successfully.")
+        return redirect(self.success_url)
 # ==============================================================================
 # 2. SERVICE MANAGEMENT (Full Page + Gallery)
 # ==============================================================================
