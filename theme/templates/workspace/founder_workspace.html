@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block navbar %}
+<!--
+    TOP NAV (DESKTOP + MOBILE BRANDING)
+-->
+<div class="fixed top-6 left-0 right-0 z-[100] flex justify-center pointer-events-none">
+    <nav class="pointer-events-auto bg-slate-900/85 backdrop-blur-2xl text-white py-3 px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-2 transition-transform duration-500">
+
+        <!-- Brand Icon -->
+        <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-inner group">
+            <i data-lucide="layout-grid" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+        </a>
+
+        <!-- Desktop Navigation (Hidden on Mobile) -->
+        <div class="hidden md:flex items-center gap-1">
+            <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Overview</a>
+            <a href="{% url 'founder_workspace' %}" class="px-6 py-2.5 bg-white/10 text-white text-xs font-bold rounded-full transition-all shadow-inner"><i data-lucide="sparkles" class="w-3.5 h-3.5 mr-2 text-blue-400 inline"></i>Workspace</a>
+            <a href="{% url 'manage_services' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Services</a>
+            <a href="{% url 'manage_news_list' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">News</a>
+            <a href="{% url 'founder_settings' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Settings</a>
+            <div class="w-px h-5 bg-white/10 mx-1"></div>
+            <a href="{% url 'public_profile' user.corelink_id %}" target="_blank" class="px-6 py-2.5 bg-white text-slate-900 text-xs font-black rounded-full hover:bg-slate-100 transition-all flex items-center gap-2">View Site <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i></a>
+        </div>
+
+        <!-- Mobile Title (Visible only on Mobile) -->
+        <div class="md:hidden px-4 font-bold text-sm tracking-widest uppercase text-slate-200 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Workspace
+        </div>
+    </nav>
+</div>
+{% endblock navbar %}
+
+{% block content %}
+<style>
+    /* Mobile-First Base Styles */
+    body {
+        background: radial-gradient(circle at top center, #f1f5f9, #e2e8f0);
+        background-attachment: fixed;
+        min-height: 100vh;
+        /* Prevent horizontal scroll on mobile */
+        overflow-x: hidden;
+    }
+    .master-card {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(255,255,255,0.6);
+        border-radius: 1.5rem; /* Slightly smaller radius for mobile feel */
+        backdrop-filter: blur(12px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01), inset 0 0 0 1px rgba(255,255,255,0.6);
+    }
+    /* Hide scrollbar but keep functionality */
+    .custom-scroll::-webkit-scrollbar { display: none; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+
+<!--
+    MAIN CONTAINER
+    Padding-bottom added to clear the fixed bottom nav on mobile
+-->
+<div class="pt-28 pb-24 md:pt-32 md:pb-12 px-4 md:px-6 max-w-[1800px] mx-auto min-h-screen">
+
+    <!-- HEADER: Stacked on Mobile, Row on Desktop -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-4">
+        <div class="relative">
+            <div class="absolute -top-10 -left-10 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex items-center gap-3 mb-2">
+                <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-slate-900/20">
+                    Founder Mode
+                </span>
+            </div>
+            <!-- Smaller text on mobile -->
+            <h1 class="relative z-10 text-3xl md:text-5xl font-black text-slate-900 tracking-tighter">{{ company_name }} Workspace</h1>
+        </div>
+    </div>
+
+    <!-- MAIN GRID: Single Column on Mobile, 3 on Desktop -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 h-auto lg:h-[calc(100vh-14rem)]">
+
+        <!-- COLUMN 1: CHALLENGES -->
+        <div class="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/40 shadow-xl shadow-slate-200/50 flex flex-col h-[500px] lg:h-full overflow-hidden">
+            <div class="p-5 md:p-6 border-b border-slate-100/50 flex items-center justify-between bg-gradient-to-b from-white/80 to-transparent sticky top-0 z-20">
+                <div class="flex items-center gap-3 md:gap-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center shadow-sm border border-red-100">
+                        <i data-lucide="zap" class="w-5 h-5 md:w-6 md:h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-slate-900 text-sm md:text-base tracking-tight">Challenges</h2>
+                        <p class="text-[9px] md:text-[10px] text-slate-400 font-bold uppercase tracking-widest">Blockers</p>
+                    </div>
+                </div>
+                <!-- Large touch target -->
+                <a href="{% url 'submit_challenge' %}" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 active:scale-90 transition-all shadow-sm">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </a>
+            </div>
+            <div class="p-4 flex-1 overflow-y-auto custom-scroll">
+                {% if challenges %}
+                    <div class="space-y-4">
+                        {% for item in challenges %}
+                        <div class="master-card p-5 relative group">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-slate-800 text-sm pr-2">{{ item.title }}</h3>
+                                <span class="flex-shrink-0 px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-wider {% if item.status == 'OPEN' %}bg-emerald-50 text-emerald-600 border border-emerald-100{% else %}bg-slate-100 text-slate-500{% endif %}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 line-clamp-2 mb-4">{{ item.description }}</p>
+
+                            <!-- ACTIONS: Always visible on mobile (bottom right), Hover on desktop -->
+                            <div class="flex items-center justify-between border-t border-slate-100 pt-3 mt-2">
+                                <div class="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase">
+                                    <i data-lucide="clock" class="w-3 h-3"></i> {{ item.created|date:"M d" }}
+                                </div>
+                                <div class="flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                    <a href="{% url 'edit_challenge' item.id %}" class="p-2 text-slate-400 hover:text-blue-600 bg-slate-50 rounded-lg"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></a>
+                                    <a href="{% url 'delete_challenge' item.id %}" class="p-2 text-slate-400 hover:text-red-600 bg-slate-50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% include "dashboard/partials/empty_state_mobile.html" with icon="inbox" title="No Challenges" text="Post a blocker." link_url="submit_challenge" btn_text="Post" %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- COLUMN 2: NEEDS -->
+        <div class="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/40 shadow-xl shadow-slate-200/50 flex flex-col h-[500px] lg:h-full overflow-hidden">
+            <div class="p-5 md:p-6 border-b border-slate-100/50 flex items-center justify-between bg-gradient-to-b from-white/80 to-transparent sticky top-0 z-20">
+                <div class="flex items-center gap-3 md:gap-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center shadow-sm border border-blue-100">
+                        <i data-lucide="briefcase" class="w-5 h-5 md:w-6 md:h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-slate-900 text-sm md:text-base tracking-tight">Hiring</h2>
+                        <p class="text-[9px] md:text-[10px] text-slate-400 font-bold uppercase tracking-widest">Talent</p>
+                    </div>
+                </div>
+                <a href="{% url 'submit_need' %}" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 active:scale-90 transition-all shadow-sm">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </a>
+            </div>
+            <div class="p-4 flex-1 overflow-y-auto custom-scroll">
+                {% if needs %}
+                    <div class="space-y-4">
+                        {% for item in needs %}
+                        <div class="master-card p-5 relative group">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="font-bold text-slate-800 text-sm">{{ item.title }}</h3>
+                                <span class="px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-wider bg-blue-50 text-blue-600 border border-blue-100">
+                                    {{ item.get_category_display }}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                {% for skill in item.required_skills.all|slice:":3" %}
+                                    <span class="px-2 py-1 bg-slate-50 text-slate-600 text-[9px] font-bold uppercase tracking-wide rounded border border-slate-200">{{ skill.name }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="flex items-center justify-between border-t border-slate-100 pt-3">
+                                <span class="flex items-center gap-1 text-[10px] text-slate-400 font-bold uppercase"><i data-lucide="map-pin" class="w-3 h-3"></i> {{ item.location|default:"Remote" }}</span>
+                                <div class="flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                    <a href="{% url 'edit_need' item.id %}" class="p-2 text-slate-400 hover:text-blue-600 bg-slate-50 rounded-lg"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></a>
+                                    <a href="{% url 'delete_need' item.id %}" class="p-2 text-slate-400 hover:text-red-600 bg-slate-50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% include "dashboard/partials/empty_state_mobile.html" with icon="users" title="No Jobs" text="Define talent." link_url="submit_need" btn_text="Add Job" %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- COLUMN 3: TEAMS -->
+        <div class="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/40 shadow-xl shadow-slate-200/50 flex flex-col h-[500px] lg:h-full overflow-hidden">
+            <div class="p-5 md:p-6 border-b border-slate-100/50 flex items-center justify-between bg-gradient-to-b from-white/80 to-transparent sticky top-0 z-20">
+                <div class="flex items-center gap-3 md:gap-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center shadow-sm border border-purple-100">
+                        <i data-lucide="network" class="w-5 h-5 md:w-6 md:h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-slate-900 text-sm md:text-base tracking-tight">Teams</h2>
+                        <p class="text-[9px] md:text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ventures</p>
+                    </div>
+                </div>
+                <a href="{% url 'submit_team' %}" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 active:scale-90 transition-all shadow-sm">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </a>
+            </div>
+            <div class="p-4 flex-1 overflow-y-auto custom-scroll">
+                {% if my_teams %}
+                    <div class="space-y-4">
+                        {% for team in my_teams %}
+                        <div class="master-card p-5 relative group">
+                            <div class="flex items-center gap-4 mb-3">
+                                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-xs ring-4 ring-slate-100 shadow-sm">
+                                    {{ team.name|slice:":2"|upper }}
+                                </div>
+                                <div>
+                                    <a href="{% url 'join_team' team.id %}" class="font-bold text-slate-800 text-sm hover:underline">{{ team.name }}</a>
+                                    <p class="text-[9px] text-purple-600 font-black uppercase tracking-wide mt-0.5">{{ team.get_type_display }}</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 line-clamp-2 pl-1 mb-2">{{ team.mission }}</p>
+
+                            <div class="flex justify-end border-t border-slate-100 pt-2">
+                                <div class="flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                    <a href="{% url 'edit_team' team.id %}" class="p-2 text-slate-400 hover:text-blue-600 bg-slate-50 rounded-lg"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></a>
+                                    <a href="{% url 'delete_team' team.id %}" class="p-2 text-slate-400 hover:text-red-600 bg-slate-50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% include "dashboard/partials/empty_state_mobile.html" with icon="layers" title="No Teams" text="Create a unit." link_url="submit_team" btn_text="Create" %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--
+    BOTTOM MOBILE NAVIGATION (Glass Dock)
+    Only visible on small screens
+-->
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-[200] pb-safe bg-slate-900/90 backdrop-blur-xl border-t border-white/10">
+    <div class="grid grid-cols-5 h-16 items-center px-2">
+        <!-- Dashboard -->
+        <a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white {% if 'dashboard' == request.resolver_match.url_name %}text-white{% endif %}">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Dash</span>
+        </a>
+        <!-- Workspace (Active) -->
+        <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center gap-1 text-blue-400 relative">
+            <div class="absolute -top-3 w-8 h-1 bg-blue-500 rounded-b-full shadow-[0_0_10px_#3b82f6]"></div>
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Work</span>
+        </a>
+        <!-- Services -->
+        <a href="{% url 'manage_services' %}" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white">
+            <i data-lucide="briefcase" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Svcs</span>
+        </a>
+        <!-- News -->
+        <a href="{% url 'manage_news_list' %}" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white">
+            <i data-lucide="newspaper" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold uppercase tracking-widest">News</span>
+        </a>
+        <!-- Settings -->
+        <a href="{% url 'founder_settings' %}" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white">
+            <i data-lucide="settings-2" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold uppercase tracking-widest">Set</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}

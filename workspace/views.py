@@ -1,11 +1,11 @@
 import logging
 from django.shortcuts import render, get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.views.generic import TemplateView, CreateView, ListView
+from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView
 
 # Local Imports
 from .models import (
@@ -24,79 +24,134 @@ from .forms import (
     PreferenceApplicationForm,
     ConnectionRequestForm
 )
-from django.views.generic import DetailView, ListView
-from .models import Team
+
 # Initialize Logger
 logger = logging.getLogger(__name__)
 
 
 # ==============================================================================
-# SECTION 1: DASHBOARD & NAVIGATION
+# HELPER: ROLE-BASED REDIRECTION LOGIC
 # ==============================================================================
+
+def get_role_specific_dashboard(user):
+    """
+    Determines where to redirect the user based on their Role.
+    Used in success_urls for shared forms (Teams, Requests, etc)
+    and for generating 'Back' links in templates.
+    """
+    if not user.is_authenticated:
+        return reverse('login')
+
+    # 1. FOUNDERS -> The Business Console
+    if user.role == 'FOUNDER':
+        return reverse('founder_workspace')
+
+    # 2. VISIONARIES -> Visionary Landing
+    elif user.role == 'VISIONARY':
+        return reverse('visionary_action_page')
+
+    # 3. EXPERTS -> Expert Landing
+    elif user.role == 'EXPERT':
+        return reverse('expert_action_page')
+
+    # 4. OTHERS -> Generic Dashboard
+    else:
+        return reverse('workspace_dashboard')
+
+
+# ==============================================================================
+# SECTION 1: DASHBOARDS & LANDING PAGES
+# ==============================================================================
+
+class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
+    """
+    The Command Center specifically for FOUNDERS.
+    """
+    template_name = 'workspace/founder_workspace.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+
+        # 1. Fetch Founder Profile
+        founder_profile = getattr(user, 'founder_profile', None)
+
+        if founder_profile:
+            context['challenges'] = founder_profile.challenges.all().order_by('-created')[:5]
+            context['needs'] = founder_profile.needs.all().order_by('-created')[:5]
+            context['company_name'] = founder_profile.company_name
+        else:
+            context['challenges'] = []
+            context['needs'] = []
+            context['company_name'] = "My Company"
+
+        # 2. Shared Data
+        context['my_teams'] = Team.objects.filter(members__user=user).distinct()
+        return context
+
 
 class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
     """
-    Main Workspace Dashboard.
-    Acts as the central hub for Founders, Visionaries, and Talents.
+    Generic/Fallback Workspace Dashboard.
     """
     template_name = 'workspace/dashboard.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-
-        # Example: Pass counts to the dashboard for quick stats
-        context['my_teams_count'] = user.team_memberships.count()
-        context['my_requests_count'] = user.connection_applications.count()
-
+        context['my_teams'] = Team.objects.filter(members__user=user).distinct()
+        context['my_requests'] = user.connection_applications.all().order_by('-created')
         return context
 
 
 @login_required
 def visionary_action_page(request):
     """
-    Renders the Visionary-specific Action Page.
-    Allows Visionaries to select between building a team, finding a job, or mentorship.
+    Landing page for Visionaries to choose their path (Team vs Job).
     """
     return render(request, 'workspace/visionary_action_page.html', {
         'page_title': 'Visionary Workspace'
     })
 
 
+@login_required
+def expert_action_page(request):
+    """
+    Landing page for Experts to choose their path (Mentorship vs Gig).
+    """
+    return render(request, 'workspace/expert_action_page.html', {
+        'page_title': 'Expert Workspace'
+    })
+
+
 # ==============================================================================
-# SECTION 2: BUSINESS CHALLENGES & NEEDS (FOUNDERS)
+# SECTION 2: FOUNDER ACTIONS (Challenges & Needs)
 # ==============================================================================
 
 class BusinessChallengeCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Allows a Founder to post a new Business Challenge.
-    """
     model = BusinessChallenge
     form_class = BusinessChallengeForm
     template_name = 'workspace/submit_business_challenge.html'
-    success_url = reverse_lazy('workspace:workspace_dashboard')
     success_message = "Your challenge has been posted successfully."
 
     def form_valid(self, form):
-        # Automatically link to the user's FounderProfile
-        # Note: Ensure the User model has a OneToOne or ForeignKey to FounderProfile
         if hasattr(self.request.user, 'founder_profile'):
             form.instance.company = self.request.user.founder_profile
             return super().form_valid(form)
         else:
             messages.error(self.request, "You must be a Founder to post a challenge.")
-            return redirect('workspace:workspace_dashboard')
+            return redirect('founder_workspace')
+
+    def get_success_url(self):
+        # Founders always go back to founder workspace
+        return reverse('founder_workspace')
 
 
 class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Allows a Founder to post a specific Company Need (Job/Role).
-    """
     model = CompanyNeed
     form_class = CompanyNeedForm
     template_name = 'workspace/submit_company_need.html'
-    success_url = reverse_lazy('workspace:workspace_dashboard')
-    success_message = "Company need posted. Talents will be matched shortly."
+    success_message = "Company need posted."
 
     def form_valid(self, form):
         if hasattr(self.request.user, 'founder_profile'):
@@ -104,29 +159,27 @@ class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
             return super().form_valid(form)
         else:
             messages.error(self.request, "You must be a Founder to post a need.")
-            return redirect('workspace:workspace_dashboard')
+            return redirect('founder_workspace')
+
+    def get_success_url(self):
+        # Founders always go back to founder workspace
+        return reverse('founder_workspace')
 
 
 # ==============================================================================
-# SECTION 3: TEAMS & COLLABORATION
+# SECTION 3: TEAM ACTIONS (Shared)
 # ==============================================================================
 
 class TeamCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Creates a new Team (Startup, Project, Hackathon).
-    The user creating it is automatically set as the 'creator'.
-    """
     model = Team
     form_class = TeamForm
     template_name = 'workspace/Form_team.html'
-    success_url = reverse_lazy('workspace_dashboard')
-    success_message = "Team '%(name)s' created successfully!"
+    success_message = "Team created successfully!"
 
     def form_valid(self, form):
         form.instance.creator = self.request.user
         response = super().form_valid(form)
-
-        # Optional: Automatically add the creator as a 'FOUNDER' member of the team
+        # Add creator as a FOUNDER member
         TeamMembership.objects.create(
             team=self.object,
             user=self.request.user,
@@ -135,19 +188,24 @@ class TeamCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
         )
         return response
 
+    def get_success_url(self):
+        # Redirects to the specific dashboard for that user type upon completion
+        return get_role_specific_dashboard(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        # Passes 'back_url' to the template so the "Return to Workspace" link is dynamic
+        context = super().get_context_data(**kwargs)
+        context['back_url'] = get_role_specific_dashboard(self.request.user)
+        return context
+
 
 class TeamMembershipCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Adds a user to an existing Team.
-    Expects 'team_id' in the URL kwargs.
-    """
     model = TeamMembership
     form_class = TeamMembershipForm
     template_name = 'workspace/submit_team_membership.html'
     success_message = "You have successfully joined the team."
 
     def dispatch(self, request, *args, **kwargs):
-        # Ensure the team actually exists before loading the form
         self.team = get_object_or_404(Team, id=kwargs.get('team_id'))
         return super().dispatch(request, *args, **kwargs)
 
@@ -157,49 +215,14 @@ class TeamMembershipCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateVi
         return super().form_valid(form)
 
     def get_success_url(self):
-        # Redirect back to the Team Detail page (assuming you have one)
-        # If not, redirect to dashboard
-        return reverse_lazy('workspace:workspace_dashboard')
-
-
-# ==============================================================================
-# SECTION 4: MARKETPLACE & NETWORKING
-# ==============================================================================
-
-class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Talent (Expert/Student) application for the availability pool.
-    """
-    model = PreferenceApplication
-    form_class = PreferenceApplicationForm
-    template_name = 'workspace/submit_preference_application.html'
-    success_url = reverse_lazy('workspace:workspace_dashboard')
-    success_message = "Your preferences have been saved. We will contact you with matches."
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
-
-
-class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Concierge service request (e.g., Intro to Investor).
-    """
-    model = ConnectionRequest
-    form_class = ConnectionRequestForm
-    template_name = 'workspace/submit_connection_request.html'
-    success_url = reverse_lazy('workspace:workspace_dashboard')
-    success_message = "Request received. An admin will review it shortly."
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
+        return get_role_specific_dashboard(self.request.user)
 
 
 class TeamListView(LoginRequiredMixin, ListView):
     model = Team
     template_name = 'workspace/team_list.html'
-    ordering = ['-created'] # Show newest first
+    ordering = ['-created']
+
 
 class TeamDetailView(LoginRequiredMixin, DetailView):
     model = Team
@@ -208,6 +231,223 @@ class TeamDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         team = self.get_object()
-        # Check if the current user is already a member
         context['user_is_member'] = team.members.filter(user=self.request.user).exists()
         return context
+
+
+# ==============================================================================
+# SECTION 4: MARKETPLACE ACTIONS (Talent/Expert)
+# ==============================================================================
+
+class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """
+    Used by Experts/Visionaries to say "I'm available for work".
+    """
+    model = PreferenceApplication
+    form_class = PreferenceApplicationForm
+    template_name = 'workspace/submit_preference_application.html'
+    success_message = "Your preferences have been saved."
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+
+class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """
+    Used by anyone to request an intro.
+    """
+    model = ConnectionRequest
+    form_class = ConnectionRequestForm
+    template_name = 'workspace/submit_connection_request.html'
+    success_message = "Request received."
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+
+# ==============================================================================
+# SECURITY MIXIN
+# ==============================================================================
+
+class OwnerRequiredMixin(UserPassesTestMixin):
+    """
+    Ensures that only the owner of an object can Edit or Delete it.
+    """
+
+    def test_func(self):
+        obj = self.get_object()
+        user = self.request.user
+
+        # 1. Direct User Ownership (Preferences, Requests, Teams)
+        if hasattr(obj, 'user') and obj.user == user:
+            return True
+        if hasattr(obj, 'creator') and obj.creator == user:
+            return True
+
+        # 2. Company Ownership (Challenges, Needs)
+        if hasattr(obj, 'company') and hasattr(user, 'founder_profile'):
+            return obj.company == user.founder_profile
+
+        return False
+
+
+# ==============================================================================
+# SECTION 5: UPDATE & DELETE VIEWS
+# ==============================================================================
+
+# --- BUSINESS CHALLENGES ---
+class BusinessChallengeUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = BusinessChallenge
+    form_class = BusinessChallengeForm
+    template_name = 'workspace/submit_business_challenge.html'
+    success_message = "Challenge updated successfully."
+
+    def get_success_url(self):
+        return reverse('founder_workspace')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_edit'] = True
+        return context
+
+
+class BusinessChallengeDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
+    model = BusinessChallenge
+    template_name = 'workspace/confirm_delete.html'
+    success_message = "Challenge deleted."
+
+    def get_success_url(self):
+        return reverse('founder_workspace')
+
+
+# --- COMPANY NEEDS ---
+class CompanyNeedUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = CompanyNeed
+    form_class = CompanyNeedForm
+    template_name = 'workspace/submit_company_need.html'
+    success_message = "Job posting updated."
+
+    def get_success_url(self):
+        return reverse('founder_workspace')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_edit'] = True
+        return context
+
+
+class CompanyNeedDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
+    model = CompanyNeed
+    template_name = 'workspace/confirm_delete.html'
+    success_message = "Job posting removed."
+
+    def get_success_url(self):
+        return reverse('founder_workspace')
+
+
+# --- TEAMS ---
+class TeamUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = Team
+    form_class = TeamForm
+    template_name = 'workspace/Form_team.html'
+    success_message = "Team details updated."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_edit'] = True
+        # Ensure back button goes to correct dashboard during edit too
+        context['back_url'] = get_role_specific_dashboard(self.request.user)
+        return context
+
+
+class TeamDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
+    model = Team
+    template_name = 'workspace/confirm_delete.html'
+    success_message = "Team disbanded."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+
+# --- TEAM MEMBERSHIPS (Leave/Edit Role) ---
+class TeamMembershipUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = TeamMembership
+    form_class = TeamMembershipForm
+    template_name = 'workspace/submit_team_membership.html'
+    success_message = "Role updated."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+
+class TeamMembershipDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
+    """
+    Used for a user to 'Leave' a team.
+    """
+    model = TeamMembership
+    template_name = 'workspace/confirm_delete.html'
+    success_message = "You have left the team."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+
+# --- PREFERENCE APPLICATIONS ---
+class PreferenceApplicationUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = PreferenceApplication
+    form_class = PreferenceApplicationForm
+    template_name = 'workspace/submit_preference_application.html'
+    success_message = "Preferences updated."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_edit'] = True
+        return context
+
+
+class PreferenceApplicationDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
+    model = PreferenceApplication
+    template_name = 'workspace/confirm_delete.html'
+    success_message = "Application withdrawn."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+
+# --- CONNECTION REQUESTS ---
+class ConnectionRequestUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = ConnectionRequest
+    form_class = ConnectionRequestForm
+    template_name = 'workspace/submit_connection_request.html'
+    success_message = "Request updated."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_edit'] = True
+        return context
+
+
+class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
+    model = ConnectionRequest
+    template_name = 'workspace/confirm_delete.html'
+    success_message = "Request cancelled."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)

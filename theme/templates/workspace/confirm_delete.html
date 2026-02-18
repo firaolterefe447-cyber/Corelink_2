@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen pt-32 pb-12 px-6 flex items-center justify-center">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-red-50 p-6 border-b border-red-100 flex items-center gap-4">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-black text-red-900">Confirm Deletion</h2>
+                <p class="text-red-700 text-sm">This action cannot be undone.</p>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-8 text-center">
+            <p class="text-slate-600 font-medium text-lg">
+                Are you sure you want to delete <br>
+                <span class="text-slate-900 font-black">"{{ object }}"</span>?
+            </p>
+            <p class="text-slate-400 text-sm mt-2">
+                This item will be permanently removed from your workspace.
+            </p>
+        </div>
+
+        <!-- Actions -->
+        <form method="post" class="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
+            {% csrf_token %}
+            
+            <a href="javascript:history.back()" class="flex-1 py-3 px-4 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl text-center hover:bg-slate-50 transition-colors">
+                Cancel
+            </a>
+            
+            <button type="submit" class="flex-1 py-3 px-4 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-red-200">
+                Yes, Delete It
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}
