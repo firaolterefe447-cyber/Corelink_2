@@ -17,19 +17,22 @@
         <!-- Desktop Navigation Routes -->
         <div class="hidden md:flex items-center gap-1">
             {% if not is_inspector %}
-                <button onclick="handleRestrictedFeature()" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5 tracking-wide">
-                    <i data-lucide="home" class="w-3.5 h-3.5 opacity-70"></i> Home
-                </button>
+                <!-- Dashboard (Active) -->
+                <a href="{% url 'dashboard' %}" class="px-6 py-2.5 bg-white/10 text-white text-xs font-bold rounded-full transition-all flex items-center gap-2.5 tracking-wide shadow-inner">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Dashboard
+                </a>
+
+                <!-- Job (Restricted) -->
                 <button onclick="handleRestrictedFeature()" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5 tracking-wide">
                     <i data-lucide="briefcase" class="w-3.5 h-3.5 opacity-70"></i> Jobs
                 </button>
-                <!-- Network Button (Replaces Team) -->
+
+                <!-- Network -->
                 <button onclick="handleRestrictedFeature()" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5 tracking-wide">
                     <i data-lucide="globe" class="w-3.5 h-3.5 opacity-70"></i> Network
                 </button>
 
-                <!-- 5th ACTION BUTTON (PC - Integrated) -->
-                <!-- UPDATED: Direct Link to Dedicated Workspace Page -->
+                <!-- Action Hub Trigger -->
                 <a href="{% url 'visionary_action_page' %}" class="mx-2 px-6 py-2.5 rounded-full text-xs font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-900/50 transition-all flex items-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 group">
                     <i data-lucide="zap" class="w-3.5 h-3.5 text-blue-100 group-hover:text-white fill-current"></i>
                     <span class="tracking-widest uppercase">Actions</span>
@@ -37,6 +40,7 @@
 
                 <div class="w-px h-5 bg-white/10 mx-1"></div>
 
+                <!-- Profile Link -->
                 <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="px-6 py-2.5 bg-white text-slate-900 text-xs font-black rounded-full hover:bg-slate-100 transition-all shadow-[0_0_25px_rgba(255,255,255,0.2)] flex items-center gap-2">
                     Profile <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
                 </a>
@@ -45,7 +49,7 @@
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Pool Browser
                 </a>
                 <a href="/admin/" class="px-6 py-2.5 bg-red-600 text-white text-xs font-bold rounded-full hover:bg-red-500 transition-all shadow-[0_0_25px_rgba(220,38,38,0.4)] flex items-center gap-2">
-                    <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin Console
+                    <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin
                 </a>
             {% endif %}
         </div>
@@ -63,10 +67,6 @@
 SECTION: THE CANVAS (GLOBAL STYLES)
 ============================================== -->
 <style>
-    /*
-       DESIGN SYSTEM: "AETHER"
-       Psychology: Calm, Trust, Clarity
-    */
     :root {
         --bg-gradient-start: #F8FAFC;
         --bg-gradient-end: #F1F5F9;
@@ -75,7 +75,6 @@ SECTION: THE CANVAS (GLOBAL STYLES)
         --text-body: #64748B;
     }
 
-    /* Base Architecture */
     html, body {
         height: 100%;
         background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
@@ -86,7 +85,6 @@ SECTION: THE CANVAS (GLOBAL STYLES)
         overflow: hidden; /* PC Scroll Lock */
     }
 
-    /* Scrollbar Invisibility Cloak */
     .custom-scroll::-webkit-scrollbar { display: none; }
     .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -94,11 +92,11 @@ SECTION: THE CANVAS (GLOBAL STYLES)
     .master-card {
         background: var(--card-bg);
         border: 1px solid rgba(255,255,255,0.6);
-        border-radius: 2rem; /* Generous, friendly curves */
+        border-radius: 2rem;
         box-shadow:
             0 4px 6px -1px rgba(0, 0, 0, 0.01),
             0 2px 4px -1px rgba(0, 0, 0, 0.01),
-            inset 0 0 0 1px rgba(255,255,255,0.5); /* Inner light */
+            inset 0 0 0 1px rgba(255,255,255,0.5);
         transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         position: relative;
         overflow: hidden;
@@ -113,107 +111,91 @@ SECTION: THE CANVAS (GLOBAL STYLES)
         border-color: rgba(255,255,255,1);
     }
 
-    /* Text & Typography */
     .text-balance { text-wrap: balance; }
 
-    /* Mobile Override: Restore native scroll flow */
     @media (max-width: 1024px) {
         html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
-        .pc-scroll-lock { height: auto !important; overflow: visible !important; }
     }
 </style>
 
-<!--
-    MASTER LAYOUT ARCHITECTURE
-    PC: Two independent scrolling columns.
-    Mobile: A single orchestrated stream of consciousness.
--->
+<!-- MASTER LAYOUT ARCHITECTURE -->
 <div class="h-full w-full max-w-[1700px] mx-auto pt-24 pb-0 lg:h-screen lg:overflow-hidden lg:pt-32 lg:pb-8 px-4 sm:px-6 lg:px-10">
 
-    <!-- Using `contents` on children allows Flex (Mobile) and Grid (PC) co-existence -->
     <div class="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-10 h-full">
 
         <!-- ==============================================
          LEFT COLUMN: CONTEXT & SIDEBAR
-         PC: Independent Scroll | Mobile Order: 4 (Middle)
          ============================================== -->
         <div class="contents lg:block lg:col-span-4 lg:h-full lg:overflow-y-auto custom-scroll lg:pr-3 lg:order-1">
-
-            <!-- Mobile Wrapper: Order 4 -->
             <div class="order-4 lg:order-none space-y-6 lg:space-y-8 lg:pb-32">
 
-                <!-- 1. Skills & Interests -->
-                <div id="skills-section" class="master-card group">
+                <!-- 1. Learning Targets (Skills) -->
+                <div class="master-card group">
                     <div class="p-8">
                         <div class="flex justify-between items-start mb-5">
                             <div class="pr-4">
-                                <h3 class="text-[11px] font-black text-slate-900 uppercase tracking-[0.2em]">Skills & Interests</h3>
-                                <p class="text-[13px] font-medium text-slate-500 mt-3 leading-relaxed text-balance">
-                                    Highlight your technical expertise, soft skills, and personal interests. This helps us match you with the right projects, team, and opportunities.
+                                <h3 class="text-[11px] font-black text-slate-900 uppercase tracking-[0.2em]">Learning Targets</h3>
+                                <p class="text-[13px] font-medium text-slate-500 mt-2 text-balance">
+                                    Skills you are actively mastering.
                                 </p>
                             </div>
-                            {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'target' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm active:scale-90 flex-shrink-0">
-                                <i data-lucide="plus" class="w-5 h-5"></i>
-                            </button>
-                            {% endif %}
+                            <a href="{% url 'visionary_targets' %}" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm active:scale-90 flex-shrink-0">
+                                <i data-lucide="target" class="w-4 h-4"></i>
+                            </a>
                         </div>
-                        <div id="target-list" class="-mx-3">
-                            {% include 'dashboard/partials/visionary/target_list.html' %}
+                        <div class="flex flex-wrap gap-2">
+                            {% for target in targets|slice:":5" %}
+                                <div class="px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                                    <span class="text-xs font-bold text-slate-600">{{ target.skill_name }}</span>
+                                </div>
+                            {% empty %}
+                                <p class="text-xs text-slate-400 italic">No skills added yet.</p>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
 
                 <!-- 2. Certifications -->
-                <div id="cert-section" class="master-card">
+                <div class="master-card">
                     <div class="p-8">
                         <div class="flex justify-between items-start mb-5">
                             <div class="pr-4">
                                 <h3 class="text-[11px] font-black text-slate-900 uppercase tracking-[0.2em]">Certifications</h3>
-                                <p class="text-[13px] font-medium text-slate-500 mt-3 leading-relaxed text-balance">
-                                    Upload certificates, achievements, or recognition from your past or present to showcase your expertise and build a stronger profile.
-                                </p>
+                                <p class="text-[13px] font-medium text-slate-500 mt-2">Verified achievements & awards.</p>
                             </div>
-                            {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'cert' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm active:scale-90 flex-shrink-0">
-                                <i data-lucide="plus" class="w-5 h-5"></i>
-                            </button>
-                            {% endif %}
+                            <a href="{% url 'visionary_certs' %}" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm active:scale-90 flex-shrink-0">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                            </a>
                         </div>
-                        <div id="cert-list">
-                            {% include 'dashboard/partials/visionary/cert_list.html' %}
+                        <div class="space-y-3">
+                            {% for cert in certifications|slice:":3" %}
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-slate-700 truncate max-w-[150px]">{{ cert.name }}</span>
+                                <span class="text-slate-400">{{ cert.issue_date|date:"Y" }}</span>
+                            </div>
+                            {% empty %}
+                            <p class="text-xs text-slate-400 italic">No certificates added.</p>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. Connect (Contacts & Socials) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6">
-                    <!-- Contact -->
-                    <div id="contact-section" class="master-card p-8">
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Contact Info</h3>
-                            {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'contact' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-1.5 rounded-full transition-colors">ADD</button>
-                            {% endif %}
-                        </div>
-                        <p class="text-[12px] text-slate-400 mb-6 leading-relaxed">
-                            Add your primary contact methods—like email, phone, or WhatsApp.
-                        </p>
-                        <div id="contact-list">{% include 'dashboard/partials/identity/contact_list.html' %}</div>
+                <!-- 3. Connect (Contacts) -->
+                <div class="master-card p-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Contact Info</h3>
+                        <button onclick="handleRestrictedFeature()" class="text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-1.5 rounded-full transition-colors">MANAGE</button>
                     </div>
-
-                    <!-- Socials -->
-                    <div id="social-section" class="master-card p-8">
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Social Links</h3>
-                            {% if not is_inspector %}
-                            <button hx-get="{% url 'get_dashboard_form' 'social' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 px-4 py-1.5 rounded-full transition-colors">ADD</button>
-                            {% endif %}
+                    <div class="space-y-2">
+                        {% for contact in contact_methods|slice:":2" %}
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="{{ contact.icon_name }}" class="w-4 h-4 text-slate-300"></i>
+                            <span class="text-xs font-medium text-slate-600 truncate">{{ contact.value }}</span>
                         </div>
-                        <p class="text-[12px] text-slate-400 mb-6 leading-relaxed">
-                            Connect your social profiles like LinkedIn to showcase your online presence.
-                        </p>
-                        <div id="social-list">{% include 'dashboard/partials/identity/social_list.html' %}</div>
+                        {% empty %}
+                        <p class="text-xs text-slate-400">No contacts listed.</p>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -222,200 +204,154 @@ SECTION: THE CANVAS (GLOBAL STYLES)
 
         <!-- ==============================================
          RIGHT COLUMN: NARRATIVE & FEED
-         PC: Independent Scroll | Mobile Orders: 1, 2, 3, 5, 6, 7, 8
          ============================================== -->
         <div class="contents lg:block lg:col-span-8 lg:h-full lg:overflow-y-auto custom-scroll lg:pl-3 lg:order-2">
 
-            <!-- 1. Bio Section (Order 1: ABSOLUTE TOP) -->
-            <div id="bio-section" class="order-1 lg:order-none master-card relative overflow-hidden group mb-6 lg:mb-10">
-                <!-- Atmospheric Glow -->
-                <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-500/5 rounded-full blur-[80px] group-hover:bg-blue-500/10 transition-all duration-1000"></div>
-                <div class="relative z-10">
-                    {% include 'dashboard/partials/visionary/bio_section.html' %}
+            <!-- 1. Identity & Bio Section -->
+            <div class="order-1 lg:order-none master-card relative overflow-hidden group mb-6 lg:mb-10">
+                <!-- Cover Image Background -->
+                <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ user.get_cover_image_url }}');"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent"></div>
+
+                <div class="relative z-10 p-8 md:p-10 text-white">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                        <div class="flex items-end gap-6">
+                            <!-- Avatar -->
+                            <img src="{{ user.get_avatar_url }}" class="w-24 h-24 rounded-3xl border-4 border-white/10 shadow-2xl object-cover bg-slate-800">
+
+                            <div>
+                                <h1 class="text-3xl font-black tracking-tighter mb-1">{{ user.full_name }}</h1>
+                                <p class="text-slate-300 font-medium text-sm">{{ profile.headline|default:"Student & Visionary" }}</p>
+                                <div class="flex items-center gap-4 mt-3 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                    <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> {{ profile.location|default:"No Location" }}</span>
+                                    <span class="flex items-center gap-1"><i data-lucide="bookmark" class="w-3 h-3"></i> {{ profile.institution|default:"No School" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'visionary_settings' %}" class="px-6 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i> Edit Profile
+                        </a>
+                    </div>
+
+                    <div class="mt-8 pt-8 border-t border-white/10">
+                        <p class="text-slate-300 text-sm leading-relaxed max-w-2xl">
+                            {{ profile.bio_narrative|default:"Your bio is the first thing people see. Share your vision, your story, and what drives you." }}
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <!-- 2. Identity Module (Order 2: BELOW BIO) -->
-            <div class="order-2 lg:order-none master-card p-1.5 mb-6 lg:mb-10">
-                {% if is_inspector %}
-                <div id="admin-rating-box" class="p-4 flex justify-center border-b border-slate-50">
-                    {% include 'ops/partials/rating_stars.html' with current_rating=profile.admin_rating target_user=profile.user %}
-                </div>
-                {% endif %}
-                <div class="rounded-[1.7rem] overflow-hidden">
-                    {% include 'dashboard/partials/identity/identity_card.html' %}
+            <!-- 2. Status Bar -->
+            <div class="order-2 lg:order-none master-card p-2 mb-6 lg:mb-10">
+                <div class="bg-slate-50/50 p-6 rounded-[1.7rem] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center">
+                            <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Right Now</p>
+                            <p class="font-bold text-slate-800 text-sm">{{ profile.right_now|default:"Defining my focus..." }}</p>
+                        </div>
+                    </div>
+
+                    <div class="h-8 w-px bg-slate-200 hidden md:block"></div>
+
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Current Goal</p>
+                            <p class="font-bold text-slate-800 text-sm">{{ profile.get_current_search_display }}</p>
+                        </div>
+                        <a href="{% url 'visionary_settings' %}" class="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
+                            <i data-lucide="edit-2" class="w-4 h-4"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
 
-            <!-- 3. Status Bar (Order 3) -->
-            <div id="status-section" class="order-3 lg:order-none w-full mb-6 lg:mb-10">
-                {% include 'dashboard/partials/visionary/status_bar.html' %}
-            </div>
-
-            <!-- 4. WORKSPACE HISTORY (NEW SECTION: Order 4) -->
-            <div id="workspace-section" class="order-4 lg:order-none master-card mb-6 lg:mb-10 group">
-                <div class="p-8 border-b border-slate-50 bg-white/50">
-                    <h2 class="text-3xl font-black text-slate-900 tracking-tighter">Workspace History</h2>
-                </div>
-                <div class="p-8 space-y-8 min-h-[150px]">
-
-                    <!-- Team History -->
-                    {% if team_requests %}
+            <!-- 3. Vision Blocks -->
+            <div class="order-3 lg:order-none master-card mb-6 lg:mb-10">
+                <div class="p-8 border-b border-slate-50 bg-white/50 flex justify-between items-center">
                     <div>
-                        <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                            <i data-lucide="users" class="w-3.5 h-3.5"></i> Team Protocols
-                        </h3>
-                        <div class="space-y-3">
-                            {% for req in team_requests %}
-                            <div class="p-5 bg-slate-50/80 rounded-2xl border border-slate-100 flex justify-between items-center transition-all hover:border-slate-300 hover:shadow-sm">
-                                <div>
-                                    <div class="font-bold text-slate-800 text-sm">Team Request #{{ req.id }}</div>
-                                    <div class="text-[11px] font-medium text-slate-500 mt-1 uppercase tracking-wide">{{ req.created_at|date:"M d, Y" }}</div>
+                        <h2 class="text-2xl font-black text-slate-900 tracking-tighter">Vision Blocks</h2>
+                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">Your Manifesto</p>
+                    </div>
+                    <a href="{% url 'visionary_blocks' %}" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </a>
+                </div>
+                <div class="p-8 space-y-6">
+                    {% for block in blocks|slice:":2" %}
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                        <h3 class="font-bold text-slate-900 mb-2">{{ block.title }}</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">{{ block.content|truncatewords:40 }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8">
+                        <p class="text-sm text-slate-400">Share your vision to connect with others.</p>
+                        <a href="{% url 'block_create' %}" class="text-xs font-bold text-purple-600 mt-2 block">Write First Block</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 4. Projects -->
+            <div class="order-4 lg:order-none master-card mb-6 lg:mb-10">
+                <div class="p-8 border-b border-slate-50 bg-white/50 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-900 tracking-tighter">Projects</h2>
+                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">Portfolio</p>
+                    </div>
+                    <a href="{% url 'visionary_projects' %}" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg shadow-lg hover:bg-slate-800 transition-all">
+                        Manage Projects
+                    </a>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for project in projects|slice:":2" %}
+                        <div class="group relative rounded-2xl overflow-hidden aspect-video border border-slate-200 bg-slate-100">
+                            {% if project.gallery.first %}
+                                <img src="{{ project.gallery.first.file.url }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-300">
+                                    <i data-lucide="image" class="w-8 h-8"></i>
                                 </div>
-                                <span class="px-4 py-1.5 bg-white border border-slate-200 rounded-full text-[10px] font-black text-slate-700 uppercase tracking-widest shadow-sm">
-                                    {{ req.get_status_display|default:"Active" }}
-                                </span>
+                            {% endif %}
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                                <h3 class="text-white font-bold">{{ project.name }}</h3>
+                                <p class="text-white/70 text-xs">{{ project.created_at|date:"M Y" }}</p>
                             </div>
-                            {% endfor %}
                         </div>
+                        {% empty %}
+                        <div class="col-span-full text-center py-10 border-2 border-dashed border-slate-100 rounded-2xl">
+                            <p class="text-slate-400 text-sm font-bold">No projects yet.</p>
+                            <p class="text-slate-300 text-xs mt-1">Showcase what you've built.</p>
+                        </div>
+                        {% endfor %}
                     </div>
-                    {% endif %}
+                </div>
+            </div>
 
-                    <!-- Support History -->
-                    {% if support_requests %}
-                    <div class="{% if team_requests %}pt-8 border-t border-slate-100{% endif %}">
-                        <h3 class="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                            <i data-lucide="life-buoy" class="w-3.5 h-3.5"></i> Support Tickets
-                        </h3>
-                        <div class="space-y-3">
-                            {% for ticket in support_requests %}
-                            <div class="p-5 bg-emerald-50/30 rounded-2xl border border-emerald-100/50 flex justify-between items-center transition-all hover:border-emerald-200 hover:shadow-sm">
-                                <div>
-                                    <div class="font-bold text-slate-800 text-sm">{{ ticket.request_type|title }}</div>
-                                    <div class="text-[11px] font-medium text-slate-500 mt-1 uppercase tracking-wide">{{ ticket.created_at|date:"M d, Y" }}</div>
-                                </div>
-                                <span class="px-4 py-1.5 bg-white border border-emerald-100 rounded-full text-[10px] font-black text-emerald-600 uppercase tracking-widest shadow-sm">
-                                    Active
-                                </span>
+            <!-- 5. Growth Log -->
+            <div class="order-5 lg:order-none master-card mb-24 lg:mb-32">
+                <div class="p-8 flex justify-between items-center">
+                    <h2 class="text-lg font-black text-slate-900">Progress Log</h2>
+                    <a href="{% url 'visionary_logs' %}" class="text-xs font-bold text-blue-600 hover:underline">View Journal</a>
+                </div>
+                <div class="px-8 pb-8 space-y-4">
+                    {% for log in logs|slice:":3" %}
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition-colors">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm">{{ log.title }}</h3>
+                                <p class="text-xs text-slate-500 mt-1">{{ log.narrative|truncatewords:15 }}</p>
                             </div>
-                            {% endfor %}
+                            <span class="text-[10px] text-slate-400 uppercase tracking-wider bg-white px-2 py-1 rounded-lg border border-slate-100">{{ log.get_category_display }}</span>
                         </div>
                     </div>
-                    {% endif %}
-
-                    {% if not team_requests and not support_requests %}
-                    <div class="flex flex-col items-center justify-center py-6 opacity-60">
-                        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-3">
-                            <i data-lucide="inbox" class="w-5 h-5 text-slate-400"></i>
-                        </div>
-                        <p class="text-sm font-bold text-slate-400">No active initiatives.</p>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- 5. Vision Section (Order 5) -->
-            <div id="vision-section" class="order-5 lg:order-none master-card mb-6 lg:mb-10">
-                <div class="p-8 md:p-12 border-b border-slate-50 bg-white/50">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-                        <div class="max-w-xl">
-                            <h2 class="text-3xl font-black text-slate-900 tracking-tighter mb-4">Your Vision</h2>
-                            <p class="text-[14px] font-medium text-slate-500 leading-loose text-balance">
-                                Write your vision here to connect with like-minded people and clarify your future direction. Sharing your path helps you attract the <strong>support, team, and opportunities</strong> you need to achieve your goals. You can add more than one.
-                            </p>
-                        </div>
-                        {% if not is_inspector %}
-                        <button hx-get="{% url 'get_dashboard_form' 'block' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="flex-shrink-0 bg-slate-900 hover:bg-slate-800 text-white px-8 py-4 rounded-2xl text-xs font-bold shadow-xl shadow-slate-200 active:scale-95 transition-all flex items-center gap-3 tracking-widest uppercase">
-                            <i data-lucide="plus" class="w-4 h-4"></i> <span>Add Vision</span>
-                        </button>
-                        {% endif %}
-                    </div>
-                </div>
-                <div id="vision-blocks" class="bg-slate-50/30 p-8 md:p-12 min-h-[120px]">
-                    {% include 'dashboard/partials/visionary/vision_blocks.html' %}
-                </div>
-            </div>
-
-            <!-- 6. Projects Section (Order 6) -->
-            <div id="project-section" class="order-6 lg:order-none master-card mb-6 lg:mb-10">
-                <div class="p-8 md:p-12 border-b border-slate-50 bg-white/50">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-                        <div class="max-w-xl">
-                            <h2 class="text-3xl font-black text-slate-900 tracking-tighter mb-4">Project Portfolio</h2>
-                            <p class="text-[14px] font-medium text-slate-500 leading-loose text-balance">
-                                List your past or present projects to showcase your practical skills. Whether it’s a personal side project or a professional collaboration, show the community what you’ve built and achieved.
-                            </p>
-                        </div>
-                        {% if not is_inspector %}
-                        <button hx-get="{% url 'get_dashboard_form' 'vis_project' %}" hx-target="#modal-content" onclick="document.getElementById('generic-modal').classList.remove('hidden')" class="flex-shrink-0 bg-white hover:bg-slate-50 text-slate-900 px-8 py-4 rounded-2xl text-xs font-bold shadow-sm ring-1 ring-slate-200 active:scale-95 transition-all flex items-center gap-3 tracking-widest uppercase">
-                            <i data-lucide="folder-plus" class="w-4 h-4 text-blue-600"></i> <span>Add Project</span>
-                        </button>
-                        {% endif %}
-                    </div>
-                </div>
-                <div id="project-list" class="bg-slate-50/30 p-8 md:p-12 min-h-[120px]">
-                    {% include 'dashboard/partials/visionary/project_grid.html' %}
-                </div>
-            </div>
-
-            <!-- 7. Growth Log (Order 7) -->
-            <div id="log-section" class="order-7 lg:order-none master-card mb-6 lg:mb-10">
-                <div class="p-8 md:p-12 border-b border-slate-50 bg-white/50">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-                        <div class="max-w-2xl">
-                            <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter mb-4">Progress Log</h2>
-                            <p class="text-[14px] font-medium text-slate-500 leading-loose text-balance">
-                                Write your daily <strong>progress, insights, learnings, surprises, or thoughts</strong> here. When we form new teams for startups or share job opportunities, we look at this section first to understand your work ethic and growth. Sharing these updates helps us provide the <strong>right support, team connections, and opportunities</strong> for your journey.
-                            </p>
-                        </div>
-                        {% if not is_inspector %}
-                        <button
-                            hx-get="{% url 'get_dashboard_form' 'log' %}"
-                            hx-target="#modal-content"
-                            onclick="document.getElementById('generic-modal').classList.remove('hidden')"
-                            class="flex-shrink-0 bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-2xl text-xs font-black shadow-lg shadow-blue-200 active:scale-95 transition-all flex items-center gap-2 tracking-widest uppercase">
-                            <i data-lucide="pen-tool" class="w-4 h-4"></i> New Entry
-                        </button>
-                        {% endif %}
-                    </div>
-                </div>
-                <div id="log-list" class="bg-slate-50/30 p-8 md:p-12 min-h-[250px]">
-                    {% include 'dashboard/partials/visionary/log_list.html' %}
-                </div>
-            </div>
-
-            <!-- 8. Share & Footer (Order 8) -->
-            <div id="share-section" class="order-8 lg:order-none master-card bg-slate-900 text-white overflow-hidden relative group mb-24 lg:mb-32">
-                <!-- Deep Space Effect -->
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-black opacity-80 pointer-events-none"></div>
-                <div class="absolute -top-40 -right-40 w-[800px] h-[800px] bg-blue-500/10 rounded-full blur-[120px] animate-pulse pointer-events-none"></div>
-
-                <div class="relative z-10 p-16 md:p-24 text-center flex flex-col items-center">
-                    <div class="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center backdrop-blur-md mb-10 ring-1 ring-white/20 shadow-[0_0_40px_rgba(255,255,255,0.1)]">
-                        <i data-lucide="share-2" class="w-10 h-10 text-blue-300"></i>
-                    </div>
-
-                    <h2 class="text-4xl md:text-6xl font-black mb-10 tracking-tighter">
-                        Share your profile<br>with the world.
-                    </h2>
-
-                    <div class="flex flex-col sm:flex-row gap-5 w-full max-w-md mx-auto">
-                        <button onclick="copyLinkOnly()" class="flex-1 px-8 py-5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl backdrop-blur-sm transition-all active:scale-95 flex items-center justify-center gap-3">
-                            <i data-lucide="copy" class="w-5 h-5"></i> Copy Link
-                        </button>
-                        <button onclick="shareNative()" class="flex-1 px-8 py-5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl shadow-xl shadow-blue-900/50 transition-all active:scale-95 flex items-center justify-center gap-3">
-                            <i data-lucide="send" class="w-5 h-5"></i> Share
-                        </button>
-                    </div>
-
-                    <div class="mt-20 pt-10 border-t border-white/10 w-full max-w-lg">
-                        <form action="{% url 'logout' %}" method="post">
-                            {% csrf_token %}
-                            <button type="submit" class="text-sm font-bold text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-2 w-full uppercase tracking-widest">
-                                <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
-                            </button>
-                        </form>
-                    </div>
+                    {% empty %}
+                    <p class="text-sm text-slate-400 italic">Start tracking your daily growth.</p>
+                    {% endfor %}
                 </div>
             </div>
 
@@ -427,10 +363,10 @@ SECTION: THE CANVAS (GLOBAL STYLES)
 SECTION: MOBILE BOTTOM NAVIGATION
 ============================================== -->
 {% if not is_inspector %}
-<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl border-t border-slate-100 z-50 safe-area-pb">
-    <!-- 5-Column Grid preserved -->
-    <div class="grid grid-cols-5 h-16">
-        <a href="#dashboard-container" class="flex flex-col items-center justify-center gap-1 text-slate-900 relative">
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl border-t border-slate-100 z-50 safe-area-pb shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)]">
+    <div class="grid grid-cols-5 h-16 sm:h-20">
+        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-900 relative">
+            <div class="absolute top-0 w-8 h-0.5 bg-slate-900 rounded-b-full"></div>
             <i data-lucide="layout-grid" class="w-5 h-5"></i>
             <span class="text-[9px] font-bold uppercase tracking-widest">Dash</span>
         </a>
@@ -438,21 +374,16 @@ SECTION: MOBILE BOTTOM NAVIGATION
             <i data-lucide="briefcase" class="w-5 h-5"></i>
             <span class="text-[9px] font-bold uppercase tracking-widest">Jobs</span>
         </button>
-
-        <!-- THE ACTION HUB (Center - 5th Element) - UPDATED: Direct Link to Dedicated Workspace Page -->
         <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center gap-1 text-blue-600 relative group">
             <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shadow-lg shadow-blue-100 group-active:scale-95 transition-transform mb-2 absolute -top-4 border border-white">
                 <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
             </div>
             <span class="text-[9px] font-bold uppercase tracking-widest mt-7">Action</span>
         </a>
-
-        <!-- Network (Replaces Team) -->
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 active:text-slate-900">
             <i data-lucide="globe" class="w-5 h-5"></i>
             <span class="text-[9px] font-bold uppercase tracking-widest">Network</span>
         </button>
-
         <a href="{% url 'public_profile' user.corelink_id %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 active:text-slate-900">
             <i data-lucide="user-circle" class="w-5 h-5"></i>
             <span class="text-[9px] font-bold uppercase tracking-widest">Profile</span>
@@ -462,52 +393,18 @@ SECTION: MOBILE BOTTOM NAVIGATION
 {% endif %}
 
 <!-- ==============================================
-SECTION: ADMIN & MODALS
+SECTION: TOASTS & RESTRICTIONS
 ============================================== -->
-
-{% if is_inspector %}
-<!-- Admin Control Bar -->
-<div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl flex justify-between items-center p-2 pl-6 z-[6000] shadow-2xl animate-modal border border-white/10">
-    <div class="flex items-center gap-3">
-        <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-        <div>
-            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Admin Mode</p>
-            <h3 class="text-sm font-bold">{{ profile.user.full_name }}</h3>
-        </div>
-    </div>
-    <div class="flex items-center gap-2">
-        <!-- Verification Toggle -->
-        <button hx-post="{% url 'ops_toggle_verify' profile.user.id %}" hx-swap="outerHTML" class="p-2 rounded-lg hover:bg-white/10 transition-colors">
-            <i data-lucide="badge-check" class="w-5 h-5 {% if profile.user.is_verified %}text-emerald-400{% else %}text-slate-600{% endif %}"></i>
-        </button>
-        <!-- Ban Toggle -->
-        <button hx-post="{% url 'ops_toggle_active' profile.user.id %}" hx-swap="outerHTML" class="p-2 rounded-lg hover:bg-white/10 transition-colors">
-            <i data-lucide="power" class="w-5 h-5 {% if profile.user.is_active %}text-blue-400{% else %}text-red-400{% endif %}"></i>
-        </button>
-        <div class="h-8 w-px bg-white/10 mx-2"></div>
-        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-4 py-2 bg-white text-slate-900 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors">Exit</a>
-    </div>
-</div>
-{% endif %}
-
-<!-- Notifications -->
-<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[110] transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
+<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[6000] transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
     <div class="bg-slate-900/95 backdrop-blur-md text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-white/10">
-        <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>
-        <span class="text-xs font-bold tracking-wide">Feature Locked: Complete Profile to Unlock</span>
+        <i data-lucide="info" class="w-4 h-4 text-purple-400"></i>
+        <span class="text-xs font-bold tracking-wide">Feature Coming Soon</span>
     </div>
 </div>
-<div id="share-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-500 transform translate-y-32 opacity-0 z-[110] pointer-events-none">
-    <i data-lucide="check" class="w-4 h-4"></i>
-    <span class="font-bold text-xs tracking-wide">Link copied to clipboard</span>
-</div>
 
-<!-- Restriction Modal (System Notice) -->
 <div id="restriction-modal" class="fixed inset-0 z-[2000] hidden bg-slate-100/80 backdrop-blur-sm overflow-y-auto p-4" role="dialog" aria-modal="true">
     <div class="min-h-full flex items-center justify-center">
         <div class="bg-white w-full max-w-2xl shadow-2xl rounded-none md:rounded-2xl overflow-hidden animate-modal ring-1 ring-black/5 relative">
-
-            <!-- Header -->
             <div class="bg-slate-50 px-8 py-5 border-b border-slate-200 flex justify-between items-center sticky top-0">
                 <div class="flex items-center gap-3 text-slate-500">
                     <div class="p-1.5 bg-slate-200 rounded-md"><i data-lucide="file-warning" class="w-4 h-4 text-slate-600"></i></div>
@@ -515,102 +412,30 @@ SECTION: ADMIN & MODALS
                 </div>
                 <button onclick="closeRestrictionModal()" class="text-slate-400 hover:text-slate-900 transition-colors p-2 hover:bg-slate-200 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-
-            <!-- Content -->
             <div class="p-10 md:p-14 prose prose-slate max-w-none">
-                <h2 class="text-2xl md:text-3xl font-serif font-medium text-slate-900 mb-8 tracking-tight">Currently, your profile is not recognized</h2>
-
-                <div class="font-serif text-lg text-slate-600 leading-loose space-y-6 text-justify">
-                    <p>
-                        Your profile is the only way for our community to actually see who you are and what you’re capable of. Without a complete dashboard, your skills, your progress, and your vision stay hidden, which makes it impossible for the right opportunities to find their way to you. We use these sections to understand your work ethic and your direction before forming new teams for startups or suggesting project paths.
-                    </p>
-                    <p>
-                        Filling this out isn’t a formal requirement, but it is the practical tool used to verify your journey and provide real support. When your profile is empty, doors remain closed simply because the information needed to open them isn't available. Sharing your daily progress, insights, and current projects provides the evidence needed to trust your growth.
-                    </p>
-                    <p>
-                        It is the most direct way to ensure that when a startup or a team needs someone exactly like you, you are visible to them. Please take the time to fill out all the sections of your dashboard as much as you can. Doing so is the only way to get the support you need, to join the right teams, and to stay eligible for both current openings and future job opportunities. Taking this time is just being honest about where you are and where you want to go.
-                    </p>
-                </div>
-
-                <div class="mt-10 flex justify-center">
-                    <button onclick="closeRestrictionModal()" class="px-10 py-4 bg-slate-900 text-white text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-all rounded-xl shadow-lg shadow-slate-300">Close</button>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</div>
-
-<!-- Generic Form Modal -->
-<div id="generic-modal" class="fixed inset-0 z-[6000] hidden" role="dialog" aria-modal="true">
-    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" onclick="document.getElementById('generic-modal').classList.add('hidden')"></div>
-    <div class="fixed inset-0 z-[6000] overflow-y-auto">
-        <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
-            <div id="modal-content" class="relative bg-white text-left shadow-2xl w-full sm:max-w-xl rounded-t-[2rem] sm:rounded-[2.5rem] max-h-[85vh] overflow-y-auto animate-modal">
-                <!-- HTMX Injection -->
+                <h2 class="text-2xl md:text-3xl font-serif font-medium text-slate-900 mb-8 tracking-tight">Complete Your Profile</h2>
+                <p class="font-serif text-lg text-slate-600 leading-loose">To unlock Network and Jobs, please fill out your profile sections (Skills, Bio, Projects).</p>
+                <div class="mt-10 flex justify-center"><button onclick="closeRestrictionModal()" class="px-10 py-4 bg-slate-900 text-white text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-all rounded-xl shadow-lg">Close</button></div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // System Initialization
     lucide.createIcons();
-    document.body.addEventListener('htmx:afterSwap', function(evt) { lucide.createIcons(); });
-
-    // CSRF Protection for HTMX
-    document.body.addEventListener('htmx:configRequest', (event) => {
-        const csrfTokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
-        if (csrfTokenInput) event.detail.headers['X-CSRFToken'] = csrfTokenInput.value;
-        else event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
-    });
-
-    // Rating Logic
-    const userRating = parseInt("{{ profile.admin_rating|default:0 }}");
-
-    function handleRestrictedFeature() {
-        if (navigator.vibrate) navigator.vibrate(10);
-        if (userRating < 3) {
-            document.getElementById('restriction-modal').classList.remove('hidden');
-        } else {
-            showComingSoonToast();
-        }
-    }
-
-    function closeRestrictionModal() {
-        document.getElementById('restriction-modal').classList.add('hidden');
-    }
-
-    // Toast System
     let toastTimeout;
-    function showComingSoonToast() {
+    function showComingSoon() {
         const toast = document.getElementById('coming-soon-toast');
         clearTimeout(toastTimeout);
         toast.classList.remove('translate-y-24', 'opacity-0');
         toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2000);
     }
-
-    // Sharing System
-    const publicProfileUrl = "{{ request.scheme }}://{{ request.get_host }}{% url 'public_profile' profile.user.corelink_id %}";
-
-    function copyLinkOnly() {
-        navigator.clipboard.writeText(publicProfileUrl);
-        const toast = document.getElementById('share-toast');
-        toast.classList.remove('translate-y-32', 'opacity-0');
-        setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
+    function handleRestrictedFeature() {
+        if (navigator.vibrate) navigator.vibrate(10);
+        showComingSoon();
     }
-
-    function shareNative() {
-        if (navigator.share) {
-            navigator.share({
-                title: '{{ profile.user.full_name }} | CoreLink',
-                text: 'Check out my professional vision and progress.',
-                url: publicProfileUrl,
-            }).catch(console.error);
-        } else {
-            copyLinkOnly();
-        }
+    function closeRestrictionModal() {
+        document.getElementById('restriction-modal').classList.add('hidden');
     }
 </script>
 {% endblock %}
-

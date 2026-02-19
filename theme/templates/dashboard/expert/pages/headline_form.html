@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Headline | CoreLink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background: radial-gradient(circle at bottom, #F1F5F9, #E2E8F0); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .master-card { background: white; border-radius: 2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); border: 1px solid white; }
+        input[type="text"] { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 1rem; border-radius: 1rem; font-weight: 700; color: #334155; outline: none; transition: all 0.2s; font-size: 18px; text-align: center; }
+        input:focus { background: white; border-color: #3B82F6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+    </style>
+</head>
+<body class="p-6">
+
+    <div class="w-full max-w-md master-card p-8 sm:p-12 relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+
+        <div class="text-center mb-10">
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight mb-2">
+                {% if form.instance.pk %}Edit Title{% else %}New Headline{% endif %}
+            </h1>
+            <p class="text-slate-500 text-sm">Define a professional role (e.g. "Senior Python Dev").</p>
+        </div>
+
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+
+            <div class="space-y-2">
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Headline Title</label>
+                {{ form.title }}
+            </div>
+
+            <div class="flex items-center justify-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                <div class="scale-125">{{ form.is_primary }}</div>
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wide">Set as Primary</label>
+            </div>
+
+            <div class="hidden">{{ form.order }}</div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <a href="{% url 'manage_headlines' %}" class="py-3.5 text-center text-slate-500 font-bold text-xs bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors">Cancel</a>
+                <button type="submit" class="py-3.5 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg hover:bg-blue-600 transition-all">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

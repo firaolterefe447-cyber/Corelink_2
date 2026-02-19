@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-6 py-12 lg:py-20">
+    
+    <!-- Header -->
+    <div class="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tighter">Visionary Settings</h1>
+            <p class="text-slate-500 mt-2">Define your academic identity and future goals.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-colors border border-slate-200">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-8">
+        {% csrf_token %}
+
+        <!-- 1. Identity Card -->
+        <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-[4rem] -mr-8 -mt-8 z-0"></div>
+            
+            <div class="relative z-10">
+                <h2 class="text-lg font-black text-slate-900 mb-6 uppercase tracking-widest flex items-center gap-2">
+                    <i data-lucide="user-circle" class="w-5 h-5 text-purple-600"></i> Academic Profile
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Institution / School</label>
+                        {{ form.institution }}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Current Status</label>
+                        {{ form.current_title }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Primary Interest</label>
+                        {{ form.field_of_interest }}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Location</label>
+                        {{ form.location }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Vision & Focus -->
+        <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm">
+            <h2 class="text-lg font-black text-slate-900 mb-6 uppercase tracking-widest flex items-center gap-2">
+                <i data-lucide="compass" class="w-5 h-5 text-blue-600"></i> Narrative & Focus
+            </h2>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Professional Headline</label>
+                    {{ form.headline }}
+                    <p class="text-[10px] text-slate-400 mt-1.5">One sentence summary of your mission.</p>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Current Focus (Right Now)</label>
+                    {{ form.right_now }}
+                    <p class="text-[10px] text-slate-400 mt-1.5">What specific task are you tackling this week?</p>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Current Objective</label>
+                    {{ form.current_search }}
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Long-term Vision (Bio)</label>
+                    {{ form.bio_narrative }}
+                    <p class="text-[10px] text-slate-400 mt-1.5">Who do you intend to become?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex justify-end pt-4">
+            <button type="submit" class="px-8 py-4 bg-slate-900 text-white font-bold rounded-2xl shadow-xl shadow-slate-900/20 hover:bg-slate-800 transition-all active:scale-95 flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i> Save Profile
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

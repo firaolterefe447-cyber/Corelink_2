@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Skill | CoreLink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at center, #F8FAFC, #E2E8F0);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .master-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+        /* Form Inputs */
+        input, select, textarea {
+            width: 100%;
+            background: #F1F5F9;
+            border: 1px solid transparent;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            color: #1E293B;
+            outline: none;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            border-color: #6366F1;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- Back Button Absolute -->
+    <a href="{% url 'manage_skills' %}" class="fixed top-6 left-6 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg text-slate-400 hover:text-slate-900 hover:scale-110 transition-all z-50">
+        <i data-lucide="x" class="w-6 h-6"></i>
+    </a>
+
+    <div class="w-full max-w-lg relative">
+
+        <!-- Abstract Shape -->
+        <div class="absolute -top-20 -right-20 w-64 h-64 bg-blue-400/20 rounded-full blur-[60px] animate-pulse"></div>
+
+        <div class="master-card rounded-[2.5rem] p-8 sm:p-12 relative z-10">
+
+            <!-- Header -->
+            <div class="text-center mb-10">
+                <div class="w-16 h-16 bg-slate-900 text-white rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-slate-900/20">
+                    <i data-lucide="cpu" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">
+                    {% if form.instance.pk %}Refine Skill{% else %}New Capability{% endif %}
+                </h1>
+                <p class="text-slate-500 font-medium mt-2">Define your technical expertise level.</p>
+            </div>
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Skill Name -->
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Skill Name</label>
+                    {{ form.name }}
+                </div>
+
+                <!-- Proficiency -->
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Proficiency Level</label>
+                    <div class="relative">
+                        {{ form.level }}
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Context -->
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Contextual Usage</label>
+                    {{ form.description }}
+                </div>
+
+                <!-- Action Bar -->
+                <div class="pt-6 mt-8 flex gap-3">
+                    <button type="submit" class="flex-1 py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-lg hover:bg-indigo-600 transition-all hover:-translate-y-1">
+                        Save Definition
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set Preference | CoreLink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background: radial-gradient(circle at center, #F8FAFC, #E2E8F0); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; }
+        .master-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); }
+        input, select, textarea { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.875rem 1rem; border-radius: 0.75rem; font-weight: 600; color: #334155; outline: none; transition: all 0.2s; font-size: 16px; }
+        input:focus, select:focus, textarea:focus { background: white; border-color: #6366F1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        textarea { min-height: 120px; }
+    </style>
+</head>
+<body class="pt-24 pb-12 px-4 sm:px-6">
+
+    <!-- Close Button -->
+    <a href="{% url 'manage_preferences' %}" class="fixed top-6 right-6 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg text-slate-400 hover:text-slate-900 hover:rotate-90 transition-all z-50">
+        <i data-lucide="x" class="w-6 h-6"></i>
+    </a>
+
+    <div class="max-w-xl mx-auto master-card rounded-[2.5rem] p-8 sm:p-12 relative animate-fade-in-up">
+
+        <div class="mb-10">
+            <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                <i data-lucide="sliders-horizontal" class="w-7 h-7"></i>
+            </div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tighter mb-2">
+                {% if form.instance.pk %}Edit Signal{% else %}New Signal{% endif %}
+            </h1>
+            <p class="text-slate-500 font-medium">Define the opportunities you want to attract.</p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Target Role Title</label>
+                {{ form.role_title }}
+            </div>
+
+            <div class="grid grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Arrangement</label>
+                    <div class="relative">
+                        {{ form.work_arrangement }}
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Commitment</label>
+                    <div class="relative">
+                        {{ form.commitment_type }}
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Preferences Narrative</label>
+                {{ form.description }}
+                <p class="text-[10px] text-slate-400 pl-1">E.g., "Looking for fintech projects only."</p>
+            </div>
+
+            <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                <div class="scale-125">{{ form.is_active }}</div>
+                <div>
+                    <div class="text-xs font-bold text-slate-900 uppercase tracking-wide">Active Signal</div>
+                    <div class="text-[10px] text-slate-400">Recruiters will see this immediately.</div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-6">
+                <a href="{% url 'manage_preferences' %}" class="flex-1 py-4 text-center text-slate-500 font-bold text-xs hover:bg-slate-100 rounded-xl transition-colors">Discard</a>
+                <button type="submit" class="flex-[2] py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg hover:bg-indigo-600 transition-all hover:-translate-y-1">
+                    Save Preference
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

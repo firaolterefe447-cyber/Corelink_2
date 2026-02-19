@@ -1403,3 +1403,710 @@ class ContactDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return UniversalContactMethod.objects.filter(user=self.request.user)
+
+
+
+####========================EXPERT SPACE===================================######
+# ==============================================================================
+# EXPERT: PHASE 1 - SETTINGS & IDENTITY
+# ==============================================================================
+
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.contrib import messages
+from .models import ExpertProfile, ExpertHeadline
+from .forms import ExpertBioForm, ExpertHeadlineForm, ExpertCVForm
+
+
+# --- 1. SETTINGS (Bio, Location, CV) ---
+class ExpertSettingsView(LoginRequiredMixin, UpdateView):
+    model = ExpertProfile
+    form_class = ExpertBioForm
+    template_name = 'dashboard/expert/pages/settings.html'
+    success_url = reverse_lazy('expert_settings')
+
+    def get_object(self):
+        # Automatically get the profile for the logged-in user
+        return get_object_or_404(ExpertProfile, user=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Pass the CV form separately so we can render it in a different card
+        if self.request.POST:
+            context['cv_form'] = ExpertCVForm(self.request.POST, self.request.FILES, instance=self.object)
+        else:
+            context['cv_form'] = ExpertCVForm(instance=self.object)
+        return context
+
+    def form_valid(self, form):
+        # 1. Save the Bio/Location (Main Form)
+        self.object = form.save()
+
+        # 2. Save the CV (Secondary Form)
+        context = self.get_context_data()
+        cv_form = context['cv_form']
+        if cv_form.is_valid():
+            cv_form.save()
+            messages.success(self.request, "Profile & CV updated successfully.")
+        else:
+            messages.warning(self.request, "Profile saved, but CV had errors.")
+
+        return super().form_valid(form)
+
+
+# --- 2. HEADLINES (Your Titles) ---
+class HeadlineListView(LoginRequiredMixin, ListView):
+    model = ExpertHeadline
+    template_name = 'dashboard/expert/pages/headline_list.html'
+    context_object_name = 'headlines'
+
+    def get_queryset(self):
+        return ExpertHeadline.objects.filter(profile__user=self.request.user).order_by('-is_primary', 'order')
+
+
+class HeadlineCreateView(LoginRequiredMixin, CreateView):
+    model = ExpertHeadline
+    form_class = ExpertHeadlineForm
+    template_name = 'dashboard/expert/pages/headline_form.html'
+    success_url = reverse_lazy('manage_headlines')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.expert_profile
+        messages.success(self.request, "Headline added.")
+        return super().form_valid(form)
+
+
+class HeadlineUpdateView(LoginRequiredMixin, UpdateView):
+    model = ExpertHeadline
+    form_class = ExpertHeadlineForm
+    template_name = 'dashboard/expert/pages/headline_form.html'
+    success_url = reverse_lazy('manage_headlines')
+
+    def get_queryset(self):
+        return ExpertHeadline.objects.filter(profile__user=self.request.user)
+
+
+class HeadlineDeleteView(LoginRequiredMixin, DeleteView):
+    model = ExpertHeadline
+    success_url = reverse_lazy('manage_headlines')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return ExpertHeadline.objects.filter(profile__user=self.request.user)
+# ==============================================================================
+# EXPERT: PHASE 2 - RESUME ENGINE (SKILLS & EXPERIENCE)
+# ==============================================================================
+
+from .models import ExpertSkill, ExpertExperience
+from .forms import ExpertSkillForm, ExperienceForm
+
+# --- 1. SKILL MATRIX ---
+class SkillListView(LoginRequiredMixin, ListView):
+    model = ExpertSkill
+    template_name = 'dashboard/expert/pages/skill_list.html'
+    context_object_name = 'skills'
+
+    def get_queryset(self):
+        # Order by Level (Master -> Junior)
+        return ExpertSkill.objects.filter(profile__user=self.request.user).order_by('level', 'name')
+
+class SkillCreateView(LoginRequiredMixin, CreateView):
+    model = ExpertSkill
+    form_class = ExpertSkillForm
+    template_name = 'dashboard/expert/pages/skill_form.html'
+    success_url = reverse_lazy('manage_skills')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.expert_profile
+        messages.success(self.request, "Skill added to matrix.")
+        return super().form_valid(form)
+
+class SkillUpdateView(LoginRequiredMixin, UpdateView):
+    model = ExpertSkill
+    form_class = ExpertSkillForm
+    template_name = 'dashboard/expert/pages/skill_form.html'
+    success_url = reverse_lazy('manage_skills')
+
+    def get_queryset(self):
+        return ExpertSkill.objects.filter(profile__user=self.request.user)
+
+class SkillDeleteView(LoginRequiredMixin, DeleteView):
+    model = ExpertSkill
+    success_url = reverse_lazy('manage_skills')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return ExpertSkill.objects.filter(profile__user=self.request.user)
+
+
+# --- 2. EXPERIENCE TIMELINE ---
+class ExperienceListView(LoginRequiredMixin, ListView):
+    model = ExpertExperience
+    template_name = 'dashboard/expert/pages/experience_list.html'
+    context_object_name = 'experiences'
+
+    def get_queryset(self):
+        # Reverse chronological order
+        return ExpertExperience.objects.filter(profile__user=self.request.user).order_by('-is_current', '-start_date')
+
+class ExperienceCreateView(LoginRequiredMixin, CreateView):
+    model = ExpertExperience
+    form_class = ExperienceForm
+    template_name = 'dashboard/expert/pages/experience_form.html'
+    success_url = reverse_lazy('manage_experience')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.expert_profile
+        messages.success(self.request, "Career history updated.")
+        return super().form_valid(form)
+
+class ExperienceUpdateView(LoginRequiredMixin, UpdateView):
+    model = ExpertExperience
+    form_class = ExperienceForm
+    template_name = 'dashboard/expert/pages/experience_form.html'
+    success_url = reverse_lazy('manage_experience')
+
+    def get_queryset(self):
+        return ExpertExperience.objects.filter(profile__user=self.request.user)
+
+class ExperienceDeleteView(LoginRequiredMixin, DeleteView):
+    model = ExpertExperience
+    success_url = reverse_lazy('manage_experience')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return ExpertExperience.objects.filter(profile__user=self.request.user)
+
+
+# ==============================================================================
+# EXPERT: PHASE 3 - PORTFOLIO & CREDENTIALS
+# ==============================================================================
+
+from django.db import transaction
+from .models import ExpertProject, ProjectGalleryImage, ExpertCredential
+from .forms import ProjectForm, ExpertCredentialForm
+
+
+# --- 1. PROJECT PORTFOLIO (With Gallery) ---
+
+class ProjectListView(LoginRequiredMixin, ListView):
+    model = ExpertProject
+    template_name = 'dashboard/expert/pages/project_list.html'
+    context_object_name = 'projects'
+
+    def get_queryset(self):
+        return ExpertProject.objects.filter(profile__user=self.request.user).order_by('order')
+
+
+class ProjectCreateView(LoginRequiredMixin, CreateView):
+    model = ExpertProject
+    form_class = ProjectForm
+    template_name = 'dashboard/expert/pages/project_form.html'
+    success_url = reverse_lazy('manage_projects')
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            form.instance.profile = self.request.user.expert_profile
+            self.object = form.save()
+
+            # Handle Gallery Images (name='gallery_images' in HTML)
+            images = self.request.FILES.getlist('gallery_images')
+            for image in images:
+                ProjectGalleryImage.objects.create(project=self.object, image=image)
+
+        messages.success(self.request, "Project added to portfolio.")
+        return redirect(self.success_url)
+
+
+class ProjectUpdateView(LoginRequiredMixin, UpdateView):
+    model = ExpertProject
+    form_class = ProjectForm
+    template_name = 'dashboard/expert/pages/project_form.html'
+    success_url = reverse_lazy('manage_projects')
+
+    def get_queryset(self):
+        return ExpertProject.objects.filter(profile__user=self.request.user)
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            self.object = form.save()
+
+            # 1. Add New Images
+            images = self.request.FILES.getlist('gallery_images')
+            for image in images:
+                ProjectGalleryImage.objects.create(project=self.object, image=image)
+
+            # 2. Delete Selected Images (name='delete_images' in HTML)
+            delete_ids = self.request.POST.getlist('delete_images')
+            if delete_ids:
+                ProjectGalleryImage.objects.filter(
+                    id__in=delete_ids,
+                    project=self.object
+                ).delete()
+
+        messages.success(self.request, "Project updated.")
+        return redirect(self.success_url)
+
+
+class ProjectDeleteView(LoginRequiredMixin, DeleteView):
+    model = ExpertProject
+    success_url = reverse_lazy('manage_projects')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return ExpertProject.objects.filter(profile__user=self.request.user)
+
+
+# --- 2. CREDENTIAL VAULT (Certificates) ---
+
+class CredentialListView(LoginRequiredMixin, ListView):
+    model = ExpertCredential
+    template_name = 'dashboard/expert/pages/credential_list.html'
+    context_object_name = 'credentials'
+
+    def get_queryset(self):
+        return ExpertCredential.objects.filter(profile__user=self.request.user).order_by('-year')
+
+
+class CredentialCreateView(LoginRequiredMixin, CreateView):
+    model = ExpertCredential
+    form_class = ExpertCredentialForm
+    template_name = 'dashboard/expert/pages/credential_form.html'
+    success_url = reverse_lazy('manage_credentials')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.expert_profile
+        messages.success(self.request, "Credential verified & added.")
+        return super().form_valid(form)
+
+
+class CredentialUpdateView(LoginRequiredMixin, UpdateView):
+    model = ExpertCredential
+    form_class = ExpertCredentialForm
+    template_name = 'dashboard/expert/pages/credential_form.html'
+    success_url = reverse_lazy('manage_credentials')
+
+    def get_queryset(self):
+        return ExpertCredential.objects.filter(profile__user=self.request.user)
+
+
+class CredentialDeleteView(LoginRequiredMixin, DeleteView):
+    model = ExpertCredential
+    success_url = reverse_lazy('manage_credentials')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return ExpertCredential.objects.filter(profile__user=self.request.user)
+# ==============================================================================
+# EXPERT: PHASE 4 - NETWORK, THOUGHTS & PREFERENCES
+# ==============================================================================
+
+from accounts.models import UniversalSocialLink, UniversalContactMethod
+from accounts.forms import UniversalSocialLinkForm, UniversalContactMethodForm
+from .models import ExpertThought, JobPreference
+from .forms import ExpertThoughtForm, JobPreferenceForm
+
+# --- 1. NETWORK (Socials & Contacts) ---
+
+class ExpertNetworkListView(LoginRequiredMixin, ListView):
+    template_name = 'dashboard/expert/pages/network_list.html'
+    context_object_name = 'socials'
+
+    def get_queryset(self):
+        return UniversalSocialLink.objects.filter(user=self.request.user).order_by('order')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['contacts'] = UniversalContactMethod.objects.filter(user=self.request.user).order_by('-created_at')
+        return context
+
+# Social CRUD
+class ExpertSocialCreateView(LoginRequiredMixin, CreateView):
+    model = UniversalSocialLink
+    form_class = UniversalSocialLinkForm
+    template_name = 'dashboard/expert/pages/social_form.html'
+    success_url = reverse_lazy('expert_network')
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        messages.success(self.request, "Social link added.")
+        return super().form_valid(form)
+
+class ExpertSocialUpdateView(LoginRequiredMixin, UpdateView):
+    model = UniversalSocialLink
+    form_class = UniversalSocialLinkForm
+    template_name = 'dashboard/expert/pages/social_form.html'
+    success_url = reverse_lazy('expert_network')
+
+    def get_queryset(self):
+        return UniversalSocialLink.objects.filter(user=self.request.user)
+
+class ExpertSocialDeleteView(LoginRequiredMixin, DeleteView):
+    model = UniversalSocialLink
+    success_url = reverse_lazy('expert_network')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return UniversalSocialLink.objects.filter(user=self.request.user)
+
+# Contact CRUD
+class ExpertContactCreateView(LoginRequiredMixin, CreateView):
+    model = UniversalContactMethod
+    form_class = UniversalContactMethodForm
+    template_name = 'dashboard/expert/pages/contact_form.html'
+    success_url = reverse_lazy('expert_network')
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        messages.success(self.request, "Contact method added.")
+        return super().form_valid(form)
+
+class ExpertContactUpdateView(LoginRequiredMixin, UpdateView):
+    model = UniversalContactMethod
+    form_class = UniversalContactMethodForm
+    template_name = 'dashboard/expert/pages/contact_form.html'
+    success_url = reverse_lazy('expert_network')
+
+    def get_queryset(self):
+        return UniversalContactMethod.objects.filter(user=self.request.user)
+
+class ExpertContactDeleteView(LoginRequiredMixin, DeleteView):
+    model = UniversalContactMethod
+    success_url = reverse_lazy('expert_network')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return UniversalContactMethod.objects.filter(user=self.request.user)
+
+
+# --- 2. THOUGHTS (Micro-Blog) ---
+
+class ThoughtListView(LoginRequiredMixin, ListView):
+    model = ExpertThought
+    template_name = 'dashboard/expert/pages/thought_list.html'
+    context_object_name = 'thoughts'
+
+    def get_queryset(self):
+        return ExpertThought.objects.filter(profile__user=self.request.user).order_by('-created_at')
+
+class ThoughtCreateView(LoginRequiredMixin, CreateView):
+    model = ExpertThought
+    form_class = ExpertThoughtForm
+    template_name = 'dashboard/expert/pages/thought_form.html'
+    success_url = reverse_lazy('manage_thoughts')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.expert_profile
+        messages.success(self.request, "Thought published.")
+        return super().form_valid(form)
+
+class ThoughtUpdateView(LoginRequiredMixin, UpdateView):
+    model = ExpertThought
+    form_class = ExpertThoughtForm
+    template_name = 'dashboard/expert/pages/thought_form.html'
+    success_url = reverse_lazy('manage_thoughts')
+
+    def get_queryset(self):
+        return ExpertThought.objects.filter(profile__user=self.request.user)
+
+class ThoughtDeleteView(LoginRequiredMixin, DeleteView):
+    model = ExpertThought
+    success_url = reverse_lazy('manage_thoughts')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return ExpertThought.objects.filter(profile__user=self.request.user)
+
+
+# --- 3. JOB PREFERENCES (Recruiter Signals) ---
+
+class PreferenceListView(LoginRequiredMixin, ListView):
+    model = JobPreference
+    template_name = 'dashboard/expert/pages/preference_list.html'
+    context_object_name = 'preferences'
+
+    def get_queryset(self):
+        return JobPreference.objects.filter(expert__user=self.request.user)
+
+class PreferenceCreateView(LoginRequiredMixin, CreateView):
+    model = JobPreference
+    form_class = JobPreferenceForm
+    template_name = 'dashboard/expert/pages/preference_form.html'
+    success_url = reverse_lazy('manage_preferences')
+
+    def form_valid(self, form):
+        form.instance.expert = self.request.user.expert_profile
+        messages.success(self.request, "Work preference saved.")
+        return super().form_valid(form)
+
+class PreferenceUpdateView(LoginRequiredMixin, UpdateView):
+    model = JobPreference
+    form_class = JobPreferenceForm
+    template_name = 'dashboard/expert/pages/preference_form.html'
+    success_url = reverse_lazy('manage_preferences')
+
+    def get_queryset(self):
+        return JobPreference.objects.filter(expert__user=self.request.user)
+
+class PreferenceDeleteView(LoginRequiredMixin, DeleteView):
+    model = JobPreference
+    success_url = reverse_lazy('manage_preferences')
+    template_name = 'dashboard/expert/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return JobPreference.objects.filter(expert__user=self.request.user)
+# ==============================================================================
+# VISIONARY: PHASE 1 - SETTINGS & IDENTITY
+# ==============================================================================
+
+from .models import VisionaryProfile, LearningTarget, GrowthLog, VisionBlock, Certification, Project, ProjectImage
+from .forms import VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm, CertificationForm, VisionaryProjectForm
+
+# --- 1. SETTINGS (Bio, School, Focus) ---
+class VisionarySettingsView(LoginRequiredMixin, UpdateView):
+    model = VisionaryProfile
+    form_class = VisionaryBioForm
+    template_name = 'dashboard/visionary/pages/settings.html'
+    success_url = reverse_lazy('visionary_settings')
+
+    def get_object(self):
+        return get_object_or_404(VisionaryProfile, user=self.request.user)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Visionary profile updated.")
+        return super().form_valid(form)
+
+
+# ==============================================================================
+# VISIONARY: PHASE 2 & 3 - LEARNING ENGINE & PORTFOLIO
+# ==============================================================================
+
+# --- 2. LEARNING TARGETS (Skills) ---
+class TargetListView(LoginRequiredMixin, ListView):
+    model = LearningTarget
+    template_name = 'dashboard/visionary/pages/target_list.html'
+    context_object_name = 'targets'
+
+    def get_queryset(self):
+        return LearningTarget.objects.filter(profile__user=self.request.user).order_by('-progress_bar')
+
+
+class TargetCreateView(LoginRequiredMixin, CreateView):
+    model = LearningTarget
+    form_class = LearningTargetForm
+    template_name = 'dashboard/visionary/pages/target_form.html'
+    success_url = reverse_lazy('visionary_targets')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.visionary_profile
+        messages.success(self.request, "Learning target added.")
+        return super().form_valid(form)
+
+
+class TargetUpdateView(LoginRequiredMixin, UpdateView):
+    model = LearningTarget
+    form_class = LearningTargetForm
+    template_name = 'dashboard/visionary/pages/target_form.html'
+    success_url = reverse_lazy('visionary_targets')
+
+    def get_queryset(self):
+        return LearningTarget.objects.filter(profile__user=self.request.user)
+
+
+class TargetDeleteView(LoginRequiredMixin, DeleteView):
+    model = LearningTarget
+    success_url = reverse_lazy('visionary_targets')
+    template_name = 'dashboard/visionary/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return LearningTarget.objects.filter(profile__user=self.request.user)
+
+
+# --- 3. GROWTH LOGS (Journal) ---
+class LogListView(LoginRequiredMixin, ListView):
+    model = GrowthLog
+    template_name = 'dashboard/visionary/pages/log_list.html'
+    context_object_name = 'logs'
+
+    def get_queryset(self):
+        return GrowthLog.objects.filter(profile__user=self.request.user).order_by('-date')
+
+
+class LogCreateView(LoginRequiredMixin, CreateView):
+    model = GrowthLog
+    form_class = GrowthLogForm
+    template_name = 'dashboard/visionary/pages/log_form.html'
+    success_url = reverse_lazy('visionary_logs')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.visionary_profile
+        messages.success(self.request, "Progress logged successfully.")
+        return super().form_valid(form)
+
+
+class LogUpdateView(LoginRequiredMixin, UpdateView):
+    model = GrowthLog
+    form_class = GrowthLogForm
+    template_name = 'dashboard/visionary/pages/log_form.html'
+    success_url = reverse_lazy('visionary_logs')
+
+    def get_queryset(self):
+        return GrowthLog.objects.filter(profile__user=self.request.user)
+
+
+class LogDeleteView(LoginRequiredMixin, DeleteView):
+    model = GrowthLog
+    success_url = reverse_lazy('visionary_logs')
+    template_name = 'dashboard/visionary/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return GrowthLog.objects.filter(profile__user=self.request.user)
+
+
+# --- 4. VISION BLOCKS (Essays/Manifestos) ---
+class BlockListView(LoginRequiredMixin, ListView):
+    model = VisionBlock
+    template_name = 'dashboard/visionary/pages/block_list.html'
+    context_object_name = 'blocks'
+
+    def get_queryset(self):
+        return VisionBlock.objects.filter(profile__user=self.request.user).order_by('order')
+
+
+class BlockCreateView(LoginRequiredMixin, CreateView):
+    model = VisionBlock
+    form_class = VisionBlockForm
+    template_name = 'dashboard/visionary/pages/block_form.html'
+    success_url = reverse_lazy('visionary_blocks')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.visionary_profile
+        messages.success(self.request, "Vision block created.")
+        return super().form_valid(form)
+
+
+class BlockUpdateView(LoginRequiredMixin, UpdateView):
+    model = VisionBlock
+    form_class = VisionBlockForm
+    template_name = 'dashboard/visionary/pages/block_form.html'
+    success_url = reverse_lazy('visionary_blocks')
+
+    def get_queryset(self):
+        return VisionBlock.objects.filter(profile__user=self.request.user)
+
+
+class BlockDeleteView(LoginRequiredMixin, DeleteView):
+    model = VisionBlock
+    success_url = reverse_lazy('visionary_blocks')
+    template_name = 'dashboard/visionary/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return VisionBlock.objects.filter(profile__user=self.request.user)
+
+
+# --- 5. CERTIFICATIONS ---
+class CertListView(LoginRequiredMixin, ListView):
+    model = Certification
+    template_name = 'dashboard/visionary/pages/cert_list.html'
+    context_object_name = 'certs'
+
+    def get_queryset(self):
+        return Certification.objects.filter(profile__user=self.request.user).order_by('-issue_date')
+
+
+class CertCreateView(LoginRequiredMixin, CreateView):
+    model = Certification
+    form_class = CertificationForm
+    template_name = 'dashboard/visionary/pages/cert_form.html'
+    success_url = reverse_lazy('visionary_certs')
+
+    def form_valid(self, form):
+        form.instance.profile = self.request.user.visionary_profile
+        messages.success(self.request, "Certification added.")
+        return super().form_valid(form)
+
+
+class CertUpdateView(LoginRequiredMixin, UpdateView):
+    model = Certification
+    form_class = CertificationForm
+    template_name = 'dashboard/visionary/pages/cert_form.html'
+    success_url = reverse_lazy('visionary_certs')
+
+    def get_queryset(self):
+        return Certification.objects.filter(profile__user=self.request.user)
+
+
+class CertDeleteView(LoginRequiredMixin, DeleteView):
+    model = Certification
+    success_url = reverse_lazy('visionary_certs')
+    template_name = 'dashboard/visionary/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return Certification.objects.filter(profile__user=self.request.user)
+
+
+# --- 6. PROJECTS (Portfolio with Gallery) ---
+class VisProjectListView(LoginRequiredMixin, ListView):
+    model = Project
+    template_name = 'dashboard/visionary/pages/project_list.html'
+    context_object_name = 'projects'
+
+    def get_queryset(self):
+        return Project.objects.filter(profile__user=self.request.user).order_by('-created_at')
+
+
+class VisProjectCreateView(LoginRequiredMixin, CreateView):
+    model = Project
+    form_class = VisionaryProjectForm
+    template_name = 'dashboard/visionary/pages/project_form.html'
+    success_url = reverse_lazy('visionary_projects')
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            form.instance.profile = self.request.user.visionary_profile
+            self.object = form.save()
+
+            # Handle Gallery Images
+            images = self.request.FILES.getlist('gallery_images')
+            for image in images:
+                ProjectImage.objects.create(project=self.object, file=image)
+
+        messages.success(self.request, "Project created successfully.")
+        return redirect(self.success_url)
+
+
+class VisProjectUpdateView(LoginRequiredMixin, UpdateView):
+    model = Project
+    form_class = VisionaryProjectForm
+    template_name = 'dashboard/visionary/pages/project_form.html'
+    success_url = reverse_lazy('visionary_projects')
+
+    def get_queryset(self):
+        return Project.objects.filter(profile__user=self.request.user)
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            self.object = form.save()
+
+            # Add New Images
+            images = self.request.FILES.getlist('gallery_images')
+            for image in images:
+                ProjectImage.objects.create(project=self.object, file=image)
+
+            # Delete Selected Images
+            delete_ids = self.request.POST.getlist('delete_images')
+            if delete_ids:
+                ProjectImage.objects.filter(id__in=delete_ids, project=self.object).delete()
+
+        messages.success(self.request, "Project updated.")
+        return redirect(self.success_url)
+
+
+class VisProjectDeleteView(LoginRequiredMixin, DeleteView):
+    model = Project
+    success_url = reverse_lazy('visionary_projects')
+    template_name = 'dashboard/visionary/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return Project.objects.filter(profile__user=self.request.user)

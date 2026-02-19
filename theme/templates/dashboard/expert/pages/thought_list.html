@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expert Thoughts | CoreLink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background: radial-gradient(circle at top right, #F8FAFC, #F1F5F9); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; }
+        .nav-glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); }
+        .card-glass { background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255,255,255,0.6); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="pt-28 pb-12 px-4 sm:px-6">
+
+    <!-- Floating Navbar -->
+    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center pointer-events-none">
+        <nav class="pointer-events-auto nav-glass text-white py-3 px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-2 md:gap-4 transition-transform hover:scale-[1.01]">
+            <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-white text-slate-950 rounded-full flex items-center justify-center font-black text-lg tracking-tighter">CL</a>
+            <div class="w-px h-5 bg-white/20 hidden md:block"></div>
+            <a href="{% url 'dashboard' %}" class="hidden md:block text-xs font-bold text-slate-300 hover:text-white px-2">Dashboard</a>
+
+            <a href="{% url 'thought_create' %}" class="ml-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white rounded-full flex items-center gap-2 shadow-lg shadow-emerald-900/20 transition-all active:scale-95">
+                <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                <span class="text-xs font-black tracking-wide uppercase">Write</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-3xl mx-auto">
+
+        <div class="text-center md:text-left mb-12">
+            <h1 class="text-4xl font-black text-slate-900 tracking-tighter mb-2">Expert Thoughts</h1>
+            <p class="text-slate-500 font-medium">Your micro-blog and private notes collection.</p>
+        </div>
+
+        <div class="grid gap-6">
+            {% for thought in thoughts %}
+            <div class="card-glass p-6 md:p-8 rounded-[2rem] hover:bg-white hover:shadow-xl transition-all duration-300 group">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-indigo-50 transition-colors">
+                            <i data-lucide="message-square" class="w-4 h-4 text-slate-400 group-hover:text-indigo-500"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-black text-slate-900 leading-tight">{{ thought.title }}</h2>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">{{ thought.created_at|date:"M d, Y" }}</div>
+                        </div>
+                    </div>
+
+                    {% if thought.visibility == 'PUBLIC' %}
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-[9px] font-black uppercase tracking-widest rounded-full border border-emerald-200">Public</span>
+                    {% else %}
+                        <span class="px-3 py-1 bg-slate-100 text-slate-500 text-[9px] font-black uppercase tracking-widest rounded-full border border-slate-200">Private</span>
+                    {% endif %}
+                </div>
+
+                <div class="prose prose-slate prose-sm text-slate-500 mb-6 line-clamp-3 pl-14">
+                    {{ thought.content }}
+                </div>
+
+                <div class="flex items-center gap-4 pl-14 border-t border-slate-50 pt-4 opacity-70 group-hover:opacity-100 transition-opacity">
+                    <a href="{% url 'thought_edit' thought.id %}" class="text-xs font-bold text-slate-600 hover:text-indigo-600 flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+                    </a>
+                    <div class="w-px h-3 bg-slate-300"></div>
+                    <a href="{% url 'thought_delete' thought.id %}" class="text-xs font-bold text-slate-400 hover:text-red-500 flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="trash" class="w-3.5 h-3.5"></i> Delete
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-20 bg-white/50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                    <i data-lucide="feather" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-slate-900 font-bold">No thoughts yet</h3>
+                <p class="text-slate-400 text-sm mt-1 mb-6">Start documenting your journey.</p>
+                <a href="{% url 'thought_create' %}" class="text-indigo-600 font-bold text-sm hover:underline">Write your first thought</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="h-20"></div>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

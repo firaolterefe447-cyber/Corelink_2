@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-6 bg-slate-50/50">
+    <div class="max-w-3xl w-full bg-white p-10 rounded-[2.5rem] shadow-xl border border-slate-100">
+        <h1 class="text-2xl font-black text-slate-900 mb-6">{% if form.instance.pk %}Edit{% else %}New{% endif %} Project</h1>
+        <form method="post" enctype="multipart/form-data" class="space-y-6">{% csrf_token %}
+            <div><label class="block text-xs font-bold text-slate-500 uppercase mb-2">Project Name</label>{{ form.name }}</div>
+            <div class="grid grid-cols-2 gap-6">
+                <div><label class="block text-xs font-bold text-slate-500 uppercase mb-2">Problem</label>{{ form.problem }}</div>
+                <div><label class="block text-xs font-bold text-slate-500 uppercase mb-2">Solution</label>{{ form.solution }}</div>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-500 uppercase mb-2">Live Link</label>{{ form.link }}</div>
+            
+            <div class="bg-slate-50 p-6 rounded-3xl border border-dashed border-slate-300">
+                <label class="block text-sm font-bold text-slate-900 mb-4 flex items-center gap-2"><i data-lucide="images" class="w-4 h-4 text-blue-600"></i> Gallery Upload</label>
+                <input type="file" name="gallery_images" multiple accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 transition-all cursor-pointer mb-2"/>
+            </div>
+
+            {% if form.instance.pk and form.instance.gallery.exists %}
+            <div class="grid grid-cols-4 gap-4">
+                {% for img in form.instance.gallery.all %}
+                <div class="relative group rounded-xl overflow-hidden aspect-square border border-slate-200">
+                    <img src="{{ img.file.url }}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-red-500/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <input type="checkbox" name="delete_images" value="{{ img.id }}" class="w-5 h-5 cursor-pointer"><span class="text-white text-xs font-bold">Del</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="flex gap-4 pt-6"><a href="{% url 'visionary_projects' %}" class="flex-1 py-4 text-center text-slate-500 font-bold text-xs hover:bg-slate-50 rounded-xl">Cancel</a><button type="submit" class="flex-1 py-4 bg-slate-900 text-white font-bold text-xs rounded-xl shadow-lg">Save Project</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

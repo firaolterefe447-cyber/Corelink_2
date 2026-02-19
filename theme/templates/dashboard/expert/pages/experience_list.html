@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience Timeline | CoreLink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background: radial-gradient(circle at top right, #F8FAFC, #F1F5F9); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; }
+        .master-card { background: white; border: 1px solid #F1F5F9; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.3s ease; }
+        .master-card:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); border-color: #CBD5E1; }
+    </style>
+</head>
+<body class="pt-28 pb-12 px-4 sm:px-6">
+
+    <!-- Floating Navbar -->
+    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center pointer-events-none">
+        <nav class="pointer-events-auto bg-slate-900/85 backdrop-blur-2xl text-white py-3 px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-3">
+            <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-white text-slate-950 rounded-full flex items-center justify-center shadow-inner font-black text-lg tracking-tighter">CL</a>
+            <div class="w-px h-5 bg-white/20 hidden md:block"></div>
+            <span class="text-xs font-bold text-slate-300 hidden md:block px-2">Career Timeline</span>
+            <a href="{% url 'experience_create' %}" class="px-5 py-2.5 bg-white/10 text-white hover:bg-white/20 rounded-full flex items-center gap-2 transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i> <span class="text-xs font-bold uppercase tracking-wide">Add Role</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto">
+
+        <div class="mb-12 px-2 md:text-center">
+            <h1 class="text-4xl font-black text-slate-900 tracking-tighter mb-2">Experience</h1>
+            <p class="text-slate-500 font-medium">Your professional journey and key roles.</p>
+        </div>
+
+        <div class="relative space-y-8 pl-4 md:pl-0">
+            <!-- Timeline Vertical Line -->
+            <div class="absolute left-[2.25rem] md:left-1/2 top-4 bottom-4 w-px bg-slate-200 hidden md:block transform md:-translate-x-1/2"></div>
+            <!-- Mobile Line -->
+            <div class="absolute left-6 top-4 bottom-4 w-px bg-slate-200 md:hidden"></div>
+
+            {% for exp in experiences %}
+            <div class="relative pl-12 md:pl-0 group">
+
+                <!-- Dot -->
+                <div class="absolute left-[1.15rem] md:left-1/2 top-8 w-4 h-4 rounded-full border-2 border-white shadow-md z-10 transform md:-translate-x-1/2
+                    {% if exp.is_current %}bg-emerald-500 ring-4 ring-emerald-100{% else %}bg-slate-400 group-hover:bg-blue-500 transition-colors{% endif %}">
+                </div>
+
+                <!-- Card (Alternate sides on Desktop) -->
+                <div class="md:w-[calc(50%-2rem)] {% cycle 'md:ml-auto' 'md:mr-auto' %}">
+                    <div class="master-card p-8 rounded-[2rem] relative">
+
+                        <!-- Arrow for desktop -->
+                        <div class="hidden md:block absolute top-8 w-4 h-4 bg-white border-b border-r border-[#F1F5F9] transform rotate-45
+                            {% cycle 'left-[-9px] border-r-0 border-b-0 border-l border-t' 'right-[-9px]' %}">
+                        </div>
+
+                        <div class="flex flex-col gap-4 mb-4">
+                            <div>
+                                <h3 class="text-xl font-black text-slate-900 leading-tight">{{ exp.role_title }}</h3>
+                                <div class="text-slate-500 font-bold text-sm mt-1">{{ exp.company_name }}</div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                {% if exp.is_current %}
+                                    <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-wider rounded-md">Current</span>
+                                {% endif %}
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-md">
+                                    {{ exp.start_date|date:"M Y" }} — {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="prose prose-slate prose-sm max-w-none text-slate-500 leading-relaxed text-sm mb-6">
+                            {{ exp.description|linebreaks|truncatewords:40 }}
+                        </div>
+
+                        <div class="flex items-center gap-3 pt-4 border-t border-slate-50 opacity-60 group-hover:opacity-100 transition-opacity">
+                            <a href="{% url 'experience_edit' exp.id %}" class="text-xs font-bold text-slate-500 hover:text-blue-600 flex items-center gap-1">Edit</a>
+                            <span class="text-slate-300">•</span>
+                            <a href="{% url 'experience_delete' exp.id %}" class="text-xs font-bold text-slate-400 hover:text-red-500 flex items-center gap-1">Remove</a>
+                            <span class="ml-auto text-[10px] font-bold text-slate-400 uppercase">{{ exp.get_location_type_display }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="md:col-span-full text-center py-24">
+                <div class="inline-block p-4 bg-white rounded-full shadow-sm mb-4">
+                    <i data-lucide="ghost" class="w-8 h-8 text-slate-300"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">It's quiet here</h3>
+                <p class="text-slate-400 text-sm mb-6">Add your first role to start the timeline.</p>
+                <a href="{% url 'experience_create' %}" class="px-6 py-3 bg-slate-900 text-white rounded-xl font-bold text-xs shadow-lg hover:bg-slate-800">
+                    Add Experience
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="h-20"></div>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

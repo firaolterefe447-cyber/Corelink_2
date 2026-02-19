@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-6 bg-slate-50/50">
+    <div class="max-w-2xl w-full bg-white p-10 rounded-[2.5rem] shadow-xl border border-slate-100">
+        <h1 class="text-2xl font-black text-slate-900 mb-6">{% if form.instance.pk %}Edit{% else %}Write{% endif %} Block</h1>
+        <form method="post" class="space-y-6">{% csrf_token %}
+            <div><label class="block text-xs font-bold text-slate-500 uppercase mb-2">Title</label>{{ form.title }}</div>
+            <div><label class="block text-xs font-bold text-slate-500 uppercase mb-2">Content</label>{{ form.content }}</div>
+            <div class="hidden">{{ form.order }}</div>
+            <div class="flex gap-4 pt-4"><a href="{% url 'visionary_blocks' %}" class="flex-1 py-3 text-center text-slate-500 font-bold text-xs hover:bg-slate-100 rounded-xl">Cancel</a><button type="submit" class="flex-1 py-3 bg-slate-900 text-white font-bold text-xs rounded-xl">Save</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

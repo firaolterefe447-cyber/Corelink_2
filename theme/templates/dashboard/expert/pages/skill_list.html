@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Matrix | CoreLink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-gradient-start: #F8FAFC;
+            --bg-gradient-end: #F1F5F9;
+        }
+        html, body {
+            min-height: 100%;
+            background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
+            font-family: 'Inter', sans-serif;
+            color: #0F172A;
+        }
+        .master-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .master-card:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.04), 0 10px 10px -5px rgba(0, 0, 0, 0.01);
+            border-color: white;
+        }
+    </style>
+</head>
+<body class="pt-32 pb-20 px-4 sm:px-6">
+
+    <!-- FLOATING NAVBAR -->
+    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center pointer-events-none">
+        <nav class="pointer-events-auto bg-slate-900/85 backdrop-blur-2xl text-white py-3 px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-3 transition-transform hover:scale-[1.01]">
+            <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-white text-slate-950 rounded-full flex items-center justify-center shadow-inner font-black text-lg tracking-tighter">CL</a>
+
+            <div class="hidden md:flex items-center gap-1 pl-2">
+                <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Dashboard</a>
+                <div class="w-px h-4 bg-white/20 mx-1"></div>
+                <span class="px-5 py-2 bg-white/10 text-white text-xs font-bold rounded-full shadow-inner flex items-center gap-2">
+                    <i data-lucide="layers" class="w-3.5 h-3.5"></i> Matrix
+                </span>
+            </div>
+
+            <!-- Mobile Action -->
+            <a href="{% url 'skill_create' %}" class="md:ml-2 w-10 h-10 md:w-auto md:px-5 md:py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-full flex items-center justify-center gap-2 shadow-lg shadow-blue-900/50 transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span class="hidden md:inline text-xs font-black tracking-wide uppercase">Add Skill</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="max-w-5xl mx-auto">
+
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 px-2">
+            <div>
+                <h1 class="text-4xl lg:text-5xl font-black text-slate-900 tracking-tighter mb-2">Skill Matrix</h1>
+                <p class="text-slate-500 font-medium max-w-lg">Manage your technical stack. High-proficiency skills increase your visibility in the algorithm.</p>
+            </div>
+
+            <!-- Stats Pill -->
+            <div class="inline-flex items-center gap-3 px-5 py-3 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-right">
+                    <div class="text-[10px] uppercase font-black text-slate-400 tracking-wider">Total Skills</div>
+                    <div class="text-xl font-black text-slate-900 leading-none">{{ skills.count|default:"0" }}</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+            <!-- Add New Card (First Item) -->
+            <a href="{% url 'skill_create' %}" class="group relative rounded-[2rem] border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/10 flex flex-col items-center justify-center p-8 transition-all duration-300 min-h-[200px]">
+                <div class="w-14 h-14 rounded-full bg-slate-100 group-hover:bg-indigo-100 text-slate-400 group-hover:text-indigo-600 flex items-center justify-center mb-4 transition-colors">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-bold text-slate-600 group-hover:text-indigo-600 text-sm">Add Competency</h3>
+            </a>
+
+            <!-- Skill Loop -->
+            {% for skill in skills %}
+            <div class="master-card rounded-[2rem] p-7 flex flex-col justify-between group relative overflow-hidden">
+
+                <!-- Background Decoration -->
+                <div class="absolute -right-6 -top-6 w-24 h-24 bg-slate-50 rounded-full transition-transform group-hover:scale-150 duration-500 z-0"></div>
+
+                <div class="relative z-10">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center text-slate-700 border border-slate-100">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                        </div>
+
+                        <!-- Dynamic Badges -->
+                        {% if skill.level == 'MASTER' %}
+                            <span class="px-3 py-1 bg-purple-100 border border-purple-200 text-purple-700 text-[9px] font-black uppercase tracking-widest rounded-full">Master</span>
+                        {% elif skill.level == 'SENIOR' %}
+                            <span class="px-3 py-1 bg-blue-100 border border-blue-200 text-blue-700 text-[9px] font-black uppercase tracking-widest rounded-full">Senior</span>
+                        {% else %}
+                            <span class="px-3 py-1 bg-emerald-100 border border-emerald-200 text-emerald-700 text-[9px] font-black uppercase tracking-widest rounded-full">Junior</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="text-lg font-black text-slate-900 mb-1 tracking-tight">{{ skill.name }}</h3>
+                    <p class="text-xs text-slate-500 font-medium line-clamp-2 leading-relaxed">
+                        {{ skill.description|default:"No specific context provided for this skill." }}
+                    </p>
+                </div>
+
+                <!-- Hover Actions -->
+                <div class="relative z-10 mt-6 pt-5 border-t border-slate-100 flex gap-2 opacity-100 md:opacity-0 md:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                    <a href="{% url 'skill_edit' skill.id %}" class="flex-1 py-2 text-center text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors">
+                        Edit
+                    </a>
+                    <a href="{% url 'skill_delete' skill.id %}" class="px-3 py-2 text-slate-400 bg-white border border-slate-200 rounded-lg hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+                <!-- If no skills, handled by the Add New Card above primarily, but here's a fallback -->
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>
