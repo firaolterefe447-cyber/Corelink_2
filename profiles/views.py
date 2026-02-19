@@ -949,7 +949,7 @@ class VisionarySettingsView(LoginRequiredMixin, UpdateView):
     model = VisionaryProfile
     form_class = VisionaryBioForm
     template_name = 'dashboard/visionary/pages/settings.html'
-    success_url = reverse_lazy('visionary_settings')
+    success_url = reverse_lazy('dashboard')
 
     def get_object(self):
         return get_object_or_404(VisionaryProfile, user=self.request.user)

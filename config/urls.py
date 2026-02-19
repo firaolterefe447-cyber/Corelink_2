@@ -3,7 +3,8 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
-
+from django.contrib.staticfiles.storage import staticfiles_storage
+from django.views.generic.base import RedirectView
 # --- VIEW IMPORTS ---
 from core.views import index_view, telegram_webhook
 from content import views as content_views
@@ -86,6 +87,7 @@ from accounts.views import (
 # 1. NON-TRANSLATED PATTERNS (System Tools)
 # ====================================================
 urlpatterns = [
+path('favicon.ico', RedirectView.as_view(url=staticfiles_storage.url('img/favicon.ico'))),
     path("reload/", include("django_browser_reload.urls")),
     path('telegram-webhook/', telegram_webhook, name='telegram_webhook'),
 ]

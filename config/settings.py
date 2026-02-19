@@ -71,6 +71,8 @@ INSTALLED_APPS = [
     "workspace",
     "operations",
     "content",
+     "network",
+
 ]
 
 MIDDLEWARE = [
