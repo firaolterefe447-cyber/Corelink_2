@@ -614,26 +614,10 @@ class CompanyServiceForm(forms.ModelForm):
         model = CompanyService
         fields = ['name', 'description', 'is_active']
         widgets = {
-            'name': forms.TextInput(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-lg'}),
-            'description': forms.Textarea(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
-                       'rows': 5}),
-            'is_active': forms.CheckboxInput(
-                attrs={'class': 'w-5 h-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300'}),
+            'name': forms.TextInput(attrs={'class': 'magic-input'}),
+            'description': forms.Textarea(attrs={'class': 'magic-textarea', 'rows': 5}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'w-5 h-5 text-blue-600'}),
         }
-
-    # Extra field for handling multiple images at once
-    gallery_images = forms.FileField(
-        required=False,
-        # This widget is crucial for "As many as they can"
-        widget=MultipleFileInput(attrs={
-            'class': 'hidden',
-            'accept': 'image/*',
-            'multiple': True  # <--- CRITICAL
-        }),
-        label="Add Gallery Images"
-    )
 class CompanyMilestoneForm(forms.ModelForm):
     class Meta:
         model = CompanyMilestone
@@ -644,37 +628,26 @@ class CompanyMilestoneForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium', 'rows': 3, 'placeholder': 'What happened?'}),
         }
 
-# --- 4. NEWS FORM (With Gallery Logic) ---
+
+
 class CompanyNewsForm(forms.ModelForm):
     class Meta:
         model = CompanyNews
+        # Cover image stays here because it belongs to the model,
+        # but the gallery images are handled separately.
         fields = ['title', 'excerpt', 'content', 'cover_image', 'is_published']
         widgets = {
-            'title': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-black text-xl placeholder-slate-400'}),
-            'excerpt': forms.Textarea(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
-                       'rows': 2, 'placeholder': 'Short summary...'}),
-            'content': forms.Textarea(
-                attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium',
-                       'rows': 10}),
-            'cover_image': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100'}),
-            'is_published': forms.CheckboxInput(
-                attrs={'class': 'w-5 h-5 text-purple-600 rounded focus:ring-purple-500 border-gray-300'}),
+            'title': forms.TextInput(attrs={'class': 'magic-input'}),
+            'excerpt': forms.Textarea(attrs={'class': 'magic-textarea', 'rows': 2}),
+            'content': forms.Textarea(attrs={'class': 'magic-textarea', 'rows': 10}),
+            'cover_image': forms.FileInput(attrs={'class': 'hidden', 'accept': 'image/*'}),
+            'is_published': forms.CheckboxInput(attrs={'class': 'w-5 h-5 text-purple-600 rounded'}),
         }
 
-    gallery_images = forms.FileField(
-        required=False,
-        widget=MultipleFileInput(attrs={
-            'class': 'hidden',
-            'accept': 'image/*',
-            'multiple': True  # <--- CRITICAL
-        }),
-        label="Add Event Photos"
-    )
-
-# ==============================================================================
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Ensure cover_image is not strictly required by the form if the model allows it
+        self.fields['cover_image'].required = False
 # 6. GALLERY / MEDIA FORMS
 # ==============================================================================
 

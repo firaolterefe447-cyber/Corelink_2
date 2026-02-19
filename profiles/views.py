@@ -744,15 +744,27 @@ def update_bio(request):
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import Http404
 
+from django.shortcuts import render, get_object_or_404, redirect
+from django.http import Http404
+from django.db.models import Prefetch
+
+# Import your models
+from .models import (
+     VisionaryProfile, ExpertProfile, FounderProfile,
+
+    CompanyService, CompanyNews  # Ensure these are imported
+)
+
 
 def public_profile_view(request, identifier):
     """
     Renders public profiles based on Slug or CoreLink ID for all roles.
-    Updated to support Expert and Founder slugs with automatic redirection.
+    Updated to support deep-linking for Founder News and Gallery optimization.
     """
     target_user = None
 
     # 1. Search for a slug in ALL profile types
+    # (We use .first() to return None instead of raising 404 immediately)
     v_prof = VisionaryProfile.objects.filter(slug=identifier).first()
     e_prof = ExpertProfile.objects.filter(slug=identifier).first()
     f_prof = FounderProfile.objects.filter(slug=identifier).first()
@@ -765,28 +777,31 @@ def public_profile_view(request, identifier):
         target_user = f_prof.user
     else:
         # 2. Fallback: Search by CoreLink ID if no slug matches
+        # This will raise 404 if the ID doesn't exist either
         target_user = get_object_or_404(CustomUser, corelink_id=identifier)
 
         # --- AUTO-REDIRECT LOGIC ---
-        # If user visits via ID, but a Slug exists, redirect them to the clean URL
+        # If user visits via ID (e.g., /p/FND-123), but a Slug exists (/p/tesla),
+        # redirect them to the clean URL for SEO.
         found_slug = None
-        if hasattr(target_user, 'visionary_profile'):
+        if hasattr(target_user, 'visionary_profile') and target_user.visionary_profile.slug:
             found_slug = target_user.visionary_profile.slug
-        elif hasattr(target_user, 'expert_profile'):
+        elif hasattr(target_user, 'expert_profile') and target_user.expert_profile.slug:
             found_slug = target_user.expert_profile.slug
-        elif hasattr(target_user, 'founder_profile'):
+        elif hasattr(target_user, 'founder_profile') and target_user.founder_profile.slug:
             found_slug = target_user.founder_profile.slug
 
         if found_slug:
             return redirect('public_profile', identifier=found_slug)
 
-    # --- Common Data Loading (Original Logic preserved) ---
+    # --- Common Data Loading ---
+    # Fetches social links and contact methods for ALL user types
     contact_methods = UniversalContactMethod.objects.filter(user=target_user).order_by('-created_at')
     social_links = UniversalSocialLink.objects.filter(user=target_user).order_by('order')
 
-    # --- Profile Type Routing ---
-
-    # EXPERT
+    # =========================================================
+    # ROLE: EXPERT
+    # =========================================================
     if hasattr(target_user, 'expert_profile'):
         profile = target_user.expert_profile
         context = {
@@ -805,21 +820,32 @@ def public_profile_view(request, identifier):
         }
         return render(request, 'profiles/public_expert.html', context)
 
-    # FOUNDER
-    elif hasattr(target_user, 'founder_profile'):
+    # =========================================================
+    # ROLE: FOUNDER (Business Page)
+    # =========================================================
+    if hasattr(target_user, 'founder_profile'):
         profile = target_user.founder_profile
+
+        # 1. Services: Active only, sorted by order.
+        services_qs = profile.services.filter(is_active=True).prefetch_related('gallery').order_by('order')
+
+        # 2. Press/News: Published only, newest first.
+        news_qs = profile.news_articles.filter(is_published=True).order_by('-published_date')
+
         context = {
             'profile': profile,
             'user': target_user,
-            'role_title': 'Founder',
+            'role_title': 'Founder',  # Used for internal logic, not display
             'contact_methods': contact_methods,
             'social_links': social_links,
-            'milestones': profile.milestones.all().order_by('-year'),
-            'services': profile.services.all().order_by('order'),
+            'milestones': profile.milestones.all().order_by('-year'),  # Chronological
+            'services': services_qs,
+            'news_list': news_qs,
         }
         return render(request, 'profiles/public_founder.html', context)
-
-    # VISIONARY
+    # =========================================================
+    # ROLE: VISIONARY
+    # =========================================================
     elif hasattr(target_user, 'visionary_profile'):
         profile = target_user.visionary_profile
         context = {
@@ -836,7 +862,8 @@ def public_profile_view(request, identifier):
         }
         return render(request, 'profiles/public_visionary.html', context)
 
-    raise Http404("Profile not found")
+    # If user exists but has no profile attached
+    raise Http404("Profile not found or incomplete.")
 
 
 from django.urls import reverse  # <--- CRITICAL IMPORT
@@ -1019,49 +1046,32 @@ def update_status(request):
     })
 
 
-from django.shortcuts import get_object_or_404
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+import logging
+from django.shortcuts import render, redirect, get_object_or_404
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.db import transaction
-from django.utils.text import slugify
 from django.contrib import messages
-from .models import FounderProfile, CompanyNews
-
-
-
-# ==============================================================================
-# FOUNDER NEWS MANAGEMENT (DASHBOARD)
-# ==============================================================================
-
-
-from django.shortcuts import render, get_object_or_404, redirect
-from django.urls import reverse_lazy
-from django.views.generic import UpdateView, ListView, CreateView, DeleteView
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.text import slugify
-from django.db import transaction
-from django.contrib import messages
 
+# INTERNAL IMPORTS
 from .models import (
     FounderProfile, CompanyService, ServiceGalleryImage,
-    CompanyNews, NewsGalleryImage
+    CompanyNews, NewsGalleryImage, CompanyMilestone
 )
 from .forms import (
     FounderBioForm, FounderStatusForm,
-    CompanyServiceForm, CompanyNewsForm
+    CompanyServiceForm, CompanyNewsForm,
+    CompanyMilestoneForm
 )
+from accounts.models import UniversalSocialLink, UniversalContactMethod
+from .forms import SocialLinkForm, ContactMethodForm
 
 
 # ==============================================================================
-# 1. FOUNDER SETTINGS CONSOLE
+# 1. FOUNDER SETTINGS
 # ==============================================================================
-# In profiles/views.py
-
-# 1. ENSURE THESE ARE IMPORTED AT THE TOP
-from .utils import optimize_for_web, optimize_company_logo
-
-
 class FounderSettingsView(LoginRequiredMixin, UpdateView):
     model = FounderProfile
     form_class = FounderBioForm
@@ -1080,44 +1090,32 @@ class FounderSettingsView(LoginRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
-        # 1. Prepare the object (Don't save to DB yet)
-        founder_profile = form.save(commit=False)
+        print("DEBUG: Founder Settings Form is Valid.")
+        print(f"DEBUG: Files Received: {self.request.FILES}")
 
-        # 2. LOGO: Handle & Optimize
-        if 'logo' in self.request.FILES:
-            logo_file = self.request.FILES['logo']
-            optimized_logo = optimize_company_logo(logo_file)
-            founder_profile.logo.save(optimized_logo.name, optimized_logo, save=False)
+        # 1. Save Main Profile
+        self.object = form.save()
 
-        # 3. COVER IMAGE: Handle & Optimize (THIS WAS LIKELY MISSING OR BROKEN)
-        if 'cover_image' in self.request.FILES:
-            cover_file = self.request.FILES['cover_image']
-            optimized_cover = optimize_for_web(cover_file)
-            founder_profile.cover_image.save(optimized_cover.name, optimized_cover, save=False)
-
-        # 4. Final Save
-        founder_profile.save()
-
-        # 5. Handle Status Form
+        # 2. Save Status Form
         context = self.get_context_data()
         status_form = context['status_form']
         if status_form.is_valid():
             status_form.save()
+            messages.success(self.request, "Settings updated.")
+            return redirect(self.success_url)
+        else:
+            print(f"DEBUG: Status Form Errors: {status_form.errors}")
+            return self.render_to_response(self.get_context_data(form=form))
 
-        messages.success(self.request, "Profile updated successfully.")
-        return redirect(self.success_url)
+    def form_invalid(self, form):
+        print(f"DEBUG: Main Form Errors: {form.errors}")
+        messages.error(self.request, "Update failed. Check errors.")
+        return super().form_invalid(form)
+
+
 # ==============================================================================
-# 2. SERVICE MANAGEMENT (Full Page + Gallery)
+# 2. SERVICES
 # ==============================================================================
-class ServiceListView(LoginRequiredMixin, ListView):
-    model = CompanyService
-    template_name = 'profiles/founder/pages/service_list.html'
-    context_object_name = 'services'
-
-    def get_queryset(self):
-        return CompanyService.objects.filter(founder__user=self.request.user).order_by('order')
-
-
 class ServiceCreateView(LoginRequiredMixin, CreateView):
     model = CompanyService
     form_class = CompanyServiceForm
@@ -1126,17 +1124,17 @@ class ServiceCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         with transaction.atomic():
+            # Link the service to the user's profile
             form.instance.founder = self.request.user.founder_profile
             self.object = form.save()
 
-            # --- THE OPTIMIZED UPLOAD LOOP ---
-            images = self.request.FILES.getlist('gallery_images') # Get raw files
+            # Handle manual file uploads
+            images = self.request.FILES.getlist('gallery_images')
             for image in images:
-                processed_image = optimize_for_web(image) # <--- MAGIC HAPPENS HERE
-                ServiceGalleryImage.objects.create(service=self.object, image=processed_image)
+                ServiceGalleryImage.objects.create(service=self.object, image=image)
 
-        messages.success(self.request, "Service created.")
-        return super().form_valid(form)
+        messages.success(self.request, "Service created successfully.")
+        return redirect(self.success_url)
 
 
 class ServiceUpdateView(LoginRequiredMixin, UpdateView):
@@ -1146,47 +1144,51 @@ class ServiceUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('manage_services')
 
     def get_queryset(self):
+        # Security: Users can only edit their own services
         return CompanyService.objects.filter(founder__user=self.request.user)
 
     def form_valid(self, form):
         with transaction.atomic():
             self.object = form.save()
 
-            # --- THE OPTIMIZED UPLOAD LOOP ---
+            # 1. Add new images if any were uploaded
             images = self.request.FILES.getlist('gallery_images')
             for image in images:
-                processed_image = optimize_for_web(image)  # <--- MAGIC HAPPENS HERE
-                ServiceGalleryImage.objects.create(service=self.object, image=processed_image)
+                ServiceGalleryImage.objects.create(service=self.object, image=image)
 
-            # Handle Deletions
+            # 2. Handle deletions from the checkboxes in your template
             delete_ids = self.request.POST.getlist('delete_images')
             if delete_ids:
-                ServiceGalleryImage.objects.filter(id__in=delete_ids, service=self.object).delete()
+                # Ensure we only delete images belonging to THIS service (security)
+                ServiceGalleryImage.objects.filter(
+                    id__in=delete_ids,
+                    service=self.object
+                ).delete()
 
-        messages.success(self.request, "Service updated.")
-        return super().form_valid(form)
+        messages.success(self.request, "Service updated successfully.")
+        return redirect(self.success_url)
+# ... (Keep ServiceList and ServiceDelete as is) ...
+class ServiceListView(LoginRequiredMixin, ListView):
+    model = CompanyService
+    template_name = 'profiles/founder/pages/service_list.html'
+    context_object_name = 'services'
+
+    def get_queryset(self):
+        return CompanyService.objects.filter(founder__user=self.request.user).order_by('order')
+
 
 class ServiceDeleteView(LoginRequiredMixin, DeleteView):
     model = CompanyService
     success_url = reverse_lazy('manage_services')
-    template_name = 'profiles/founder/pages/confirm_delete.html'  # Generic delete template
+    template_name = 'profiles/founder/pages/confirm_delete.html'
 
     def get_queryset(self):
         return CompanyService.objects.filter(founder__user=self.request.user)
 
 
 # ==============================================================================
-# 3. NEWSROOM MANAGEMENT (Full Page + Gallery)
+# 3. NEWS
 # ==============================================================================
-class NewsListView(LoginRequiredMixin, ListView):
-    model = CompanyNews
-    template_name = 'profiles/founder/news/manage_list.html'
-    context_object_name = 'news_list'
-
-    def get_queryset(self):
-        if hasattr(self.request.user, 'founder_profile'):
-            return CompanyNews.objects.filter(founder=self.request.user.founder_profile)
-        return CompanyNews.objects.none()
 
 
 class NewsCreateView(LoginRequiredMixin, CreateView):
@@ -1199,24 +1201,22 @@ class NewsCreateView(LoginRequiredMixin, CreateView):
         with transaction.atomic():
             founder = self.request.user.founder_profile
             form.instance.founder = founder
+
+            # Slug Generation
             if not form.instance.slug:
                 base_slug = slugify(form.instance.title)
+                # Adding a small hex suffix for uniqueness
                 form.instance.slug = f"{base_slug}-{founder.user.id.hex[:4]}"
-
-            # Optimize Cover Image (Single)
-            if form.instance.cover_image:
-                form.instance.cover_image = optimize_for_web(form.instance.cover_image)
 
             self.object = form.save()
 
-            # --- GALLERY LOOP ---
+            # Gallery Management (Manual)
             images = self.request.FILES.getlist('gallery_images')
             for image in images:
-                processed_image = optimize_for_web(image)  # <--- MAGIC HAPPENS HERE
-                NewsGalleryImage.objects.create(news=self.object, image=processed_image)
+                NewsGalleryImage.objects.create(news=self.object, image=image)
 
-        messages.success(self.request, "News article published.")
-        return super().form_valid(form)
+        messages.success(self.request, "News published successfully.")
+        return redirect(self.success_url)
 
 
 class NewsUpdateView(LoginRequiredMixin, UpdateView):
@@ -1230,25 +1230,34 @@ class NewsUpdateView(LoginRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         with transaction.atomic():
-            # Optimize Cover Image if Changed
-            if 'cover_image' in self.request.FILES:
-                form.instance.cover_image = optimize_for_web(self.request.FILES['cover_image'])
-
             self.object = form.save()
 
-            # --- GALLERY LOOP ---
+            # 1. Add new gallery images
             images = self.request.FILES.getlist('gallery_images')
             for image in images:
-                processed_image = optimize_for_web(image)  # <--- MAGIC HAPPENS HERE
-                NewsGalleryImage.objects.create(news=self.object, image=processed_image)
+                NewsGalleryImage.objects.create(news=self.object, image=image)
 
-            # Deletions
+            # 2. Handle deletions
             delete_ids = self.request.POST.getlist('delete_images')
             if delete_ids:
-                NewsGalleryImage.objects.filter(id__in=delete_ids, news=self.object).delete()
+                NewsGalleryImage.objects.filter(
+                    id__in=delete_ids,
+                    news=self.object
+                ).delete()
 
-        messages.success(self.request, "Article updated.")
-        return super().form_valid(form)
+        messages.success(self.request, "News updated successfully.")
+        return redirect(self.success_url)
+
+# ... (Keep NewsList, NewsDelete, NewsDetail as is) ...
+class NewsListView(LoginRequiredMixin, ListView):
+    model = CompanyNews
+    template_name = 'profiles/founder/news/manage_list.html'
+    context_object_name = 'news_list'
+
+    def get_queryset(self):
+        if hasattr(self.request.user, 'founder_profile'):
+            return CompanyNews.objects.filter(founder=self.request.user.founder_profile)
+        return CompanyNews.objects.none()
 
 
 class NewsDeleteView(LoginRequiredMixin, DeleteView):
@@ -1258,12 +1267,22 @@ class NewsDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return CompanyNews.objects.filter(founder__user=self.request.user)
-from .models import CompanyMilestone
-from .forms import CompanyMilestoneForm
+
+
+class NewsDetailView(DetailView):
+    model = CompanyNews
+    template_name = 'profiles/founder/news/detail.html'
+    context_object_name = 'article'
+    query_pk_and_slug = True
+
+    def get_queryset(self):
+        return CompanyNews.objects.all()
+
 
 # ==============================================================================
-# 4. MILESTONE MANAGEMENT
+# 4. OTHER VIEWS (Milestones, Network)
 # ==============================================================================
+# (Copy the Milestone/Network views from the previous message exactly)
 class MilestoneListView(LoginRequiredMixin, ListView):
     model = CompanyMilestone
     template_name = 'profiles/founder/pages/milestone_list.html'
@@ -1271,6 +1290,7 @@ class MilestoneListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return CompanyMilestone.objects.filter(profile__user=self.request.user).order_by('-year')
+
 
 class MilestoneCreateView(LoginRequiredMixin, CreateView):
     model = CompanyMilestone
@@ -1280,8 +1300,8 @@ class MilestoneCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.profile = self.request.user.founder_profile
-        messages.success(self.request, "Milestone added to timeline.")
         return super().form_valid(form)
+
 
 class MilestoneUpdateView(LoginRequiredMixin, UpdateView):
     model = CompanyMilestone
@@ -1292,22 +1312,16 @@ class MilestoneUpdateView(LoginRequiredMixin, UpdateView):
     def get_queryset(self):
         return CompanyMilestone.objects.filter(profile__user=self.request.user)
 
+
 class MilestoneDeleteView(LoginRequiredMixin, DeleteView):
     model = CompanyMilestone
     success_url = reverse_lazy('manage_milestones')
-    template_name = 'profiles/founder/pages/confirm_delete.html' # Reuse generic delete
+    template_name = 'profiles/founder/pages/confirm_delete.html'
 
     def get_queryset(self):
         return CompanyMilestone.objects.filter(profile__user=self.request.user)
 
 
-from accounts.models import UniversalSocialLink, UniversalContactMethod
-from .forms import SocialLinkForm, ContactMethodForm
-
-
-# ==============================================================================
-# 5. NETWORK CONSOLE (Social & Contact)
-# ==============================================================================
 class NetworkListView(LoginRequiredMixin, ListView):
     template_name = 'profiles/founder/pages/network_list.html'
     context_object_name = 'socials'
@@ -1321,7 +1335,6 @@ class NetworkListView(LoginRequiredMixin, ListView):
         return context
 
 
-# --- Social CRUD ---
 class SocialCreateView(LoginRequiredMixin, CreateView):
     model = UniversalSocialLink
     form_class = SocialLinkForm
@@ -1330,7 +1343,6 @@ class SocialCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.user = self.request.user
-        messages.success(self.request, "Social link added.")
         return super().form_valid(form)
 
 
@@ -1353,7 +1365,6 @@ class SocialDeleteView(LoginRequiredMixin, DeleteView):
         return UniversalSocialLink.objects.filter(user=self.request.user)
 
 
-# --- Contact CRUD ---
 class ContactCreateView(LoginRequiredMixin, CreateView):
     model = UniversalContactMethod
     form_class = ContactMethodForm
@@ -1367,7 +1378,6 @@ class ContactCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.user = self.request.user
-        messages.success(self.request, "Contact method added.")
         return super().form_valid(form)
 
 
@@ -1393,17 +1403,3 @@ class ContactDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return UniversalContactMethod.objects.filter(user=self.request.user)
-# In profiles/views.py
-
-class NewsDetailView(DetailView):
-    """
-    Public view for a single news article.
-    """
-    model = CompanyNews
-    template_name = 'profiles/founder/news/detail.html'
-    context_object_name = 'article'
-    query_pk_and_slug = True
-
-    def get_queryset(self):
-        # Allow owner to see drafts, public only sees published
-        return CompanyNews.objects.all()
