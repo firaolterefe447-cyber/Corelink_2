@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tighter">Network & Contact</h1>
+            <p class="text-slate-500 mt-2">Manage how the community reaches you.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-colors">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Socials -->
+        <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-lg font-black text-slate-900 uppercase tracking-widest">Social Profiles</h2>
+                <a href="{% url 'vis_social_create' %}" class="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100"><i data-lucide="plus" class="w-4 h-4"></i></a>
+            </div>
+            <div class="space-y-4">
+                {% for social in socials %}
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-400 border border-slate-100"><i data-lucide="{{ social.icon_slug|default:'link' }}" class="w-4 h-4"></i></div>
+                        <div><div class="font-bold text-slate-900 text-sm">{{ social.platform_name }}</div><a href="{{ social.url }}" target="_blank" class="text-[10px] text-blue-500 hover:underline">View Link</a></div>
+                    </div>
+                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href="{% url 'vis_social_edit' social.id %}" class="text-slate-400 hover:text-blue-600"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></a>
+                        <a href="{% url 'vis_social_delete' social.id %}" class="text-slate-400 hover:text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+                    </div>
+                </div>
+                {% empty %}<p class="text-sm text-slate-400 text-center py-4">No social links.</p>{% endfor %}
+            </div>
+        </div>
+
+        <!-- Contacts -->
+        <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-lg font-black text-slate-900 uppercase tracking-widest">Contact Info</h2>
+                <a href="{% url 'vis_contact_create' %}" class="p-2 bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100"><i data-lucide="plus" class="w-4 h-4"></i></a>
+            </div>
+            <div class="space-y-4">
+                {% for contact in contacts %}
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-400 border border-slate-100"><i data-lucide="{{ contact.icon_name|default:'phone' }}" class="w-4 h-4"></i></div>
+                        <div><div class="font-bold text-slate-900 text-sm">{{ contact.type }}</div><div class="text-[10px] text-slate-500">{{ contact.value }}</div></div>
+                    </div>
+                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href="{% url 'vis_contact_edit' contact.id %}" class="text-slate-400 hover:text-blue-600"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></a>
+                        <a href="{% url 'vis_contact_delete' contact.id %}" class="text-slate-400 hover:text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></a>
+                    </div>
+                </div>
+                {% empty %}<p class="text-sm text-slate-400 text-center py-4">No contact info.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

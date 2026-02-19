@@ -628,6 +628,13 @@ class CompanyMilestoneForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 font-medium', 'rows': 3, 'placeholder': 'What happened?'}),
         }
 
+# In profiles/forms.py
+from accounts.models import CustomUser
+
+class IdentityMediaForm(forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = ['avatar', 'cover_image']
 
 
 class CompanyNewsForm(forms.ModelForm):

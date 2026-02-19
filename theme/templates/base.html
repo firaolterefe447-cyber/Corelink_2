@@ -42,18 +42,13 @@
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-    <!-- 4. CROPPER ASSETS -->
-    <link rel="stylesheet" href="{% static 'css/cropper.min.css' %}">
-    <script src="{% static 'js/cropper.min.js' %}"></script>
-
-    <!-- 5. FONTS -->
+    <!-- 4. FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
         [x-cloak] { display: none !important; }
-        #avatar-modal { display: none; }
     </style>
 </head>
 <body class="bg-white text-slate-900 antialiased relative flex flex-col min-h-screen" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -146,125 +141,16 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- FOOTER REMOVED FROM BASE to allow custom footer in templates -->
-
     <!-- OPS INJECTION LAYER (Admin Bar) -->
     {% if is_inspector and request.user.is_staff %}
         {% include 'ops/partials/admin_bar.html' %}
         <div class="h-24 w-full pointer-events-none"></div>
     {% endif %}
 
-    <!-- GLOBAL IDENTITY PROTOCOL (Avatar Cropper Modal) -->
-    <div id="avatar-modal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(20px); z-index: 99999; align-items: center; justify-content: center; padding: 1rem;">
-        <div class="bg-white w-full max-w-xl rounded-[3.5rem] overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-300">
-            <div class="p-8 border-b border-slate-100 flex justify-between items-center bg-white">
-                <div>
-                    <h3 class="text-2xl font-black tracking-tight text-brand-900">Adjust Identity</h3>
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Scale and position your photo</p>
-                </div>
-                <button type="button" onclick="closeAvatarModal()" class="p-2 bg-gray-50 rounded-full hover:bg-red-50 hover:text-red-500 transition-all"><i data-lucide="x"></i></button>
-            </div>
-
-            <div class="p-8 bg-white">
-                <div class="w-full aspect-square bg-slate-900 rounded-[2.5rem] overflow-hidden mb-8 shadow-inner border-2 border-slate-100">
-                    <img id="cropper-image" src="" style="display: block; max-width: 100%;">
-                </div>
-
-                <div class="flex flex-col gap-4">
-                    <button type="button" id="save-avatar-btn" onclick="submitCroppedAvatar(event)" class="w-full py-5 bg-brand-800 text-white font-black rounded-2xl shadow-xl hover:bg-brand-900 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-3">
-                        <i data-lucide="check" class="w-5 h-5"></i> Confirm Identity
-                    </button>
-                    <button type="button" onclick="document.getElementById('avatar-input').click()" class="w-full py-3 text-slate-400 font-bold hover:text-slate-600 transition-all text-[10px] uppercase tracking-widest">
-                        Choose different file
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Hidden Input for File Selection -->
-    <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="initCropper(event)">
-
     <!-- GLOBAL JAVASCRIPT LOGIC -->
     <script>
         document.addEventListener("DOMContentLoaded", function() { lucide.createIcons(); });
         document.body.addEventListener('htmx:afterSwap', (evt) => { lucide.createIcons(); });
-
-        let cropper = null;
-
-        function closeAvatarModal() {
-            document.getElementById('avatar-modal').style.display = 'none';
-            document.body.style.overflow = 'auto';
-            if (cropper) { cropper.destroy(); cropper = null; }
-        }
-
-        function initCropper(event) {
-            const files = event.target.files;
-            if (files && files.length > 0) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const image = document.getElementById('cropper-image');
-                    image.src = e.target.result;
-                    document.getElementById('avatar-modal').style.display = 'flex';
-                    document.body.style.overflow = 'hidden';
-
-                    if (cropper) { cropper.destroy(); }
-
-                    setTimeout(() => {
-                        cropper = new Cropper(image, {
-                            aspectRatio: 1,
-                            viewMode: 1,
-                            dragMode: 'move',
-                            autoCropArea: 1,
-                            restore: false,
-                            guides: false,
-                            center: true,
-                            highlight: false,
-                            cropBoxMovable: false,
-                            cropBoxResizable: false,
-                            toggleDragModeOnDblclick: false,
-                        });
-                        lucide.createIcons();
-                    }, 200);
-                };
-                reader.readAsDataURL(files[0]);
-            }
-        }
-
-        async function submitCroppedAvatar(event) {
-            if (!cropper) return;
-            const canvas = cropper.getCroppedCanvas({ width: 1024, height: 1024, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
-
-            const saveBtn = document.getElementById('save-avatar-btn');
-            const originalText = saveBtn.innerHTML;
-            saveBtn.disabled = true;
-            saveBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i> Syncing...';
-            lucide.createIcons();
-
-            canvas.toBlob(async (blob) => {
-                const formData = new FormData();
-                formData.append('avatar', blob, 'identity_1024.webp');
-
-                const response = await fetch("{% url 'update_avatar' %}", {
-                    method: "POST",
-                    body: formData,
-                    headers: { "X-CSRFToken": "{{ csrf_token }}" }
-                });
-
-                if (response.ok) {
-                    const html = await response.text();
-                    const section = document.getElementById('identity-section');
-                    if (section) { section.outerHTML = html; }
-                    closeAvatarModal();
-                    window.location.reload();
-                } else {
-                    alert("Protocol Error: Could not upload image.");
-                    saveBtn.disabled = false;
-                    saveBtn.innerHTML = originalText;
-                }
-                lucide.createIcons();
-            }, 'image/webp', 0.95);
-        }
     </script>
 </body>
 </html>
