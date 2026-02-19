@@ -2,24 +2,14 @@
 {% load static %}
 
 {% block navbar %}
-<div class="fixed top-6 left-0 right-0 z-[100] flex justify-center pointer-events-none">
-    <nav class="pointer-events-auto bg-slate-900/85 backdrop-blur-2xl text-white py-3 px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-2 transition-transform duration-500 hover:scale-[1.01]">
-        <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-inner group">
-            <i data-lucide="layout-grid" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+<!-- FLOATING NAV (Editor Context) -->
+<div class="fixed top-0 left-0 right-0 z-[100] flex justify-center pointer-events-none pt-6">
+    <nav class="pointer-events-auto bg-slate-950/90 backdrop-blur-2xl text-white py-2.5 px-3 rounded-full shadow-2xl border border-white/10 flex items-center gap-2">
+        <a href="{% url 'manage_news_list' %}" class="w-10 h-10 bg-slate-800 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-slate-700 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
         </a>
-        <div class="hidden md:flex items-center gap-1">
-            <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Overview</a>
-            <a href="{% url 'founder_workspace' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Workspace</a>
-            <a href="{% url 'manage_services' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Services</a>
-            <a href="{% url 'manage_news_list' %}" class="px-6 py-2.5 bg-white/10 text-white text-xs font-bold rounded-full transition-all shadow-inner">
-                <i data-lucide="newspaper" class="w-3.5 h-3.5 mr-2 text-indigo-400 inline"></i>Newsroom
-            </a>
-            <a href="{% url 'founder_settings' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all">Settings</a>
-            <div class="w-px h-5 bg-white/10 mx-1"></div>
-            <a href="{% url 'public_profile' user.corelink_id %}" target="_blank" class="px-6 py-2.5 bg-white text-slate-900 text-xs font-black rounded-full hover:bg-slate-100 transition-all flex items-center gap-2">View Site <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i></a>
-        </div>
-        <div class="md:hidden px-4 font-bold text-sm tracking-widest uppercase text-slate-200 flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span> Newsroom Editor
+        <div class="px-5 py-2 rounded-full text-[10px] font-bold tracking-widest uppercase text-white bg-white/10 border border-white/5">
+            Editorial Interface
         </div>
     </nav>
 </div>
@@ -27,195 +17,204 @@
 
 {% block content %}
 <style>
-    body { background: radial-gradient(circle at top center, #f5f3ff, #e2e8f0); background-attachment: fixed; min-height: 100vh; }
-    .master-card { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255,255,255,0.6); border-radius: 1.5rem; backdrop-filter: blur(12px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01); }
-    .magic-input { width: 100%; background-color: transparent; border-bottom: 2px solid #e2e8f0; padding: 0.75rem 0; font-size: 1.25rem; font-weight: 800; color: #1e1b4b; transition: all 0.3s ease; outline: none; }
-    .magic-input:focus { border-color: #6366f1; padding-left: 0.5rem; }
-    .magic-textarea { width: 100%; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1rem; font-size: 1rem; line-height: 1.6; resize: vertical; outline: none; transition: all 0.2s; }
-    .magic-textarea:focus { background-color: #fff; border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+    body {
+        background-color: #f8fafc;
+        background-image: radial-gradient(at 100% 0%, hsla(210,100%,98%,1) 0, transparent 50%);
+        min-height: 100vh;
+    }
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Editorial Inputs */
+    .editorial-title input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid #e2e8f0;
+        padding: 1rem 0;
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: #0f172a;
+        outline: none;
+        line-height: 1.1;
+        transition: border 0.3s;
+    }
+    .editorial-title input:focus { border-color: #2563eb; } /* BLUE FOCUS */
+
+    .editorial-content textarea {
+        width: 100%;
+        background: transparent;
+        border: none;
+        font-size: 1.125rem;
+        line-height: 1.75;
+        color: #334155;
+        outline: none;
+        resize: vertical;
+        min-height: 400px;
+        padding: 0;
+    }
 </style>
 
-<div class="pt-28 pb-32 md:pt-32 md:pb-12 px-4 md:px-6 max-w-5xl mx-auto min-h-screen">
+<div class="pt-32 pb-32 px-4 md:px-8 max-w-6xl mx-auto min-h-screen">
 
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8 relative z-10">
+        <!-- HEADLINE AREA -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10 relative z-10">
             <div>
-                <div class="flex items-center gap-3 mb-2">
-                    <span class="px-3 py-1 rounded-full bg-indigo-900 text-white text-[10px] font-black uppercase tracking-widest shadow-lg">Newsroom Editor</span>
-                </div>
-                <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter">{% if object %}Edit Story{% else %}New Announcement{% endif %}</h1>
-                <p class="text-slate-500 font-medium mt-2">Share updates, milestones, and events with your audience.</p>
+                <span class="text-blue-600 font-bold text-xs uppercase tracking-widest mb-2 block">Content Creation</span>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">
+                    {% if object %}Edit Story{% else %}New Broadcast{% endif %}
+                </h1>
             </div>
+
             <div class="hidden md:flex items-center gap-3">
-                 <a href="{% url 'manage_news_list' %}" class="px-6 py-3 rounded-xl bg-white border border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-all">Cancel</a>
-                 <button type="submit" class="group px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-xl shadow-indigo-600/20 transition-all active:scale-95 flex items-center gap-2">
-                    <i data-lucide="send" class="w-4 h-4"></i><span>Publish Story</span>
+                 <a href="{% url 'manage_news_list' %}" class="px-6 py-3 rounded-xl text-slate-500 font-bold text-xs uppercase tracking-wider hover:bg-slate-100 transition-all">Discard</a>
+                 <button type="submit" class="group px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-xl shadow-blue-600/20 hover:bg-blue-500 transition-all active:scale-95 flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i><span>Publish</span>
                  </button>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div class="lg:col-span-2 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-                <div class="master-card p-6 md:p-10">
-                    <div class="mb-8">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Headline</label>
-                        {{ form.title }}
+            <!-- LEFT COLUMN: WRITING CANVAS -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="glass-panel p-8 md:p-12 rounded-[2rem]">
+                    <div class="editorial-title mb-8">
+                        {{ form.title }} <!-- Magic Class Injected via JS -->
                     </div>
 
-                    <div class="mb-8">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Summary (Excerpt)</label>
-                        {{ form.excerpt }}
+                    <div class="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Excerpt (Summary)</label>
+                        <div class="editorial-excerpt">
+                            {{ form.excerpt }}
+                        </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Story Content</label>
+                    <div class="editorial-content">
                         {{ form.content }}
                     </div>
                 </div>
+            </div>
 
-                <div class="master-card p-6 md:p-8">
-                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-6 flex items-center gap-2">
-                        <i data-lucide="image" class="w-4 h-4 text-indigo-500"></i> Media Assets
+            <!-- RIGHT COLUMN: ASSETS & META -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- Status -->
+                <div class="glass-panel p-6 rounded-[2rem]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="block text-sm font-bold text-slate-900">Live Status</span>
+                            <span class="text-[10px] text-slate-500 font-medium">Toggle visibility</span>
+                        </div>
+                        <div class="scale-125 mr-1">{{ form.is_published }}</div>
+                    </div>
+                </div>
+
+                <!-- Media Assets -->
+                <div class="glass-panel p-6 rounded-[2rem]">
+                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <i data-lucide="image" class="w-4 h-4 text-blue-500"></i> Media
                     </h3>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 uppercase mb-3">Main Cover Image</label>
-                            <div class="relative group h-48 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 overflow-hidden flex items-center justify-center transition-all hover:border-indigo-400 hover:bg-indigo-50">
-                                {{ form.cover_image }}
-                                <div class="text-center pointer-events-none" id="cover-preview-zone">
-                                    {% if object.cover_image %}
-                                        <img src="{{ object.cover_image.url }}" class="absolute inset-0 w-full h-full object-cover opacity-40">
-                                    {% endif %}
-                                    <i data-lucide="camera" class="w-8 h-8 text-slate-300 mx-auto mb-2 group-hover:text-indigo-500"></i>
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase group-hover:text-indigo-600">Change Cover</p>
-                                </div>
-                            </div>
-                        </div>
+                    <!-- Cover Image -->
+                    <div class="mb-6">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Cover Image</label>
+                        <div class="relative group aspect-video rounded-xl bg-slate-100 border-2 border-dashed border-slate-200 overflow-hidden cursor-pointer hover:border-blue-400 transition-all">
+                            {% if object.cover_image %}
+                                <img src="{{ object.cover_image.url }}" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity">
+                            {% endif %}
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 uppercase mb-3">Additional Photos</label>
-                            <div class="relative group h-48 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 flex items-center justify-center transition-all hover:border-indigo-400 hover:bg-indigo-50">
-                                <input type="file" name="gallery_images" multiple accept="image/*" onchange="handleGallerySelect(this)" class="absolute inset-0 w-full h-full opacity-0 z-50 cursor-pointer">
-                                <div class="text-center">
-                                    <i data-lucide="images" class="w-8 h-8 text-slate-300 mx-auto mb-2 group-hover:text-indigo-500"></i>
-                                    <p class="text-[10px] font-bold text-slate-400 uppercase group-hover:text-indigo-600">Add to Gallery</p>
-                                    <div id="file-counter" class="hidden mt-2 px-2 py-1 bg-indigo-600 text-white text-[9px] font-black rounded-full">
-                                        <span id="file-count-text">0</span> FILES
-                                    </div>
-                                </div>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 group-hover:text-blue-600 transition-colors">
+                                <i data-lucide="upload" class="w-6 h-6 mb-1"></i>
+                                <span class="text-[9px] font-bold uppercase">Upload</span>
                             </div>
+
+                            <!-- Label Click Trick -->
+                            <label for="{{ form.cover_image.id_for_label }}" class="absolute inset-0 cursor-pointer z-10"></label>
+                            <div class="hidden">{{ form.cover_image }}</div>
                         </div>
                     </div>
 
-                    {% if object and object.gallery.all %}
-                    <div class="mt-8 pt-6 border-t border-slate-100">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Manage Gallery</label>
-                        <div class="grid grid-cols-4 md:grid-cols-6 gap-3">
-                            {% for img in object.gallery.all %}
-                                <div class="relative aspect-square rounded-lg overflow-hidden group">
-                                    <img src="{{ img.image.url }}" class="w-full h-full object-cover">
-                                    <label class="absolute inset-0 bg-red-600/90 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
-                                        <input type="checkbox" name="delete_images" value="{{ img.id }}" class="hidden">
-                                        <i data-lucide="trash-2" class="w-5 h-5 text-white"></i>
-                                    </label>
-                                </div>
-                            {% endfor %}
+                    <!-- Gallery -->
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Gallery Photos</label>
+                        <div class="relative group p-4 rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 hover:border-blue-300 transition-all text-center cursor-pointer">
+                            <input type="file" name="gallery_images" multiple accept="image/*" onchange="handleGallery(this)" class="absolute inset-0 w-full h-full opacity-0 z-50 cursor-pointer">
+                            <i data-lucide="images" class="w-5 h-5 text-slate-400 mx-auto mb-1"></i>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase block" id="gallery-text">Add Photos</span>
                         </div>
+                    </div>
+
+                    <!-- Existing Gallery List -->
+                    {% if object and object.gallery.all %}
+                    <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
+                        {% for img in object.gallery.all %}
+                            <div class="relative aspect-square rounded-lg overflow-hidden group">
+                                <img src="{{ img.image.url }}" class="w-full h-full object-cover">
+                                <label class="absolute inset-0 bg-red-600/80 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                                    <input type="checkbox" name="delete_images" value="{{ img.id }}" class="hidden">
+                                    <i data-lucide="trash-2" class="w-4 h-4 text-white"></i>
+                                </label>
+                            </div>
+                        {% endfor %}
                     </div>
                     {% endif %}
                 </div>
             </div>
-
-            <div class="space-y-6">
-                <div class="master-card p-6 md:p-8">
-                    <h3 class="font-black text-lg text-slate-900 mb-6 flex items-center gap-2">
-                        <i data-lucide="settings" class="w-5 h-5 text-indigo-500"></i> Settings
-                    </h3>
-
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
-                            <div>
-                                <span class="block text-sm font-bold text-slate-900">Live Status</span>
-                                <span class="text-[10px] text-slate-500 font-medium">Publish to Newsroom</span>
-                            </div>
-                            <div class="scale-125 mr-2">{{ form.is_published }}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="master-card p-6 md:p-8 bg-indigo-600 text-white border-none overflow-hidden relative">
-                    <i data-lucide="sparkles" class="absolute -right-4 -bottom-4 w-24 h-24 text-white/10 rotate-12"></i>
-                    <h3 class="font-black text-lg mb-2 relative z-10">Pro Tip</h3>
-                    <p class="text-indigo-100 text-sm leading-relaxed relative z-10">Posts with a strong **Cover Image** and at least one gallery photo see 3x higher engagement from visitors.</p>
-                </div>
-            </div>
         </div>
 
+        <!-- Mobile Floating Save (BLUE) -->
         <div class="md:hidden fixed bottom-24 right-6 z-[90]">
-            <button type="submit" class="w-16 h-16 bg-indigo-600 text-white rounded-full shadow-2xl flex items-center justify-center active:scale-90 transition-transform">
+            <button type="submit" class="w-16 h-16 bg-blue-600 text-white rounded-full shadow-2xl shadow-blue-600/40 flex items-center justify-center border-4 border-white/10 active:scale-90 transition-transform">
                 <i data-lucide="check" class="w-8 h-8"></i>
             </button>
         </div>
     </form>
 </div>
 
-<div class="md:hidden fixed bottom-0 left-0 right-0 z-[200] pb-safe bg-slate-900/90 backdrop-blur-xl border-t border-white/10">
-    <div class="grid grid-cols-5 h-16 items-center px-2">
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1 text-slate-400"><i data-lucide="activity" class="w-5 h-5"></i><span class="text-[9px] font-bold uppercase">Dash</span></a>
-        <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center gap-1 text-slate-400"><i data-lucide="layout-grid" class="w-5 h-5"></i><span class="text-[9px] font-bold uppercase">Work</span></a>
-        <a href="{% url 'manage_services' %}" class="flex flex-col items-center gap-1 text-slate-400"><i data-lucide="briefcase" class="w-5 h-5"></i><span class="text-[9px] font-bold uppercase">Svcs</span></a>
-        <a href="{% url 'manage_news_list' %}" class="flex flex-col items-center gap-1 text-indigo-400 relative">
-            <div class="absolute -top-3 w-8 h-1 bg-indigo-500 rounded-b-full"></div>
-            <i data-lucide="newspaper" class="w-5 h-5"></i><span class="text-[9px] font-bold uppercase">News</span>
-        </a>
-        <a href="{% url 'founder_settings' %}" class="flex flex-col items-center gap-1 text-slate-400"><i data-lucide="settings-2" class="w-5 h-5"></i><span class="text-[9px] font-bold uppercase">Set</span></a>
+<!-- Mobile Nav -->
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-[200] pb-safe bg-white/90 backdrop-blur-xl border-t border-slate-200">
+    <div class="grid grid-cols-5 h-[80px] items-center px-2 pb-2">
+        <a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="layout-grid" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Dash</span></a>
+        <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="box" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Work</span></a>
+        <a href="{% url 'manage_services' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="briefcase" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Svcs</span></a>
+        <!-- ACTIVE STATE: BLUE -->
+        <a href="{% url 'manage_news_list' %}" class="flex flex-col items-center gap-1.5 text-blue-600 relative pt-2"><div class="absolute top-0 w-8 h-1 bg-blue-600 rounded-b-full shadow-[0_2px_8px_rgba(37,99,235,0.4)]"></div><i data-lucide="newspaper" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">News</span></a>
+        <a href="{% url 'founder_settings' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="settings-2" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Set</span></a>
     </div>
 </div>
 
 <script>
-    function handleGallerySelect(input) {
-        const counter = document.getElementById('file-counter');
-        const text = document.getElementById('file-count-text');
-        if (input.files && input.files.length > 0) {
-            counter.classList.remove('hidden');
-            text.textContent = input.files.length;
-        } else {
-            counter.classList.add('hidden');
+    function handleGallery(input) {
+        if(input.files && input.files.length > 0) {
+            document.getElementById('gallery-text').textContent = `${input.files.length} Selected`;
+            document.getElementById('gallery-text').classList.add('text-blue-600');
         }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         lucide.createIcons();
 
-        // Dynamic styling for form fields
-        const titleField = document.querySelector('input[name="title"]');
-        if(titleField) {
-            titleField.classList.add('magic-input');
-            titleField.placeholder = "Post Headline...";
+        // Inject styles into Django-rendered widgets
+        const title = document.querySelector('input[name="title"]');
+        if(title) title.placeholder = "Enter Headline...";
+
+        const excerpt = document.querySelector('textarea[name="excerpt"]');
+        if(excerpt) {
+            excerpt.classList.add('w-full', 'bg-transparent', 'border-0', 'resize-none', 'text-slate-600', 'leading-relaxed', 'focus:ring-0');
+            excerpt.placeholder = "Write a short summary (2 sentences)...";
+            excerpt.rows = 2;
         }
 
-        const excerptField = document.querySelector('textarea[name="excerpt"]');
-        if(excerptField) {
-            excerptField.classList.add('magic-textarea');
-            excerptField.placeholder = "Write a catchy 2-sentence summary...";
-        }
-
-        const contentField = document.querySelector('textarea[name="content"]');
-        if(contentField) {
-            contentField.classList.add('magic-textarea');
-            contentField.placeholder = "Tell the full story here. Markdown is supported.";
-        }
-
-        // Handle Cover Image Click
-        const coverInput = document.querySelector('input[name="cover_image"]');
-        const coverZone = document.getElementById('cover-preview-zone');
-        if(coverZone && coverInput) {
-            coverZone.parentElement.addEventListener('click', () => coverInput.click());
-        }
+        const content = document.querySelector('textarea[name="content"]');
+        if(content) content.placeholder = "Tell your story...";
     });
 </script>
 {% endblock %}
