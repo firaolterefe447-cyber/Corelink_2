@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Info | CoreLink</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root { --bg-gradient-start: #F8FAFC; --bg-gradient-end: #E2E8F0; }
+        body { background: radial-gradient(circle at center, var(--bg-gradient-start), var(--bg-gradient-end)); min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+        input, select { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 1.25rem 1.5rem; border-radius: 1.25rem; font-size: 1rem; font-weight: 600; color: #1E293B; outline: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+        input:focus, select:focus { background: #FFFFFF; border-color: #10B981; /* Emerald Focus */ box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1), 0 4px 12px rgba(0,0,0,0.05); transform: translateY(-2px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="h-screen w-screen">
+
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full h-full md:max-h- md:max-w-xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
+
+            <!-- Decoration Bar -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 to-teal-600 z-50"></div>
+
+            <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-40 mt-2">
+                <a href="{% url 'expert_network' %}" class="group inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text- font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform"></i> Back to Hub
+                </a>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 no-scrollbar relative flex flex-col justify-center">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 w-full">
+                    <div class="text-center mb-8">
+                        <div class="w-16 h-16 bg-slate-900 text-white rounded-3xl flex items-center justify-center mx-auto mb-5 shadow-xl shadow-slate-900/20 transform hover:scale-105 transition-transform duration-300">
+                            <i data-lucide="contact" class="w-8 h-8"></i>
+                        </div>
+                        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Direct Contact</h1>
+                        <p class="text-slate-500 font-medium text-sm mt-2">How can people reach you privately?</p>
+                    </div>
+
+                    <form method="post" class="space-y-6">
+                        {% csrf_token %}
+
+                        <div class="space-y-2 group">
+                            <label class="block text- font-black text-slate-400 uppercase tracking-widest pl-1 mb-2">Method</label>
+                            <div class="relative group-focus-within:scale- transition-transform duration-300">{{ form.type }}</div>
+                        </div>
+
+                        <div class="space-y-2 group">
+                            <label class="block text- font-black text-slate-400 uppercase tracking-widest pl-1 mb-2">Value / Number</label>
+                            <div class="relative group-focus-within:scale- transition-transform duration-300">{{ form.value }}</div>
+                        </div>
+
+                        <div class="pt-6 mt-4 flex flex-col sm:flex-row gap-4">
+                            <a href="{% url 'expert_network' %}" class="w-full sm:w-1/3 py-4 text-center text-slate-500 font-bold text-xs uppercase tracking-widest hover:bg-slate-100 hover:text-slate-900 rounded-2xl transition-colors">Cancel</a>
+                            <button type="submit" class="group/btn relative w-full sm:w-2/3 py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-xl hover:bg-emerald-600 transition-all hover:-translate-y-1 overflow-hidden">
+                                <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></span>
+                                <span class="relative z-10 flex items-center justify-center gap-2">Save Details <i data-lucide="check" class="w-4 h-4"></i></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -21,7 +21,7 @@
 <body class="h-screen w-screen">
 
     <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
-        <div class="w-full h-full md:max-h- md:max-w-6xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
+        <div class="w-full h-full md:max-h-full md:max-w-6xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
 
             <!-- EXCLUSIVE NAVIGATION HEADER -->
             <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-50">
@@ -48,7 +48,7 @@
                         <div class="flex justify-between items-center mb-8 border-b border-slate-100 pb-6">
                             <div>
                                 <h2 class="text-2xl font-black text-slate-900 tracking-tight">Social Profiles</h2>
-                                <p class="text- font-bold text-slate-400 uppercase tracking-widest mt-1">Public Links</p>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Public Links</p>
                             </div>
                             <a href="{% url 'expert_social_create' %}" class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all shadow-sm hover:-translate-y-1">
                                 <i data-lucide="plus" class="w-6 h-6"></i>
@@ -58,16 +58,16 @@
                         <div class="space-y-4">
                             {% for social in socials %}
                             <div class="flex items-center justify-between p-5 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all group">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+                                <div class="flex items-center gap-4 overflow-hidden">
+                                    <div class="w-12 h-12 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
                                         <i data-lucide="{{ social.icon_slug|default:'link' }}" class="w-5 h-5"></i>
                                     </div>
-                                    <div class="min-w-0">
-                                        <div class="font-black text-slate-900 text-sm tracking-tight">{{ social.platform_name }}</div>
-                                        <a href="{{ social.url }}" target="_blank" class="text-xs text-blue-500 hover:underline truncate max-w- block font-medium mt-0.5">{{ social.url }}</a>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-black text-slate-900 text-sm tracking-tight truncate">{{ social.platform_name }}</div>
+                                        <a href="{{ social.url }}" target="_blank" class="text-xs text-blue-500 hover:underline truncate block font-medium mt-0.5" title="{{ social.url }}">{{ social.url|truncatechars:35 }}</a>
                                     </div>
                                 </div>
-                                <div class="flex gap-2 opacity-100 md:opacity-0 md:translate-x-4 group-hover:translate-x-0 group-hover:opacity-100 transition-all">
+                                <div class="flex gap-2 shrink-0 ml-2 opacity-100 md:opacity-0 md:translate-x-4 group-hover:translate-x-0 group-hover:opacity-100 transition-all">
                                     <a href="{% url 'expert_social_edit' social.id %}" class="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-slate-900 hover:text-white"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
                                     <a href="{% url 'expert_social_delete' social.id %}" class="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
                                 </div>
@@ -87,7 +87,7 @@
                         <div class="flex justify-between items-center mb-8 border-b border-slate-100 pb-6">
                             <div>
                                 <h2 class="text-2xl font-black text-slate-900 tracking-tight">Direct Contact</h2>
-                                <p class="text- font-bold text-slate-400 uppercase tracking-widest mt-1">Private Info</p>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Private Info</p>
                             </div>
                             <a href="{% url 'expert_contact_create' %}" class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center hover:bg-emerald-600 hover:text-white transition-all shadow-sm hover:-translate-y-1">
                                 <i data-lucide="plus" class="w-6 h-6"></i>
@@ -97,16 +97,16 @@
                         <div class="space-y-4">
                             {% for contact in contacts %}
                             <div class="flex items-center justify-between p-5 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all group">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 group-hover:bg-emerald-50 group-hover:text-emerald-600 transition-colors">
+                                <div class="flex items-center gap-4 overflow-hidden">
+                                    <div class="w-12 h-12 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 group-hover:bg-emerald-50 group-hover:text-emerald-600 transition-colors">
                                         <i data-lucide="{{ contact.icon_name|default:'phone' }}" class="w-5 h-5"></i>
                                     </div>
-                                    <div class="min-w-0">
-                                        <div class="font-black text-slate-900 text-sm tracking-tight">{{ contact.type }}</div>
-                                        <div class="text-xs text-slate-500 font-medium truncate max-w- mt-0.5">{{ contact.value }}</div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-black text-slate-900 text-sm tracking-tight truncate">{{ contact.type }}</div>
+                                        <div class="text-xs text-slate-500 font-medium truncate block mt-0.5" title="{{ contact.value }}">{{ contact.value|truncatechars:35 }}</div>
                                     </div>
                                 </div>
-                                <div class="flex gap-2 opacity-100 md:opacity-0 md:translate-x-4 group-hover:translate-x-0 group-hover:opacity-100 transition-all">
+                                <div class="flex gap-2 shrink-0 ml-2 opacity-100 md:opacity-0 md:translate-x-4 group-hover:translate-x-0 group-hover:opacity-100 transition-all">
                                     <a href="{% url 'expert_contact_edit' contact.id %}" class="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-slate-900 hover:text-white"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
                                     <a href="{% url 'expert_contact_delete' contact.id %}" class="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
                                 </div>
