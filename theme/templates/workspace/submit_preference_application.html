@@ -99,7 +99,7 @@
     }
     .nexus-input:focus {
         background-color: #FFFFFF;
-        border-color: #10B981; /* Emerald-500 */
+        border-color: #10B981;
         box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
     }
     .nexus-textarea {
@@ -136,11 +136,11 @@
             <form method="post" class="space-y-8">
                 {% csrf_token %}
 
-                <!-- SECTION 1: ROLE & AVAILABILITY -->
+                <!-- SECTION 1: ROLE & SEEKING -->
                 <div>
                     <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[10px] font-bold border border-slate-200">1</span>
-                        Role & Availability
+                        Role & Seeking
                     </h3>
 
                     <div class="grid gap-6">
@@ -155,26 +155,14 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Seeking -->
-                            <div>
-                                <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Seeking</label>
-                                <div class="relative group">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-lucide="search" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
-                                    </div>
-                                    {{ form.seeking }}
+                        <!-- Seeking -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Seeking</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-lucide="search" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
                                 </div>
-                            </div>
-                            <!-- Available From -->
-                            <div>
-                                <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Available From</label>
-                                <div class="relative group">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-lucide="calendar" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
-                                    </div>
-                                    {{ form.available_from }}
-                                </div>
+                                {{ form.seeking }}
                             </div>
                         </div>
                     </div>
@@ -198,16 +186,6 @@
                                     <i data-lucide="map-pin" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
                                 </div>
                                 {{ form.preferred_location }}
-                            </div>
-                        </div>
-                        <!-- Salary -->
-                        <div>
-                            <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Salary Expectation</label>
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i data-lucide="dollar-sign" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
-                                </div>
-                                {{ form.min_pay_expectation }}
                             </div>
                         </div>
                     </div>
@@ -342,10 +320,6 @@
         clearTimeout(toastTimeout);
         toast.classList.remove('translate-y-24', 'opacity-0');
         toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2500);
-    }
-    function handleRestrictedFeature() {
-        if (navigator.vibrate) navigator.vibrate(10);
-        showComingSoon();
     }
 </script>
 {% endblock %}
