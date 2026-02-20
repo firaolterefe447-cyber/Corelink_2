@@ -343,10 +343,20 @@ class ExpertThought(TimeStampedModel):
 # SECTION 1: THE VISIONARY PROFILE (CORE ENTITY)
 # ==============================================================================
 
+from django.utils import timezone
+
+from django.conf import settings
+from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import Q, CheckConstraint
+from django.utils import timezone
+from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
+
+
+# Assuming TimeStampedModel is defined elsewhere in your project
 class VisionaryProfile(TimeStampedModel):
     """
-    **Table 13: Student Tracking & Professional Identity.**
-
     This is the central model for the 'Visionary' user role.
     It acts as the bridge between the Authentication User model and the
     HTML Application Form.
@@ -412,8 +422,6 @@ class VisionaryProfile(TimeStampedModel):
     # B. NARRATIVE & VISION (The "Soul" of the Profile)
     # --------------------------------------------------------------------------
 
-
-
     bio_narrative = models.TextField(
         _("Long-term Goal"),
         blank=True,
@@ -470,8 +478,10 @@ class VisionaryProfile(TimeStampedModel):
             "mentors, or opportunities for you. Be honest about what you need most today."
         )
     )
+
+    # ✅ CHANGED: REMOVED auto_now=True → default=timezone.now
     last_signal_update = models.DateTimeField(
-        auto_now=True,
+        default=timezone.now,
         help_text="Timestamp of the latest update. Used to calculate signal decay."
     )
 
@@ -482,6 +492,7 @@ class VisionaryProfile(TimeStampedModel):
         ('BUSY', '🟡 Deep Work (Slow Response)'),
         ('CLOSED', '🔴 Not Accepting Requests'),
     ]
+
     collaboration_status = models.CharField(
         _("Availability"),
         max_length=20,
@@ -489,7 +500,6 @@ class VisionaryProfile(TimeStampedModel):
         default='OPEN',
         help_text="Are you currently available to take on new projects or teammates?"
     )
-
 
     admin_rating = models.PositiveSmallIntegerField(
         _("Admin Rating"),
@@ -522,12 +532,28 @@ class VisionaryProfile(TimeStampedModel):
             )
         ]
 
+    # ✅ NEW: Track initial states on object load
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._initial_right_now = self.right_now
+        self._initial_current_search = self.current_search
+        self._initial_collaboration_status = self.collaboration_status
+
+    # ✅ UPDATED: Enhanced save() with signal tracking + slug logic
     def save(self, *args, **kwargs):
         """
         Overridden save method to ensure:
-        1. Slugs are auto-generated.
-        2. Slugs are unique (handles duplicates via counter loop).
+        1. ONLY update last_signal_update if right_now, current_search, OR collaboration_status changed
+        2. Slugs are auto-generated and unique
         """
+        # ✅ NEW LOGIC: ONLY trigger update if these EXACT 3 fields changed
+        if hasattr(self, '_initial_right_now'):
+            if (self.right_now != self._initial_right_now or
+                    self.current_search != self._initial_current_search or
+                    self.collaboration_status != self._initial_collaboration_status):
+                self.last_signal_update = timezone.now()
+
+        # ORIGINAL SLUG LOGIC (KEEPING EVERYTHING)
         if not self.slug:
             # 1. Determine base name
             base_name = "user"
@@ -560,6 +586,11 @@ class VisionaryProfile(TimeStampedModel):
 
         super().save(*args, **kwargs)
 
+        # ✅ NEW: Reset initial trackers after successful save
+        self._initial_right_now = self.right_now
+        self._initial_current_search = self.current_search
+        self._initial_collaboration_status = self.collaboration_status
+
     def __str__(self) -> str:
         # Robust string representation
         user_display = str(self.user.pk)
@@ -569,8 +600,6 @@ class VisionaryProfile(TimeStampedModel):
             user_display = self.user.username
 
         return f"Profile: {user_display}"
-
-
 
 
 class Certification(models.Model):

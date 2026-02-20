@@ -4,238 +4,197 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVBAR (Nexus Pool Edition)
+    DESKTOP NAVBAR (Ultra-Clean, Text Only)
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
-    <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-2xl shadow-slate-900/20 border border-white/10 flex items-center gap-1 sm:gap-2 transition-all duration-300 hover:shadow-slate-900/40 max-w-full overflow-x-auto no-scrollbar">
+    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-4 sm:px-6 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-6 transition-all duration-300">
 
-        <!-- Brand -->
-        <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center sm:mr-2 shadow-sm group transition-transform hover:scale-105">
-            <span class="font-black text-sm sm:text-lg tracking-tighter">CL</span>
-        </a>
+        {% if not is_inspector %}
+            <a href="{% url 'dashboard' %}" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">
+                Dashboard
+            </a>
 
-        <!-- Desktop Links -->
-        <div class="flex items-center gap-1">
-            {% if not is_inspector %}
-                <!-- 1. Dashboard -->
-                <a href="{% url 'dashboard' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="layout-grid" class="w-4 h-4 opacity-70"></i> Dashboard
-                </a>
+            <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">
+                Home
+            </a>
 
-                <div class="w-px h-5 bg-white/20 mx-1 lg:mx-2"></div>
+            <!-- Active State -->
+            <div class="relative px-3 py-1.5 bg-slate-900 text-white rounded-full flex items-center cursor-default shadow-sm">
+                <span class="font-medium text-sm">Pool</span>
+            </div>
 
-                <!-- 2. Home (Smart Routing) -->
-                <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="home" class="w-4 h-4 opacity-70"></i> Home
-                </a>
+            <a href="{% url 'team_nexus' %}" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">
+                Teams
+            </a>
 
-                <!-- 3. Pool (Active View) -->
-                <div class="group relative px-4 lg:px-6 py-2.5 bg-blue-600 text-white rounded-full shadow-lg shadow-blue-900/50 flex items-center gap-2 overflow-hidden border border-blue-500">
-                    <i data-lucide="pen-tool" class="w-4 h-4 text-white fill-current"></i>
-                    <span class="font-black text-xs uppercase tracking-widest">Pool</span>
-                </div>
+            <button onclick="handleRestrictedFeature()" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">
+                Settings
+            </button>
+        {% else %}
+            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">
+                Pool Browser
+            </a>
+        {% endif %}
 
-                <!-- 4. Teams (Links to Teams Nexus) -->
-                <a href="{% url 'team_nexus' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="users" class="w-4 h-4 opacity-70"></i> Teams
-                </a>
-
-                <!-- 5. Settings -->
-                <button onclick="handleRestrictedFeature()" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="settings" class="w-4 h-4 opacity-70"></i> Settings
-                </button>
-            {% else %}
-                <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Pool Browser
-                </a>
-            {% endif %}
-        </div>
     </nav>
 </div>
 {% endblock navbar %}
 
 {% block content %}
 <style>
-    :root {
-        --bg-gradient-start: #F8FAFC;
-        --bg-gradient-end: #F1F5F9;
-        --card-bg: rgba(255, 255, 255, 0.95);
-    }
-
     body {
-        background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
-        background-attachment: fixed;
+        background-color: #F8FAFC; /* Clean Slate-50 background */
         color: #0F172A;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
-
-    /* Refined Glassmorphic Card UI Kit */
-    .clean-card {
-        background: var(--card-bg);
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        border-radius: 1.5rem;
-        box-shadow:
-            0 4px 6px -1px rgba(0, 0, 0, 0.02),
-            0 20px 40px -5px rgba(0, 0, 0, 0.04),
-            inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-        backdrop-filter: blur(20px);
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s, opacity 0.3s;
-        display: flex;
-        flex-direction: column;
-    }
-    .clean-card:hover {
-        transform: translateY(-2px);
-        box-shadow:
-            0 30px 50px -10px rgba(0, 0, 0, 0.06),
-            0 10px 10px -5px rgba(0, 0, 0, 0.02);
-        border-color: rgba(255, 255, 255, 1);
-    }
-
-    /* Scrollbar Hiding utility */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Smooth hiding for JS filters */
-    .user-card {
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
 </style>
 
 <!-- MAIN CONTAINER -->
-<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-36 pb-32 md:pb-24 min-h-screen">
+<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 md:pt-32 pb-32 md:pb-24 min-h-screen">
 
-    <!-- CLEAN HEADER -->
-    <div class="mb-8 md:mb-10 text-center relative max-w-3xl mx-auto">
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-3 md:mb-4">The Nexus</h1>
-        <p class="text-sm sm:text-base md:text-lg font-medium text-slate-500 leading-relaxed max-w-xl mx-auto px-4">
-            Live signals from the CoreLink Ecosystem. See what's being built <span class="text-blue-600 font-bold">Right Now</span>.
+    <!-- HEADER -->
+    <div class="mb-12 text-center max-w-2xl mx-auto">
+        <h1 class="text-3xl md:text-4xl font-semibold text-slate-900 tracking-tight mb-2">The Nexus</h1>
+        <p class="text-base text-slate-500">
+            Live ecosystem signals. See what's being built currently.
         </p>
     </div>
 
-    <!-- ==============================================
-         HORIZONTAL CATEGORY NAVIGATION (Filters)
-         ============================================== -->
-    <div class="mb-10 md:mb-12 relative w-full overflow-hidden">
-        <!-- Left/Right Fades -->
-        <div class="hidden md:block absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-50 to-transparent z-10 pointer-events-none"></div>
-        <div class="hidden md:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none"></div>
-
-        <div class="flex items-center justify-start md:justify-center overflow-x-auto no-scrollbar gap-2 px-1 py-2 snap-x snap-mandatory">
-            <!-- 1. All -->
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all bg-blue-600 text-white shadow-lg shadow-blue-900/40 border border-blue-500" data-filter="ALL">
-                🌍 All Members
-            </button>
-
-            <!-- 2. Visionaries (Students) -->
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="VISIONARY">
-                🎓 Students (Visionaries)
-            </button>
-
-            <!-- 3. Experts (Professionals) -->
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="EXPERT">
-                💼 Professionals (Experts)
-            </button>
-
-            <!-- 4. Founders -->
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="FOUNDER">
-                🚀 Founders
-            </button>
-        </div>
+    <!-- FILTER BUTTONS -->
+    <div class="mb-10 w-full flex items-center justify-start md:justify-center overflow-x-auto no-scrollbar gap-2 px-1 py-2">
+        <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-sm font-medium transition-all bg-slate-900 text-white shadow-sm" data-filter="ALL">
+            All Members
+        </button>
+        <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-sm font-medium transition-all bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900" data-filter="VISIONARY">
+            Growing
+        </button>
+        <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-sm font-medium transition-all bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900" data-filter="EXPERT">
+            Professionals
+        </button>
+        <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-sm font-medium transition-all bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900" data-filter="FOUNDER">
+            Founders
+        </button>
     </div>
 
     <!-- MAIN GRID (Cards) -->
-    <div id="users-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+    <div id="users-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
         {% for network_user in network_users %}
 
-            <!-- LOGIC: Find which profile exists for this user -->
             {% with profile=network_user.visionary_profile|default:network_user.founder_profile|default:network_user.expert_profile %}
-
-            <!-- Only show users who actually have a profile -->
             {% if profile %}
 
-            <!-- Add 'data-role' for JS filtering using the role from the model -->
-            <div class="user-card clean-card p-6 group hover:border-blue-200 h-full" data-role="{{ network_user.role }}">
+            <!-- User Card -->
+            <div class="user-card bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col h-full hover:shadow-lg hover:shadow-slate-200/50 hover:border-slate-300 transition-all duration-300" data-role="{{ network_user.role }}">
 
                 <!-- A. IDENTITY ROW -->
-                <div class="flex items-center justify-between mb-5">
-                    <div class="flex items-center gap-3">
-                        <!-- Avatar Circle -->
-                        <div class="h-12 w-12 rounded-2xl bg-slate-100 overflow-hidden border border-slate-200 shadow-sm group-hover:scale-105 transition-transform">
-                            {% if network_user.profile_image %}
-                                <img src="{{ network_user.profile_image.url }}" alt="avatar" class="h-full w-full object-cover">
-                            {% else %}
-                                <div class="h-full w-full flex items-center justify-center text-xs font-black text-slate-400">
-                                    {{ network_user.first_name|slice:":1" }}{{ network_user.last_name|slice:":1" }}
-                                </div>
+                <div class="flex items-start gap-4 mb-6">
+
+                    <!-- Avatar Circle -->
+                    <div class="shrink-0 h-12 w-12 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60 flex items-center justify-center">
+                        {% if network_user.avatar %}
+                            <img src="{{ network_user.avatar.url }}" alt="{{ network_user.full_name }}" class="h-full w-full object-cover">
+                        {% else %}
+                            <span class="text-lg font-semibold text-slate-400">
+                                {{ network_user.full_name|slice:":1" }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Name & Roles -->
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <h3 class="font-semibold text-slate-900 text-base leading-snug truncate">
+                            {{ network_user.full_name }}
+                        </h3>
+
+                        <!-- Title / Headline -->
+                        <div class="text-sm text-slate-500 truncate mt-0.5 flex items-center gap-1.5">
+                            {% if network_user.role == 'VISIONARY' %}
+                                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+                                <span class="truncate">{{ profile.current_title|default:"Exploring opportunities" }}</span>
+                            {% elif network_user.role == 'EXPERT' %}
+                                <i data-lucide="briefcase" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+                                <span class="truncate">
+                                    {% for headline in profile.headlines.all %}{% if headline.is_primary %}{{ headline.title }}{% endif %}{% endfor %}
+                                </span>
+                            {% elif network_user.role == 'FOUNDER' %}
+                                <i data-lucide="building-2" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+                                <span class="truncate">{{ profile.sector|default:"Building the future" }}</span>
                             {% endif %}
                         </div>
 
-                        <!-- Name & Role Badge -->
-                        <div>
-                            <h3 class="font-black text-slate-900 text-base leading-tight truncate max-w-[140px]">
-                                {{ network_user.full_name }}
-                            </h3>
+                        <!-- Tags -->
+                        <div class="flex flex-wrap gap-2 items-center mt-2.5">
 
                             <!-- Role Badge -->
-                            <div class="mt-1">
-                                {% if network_user.role == 'VISIONARY' %}
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">Visionary</span>
-                                {% elif network_user.role == 'FOUNDER' %}
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-50 text-blue-600 border border-blue-100 uppercase tracking-widest">Founder</span>
-                                {% elif network_user.role == 'EXPERT' %}
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black bg-purple-50 text-purple-600 border border-purple-100 uppercase tracking-widest">Expert</span>
-                                {% endif %}
-                            </div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text- font-medium bg-slate-100 text-slate-600 tracking-wide shrink-0">
+                                {% if network_user.role == 'VISIONARY' %}Growing
+                                {% elif network_user.role == 'FOUNDER' %}Founder
+                                {% elif network_user.role == 'EXPERT' %}Professional{% endif %}
+                            </span>
+
+                            <!-- Availability Badge -->
+                            {% if profile.collaboration_status == 'OPEN' %}
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text- font-medium bg-white border border-slate-200 text-slate-600 tracking-wide shrink-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Open
+                                </span>
+                            {% elif profile.collaboration_status == 'BUSY' %}
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text- font-medium bg-white border border-slate-200 text-slate-600 tracking-wide shrink-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Busy
+                                </span>
+                            {% elif profile.collaboration_status == 'CLOSED' %}
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text- font-medium bg-white border border-slate-200 text-slate-600 tracking-wide shrink-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Closed
+                                </span>
+                            {% endif %}
                         </div>
                     </div>
-
-                    <!-- Verified Icon -->
-                    {% if network_user.is_verified %}
-                        <div class="text-blue-500 bg-blue-50 p-1 rounded-full border border-blue-100">
-                            <i data-lucide="badge-check" class="w-4 h-4"></i>
-                        </div>
-                    {% endif %}
                 </div>
 
-                <!-- B. THE 'RIGHT NOW' SIGNAL -->
-                <div class="mb-6 flex-grow">
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400 font-black mb-2 flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Right Now
-                    </p>
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 group-hover:border-blue-100 transition-colors">
-                        <p class="text-sm text-slate-600 italic leading-relaxed font-medium">
-                            "{{ profile.right_now|default:'Checking out the network...' }}"
+                <!-- B. THE CURRENT SIGNAL (Editorial Look) -->
+                <div class="flex-1 flex flex-col mb-6">
+
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text- font-semibold tracking-widest text-slate-400 uppercase">
+                            Currently
+                        </span>
+
+                        <!-- Micro Timer -->
+                        {% if profile.last_signal_update %}
+                        <span class="signal-time text- font-medium text-slate-400" data-timestamp="{{ profile.last_signal_update|date:'c' }}">
+                            Just now
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Clean, border-accented quote instead of a heavy box -->
+                    <div class="flex-1 mt-1 pl-3 border-l-2 border-slate-200 py-1">
+                        <p class="text-sm text-slate-700 leading-relaxed font-normal whitespace-pre-line">
+                            "{{ profile.right_now|default:'Exploring the network and taking it all in.' }}"
                         </p>
                     </div>
                 </div>
 
                 <!-- C. FOOTER: Objective & Button -->
-                <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
+                <div class="shrink-0 flex items-end justify-between pt-5 border-t border-slate-100 mt-auto">
 
-                    <!-- Objective Pill -->
-                    <div class="flex flex-col">
-                        <span class="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">Status</span>
-                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            {% if profile.current_search == 'STARTUP' or profile.current_search == 'PROJECT' %}
-                                <i data-lucide="hammer" class="w-3 h-3 text-slate-400"></i> Building
-                            {% elif profile.current_search == 'LEARNING' %}
-                                <i data-lucide="book-open" class="w-3 h-3 text-slate-400"></i> Learning
-                            {% elif profile.current_search == 'FULL_TIME' or profile.current_search == 'PART_TIME' %}
-                                <i data-lucide="briefcase" class="w-3 h-3 text-slate-400"></i> Job Hunting
-                            {% else %}
-                                <i data-lucide="rocket" class="w-3 h-3 text-slate-400"></i> Exploring
-                            {% endif %}
+                    <div class="flex flex-col truncate pr-4 flex-1 min-w-0">
+                        <span class="text- font-semibold tracking-widest text-slate-400 uppercase mb-0.5 block">
+                            Looking For
+                        </span>
+                        <span class="text-sm font-medium text-slate-900 truncate block w-full">
+                            {{ profile.get_current_search_display|default:"Exploring" }}
                         </span>
                     </div>
 
-                    <!-- Profile Link Button -->
                     {% if network_user.corelink_id %}
-                    <a href="{% url 'public_profile' network_user.corelink_id %}" class="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white hover:bg-blue-600 rounded-xl text-xs font-bold transition-all shadow-md shadow-slate-900/10 group-hover:shadow-blue-500/20">
-                        View Profile <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    <a href="{{ network_user.get_absolute_url }}" class="shrink-0 px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-xs font-medium transition-all shadow-sm">
+                        View Profile
                     </a>
                     {% endif %}
                 </div>
@@ -246,15 +205,12 @@
             {% endwith %}
         {% endfor %}
 
-        <!-- Filter Empty State (Hidden by default, shown via JS) -->
-        <div id="filter-empty-state" class="hidden col-span-full clean-card p-12 flex-col items-center justify-center text-center bg-white/50 border-dashed border-slate-300 transition-opacity duration-300 opacity-0">
-            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 border border-slate-100">
-                <i data-lucide="search-x" class="w-8 h-8 text-slate-400"></i>
-            </div>
-            <h3 class="text-lg font-black text-slate-900 mb-2">No members found</h3>
-            <p class="text-xs sm:text-sm font-medium text-slate-500 mb-6">No one with this role is currently active.</p>
-            <button onclick="document.querySelector('.filter-btn[data-filter=ALL]').click()" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all shadow-sm border border-slate-200">
-                View All Members
+        <!-- Filter Empty State -->
+        <div id="filter-empty-state" class="hidden col-span-full py-16 flex-col items-center justify-center text-center">
+            <h3 class="text-lg font-semibold text-slate-900 mb-1">No members found</h3>
+            <p class="text-sm text-slate-500 mb-6">There is no one matching this category right now.</p>
+            <button onclick="document.querySelector('.filter-btn').click()" class="px-5 py-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 rounded-full text-sm font-medium transition-all shadow-sm">
+                Clear Filters
             </button>
         </div>
 
@@ -262,46 +218,32 @@
 </div>
 
 <!-- ==============================================
-     MOBILE BOTTOM NAVIGATION (Redesigned & Flawless)
+     MOBILE BOTTOM NAVIGATION (Text Only, Clean)
      ============================================== -->
 {% if not is_inspector %}
-<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-2xl border-t border-slate-200/60 z-50 pb-safe shadow-2xl">
-    <div class="flex items-center justify-between px-4 h-16 sm:h-20">
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
+    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
 
-        <!-- 1. Dashboard -->
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="layout-grid" class="w-5 h-5"></i>
-            <span class="text-[10px] font-black uppercase tracking-widest">Dash</span>
+        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-xs font-medium">Dash</span>
         </a>
 
-        <!-- 2. Home (Smart Routing) -->
-        <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="home" class="w-5 h-5"></i>
-            <span class="text-[10px] font-black uppercase tracking-widest">Home</span>
+        <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-xs font-medium">Home</span>
         </a>
 
-        <!-- 3. Pool (Active - Elevated Design) -->
-        <div class="flex flex-col items-center justify-center w-full h-full relative group">
-            <!-- Top Active Border Glowing Highlight -->
-            <div class="absolute top-0 w-8 h-1 bg-blue-600 rounded-b-full shadow-[0_0_10px_rgba(37,99,235,0.5)]"></div>
-
-            <!-- Soft Elevated Box for Icon -->
-            <div class="flex items-center justify-center w-10 h-10 bg-blue-50 rounded-xl text-blue-600 border border-blue-100/80 shadow-inner mb-0.5 mt-1">
-                <i data-lucide="pen-tool" class="w-5 h-5 fill-blue-600/20"></i>
-            </div>
-            <span class="text-[10px] font-black uppercase tracking-widest text-blue-600 leading-none mt-0.5">Pool</span>
+        <!-- Active State Mobile -->
+        <div class="flex flex-col items-center justify-center w-full h-full relative cursor-default">
+            <div class="absolute top-0 w-8 h-1 bg-slate-900 rounded-b-full"></div>
+            <span class="text-xs font-semibold text-slate-900 mt-1">Pool</span>
         </div>
 
-        <!-- 4. Teams (Links to Nexus Teams) -->
-        <a href="{% url 'team_nexus' %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="users" class="w-5 h-5"></i>
-            <span class="text-[10px] font-black uppercase tracking-widest">Teams</span>
+        <a href="{% url 'team_nexus' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-xs font-medium">Teams</span>
         </a>
 
-        <!-- 5. Settings -->
-        <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="settings" class="w-5 h-5"></i>
-            <span class="text-[10px] font-black uppercase tracking-widest">Settings</span>
+        <button onclick="handleRestrictedFeature()" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-xs font-medium">Settings</span>
         </button>
 
     </div>
@@ -310,30 +252,56 @@
 {% endif %}
 
 <!-- TOASTS & SCRIPTS -->
-<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
-    <div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-slate-900/50 flex items-center gap-3">
-        <i data-lucide="info" class="w-5 h-5 text-indigo-400"></i>
-        <span class="text-xs font-black uppercase tracking-widest">Feature Coming Soon</span>
+<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 translate-y-10 opacity-0 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+        <span class="text-xs font-medium">Coming Soon</span>
     </div>
 </div>
 
 <script>
     lucide.createIcons();
 
+    // Clean, minimalist time formatter
+    function timeAgo(dateString) {
+        const date = new Date(dateString);
+        const seconds = Math.floor((new Date() - date) / 1000);
+
+        let interval = seconds / 31536000;
+        if (interval > 1) return Math.floor(interval) + "y ago";
+        interval = seconds / 2592000;
+        if (interval > 1) return Math.floor(interval) + "mo ago";
+        interval = seconds / 86400;
+        if (interval > 1) return Math.floor(interval) + "d ago";
+        interval = seconds / 3600;
+        if (interval > 1) return Math.floor(interval) + "h ago";
+        interval = seconds / 60;
+        if (interval > 1) return Math.floor(interval) + "m ago";
+        return "Just now";
+    }
+
     let toastTimeout;
     function showComingSoon() {
         const toast = document.getElementById('coming-soon-toast');
         clearTimeout(toastTimeout);
-        toast.classList.remove('translate-y-24', 'opacity-0');
-        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2500);
+        toast.classList.remove('translate-y-10', 'opacity-0');
+        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); }, 2000);
     }
     function handleRestrictedFeature() {
         if (navigator.vibrate) navigator.vibrate(10);
         showComingSoon();
     }
 
-    // Interactive Front-End Filtering Logic
     document.addEventListener('DOMContentLoaded', () => {
+
+        // Formatter loop
+        document.querySelectorAll('.signal-time').forEach(el => {
+            const ts = el.getAttribute('data-timestamp');
+            if(ts) {
+                el.textContent = timeAgo(ts);
+            }
+        });
+
+        // Simple smooth Filter Logic
         const filterBtns = document.querySelectorAll('.filter-btn');
         const userCards = document.querySelectorAll('.user-card');
         const emptyState = document.getElementById('filter-empty-state');
@@ -342,27 +310,22 @@
             btn.addEventListener('click', () => {
                 const filter = btn.getAttribute('data-filter');
 
-                // 1. Reset all buttons to inactive state
                 filterBtns.forEach(b => {
-                    b.classList.remove('bg-blue-600', 'text-white', 'shadow-lg', 'shadow-blue-900/40', 'border-blue-500');
-                    b.classList.add('bg-white/80', 'text-slate-500', 'hover:text-slate-800', 'hover:bg-white', 'border-slate-200', 'hover:border-slate-300');
+                    b.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
                 });
 
-                // 2. Set clicked button to active state
-                btn.classList.remove('bg-white/80', 'text-slate-500', 'hover:text-slate-800', 'hover:bg-white', 'border-slate-200', 'hover:border-slate-300');
-                btn.classList.add('bg-blue-600', 'text-white', 'shadow-lg', 'shadow-blue-900/40', 'border-blue-500');
+                btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+                btn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
 
-                // Scroll the clicked button into view on mobile
                 btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 
-                // 3. Filter cards with smooth animation
                 let visibleCount = 0;
 
                 userCards.forEach(card => {
                     const cardRole = card.getAttribute('data-role');
 
                     if (filter === 'ALL' || cardRole === filter) {
-                        // Show card
                         card.style.display = 'flex';
                         setTimeout(() => {
                             card.style.opacity = '1';
@@ -370,18 +333,16 @@
                         }, 10);
                         visibleCount++;
                     } else {
-                        // Hide card
                         card.style.opacity = '0';
-                        card.style.transform = 'scale(0.95) translateY(10px)';
+                        card.style.transform = 'scale(0.98) translateY(4px)';
                         setTimeout(() => {
                             if (card.style.opacity === '0') {
                                 card.style.display = 'none';
                             }
-                        }, 400);
+                        }, 300);
                     }
                 });
 
-                // 4. Handle empty state display
                 setTimeout(() => {
                     if (visibleCount === 0 && userCards.length > 0) {
                         emptyState.classList.remove('hidden');
@@ -395,7 +356,7 @@
                             emptyState.classList.remove('flex');
                         }, 300);
                     }
-                }, 400);
+                }, 300);
             });
         });
     });

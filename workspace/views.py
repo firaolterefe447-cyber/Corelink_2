@@ -281,23 +281,34 @@ def manage_team(request, team_id):
 
 
 # 5. NEXUS FEED (USER DIRECTORY)
+from django.shortcuts import render
+from django.db.models.functions import Coalesce
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
 def nexus_feed(request):
     """
-    The Nexus Feed: Displays all active users with their 'Right Now' status.
-    We use select_related to grab Visionary, Founder, and Expert profiles
-    in a single database query for speed.
+    The Nexus Feed: Displays all active users with their 'Currently' status.
+    We use Coalesce to find the exact timestamp they last updated their profile,
+    ensuring the most active users stay at the very top of the feed!
     """
     network_users = User.objects.filter(is_active=True).select_related(
         'visionary_profile',
         'founder_profile',
         'expert_profile'
-    ).order_by('-date_joined')[:100]  # Get latest 100 active users
+    ).annotate(
+        latest_signal=Coalesce(
+            'visionary_profile__last_signal_update',
+            'founder_profile__last_signal_update',
+            'expert_profile__last_signal_update'
+        )
+    ).order_by('-latest_signal', '-date_joined')  # Sort by newest signal first
 
     context = {
         'network_users': network_users
     }
     return render(request, 'workspace/nexus_feed.html', context)
-
 
 # ==============================================================================
 # SECTION 3: FOUNDER ACTIONS (Challenges & Needs)
