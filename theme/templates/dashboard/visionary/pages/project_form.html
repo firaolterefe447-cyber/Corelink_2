@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if form.instance.pk %}Edit{% else %}New{% endif %} Project | CoreLink</title>
+    <title>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Project | CoreLink</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -14,29 +14,39 @@
             --bg-gradient-start: #F8FAFC;
             --bg-gradient-end: #F1F5F9;
             --card-bg: rgba(255, 255, 255, 0.95);
+            --text-heading: #0F172A;
         }
+
         body {
             background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
             background-attachment: fixed;
-            font-family: 'Inter', sans-serif;
-            color: #0F172A;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text-heading);
             -webkit-font-smoothing: antialiased;
         }
+
         .master-card {
             background: var(--card-bg);
             border: 1px solid rgba(255,255,255,0.6);
             border-radius: 2.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01), 0 20px 40px -5px rgba(0,0,0,0.05), inset 0 0 0 1px rgba(255,255,255,0.5);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow:
+                0 4px 6px -1px rgba(0, 0, 0, 0.01),
+                0 20px 40px -5px rgba(0, 0, 0, 0.05),
+                inset 0 0 0 1px rgba(255,255,255,0.5);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
             overflow: hidden;
             backdrop-filter: blur(20px);
         }
+
         .master-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 30px 50px -10px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.02);
+            box-shadow:
+                0 30px 50px -10px rgba(0, 0, 0, 0.08),
+                0 10px 10px -5px rgba(0, 0, 0, 0.02);
             border-color: rgba(255,255,255,1);
         }
+
         input:not():not(), select, textarea {
             width: 100%;
             background-color: #F8FAFC;
@@ -50,14 +60,16 @@
             outline: none;
             box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
         }
-        textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
+
+        textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
+
         input:not():not():focus, select:focus, textarea:focus {
             background-color: #FFFFFF;
             border-color: #6366F1; /* Indigo Accent */
             box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1), 0 4px 12px rgba(0,0,0,0.05);
             transform: translateY(-2px);
         }
-        
+
         /* Custom File Input Styling */
         input::file-selector-button {
             background-color: #0F172A;
@@ -78,123 +90,126 @@
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="h-screen overflow-hidden">
 
-    <!-- FLOATING NAV -->
-    <div class="fixed top-6 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
-        <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-1 sm:gap-2 transition-transform duration-500 hover:scale-105 hover:bg-slate-900/95 max-w-full overflow-x-auto no-scrollbar">
-            <a href="{% url 'dashboard' %}" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center sm:mr-1 shadow-sm group cursor-pointer">
-                <span class="font-black text-sm sm:text-lg tracking-tighter group-hover:scale-110 transition-transform">CL</span>
-            </a>
-            <div class="flex items-center gap-1">
-                <a href="{% url 'dashboard' %}" class="shrink-0 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text- sm:text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1.5 sm:gap-2.5 tracking-wide cursor-pointer uppercase sm:normal-case">
-                    <i data-lucide="arrow-left" class="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-70"></i> Dashboard
+    <!-- POP-UP OVERLAY -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+
+        <!-- POP-UP DIALOG BOX -->
+        <div class="w-full h-full md:max-h-full md:max-w-4xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
+
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-200/50 bg-white/80 backdrop-blur-md flex items-center z-50">
+                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
                 </a>
-                <div class="shrink-0 px-4 sm:px-6 py-2 sm:py-2.5 bg-white/10 text-white text- sm:text-xs font-bold rounded-full flex items-center gap-1.5 sm:gap-2.5 tracking-wide shadow-inner border border-white/5 uppercase sm:normal-case">
-                    <i data-lucide="layers" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-400"></i> {% if form.instance.pk %}Edit{% else %}New{% endif %} Project
-                </div>
             </div>
-        </nav>
-    </div>
 
-    <!-- MAIN FORM CANVAS -->
-    <div class="max-w-4xl mx-auto px-6 pt-32 lg:pt-40 relative z-10">
-        <div class="absolute top-40 left-1/2 -translate-x-1/2 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative">
 
-        <div class="master-card group">
-            <div class="absolute -top-32 -right-32 w-80 h-80 bg-gradient-to-br from-indigo-100 to-violet-50 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity pointer-events-none"></div>
+                <!-- Ambient Glow inside Canvas -->
+                <div class="absolute top-10 left-1/2 -translate-x-1/2 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
 
-            <div class="p-8 md:p-12 relative z-10">
-                <div class="flex items-center gap-4 mb-10">
-                    <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-900/20">
-                        <i data-lucide="briefcase" class="w-7 h-7"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{% if form.instance.pk %}Edit Project{% else %}New Project{% endif %}</h1>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Portfolio Editor</p>
-                    </div>
-                </div>
+                <div class="master-card group max-w-3xl mx-auto">
+                    <div class="absolute -top-32 -right-32 w-80 h-80 bg-gradient-to-br from-indigo-100 to-violet-50 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity pointer-events-none"></div>
 
-                <form method="post" enctype="multipart/form-data" class="space-y-8 relative z-20">
-                    {% csrf_token %}
-
-                    <!-- Standard Inputs -->
-                    <div class="space-y-3">
-                        <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                            <i data-lucide="type" class="w-3 h-3 text-slate-300"></i> Project Name
-                        </label>
-                        {{ form.name }}
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-                        <div class="space-y-3">
-                            <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                                <i data-lucide="alert-circle" class="w-3 h-3 text-slate-300"></i> The Problem
-                            </label>
-                            {{ form.problem }}
+                    <div class="p-8 md:p-12 relative z-10">
+                        <div class="flex items-center gap-4 mb-10">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-900/20">
+                                <i data-lucide="briefcase" class="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{% if form.instance.pk %}Edit Project{% else %}New Project{% endif %}</h1>
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Portfolio Editor</p>
+                            </div>
                         </div>
-                        <div class="space-y-3">
-                            <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                                <i data-lucide="lightbulb" class="w-3 h-3 text-slate-300"></i> Your Solution
-                            </label>
-                            {{ form.solution }}
-                        </div>
-                    </div>
 
-                    <div class="space-y-3">
-                        <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                            <i data-lucide="link" class="w-3 h-3 text-slate-300"></i> Live Link
-                        </label>
-                        {{ form.link }}
-                    </div>
-                    
-                    <!-- Gallery Upload Area -->
-                    <div class="bg-slate-50/50 p-6 rounded-3xl border-2 border-dashed border-slate-200 hover:border-indigo-300 transition-colors duration-300">
-                        <label class="flex items-center gap-2 text-sm font-black text-slate-700 mb-4 tracking-tight">
-                            <i data-lucide="images" class="w-4 h-4 text-indigo-500"></i> Gallery Upload
-                        </label>
-                        <input type="file" name="gallery_images" multiple accept="image/*" class="block w-full text-sm text-slate-500 cursor-pointer"/>
-                        <p class="text-xs text-slate-400 mt-3 font-medium">Select multiple images to showcase your work.</p>
-                    </div>
+                        <form method="post" enctype="multipart/form-data" class="space-y-8 relative z-20">
+                            {% csrf_token %}
 
-                    <!-- Existing Gallery Grid -->
-                    {% if form.instance.pk and form.instance.gallery.exists %}
-                    <div class="space-y-3">
-                        <label class="text-xs font-black text-slate-400 uppercase tracking-widest block mb-4">Current Gallery</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                            {% for img in form.instance.gallery.all %}
-                            <div class="relative group rounded-2xl overflow-hidden aspect-square border border-slate-200 shadow-sm">
-                                <img src="{{ img.file.url }}" class="w-full h-full object-cover">
-                                <!-- Delete Overlay -->
-                                <div class="absolute inset-0 bg-red-900/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-center gap-2 cursor-pointer">
-                                    <input type="checkbox" name="delete_images" value="{{ img.id }}" class="w-6 h-6 rounded border-white/50 accent-red-500 cursor-pointer focus:ring-red-500">
-                                    <span class="text-white text-xs font-bold uppercase tracking-widest">Delete</span>
+                            <div class="space-y-3">
+                                <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
+                                    <i data-lucide="type" class="w-3.5 h-3.5 text-slate-300"></i> Project Name
+                                </label>
+                                {{ form.name }}
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                                <div class="space-y-3">
+                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
+                                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-slate-300"></i> The Problem
+                                    </label>
+                                    {{ form.problem }}
+                                </div>
+                                <div class="space-y-3">
+                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
+                                        <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-slate-300"></i> Your Solution
+                                    </label>
+                                    {{ form.solution }}
                                 </div>
                             </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
 
-                    <!-- Actions -->
-                    <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-slate-100/80">
-                        <a href="{% url 'visionary_projects' %}" class="flex-1 py-4 text-center text-slate-500 font-black text-xs uppercase tracking-widest hover:bg-slate-50 border border-transparent hover:border-slate-200 rounded-2xl transition-all flex items-center justify-center gap-2">
-                            <i data-lucide="x" class="w-4 h-4"></i> Cancel
-                        </a>
-                        <button type="submit" class="group/btn flex-1 py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3 overflow-hidden border border-slate-700">
-                            <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></span>
-                            <span class="font-black text-xs uppercase tracking-widest relative z-10">Save Project</span>
-                            <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10"><i data-lucide="check" class="w-3.5 h-3.5"></i></div>
-                        </button>
+                            <div class="space-y-3">
+                                <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
+                                    <i data-lucide="link" class="w-3.5 h-3.5 text-slate-300"></i> Live Link
+                                </label>
+                                {{ form.link }}
+                            </div>
+
+                            <!-- Gallery Upload Area -->
+                            <div class="bg-slate-50/50 p-6 rounded-3xl border-2 border-dashed border-slate-200 hover:border-indigo-300 transition-colors duration-300">
+                                <label class="flex items-center gap-2 text-sm font-black text-slate-700 mb-4 tracking-tight">
+                                    <i data-lucide="images" class="w-4 h-4 text-indigo-500"></i> Gallery Upload
+                                </label>
+                                <input type="file" name="gallery_images" multiple accept="image/*" class="block w-full text-sm text-slate-500 cursor-pointer"/>
+                                <p class="text-xs text-slate-400 mt-3 font-medium">Select multiple images to showcase your work.</p>
+                            </div>
+
+                            <!-- Existing Gallery Grid for Editing -->
+                            {% if form.instance.pk and form.instance.gallery.exists %}
+                            <div class="space-y-3">
+                                <label class="text-xs font-black text-slate-400 uppercase tracking-widest block mb-4">Current Gallery</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                    {% for img in form.instance.gallery.all %}
+                                    <div class="relative group rounded-2xl overflow-hidden aspect-square border border-slate-200 shadow-sm">
+                                        <img src="{{ img.file.url }}" class="w-full h-full object-cover">
+                                        <!-- Delete Overlay -->
+                                        <div class="absolute inset-0 bg-red-900/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-center gap-2 cursor-pointer">
+                                            <input type="checkbox" name="delete_images" value="{{ img.id }}" class="w-6 h-6 rounded border-white/50 accent-red-500 cursor-pointer focus:ring-red-500">
+                                            <span class="text-white text-xs font-bold uppercase tracking-widest">Delete</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-slate-100/80">
+                                <a href="{% url 'project_list' %}" class="flex-1 py-4 text-center text-slate-500 font-black text-xs uppercase tracking-widest hover:bg-slate-50 border border-transparent hover:border-slate-200 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                    <i data-lucide="x" class="w-4 h-4"></i> Cancel
+                                </a>
+                                <button type="submit" class="group/btn flex-1 py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 active:translate-y-0 active:scale-95 flex items-center justify-center gap-3 overflow-hidden border border-slate-700 relative cursor-pointer">
+                                    <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></span>
+                                    <span class="font-black text-xs uppercase tracking-widest relative z-10">Save Project</span>
+                                    <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                </form>
+                </div>
+
             </div>
         </div>
     </div>
+
     <script>lucide.createIcons();</script>
 </body>
 </html>

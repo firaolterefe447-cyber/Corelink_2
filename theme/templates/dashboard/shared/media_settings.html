@@ -33,7 +33,14 @@
             overflow: hidden;
             backdrop-filter: blur(20px);
         }
+
+        /* Hide Scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         /* CROPPER - DASHBOARD COLORS */
         .cropper-view-box { outline: 3px solid #0ea5e9 !important; border-radius: 0 !important; }
@@ -42,124 +49,126 @@
         .cropper-modal { opacity: 0.95 !important; background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important; }
     </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="h-screen overflow-hidden">
 
-    <!-- ✅ EXACT FLOATING NAV LIKE YOUR EXAMPLE -->
-    <div class="fixed top-6 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
-        <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-1 sm:gap-2 transition-transform duration-500 hover:scale-105 max-w-full overflow-x-auto no-scrollbar">
-            <a href="{% url 'dashboard' %}" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center sm:mr-1 shadow-sm group">
-                <span class="font-black text-sm sm:text-lg tracking-tighter group-hover:scale-110 transition-transform">CL</span>
-            </a>
-            <div class="flex items-center gap-1">
-                <a href="{% url 'dashboard' %}" class="shrink-0 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-sm:text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1.5 sm:gap-2.5 tracking-wide uppercase sm:normal-case">
-                    <i data-lucide="arrow-left" class="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-70"></i> Dashboard
+    <!-- POP-UP OVERLAY -->
+    <div class="fixed inset-0 z-40 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+
+        <!-- POP-UP DIALOG BOX -->
+        <div class="w-full h-full md:max-h-full md:max-w-5xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
+
+            <!-- NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-200/50 bg-white/80 backdrop-blur-md flex items-center z-50">
+                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
                 </a>
-                <div class="shrink-0 px-4 sm:px-6 py-2 sm:py-2.5 bg-white/10 text-white text-sm:text-xs font-bold rounded-full flex items-center gap-1.5 sm:gap-2.5 tracking-wide shadow-inner border border-white/5 uppercase sm:normal-case">
-                    <i data-lucide="image" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sky-400"></i> Visuals
-                </div>
-            </div>
-        </nav>
-    </div>
-
-    <!-- MAIN CONTENT -->
-    <div class="max-w-5xl mx-auto px-6 pt-32 lg:pt-40 relative z-10">
-        <div class="absolute top-40 left-1/2 -translate-x-1/2 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
-
-        <div class="master-card group grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 p-8 lg:p-12">
-            <div class="absolute -top-32 -right-32 w-80 h-80 bg-gradient-to-br from-sky-100 to-blue-50 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity pointer-events-none lg:col-span-2"></div>
-
-            <!-- AVATAR SECTION -->
-            <div class="relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left">
-                <div class="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mb-8 border-2 border-white shadow-lg shadow-slate-900/20">
-                    <i data-lucide="user" class="w-8 h-8"></i>
-                </div>
-                <h2 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight mb-2">Profile Avatar</h2>
-                <p class="text-sm font-medium text-slate-500 mb-10 max-w-sm">High-res square (800×800px)</p>
-
-                <div class="relative group mb-10 w-40 h-40 mx-auto lg:mx-0">
-                    <div class="w-full h-full bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-3 shadow-sm overflow-hidden group-hover:border-slate-300 transition-colors">
-                        <img src="{{ user.get_avatar_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PHRleHQgeD0iNTAlIiB5PSI5MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzkzOTM5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkF2YXRhcjwvdGV4dD48L3N2Zz4=' }}" class="w-full h-full rounded-xl object-cover bg-slate-100" alt="Avatar">
-                    </div>
-                    {% if user.avatar %}
-                    <div class="absolute -bottom-3 -right-3 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-lg">
-                        <i data-lucide="check" class="w-5 h-5"></i>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <form method="post" enctype="multipart/form-data" action="{% url 'media_manager' %}" id="avatarForm" class="w-full space-y-4 mb-8">
-                    {% csrf_token %}
-                    <div class="relative">
-                        <input type="file" name="avatar" id="id_avatar" accept="image/*" class="hidden" onchange="openCropper(this, 'avatar')">
-                        <label for="id_avatar" class="block w-full py-5 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-black text-sm rounded-2xl shadow-lg cursor-pointer transition-all duration-300 hover:shadow-xl border border-slate-200 hover:border-slate-300 text-center">
-                            <div class="flex flex-col items-center gap-2">
-                                <i data-lucide="upload" class="w-6 h-6"></i>
-                                <span>{% if user.avatar %}Change Avatar{% else %}Upload Avatar{% endif %}</span>
-                            </div>
-                        </label>
-                    </div>
-                </form>
-
-                {% if user.avatar %}
-                <form action="{% url 'media_delete' 'avatar' %}" method="post" class="w-full">
-                    {% csrf_token %}
-                    <button type="submit" class="w-full py-4 text-red-600 hover:text-red-700 font-black text-sm bg-red-50 hover:bg-red-100 rounded-2xl transition-all border border-red-100 hover:border-red-200">
-                        Delete Avatar
-                    </button>
-                </form>
-                {% endif %}
             </div>
 
-            <!-- COVER SECTION -->
-            <div class="relative z-10">
-                <div class="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mb-8 border-2 border-white shadow-lg shadow-slate-900/20 mx-auto lg:mx-0">
-                    <i data-lucide="image" class="w-8 h-8"></i>
-                </div>
-                <h2 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight mb-2 text-center lg:text-left">Cover Image</h2>
-                <p class="text-sm font-medium text-slate-500 mb-10 text-center lg:text-left max-w-sm mx-auto lg:mx-0">Phone-optimized (390×140px)</p>
+            <!-- SCROLLABLE CONTENT -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative">
 
-                <div class="relative mb-10 group">
-                    <div class="w-full h-32 lg:h-36 rounded-2xl overflow-hidden bg-slate-50 border-2 border-dashed border-slate-200 shadow-sm group-hover:border-slate-300 transition-all duration-300">
-                        <img src="{{ user.get_cover_image_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDBweCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzkzOTM5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNvdmVyPC90ZXh0Pjwvc3ZnPg==' }}" class="w-full h-full object-cover" alt="Cover">
-                    </div>
-                    {% if user.cover_image %}
-                    <div class="absolute -top-10 right-4 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-lg">
-                        <i data-lucide="check" class="w-5 h-5"></i>
-                    </div>
-                    {% endif %}
-                </div>
+                <!-- MAIN CONTENT -->
+                <div class="max-w-5xl mx-auto relative z-10">
+                    <div class="absolute top-10 left-1/2 -translate-x-1/2 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
 
-                <form method="post" enctype="multipart/form-data" action="{% url 'media_manager' %}" id="coverForm" class="w-full space-y-4 mb-8">
-                    {% csrf_token %}
-                    <div class="relative">
-                        <input type="file" name="cover_image" id="id_cover" accept="image/*" class="hidden" onchange="openCropper(this, 'cover')">
-                        <label for="id_cover" class="block w-full py-5 bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-black text-sm rounded-2xl shadow-lg cursor-pointer transition-all duration-300 hover:shadow-xl border border-slate-200 hover:border-slate-300 text-center">
-                            <div class="flex flex-col items-center gap-2">
-                                <i data-lucide="upload" class="w-6 h-6"></i>
-                                <span>{% if user.cover_image %}Change Cover{% else %}Upload Cover{% endif %}</span>
+                    <div class="master-card group grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 p-8 lg:p-12">
+                        <div class="absolute -top-32 -right-32 w-80 h-80 bg-gradient-to-br from-sky-100 to-blue-50 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity pointer-events-none lg:col-span-2"></div>
+
+                        <!-- AVATAR SECTION -->
+                        <div class="relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left">
+                            <div class="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mb-8 border-2 border-white shadow-lg shadow-slate-900/20">
+                                <i data-lucide="user" class="w-8 h-8"></i>
                             </div>
-                        </label>
-                    </div>
-                </form>
+                            <h2 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight mb-2">Profile Avatar</h2>
+                            <p class="text-sm font-medium text-slate-500 mb-10 max-w-sm">High-res square (800×800px)</p>
 
-                {% if user.cover_image %}
-                <form action="{% url 'media_delete' 'cover' %}" method="post" class="w-full">
-                    {% csrf_token %}
-                    <button type="submit" class="w-full py-4 text-red-600 hover:text-red-700 font-black text-sm bg-red-50 hover:bg-red-100 rounded-2xl transition-all border border-red-100 hover:border-red-200">
-                        Delete Cover
-                    </button>
-                </form>
-                {% endif %}
+                            <div class="relative group mb-10 w-40 h-40 mx-auto lg:mx-0">
+                                <div class="w-full h-full bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-3 shadow-sm overflow-hidden group-hover:border-slate-300 transition-colors">
+                                    <img src="{{ user.get_avatar_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PHRleHQgeD0iNTAlIiB5PSI5MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzkzOTM5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkF2YXRhcjwvdGV4dD48L3N2Zz4=' }}" class="w-full h-full rounded-xl object-cover bg-slate-100" alt="Avatar">
+                                </div>
+                                {% if user.avatar %}
+                                <div class="absolute -bottom-3 -right-3 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-lg">
+                                    <i data-lucide="check" class="w-5 h-5"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <form method="post" enctype="multipart/form-data" action="{% url 'media_manager' %}" id="avatarForm" class="w-full space-y-4 mb-8">
+                                {% csrf_token %}
+                                <div class="relative">
+                                    <input type="file" name="avatar" id="id_avatar" accept="image/*" class="hidden" onchange="openCropper(this, 'avatar')">
+                                    <label for="id_avatar" class="block w-full py-5 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-black text-sm rounded-2xl shadow-lg cursor-pointer transition-all duration-300 hover:shadow-xl border border-slate-200 hover:border-slate-300 text-center">
+                                        <div class="flex flex-col items-center gap-2">
+                                            <i data-lucide="upload" class="w-6 h-6"></i>
+                                            <span>{% if user.avatar %}Change Avatar{% else %}Upload Avatar{% endif %}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </form>
+
+                            {% if user.avatar %}
+                            <form action="{% url 'media_delete' 'avatar' %}" method="post" class="w-full">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full py-4 text-red-600 hover:text-red-700 font-black text-sm bg-red-50 hover:bg-red-100 rounded-2xl transition-all border border-red-100 hover:border-red-200">
+                                    Delete Avatar
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+
+                        <!-- COVER SECTION -->
+                        <div class="relative z-10">
+                            <div class="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mb-8 border-2 border-white shadow-lg shadow-slate-900/20 mx-auto lg:mx-0">
+                                <i data-lucide="image" class="w-8 h-8"></i>
+                            </div>
+                            <h2 class="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight mb-2 text-center lg:text-left">Cover Image</h2>
+                            <p class="text-sm font-medium text-slate-500 mb-10 text-center lg:text-left max-w-sm mx-auto lg:mx-0">Phone-optimized (390×140px)</p>
+
+                            <div class="relative mb-10 group">
+                                <div class="w-full h-32 lg:h-36 rounded-2xl overflow-hidden bg-slate-50 border-2 border-dashed border-slate-200 shadow-sm group-hover:border-slate-300 transition-all duration-300">
+                                    <img src="{{ user.get_cover_image_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDBweCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzkzOTM5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNvdmVyPC90ZXh0Pjwvc3ZnPg==' }}" class="w-full h-full object-cover" alt="Cover">
+                                </div>
+                                {% if user.cover_image %}
+                                <div class="absolute -top-10 right-4 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-lg">
+                                    <i data-lucide="check" class="w-5 h-5"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <form method="post" enctype="multipart/form-data" action="{% url 'media_manager' %}" id="coverForm" class="w-full space-y-4 mb-8">
+                                {% csrf_token %}
+                                <div class="relative">
+                                    <input type="file" name="cover_image" id="id_cover" accept="image/*" class="hidden" onchange="openCropper(this, 'cover')">
+                                    <label for="id_cover" class="block w-full py-5 bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-black text-sm rounded-2xl shadow-lg cursor-pointer transition-all duration-300 hover:shadow-xl border border-slate-200 hover:border-slate-300 text-center">
+                                        <div class="flex flex-col items-center gap-2">
+                                            <i data-lucide="upload" class="w-6 h-6"></i>
+                                            <span>{% if user.cover_image %}Change Cover{% else %}Upload Cover{% endif %}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </form>
+
+                            {% if user.cover_image %}
+                            <form action="{% url 'media_delete' 'cover' %}" method="post" class="w-full">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full py-4 text-red-600 hover:text-red-700 font-black text-sm bg-red-50 hover:bg-red-100 rounded-2xl transition-all border border-red-100 hover:border-red-200">
+                                    Delete Cover
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- FULL SCREEN CROPPER MODAL -->
-    <div id="cropper-modal" class="fixed inset-0 z-[9999] hidden bg-slate-50/95 backdrop-blur-xl flex flex-col w-screen h-screen">
+    <!-- CROPPER MODAL -->
+    <div id="cropper-modal" class="fixed inset-0 z-50 hidden bg-slate-50/95 backdrop-blur-xl flex flex-col w-screen h-screen">
         <div class="flex justify-between items-center px-6 py-4 bg-white/90 backdrop-blur-sm border-b border-slate-200 shadow-sm shrink-0">
             <div>
                 <h3 class="text-lg font-black text-slate-900 tracking-tight" id="cropper-title">Update Image</h3>
-                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Drag & Zoom to Adjust (95% area)</p>
+                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Drag & Zoom to Adjust (95% area)</p>
             </div>
             <button onclick="closeProCropper()" class="p-2 hover:bg-slate-100 rounded-xl transition-all">
                 <i data-lucide="x" class="w-6 h-6 text-slate-500"></i>
@@ -194,14 +203,19 @@
         </div>
     </div>
 
+    <!-- FIXED JAVASCRIPT -->
     <script>
         lucide.createIcons();
 
-        let cropper, currentMode = 'avatar', currentInput = null;
+        let cropper = null;
+        let currentMode = 'avatar';
+        let currentInput = null;
 
         function openCropper(input, mode) {
-            currentMode = mode; currentInput = input;
-            if (!input.files?.length) return;
+            currentMode = mode;
+            currentInput = input;
+
+            if (!input.files || !input.files.length) return;
 
             const file = input.files[0];
             const reader = new FileReader();
@@ -211,6 +225,7 @@
                 const cropperModal = document.getElementById('cropper-modal');
                 const cropperTitle = document.getElementById('cropper-title');
 
+                // Move modal to body if needed
                 if (cropperModal.parentElement !== document.body) {
                     document.body.appendChild(cropperModal);
                 }
@@ -219,7 +234,11 @@
                 cropperModal.classList.remove('hidden');
                 cropperTitle.innerText = mode === 'avatar' ? "Adjust Profile Photo" : "Adjust Cover Image";
 
-                if (cropper) cropper.destroy();
+                // Destroy existing cropper
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
 
                 setTimeout(() => {
                     const ratio = mode === 'avatar' ? 1 : 390/140;
@@ -236,7 +255,7 @@
                         cropBoxResizable: true,
                         toggleDragModeOnDblclick: false,
                     });
-                }, 200);
+                }, 100);
             };
             reader.readAsDataURL(file);
         }
@@ -244,11 +263,19 @@
         function closeProCropper() {
             const cropperModal = document.getElementById('cropper-modal');
             cropperModal.classList.add('hidden');
-            if (currentInput) currentInput.value = '';
-            if (cropper) { cropper.destroy(); cropper = null; }
+
+            if (currentInput) {
+                currentInput.value = '';
+            }
+
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
             currentInput = null;
         }
 
+        // Save cropped image
         document.addEventListener('click', function(e) {
             const btn = e.target.closest('#save-crop-btn');
             if (!btn || !cropper) return;
@@ -258,14 +285,21 @@
             btn.innerHTML = '<div class="flex items-center gap-2"><i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>Processing...</div>';
             lucide.createIcons();
 
-            const cropOptions = { imageSmoothingEnabled: true, imageSmoothingQuality: 'high' };
+            const cropOptions = {
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high'
+            };
+
             if (currentMode === 'avatar') {
-                cropOptions.width = 800; cropOptions.height = 800;
+                cropOptions.width = 800;
+                cropOptions.height = 800;
             } else {
-                cropOptions.width = 390; cropOptions.height = 140;
+                cropOptions.width = 390;
+                cropOptions.height = 140;
             }
 
             const canvas = cropper.getCroppedCanvas(cropOptions);
+
             canvas.toBlob((blob) => {
                 if (!blob) {
                     alert('Failed to process image');
@@ -275,18 +309,29 @@
                     return;
                 }
 
-                const filename = currentMode === 'avatar' ? '_avatar.jpg' : '_cover.jpg';
                 const originalFileName = currentInput.files[0].name;
-                const finalName = originalFileName.replace(/\.[^/.]+$/, filename);
+                const filename = currentMode === 'avatar' ? '_avatar.jpg' : '_cover.jpg';
+                const finalName = originalFileName.replace(/\.[^/.]+$/, '') + filename;
 
-                const croppedFile = new File([blob], finalName, { type: 'image/jpeg', lastModified: Date.now() });
+                // FIXED: Create File object correctly
+                const croppedFile = new File([blob], finalName, {
+                    type: 'image/jpeg',
+                    lastModified: Date.now()
+                });
+
                 const formData = new FormData(currentInput.form);
                 formData.set(currentInput.name, croppedFile);
 
-                fetch(currentInput.form.action, { method: 'POST', body: formData })
+                fetch(currentInput.form.action, {
+                    method: 'POST',
+                    body: formData
+                })
                 .then(response => {
-                    if (response.ok) window.location.reload();
-                    else throw new Error('Upload failed');
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        throw new Error('Upload failed');
+                    }
                 })
                 .catch(error => {
                     console.error('Upload error:', error);

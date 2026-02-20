@@ -59,114 +59,100 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        /* Hide scrollbar on scrollable content */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="h-screen overflow-hidden">
 
     <!--
     ==============================================
-    SECTION: THE FLOATING HEARTBEAT (NAVBAR)
+    SECTION: POP-UP OVERLAY
     ==============================================
     -->
-    <!-- FIXED Z-INDEX: Changed 'z-' to 'z-50' to ensure it stays above scrolling content -->
-    <div class="fixed top-6 left-0 right-0 z-50 flex justify-center pointer-events-none">
-        <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-3 px-4 rounded-full shadow-lg border border-white/10 flex items-center gap-2 transition-transform duration-500 hover:scale-105 hover:bg-slate-900/95">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-slate-900/40 backdrop-blur-sm">
 
-            <!-- Brand Identity -->
-            <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-white text-slate-950 rounded-full flex items-center justify-center mr-2 shadow-sm group">
-                <span class="font-black text-lg tracking-tighter group-hover:scale-110 transition-transform">CL</span>
-            </a>
+        <!-- POP-UP DIALOG BOX -->
+        <div class="w-full max-w-4xl max-h-full flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-3xl overflow-hidden relative">
 
-            <!-- Navigation -->
-            <div class="flex items-center gap-1">
-                <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5 tracking-wide">
-                    <i data-lucide="arrow-left" class="w-3.5 h-3.5 opacity-70"></i> Dashboard
-                </a>
-
-                <div class="px-6 py-2.5 bg-white/10 text-white text-xs font-bold rounded-full flex items-center gap-2.5 tracking-wide shadow-inner border border-white/5">
-                    <i data-lucide="layers" class="w-3.5 h-3.5 text-purple-300"></i> My Vision
-                </div>
-            </div>
-        </nav>
-    </div>
-
-    <!--
-    ==============================================
-    SECTION: MAIN CANVAS
-    ==============================================
-    -->
-    <div class="max-w-4xl mx-auto px-6 pt-32 lg:pt-40">
-
-        <!-- Page Header -->
-        <div class="flex flex-col md:flex-row items-center justify-between mb-12 relative z-10">
-            <!-- Background Glow -->
-            <div class="absolute top-1/2 left-1/2 md:left-0 -translate-x-1/2 md:translate-x-0 -translate-y-1/2 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl -z-10"></div>
-
-            <div class="text-center md:text-left mb-6 md:mb-0">
-                <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-2">My Vision</h1>
-                <!-- UPDATED TEXT HERE -->
-                <p class="text-slate-500 font-medium text-sm md:text-base leading-relaxed">My long term plan, and what I want to be in future</p>
-            </div>
-
-            <!-- Primary Action -->
-            <a href="{% url 'block_create' %}" class="group relative px-6 py-3 md:px-8 md:py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg transition-all transform hover:-translate-y-1 active:translate-y-0 active:scale-95 flex items-center gap-3 overflow-hidden border border-slate-700 hover:border-slate-600">
-                <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                </div>
-                <!-- UPDATED BUTTON TEXT HERE -->
-                <span class="font-black text-xs uppercase tracking-widest relative z-10">Add Vision</span>
-            </a>
-        </div>
-
-        <!-- Vision Blocks Feed -->
-        <div class="space-y-6 relative z-10">
-            {% for block in blocks %}
-            <div class="master-card group">
-                <!-- Decorative Gradient Blob -->
-                <div class="absolute -top-20 -right-20 w-64 h-64 bg-gradient-to-br from-purple-100 to-indigo-50 rounded-full blur-3xl opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-
-                <div class="p-8 md:p-10 relative z-10">
-                    <div class="flex items-start justify-between gap-4 mb-6">
-                        <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{{ block.title }}</h2>
-                    </div>
-
-                    <div class="prose prose-slate prose-sm md:prose-base text-slate-600 mb-8 leading-relaxed max-w-none">
-                        {{ block.content|linebreaks|truncatewords:50 }}
-                    </div>
-
-                    <!-- Action Footer -->
-                    <div class="flex items-center gap-3 border-t border-slate-200/50 pt-6 mt-6">
-                        <a href="{% url 'block_edit' block.id %}" class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500 hover:text-purple-600 transition-colors bg-white/50 px-4 py-2.5 rounded-xl hover:bg-white shadow-sm border border-slate-100/50 hover:border-purple-100">
-                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit
-                        </a>
-                        <a href="{% url 'block_delete' block.id %}" class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-400 hover:text-red-600 transition-colors bg-white/50 px-4 py-2.5 rounded-xl hover:bg-red-50 shadow-sm border border-slate-100/50 hover:border-red-100">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
-                        </a>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <!-- Exquisite Empty State -->
-            <div class="master-card p-16 text-center border-dashed border-2 border-slate-300/50 bg-slate-50/50">
-                <div class="w-20 h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm text-slate-300 border border-slate-100 transform transition-transform group-hover:scale-110">
-                    <i data-lucide="layout-template" class="w-10 h-10"></i>
-                </div>
-                <h3 class="text-xl font-black text-slate-900 tracking-tight mb-2">The Canvas is Blank</h3>
-                <p class="text-sm text-slate-500 font-medium mb-8 max-w-sm mx-auto">Start defining your worldview. This is where you articulate your deepest ideas and manifestos.</p>
-
-                <a href="{% url 'block_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-white border border-slate-200 text-slate-700 hover:text-purple-600 hover:border-purple-200 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm transition-all hover:-translate-y-1 hover:shadow-md">
-                    <i data-lucide="pen-tool" class="w-4 h-4"></i> Write First Vision
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-200/50 bg-white/50 flex items-center z-50">
+                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
                 </a>
             </div>
-            {% endfor %}
-        </div>
 
-        <!-- Bottom Navigation Link -->
-        <div class="mt-12 text-center pb-8">
-            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-slate-900 transition-colors uppercase tracking-widest">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i> Return to Base
-            </a>
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 no-scrollbar relative">
+
+                <!-- Page Header -->
+                <div class="flex flex-col md:flex-row items-center justify-between mb-12 relative z-10">
+                    <!-- Background Glow -->
+                    <div class="absolute top-1/2 left-1/2 md:left-0 -translate-x-1/2 md:translate-x-0 -translate-y-1/2 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl -z-10"></div>
+
+                    <div class="text-center md:text-left mb-6 md:mb-0">
+                        <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-2">My Vision</h1>
+                        <!-- UPDATED TEXT HERE -->
+                        <p class="text-slate-500 font-medium text-sm md:text-base leading-relaxed">My long term plan, and what I want to be in future</p>
+                    </div>
+
+                    <!-- Primary Action -->
+                    <a href="{% url 'block_create' %}" class="group relative px-6 py-3 md:px-8 md:py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg transition-all transform hover:-translate-y-1 active:translate-y-0 active:scale-95 flex items-center gap-3 overflow-hidden border border-slate-700 hover:border-slate-600">
+                        <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                        <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <!-- UPDATED BUTTON TEXT HERE -->
+                        <span class="font-black text-xs uppercase tracking-widest relative z-10">Add Vision</span>
+                    </a>
+                </div>
+
+                <!-- Vision Blocks Feed -->
+                <div class="space-y-6 relative z-10">
+                    {% for block in blocks %}
+                    <div class="master-card group">
+                        <!-- Decorative Gradient Blob -->
+                        <div class="absolute -top-20 -right-20 w-64 h-64 bg-gradient-to-br from-purple-100 to-indigo-50 rounded-full blur-3xl opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+
+                        <div class="p-8 md:p-10 relative z-10">
+                            <div class="flex items-start justify-between gap-4 mb-6">
+                                <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{{ block.title }}</h2>
+                            </div>
+
+                            <div class="prose prose-slate prose-sm md:prose-base text-slate-600 mb-8 leading-relaxed max-w-none">
+                                {{ block.content|linebreaks|truncatewords:50 }}
+                            </div>
+
+                            <!-- Action Footer -->
+                            <div class="flex items-center gap-3 border-t border-slate-200/50 pt-6 mt-6">
+                                <a href="{% url 'block_edit' block.id %}" class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500 hover:text-purple-600 transition-colors bg-white/50 px-4 py-2.5 rounded-xl hover:bg-white shadow-sm border border-slate-100/50 hover:border-purple-100">
+                                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit
+                                </a>
+                                <a href="{% url 'block_delete' block.id %}" class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-400 hover:text-red-600 transition-colors bg-white/50 px-4 py-2.5 rounded-xl hover:bg-red-50 shadow-sm border border-slate-100/50 hover:border-red-100">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <!-- Exquisite Empty State -->
+                    <div class="master-card p-16 text-center border-dashed border-2 border-slate-300/50 bg-slate-50/50">
+                        <div class="w-20 h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm text-slate-300 border border-slate-100 transform transition-transform group-hover:scale-110">
+                            <i data-lucide="layout-template" class="w-10 h-10"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 tracking-tight mb-2">The Canvas is Blank</h3>
+                        <p class="text-sm text-slate-500 font-medium mb-8 max-w-sm mx-auto">Start defining your worldview. This is where you articulate your deepest ideas and manifestos.</p>
+
+                        <a href="{% url 'block_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-white border border-slate-200 text-slate-700 hover:text-purple-600 hover:border-purple-200 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm transition-all hover:-translate-y-1 hover:shadow-md">
+                            <i data-lucide="pen-tool" class="w-4 h-4"></i> Write First Vision
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
         </div>
     </div>
 

@@ -8,7 +8,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView
 from django.db.models import Q
-
+from .models import Team
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from .models import Team
 # Local Imports
 from .models import (
     BusinessChallenge,
@@ -116,6 +119,15 @@ def visionary_action_page(request):
     """
     user = request.user
 
+    # 3. Fetch Teams Logic (Integrated from Dashboard)
+    # Filter: Teams where user is a member (implies Leader usually too if they are in memberships)
+    # select_related('leader'): Optimizes DB hits if you display the Team Leader's name
+    # distinct(): Prevents duplicate teams
+    # order_by('-created'): Shows newest teams first
+    my_teams = Team.objects.filter(
+        memberships__user=user
+    ).select_related('leader').distinct().order_by('-created')
+
     context = {
         'page_title': 'Visionary Workspace',
 
@@ -125,13 +137,11 @@ def visionary_action_page(request):
         # 2. Fetch Connection Requests (Using the related_name from models.py)
         'my_requests': user.connection_applications.all().order_by('-created'),
 
-        # 3. Fetch Teams (Where the user is a member) - FIXED: memberships__user
-        'my_teams': Team.objects.filter(memberships__user=user).distinct(),
+        # 3. Pass the fetched teams to context
+        'my_teams': my_teams,
     }
 
     return render(request, 'workspace/visionary_action_page.html', context)
-
-
 @login_required
 def expert_action_page(request):
     """

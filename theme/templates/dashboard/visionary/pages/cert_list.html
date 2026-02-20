@@ -44,119 +44,115 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="h-screen overflow-hidden">
 
-    <!-- FLOATING NAV -->
-    <div class="fixed top-6 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
-        <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-1 sm:gap-2 transition-transform duration-500 hover:scale-105 max-w-full overflow-x-auto no-scrollbar">
-            <a href="{% url 'dashboard' %}" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center sm:mr-1 shadow-sm group">
-                <span class="font-black text-sm sm:text-lg tracking-tighter group-hover:scale-110 transition-transform">CL</span>
-            </a>
-            <div class="flex items-center gap-1">
-                <a href="{% url 'dashboard' %}" class="shrink-0 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text- sm:text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1.5 sm:gap-2.5 tracking-wide uppercase sm:normal-case">
-                    <i data-lucide="arrow-left" class="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-70"></i> Dashboard
-                </a>
-                <div class="shrink-0 px-4 sm:px-6 py-2 sm:py-2.5 bg-white/10 text-white text- sm:text-xs font-bold rounded-full flex items-center gap-1.5 sm:gap-2.5 tracking-wide shadow-inner border border-white/5 uppercase sm:normal-case">
-                    <i data-lucide="award" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400"></i> Certifications
-                </div>
-            </div>
-        </nav>
-    </div>
+    <!--
+    ==============================================
+    SECTION: POP-UP OVERLAY
+    ==============================================
+    -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
 
-    <!-- MAIN CANVAS -->
-    <div class="max-w-4xl mx-auto px-6 pt-32 lg:pt-40">
-        
-        <div class="flex flex-col md:flex-row items-center justify-between mb-12 relative z-10">
-            <!-- Amber Background Glow -->
-            <div class="absolute top-1/2 left-1/2 md:left-0 -translate-x-1/2 md:translate-x-0 -translate-y-1/2 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl -z-10"></div>
-            
-            <div class="text-center md:text-left mb-6 md:mb-0">
-                <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-2">Certifications</h1>
-                <p class="text-slate-500 font-medium text-sm md:text-base leading-relaxed">Verified achievements and credentials.</p>
-            </div>
-            
-            <a href="{% url 'cert_create' %}" class="group relative px-6 py-3 md:px-8 md:py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg transition-all transform hover:-translate-y-1 active:scale-95 flex items-center gap-3 overflow-hidden border border-slate-700">
-                <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10"><i data-lucide="plus" class="w-3.5 h-3.5"></i></div>
-                <span class="font-black text-xs uppercase tracking-widest relative z-10">Add Cert</span>
-            </a>
-        </div>
+        <!-- POP-UP DIALOG BOX -->
+        <div class="w-full h-full md:max-h-full md:max-w-4xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
 
-        <div class="space-y-6 relative z-10">
-            {% for cert in certs %}
-            <div class="master-card group p-6 md:p-8 flex flex-col md:flex-row gap-6">
-                <!-- Decorative Gradient Blob -->
-                <div class="absolute -top-16 -right-16 w-48 h-48 bg-gradient-to-br from-amber-100 to-yellow-50 rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-
-                <!-- Icon -->
-                <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-100 text-amber-500 flex items-center justify-center flex-shrink-0 shadow-sm relative z-10 transform transition-transform group-hover:scale-105 group-hover:bg-amber-100">
-                    <i data-lucide="award" class="w-8 h-8"></i>
-                </div>
-
-                <!-- Content -->
-                <div class="flex-1 relative z-10 flex flex-col justify-center">
-                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-2">
-                        <div>
-                            <h3 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">{{ cert.name }}</h3>
-                            <p class="text-sm font-bold text-slate-500 mt-1 flex items-center gap-2">
-                                <i data-lucide="building" class="w-3.5 h-3.5 text-slate-400"></i> {{ cert.issuing_organization }}
-                            </p>
-                        </div>
-                        <span class="text-xs font-black text-amber-600 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-100 uppercase tracking-widest whitespace-nowrap self-start">
-                            {{ cert.issue_date|date:"M Y" }}
-                        </span>
-                    </div>
-
-                    {% if cert.learning_reflection %}
-                    <div class="mt-4 mb-2 p-4 bg-slate-50/80 rounded-2xl border border-slate-100 text-sm text-slate-600 italic leading-relaxed">
-                        "{{ cert.learning_reflection }}"
-                    </div>
-                    {% endif %}
-
-                    <!-- Actions -->
-                    <div class="mt-6 pt-5 border-t border-slate-200/50 flex flex-wrap items-center justify-between gap-4">
-                        {% if cert.certificate_file %}
-                        <a href="{{ cert.certificate_file.url }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-black text-amber-600 hover:text-amber-700 uppercase tracking-widest transition-colors bg-amber-50 hover:bg-amber-100 px-4 py-2.5 rounded-xl border border-amber-100/50">
-                            <i data-lucide="file-badge" class="w-4 h-4"></i> View Certificate
-                        </a>
-                        {% elif cert.certificate_link %}
-                        <a href="{{ cert.certificate_link }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-black text-amber-600 hover:text-amber-700 uppercase tracking-widest transition-colors bg-amber-50 hover:bg-amber-100 px-4 py-2.5 rounded-xl border border-amber-100/50">
-                            <i data-lucide="external-link" class="w-4 h-4"></i> Verify Link
-                        </a>
-                        {% else %}
-                        <span class="text-xs font-bold text-slate-300 uppercase tracking-widest">No File/Link</span>
-                        {% endif %}
-
-                        <div class="flex items-center gap-2 ml-auto">
-                            <a href="{% url 'cert_edit' cert.id %}" class="flex items-center gap-1.5 text-xs font-black text-slate-500 hover:text-amber-600 uppercase tracking-widest bg-white hover:bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 transition-colors shadow-sm">
-                                <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit
-                            </a>
-                            <a href="{% url 'cert_delete' cert.id %}" class="flex items-center gap-1.5 text-xs font-black text-slate-400 hover:text-red-600 uppercase tracking-widest bg-white hover:bg-red-50 px-4 py-2.5 rounded-xl border border-slate-200 hover:border-red-200 transition-colors shadow-sm">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <!-- Empty State -->
-            <div class="master-card p-16 text-center border-dashed border-2 border-slate-300/50 bg-slate-50/50">
-                <div class="w-20 h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm text-slate-300 border border-slate-100 transform transition-transform group-hover:scale-110">
-                    <i data-lucide="award" class="w-10 h-10"></i>
-                </div>
-                <h3 class="text-xl font-black text-slate-900 tracking-tight mb-2">No Certifications Yet</h3>
-                <p class="text-sm text-slate-500 font-medium mb-8 max-w-sm mx-auto">Upload your verified achievements, diplomas, and industry certificates.</p>
-                <a href="{% url 'cert_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-white border border-slate-200 text-slate-700 hover:text-amber-600 hover:border-amber-200 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm transition-all hover:-translate-y-1 hover:shadow-md">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Add First Cert
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-200/50 bg-white/80 backdrop-blur-md flex items-center z-50">
+                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
                 </a>
             </div>
-            {% endfor %}
-        </div>
-        
-        <div class="mt-12 text-center pb-8">
-            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-slate-900 transition-colors uppercase tracking-widest">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i> Return to Base
-            </a>
+
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative">
+
+                <div class="flex flex-col md:flex-row items-center justify-between mb-12 relative z-10 gap-6">
+                    <!-- Amber Background Glow -->
+                    <div class="absolute top-1/2 left-1/2 md:left-0 -translate-x-1/2 md:translate-x-0 -translate-y-1/2 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl -z-10"></div>
+
+                    <div class="text-center md:text-left">
+                        <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-2">Certifications</h1>
+                        <p class="text-slate-500 font-medium text-sm md:text-base leading-relaxed">Verified achievements and credentials.</p>
+                    </div>
+
+                    <a href="{% url 'cert_create' %}" class="shrink-0 group relative px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg transition-all transform hover:-translate-y-1 active:scale-95 flex items-center gap-3 overflow-hidden border border-slate-700">
+                        <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                        <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10"><i data-lucide="plus" class="w-3.5 h-3.5"></i></div>
+                        <span class="font-black text-xs uppercase tracking-widest relative z-10">Add Cert</span>
+                    </a>
+                </div>
+
+                <div class="space-y-6 relative z-10 pb-10">
+                    {% for cert in certs %}
+                    <div class="master-card group p-6 md:p-8 flex flex-col md:flex-row gap-6">
+                        <!-- Decorative Gradient Blob -->
+                        <div class="absolute -top-16 -right-16 w-48 h-48 bg-gradient-to-br from-amber-100 to-yellow-50 rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+
+                        <!-- Icon -->
+                        <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-100 text-amber-500 flex items-center justify-center flex-shrink-0 shadow-sm relative z-10 transform transition-transform group-hover:scale-105 group-hover:bg-amber-100">
+                            <i data-lucide="award" class="w-8 h-8"></i>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="flex-1 relative z-10 flex flex-col justify-center">
+                            <div class="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-2">
+                                <div>
+                                    <h3 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">{{ cert.name }}</h3>
+                                    <p class="text-sm font-bold text-slate-500 mt-1 flex items-center gap-2">
+                                        <i data-lucide="building" class="w-3.5 h-3.5 text-slate-400"></i> {{ cert.issuing_organization }}
+                                    </p>
+                                </div>
+                                <span class="text-xs font-black text-amber-600 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-100 uppercase tracking-widest whitespace-nowrap self-start">
+                                    {{ cert.issue_date|date:"M Y" }}
+                                </span>
+                            </div>
+
+                            {% if cert.learning_reflection %}
+                            <div class="mt-4 mb-2 p-4 bg-slate-50/80 rounded-2xl border border-slate-100 text-sm text-slate-600 italic leading-relaxed">
+                                "{{ cert.learning_reflection }}"
+                            </div>
+                            {% endif %}
+
+                            <!-- Actions -->
+                            <div class="mt-6 pt-5 border-t border-slate-200/50 flex flex-wrap items-center justify-between gap-4">
+                                {% if cert.certificate_file %}
+                                <a href="{{ cert.certificate_file.url }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-black text-amber-600 hover:text-amber-700 uppercase tracking-widest transition-colors bg-amber-50 hover:bg-amber-100 px-4 py-2.5 rounded-xl border border-amber-100/50">
+                                    <i data-lucide="file-badge" class="w-4 h-4"></i> View Certificate
+                                </a>
+                                {% elif cert.certificate_link %}
+                                <a href="{{ cert.certificate_link }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-black text-amber-600 hover:text-amber-700 uppercase tracking-widest transition-colors bg-amber-50 hover:bg-amber-100 px-4 py-2.5 rounded-xl border border-amber-100/50">
+                                    <i data-lucide="external-link" class="w-4 h-4"></i> Verify Link
+                                </a>
+                                {% else %}
+                                <span class="text-xs font-bold text-slate-300 uppercase tracking-widest">No File/Link</span>
+                                {% endif %}
+
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <a href="{% url 'cert_edit' cert.id %}" class="flex items-center gap-1.5 text-xs font-black text-slate-500 hover:text-amber-600 uppercase tracking-widest bg-white hover:bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 transition-colors shadow-sm">
+                                        <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit
+                                    </a>
+                                    <a href="{% url 'cert_delete' cert.id %}" class="flex items-center gap-1.5 text-xs font-black text-slate-400 hover:text-red-600 uppercase tracking-widest bg-white hover:bg-red-50 px-4 py-2.5 rounded-xl border border-slate-200 hover:border-red-200 transition-colors shadow-sm">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <!-- Empty State -->
+                    <div class="master-card p-12 md:p-16 text-center border-dashed border-2 border-slate-300/50 bg-slate-50/50">
+                        <div class="w-20 h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm text-slate-300 border border-slate-100 transform transition-transform group-hover:scale-110">
+                            <i data-lucide="award" class="w-10 h-10"></i>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight mb-2">No Certifications Yet</h3>
+                        <p class="text-sm md:text-base text-slate-500 font-medium mb-8 max-w-sm mx-auto">Upload your verified achievements, diplomas, and industry certificates.</p>
+                        <a href="{% url 'cert_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-white border border-slate-200 text-slate-700 hover:text-amber-600 hover:border-amber-200 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm transition-all hover:-translate-y-1 hover:shadow-md">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add First Cert
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
     </div>
 

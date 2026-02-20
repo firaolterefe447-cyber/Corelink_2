@@ -92,6 +92,60 @@
             </div>
             {% endif %}
 
+            <!-- ==============================================
+                 NEW SECTION: SQUAD ROSTER (Active Personnel)
+                 ============================================== -->
+            <div>
+                <h3 class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+                    <i data-lucide="users" class="w-4 h-4 text-indigo-500"></i> Active Personnel ({{ team.memberships.count }})
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for member in team.memberships.all %}
+
+                    <!-- Member Card (Styled for Light Mode/Clean Theme) -->
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-indigo-100 transition-all group">
+
+                        <!-- Avatar -->
+                        <div class="h-10 w-10 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200 group-hover:border-indigo-200">
+                            {% if member.user.profile_image %}
+                                <img src="{{ member.user.profile_image.url }}" class="h-full w-full object-cover">
+                            {% else %}
+                                <div class="h-full w-full flex items-center justify-center text-slate-400 font-black text-xs">
+                                    {{ member.user.first_name|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Info -->
+                        <div class="flex-grow min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-sm font-bold text-slate-900 truncate">{{ member.user.full_name }}</h4>
+                                {% if member.role == 'LEADER' %}
+                                    <span class="text-[10px] bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded border border-amber-100 font-black uppercase tracking-wider">Leader</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Fetch Title from Profile (Visionary/Expert/Founder) -->
+                            <p class="text-xs text-slate-500 truncate font-medium">
+                                {% with p=member.user.visionary_profile|default:member.user.expert_profile|default:member.user.founder_profile %}
+                                    {{ p.current_title|default:p.headline|default:"Member" }}
+                                {% endwith %}
+                            </p>
+                        </div>
+
+                        <!-- Link -->
+                        <a href="{% url 'public_profile' member.user.corelink_id %}" target="_blank" class="p-2 text-slate-300 hover:text-indigo-600 transition-colors">
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- ==============================================
+                 END ROSTER SECTION
+                 ============================================== -->
+
             <!-- Action Area -->
             <div class="pt-8 border-t border-slate-100 mt-8">
                 {% if is_member %}
