@@ -19,25 +19,30 @@
         <div class="hidden md:flex items-center gap-1">
             {% if not is_inspector %}
                 <!-- 1. Dashboard (Back to main) -->
-                <a href="{% url 'dashboard' %}" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                <a href="{% url 'dashboard' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
                     <i data-lucide="layout-grid" class="w-4 h-4 opacity-70"></i> Dashboard
                 </a>
 
-                <div class="w-px h-5 bg-white/20 mx-2"></div>
+                <div class="w-px h-5 bg-white/20 mx-1 lg:mx-2"></div>
 
                 <!-- 2. Home (Active Workspace View) -->
-                <div class="group relative px-6 py-2.5 bg-blue-600 text-white rounded-full shadow-lg shadow-blue-900/50 flex items-center gap-2 overflow-hidden border border-blue-500">
+                <div class="group relative px-4 lg:px-6 py-2.5 bg-blue-600 text-white rounded-full shadow-lg shadow-blue-900/50 flex items-center gap-2 overflow-hidden border border-blue-500">
                     <i data-lucide="home" class="w-4 h-4 text-white fill-current"></i>
                     <span class="font-black text-xs uppercase tracking-widest">Home</span>
                 </div>
 
-                <!-- 3. Post (Linked to Nexus Feed) -->
-                <a href="{% url 'nexus_feed' %}" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="pen-tool" class="w-4 h-4 opacity-70"></i> Post
+                <!-- 3. Pool (Linked to Nexus Feed) -->
+                <a href="{% url 'nexus_feed' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="pen-tool" class="w-4 h-4 opacity-70"></i> Pool
                 </a>
 
-                <!-- 4. Settings (Coming Soon) -->
-                <button onclick="handleRestrictedFeature()" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                <!-- 4. Teams -->
+                <a href="{% url 'team_nexus' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="users" class="w-4 h-4 opacity-70"></i> Teams
+                </a>
+
+                <!-- 5. Settings (Coming Soon) -->
+                <button onclick="handleRestrictedFeature()" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
                     <i data-lucide="settings" class="w-4 h-4 opacity-70"></i> Settings
                 </button>
             {% else %}
@@ -112,7 +117,7 @@
         <!-- ==============================================
              COLUMN 1: CAREER (Preferences)
              ============================================== -->
-        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96 lg:h-">
+        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96">
 
             <!-- Sticky Header -->
             <div class="p-6 border-b border-slate-100/80 bg-white/70 sticky top-0 z-10 flex items-center justify-between backdrop-blur-md">
@@ -138,13 +143,13 @@
 
                         <div class="flex justify-between items-start mb-4 gap-2">
                             <h3 class="font-black text-slate-900 text-lg leading-tight">{{ item.target_role_title }}</h3>
-                            <span class="shrink-0 px-2.5 py-1.5 rounded-lg text- font-black uppercase tracking-widest {% if item.status == 'PLACED' %}bg-emerald-50 text-emerald-600 border border-emerald-100{% else %}bg-slate-50 text-slate-500 border border-slate-200{% endif %}">
+                            <span class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest {% if item.status == 'PLACED' %}bg-emerald-50 text-emerald-600 border border-emerald-100{% else %}bg-slate-50 text-slate-500 border border-slate-200{% endif %}">
                                 {{ item.get_status_display }}
                             </span>
                         </div>
 
                         <p class="text-sm text-slate-700 mb-3 font-medium whitespace-pre-line">
-                            <span class="text- font-black text-slate-400 uppercase tracking-widest block mb-1.5">Seeking:</span>
+                            <span class="text-xs font-black text-slate-400 uppercase tracking-widest block mb-1.5">Seeking:</span>
                             {{ item.get_seeking_display }}
                         </p>
                         <p class="text-sm text-slate-500 mb-5 italic leading-relaxed">"{{ item.value_proposition }}"</p>
@@ -167,7 +172,7 @@
                             <i data-lucide="user-check" class="w-8 h-8 text-slate-400"></i>
                         </div>
                         <h3 class="text-lg font-black text-slate-900 mb-2">Open for work?</h3>
-                        <p class="text-sm font-medium text-slate-500 mb-6 max-w-">Set your preferences so founders can find you.</p>
+                        <p class="text-sm font-medium text-slate-500 mb-6 max-w-xs">Set your preferences so founders can find you.</p>
                         <a href="{% url 'submit_preference_application' %}" class="px-6 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-sm border border-emerald-100">Set Profile</a>
                     </div>
                 {% endif %}
@@ -177,7 +182,7 @@
         <!-- ==============================================
              COLUMN 2: NETWORK (Requests)
              ============================================== -->
-        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96 lg:h-">
+        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96">
 
             <!-- Sticky Header -->
             <div class="p-6 border-b border-slate-100/80 bg-white/70 sticky top-0 z-10 flex items-center justify-between backdrop-blur-md">
@@ -203,13 +208,13 @@
 
                         <div class="flex justify-between items-start mb-4 gap-2">
                             <h3 class="font-black text-slate-900 text-lg leading-tight">{{ req.title }}</h3>
-                            <span class="shrink-0 px-2.5 py-1.5 rounded-lg text- font-black uppercase tracking-widest {% if req.status == 'CONNECTED' %}bg-blue-50 text-blue-600 border border-blue-100{% else %}bg-slate-50 text-slate-500 border border-slate-200{% endif %}">
+                            <span class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest {% if req.status == 'CONNECTED' %}bg-blue-50 text-blue-600 border border-blue-100{% else %}bg-slate-50 text-slate-500 border border-slate-200{% endif %}">
                                 {{ req.get_status_display }}
                             </span>
                         </div>
 
                         <p class="text-sm text-slate-700 mb-5 font-medium whitespace-pre-line">
-                            <span class="text- font-black text-slate-400 uppercase tracking-widest block mb-1.5">Asking for:</span>
+                            <span class="text-xs font-black text-slate-400 uppercase tracking-widest block mb-1.5">Asking for:</span>
                             {{ req.target_people_description }}
                         </p>
 
@@ -231,7 +236,7 @@
                             <i data-lucide="network" class="w-8 h-8 text-slate-400"></i>
                         </div>
                         <h3 class="text-lg font-black text-slate-900 mb-2">Need an intro?</h3>
-                        <p class="text-sm font-medium text-slate-500 mb-6 max-w-">Request connections to founders or industry experts.</p>
+                        <p class="text-sm font-medium text-slate-500 mb-6 max-w-xs">Request connections to founders or industry experts.</p>
                         <a href="{% url 'submit_connection_request' %}" class="px-6 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-sm border border-blue-100">Ask Now</a>
                     </div>
                 {% endif %}
@@ -241,7 +246,7 @@
         <!-- ==============================================
              COLUMN 3: TEAMS (Projects)
              ============================================== -->
-        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96 lg:h-">
+        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96">
 
             <!-- Sticky Header -->
             <div class="p-6 border-b border-slate-100/80 bg-white/70 sticky top-0 z-10 flex items-center justify-between backdrop-blur-md">
@@ -263,32 +268,37 @@
             <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-5">
                 {% if my_teams %}
                     {% for team in my_teams %}
-                    <div class="clean-card p-6 group hover:border-purple-200">
+                    <div class="clean-card p-6 group hover:border-purple-200 flex flex-col min-h-full">
 
                         <div class="flex items-center gap-4 mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-sm shadow-md border-2 border-white">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-sm shadow-md border-2 border-white shrink-0">
                                 {{ team.name|slice:":2"|upper }}
                             </div>
                             <div>
-                                <a href="{% url 'join_team' team.id %}" class="font-black text-slate-900 text-lg hover:text-indigo-600 transition-colors leading-tight block">{{ team.name }}</a>
-                                <p class="text- font-black text-purple-600 uppercase tracking-widest mt-1">{{ team.get_type_display }}</p>
+                                <a href="{% url 'join_team' team.id %}" class="font-black text-slate-900 text-lg hover:text-purple-600 transition-colors leading-tight block">{{ team.name }}</a>
+                                <p class="text-xs font-black text-purple-600 uppercase tracking-widest mt-1">{{ team.get_team_type_display }}</p>
                             </div>
                         </div>
 
                         <p class="text-sm font-medium text-slate-600 leading-relaxed mb-5 whitespace-pre-line line-clamp-3">{{ team.mission }}</p>
 
+                        <!-- BIG MANAGE BUTTON FOR TEAM LEADER -->
+                        {% if team.leader == user %}
+                        <div class="mt-auto pt-4 border-t border-slate-100 flex items-center gap-2">
+                            <a href="{% url 'edit_team' team.id %}" class="flex-1 block text-center px-4 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-md shadow-purple-600/20">
+                                Manage Team
+                            </a>
+                            <a href="{% url 'delete_team' team.id %}" class="shrink-0 flex items-center justify-center p-3 text-red-400 hover:text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors border border-transparent hover:border-red-200">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                        {% else %}
                         <div class="flex justify-end border-t border-slate-100 pt-4 mt-auto">
-                            {% if team.creator == user %}
-                            <div class="flex items-center gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                                <a href="{% url 'edit_team' team.id %}" class="p-2 text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 rounded-lg transition-colors border border-transparent hover:border-indigo-100"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
-                                <a href="{% url 'delete_team' team.id %}" class="p-2 text-slate-400 hover:text-red-600 bg-slate-50 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
-                            </div>
-                            {% else %}
-                            <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text- font-black text-slate-400 uppercase tracking-widest shadow-sm">
+                            <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-xs font-black text-slate-400 uppercase tracking-widest shadow-sm">
                                 <i data-lucide="user" class="w-3.5 h-3.5 text-slate-300"></i> Member
                             </div>
-                            {% endif %}
                         </div>
+                        {% endif %}
                     </div>
                     {% endfor %}
                 {% else %}
@@ -298,7 +308,7 @@
                             <i data-lucide="boxes" class="w-8 h-8 text-slate-400"></i>
                         </div>
                         <h3 class="text-lg font-black text-slate-900 mb-2">No Projects</h3>
-                        <p class="text-sm font-medium text-slate-500 mb-6 max-w-">Create a new project or join an existing team.</p>
+                        <p class="text-sm font-medium text-slate-500 mb-6 max-w-xs">Create a new project or join an existing team.</p>
                         <a href="{% url 'submit_team' %}" class="px-6 py-3 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-sm border border-purple-100">Create Team</a>
                     </div>
                 {% endif %}
@@ -313,31 +323,37 @@
      ============================================== -->
 {% if not is_inspector %}
 <div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-2xl">
-    <div class="grid grid-cols-4 h-16 sm:h-20 items-end pb-2">
+    <div class="grid grid-cols-5 h-16 sm:h-20 items-end pb-2">
 
         <!-- 1. Dashboard (Back to main) -->
         <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="layout-grid" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Dash</span>
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">Dash</span>
         </a>
 
         <!-- 2. Home (Active Workspace State) -->
         <div class="flex flex-col items-center justify-center relative h-full group">
             <div class="absolute top-0 w-8 h-1 bg-blue-600 rounded-b-full"></div>
             <i data-lucide="home" class="w-5 h-5 text-blue-600"></i>
-            <span class="text-xs font-black uppercase tracking-widest text-blue-600 mt-1">Home</span>
+            <span class="text- sm:text-xs font-black uppercase tracking-widest text-blue-600 mt-1">Home</span>
         </div>
 
-        <!-- 3. Post (Linked to Nexus Feed) -->
+        <!-- 3. Pool (Linked to Nexus Feed) -->
         <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="pen-tool" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Post</span>
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">Pool</span>
         </a>
 
-        <!-- 4. Settings (Coming Soon) -->
+        <!-- 4. Teams -->
+        <a href="{% url 'team_nexus' %}" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">Teams</span>
+        </a>
+
+        <!-- 5. Settings (Coming Soon) -->
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="settings" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Settings</span>
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">Settings</span>
         </button>
     </div>
 </div>

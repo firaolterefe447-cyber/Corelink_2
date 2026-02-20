@@ -1,164 +1,245 @@
 from django.contrib import admin
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
+
 from .models import (
     BusinessChallenge,
     CompanyNeed,
     Team,
     TeamMembership,
+    JoinRequest,
     PreferenceApplication,
     ConnectionRequest
 )
 
 
 # ==============================================================================
-# 1. FOUNDER/BUSINESS ENTITIES
+# SECTION 1: BUSINESS & MARKETPLACE NEEDS ADMIN
 # ==============================================================================
 
 @admin.register(BusinessChallenge)
 class BusinessChallengeAdmin(admin.ModelAdmin):
-    list_display = ('title', 'get_company_name', 'status', 'created', 'modified')
-    list_filter = ('status', 'created')
-    search_fields = ('title', 'description', 'company__company_name', 'company__user__phone_number')
-    readonly_fields = ('created', 'modified')
-    list_per_page = 20
+    list_display = ('title', 'company', 'status_badge', 'created')
+    list_filter = ('status', 'created', 'modified')
+    search_fields = ('title', 'description', 'company__company_name', 'company__user__email')
+    raw_id_fields = ('company',)
+    readonly_fields = ('id', 'created', 'modified')
 
-    def get_company_name(self, obj):
-        return obj.company.company_name
+    fieldsets = (
+        ('Challenge Details', {
+            'fields': ('id', 'company', 'title', 'description')
+        }),
+        ('Status', {
+            'fields': ('status',),
+        }),
+        ('Timestamps', {
+            'fields': ('created', 'modified'),
+            'classes': ('collapse',)
+        }),
+    )
 
-    get_company_name.short_description = 'Company'
-    get_company_name.admin_order_field = 'company__company_name'
+    def status_badge(self, obj):
+        colors = {'OPEN': 'green', 'SOLVED': 'gray'}
+        color = colors.get(obj.status, 'black')
+        return format_html('<span style="color: {}; font-weight: bold;">{}</span>', color, obj.get_status_display())
+
+    status_badge.short_description = 'Status'
 
 
 @admin.register(CompanyNeed)
 class CompanyNeedAdmin(admin.ModelAdmin):
-    list_display = ('title', 'get_company_name', 'category', 'arrangement', 'location', 'is_active', 'created')
+    list_display = ('title', 'company', 'category', 'arrangement', 'is_active_badge', 'created')
     list_filter = ('is_active', 'category', 'arrangement', 'created')
     search_fields = ('title', 'description', 'required_skills', 'company__company_name')
-    readonly_fields = ('created', 'modified')
-    actions = ['mark_as_active', 'mark_as_inactive']
+    raw_id_fields = ('company',)
+    readonly_fields = ('id', 'created', 'modified')
 
     fieldsets = (
-        ('Role Details', {
-            'fields': ('company', 'title', 'description', 'category', 'required_skills')
+        ('Need Details', {
+            'fields': ('id', 'company', 'title', 'description', 'required_skills')
         }),
         ('Logistics', {
-            'fields': ('arrangement', 'location', 'is_active')
+            'fields': ('category', 'arrangement', 'location', 'is_active')
         }),
         ('Timestamps', {
             'fields': ('created', 'modified'),
-            'classes': ('collapse',),
+            'classes': ('collapse',)
         }),
     )
 
-    def get_company_name(self, obj):
-        return obj.company.company_name
+    def is_active_badge(self, obj):
+        if obj.is_active:
+            return format_html('<span style="color: green; font-weight: bold;">✔ Active</span>')
+        return format_html('<span style="color: red; font-weight: bold;">✖ Inactive</span>')
 
-    get_company_name.short_description = 'Company'
-
-    @admin.action(description="Mark selected needs as Active")
-    def mark_as_active(self, request, queryset):
-        queryset.update(is_active=True)
-
-    @admin.action(description="Mark selected needs as Inactive")
-    def mark_as_inactive(self, request, queryset):
-        queryset.update(is_active=False)
+    is_active_badge.short_description = 'Active Status'
 
 
 # ==============================================================================
-# 2. TEAMS MANAGEMENT
+# SECTION 2: TEAMS ADMIN (WITH INLINES)
 # ==============================================================================
 
 class TeamMembershipInline(admin.TabularInline):
     model = TeamMembership
-    extra = 1
-    autocomplete_fields = ['user']
-    classes = ['collapse']
+    extra = 0
+    raw_id_fields = ('user',)
+    readonly_fields = ('joined_at',)
+
+
+class JoinRequestInline(admin.TabularInline):
+    model = JoinRequest
+    extra = 0
+    raw_id_fields = ('applicant',)
+    readonly_fields = ('created',)
 
 
 @admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
-    list_display = ('name', 'creator', 'type', 'is_recruiting', 'member_count', 'created')
-    list_filter = ('type', 'is_recruiting', 'created')
-    search_fields = ('name', 'mission', 'creator__full_name', 'creator__phone_number')
-    inlines = [TeamMembershipInline]
-    autocomplete_fields = ['creator']
-    readonly_fields = ('created', 'modified')
+    list_display = ('name', 'team_type', 'leader', 'status_badge', 'recruiting_badge', 'created')
+    list_filter = ('status', 'team_type', 'is_recruiting', 'created')
+    search_fields = ('name', 'mission', 'roles_needed', 'leader__email', 'leader__username')
+    raw_id_fields = ('leader',)
+    readonly_fields = ('id', 'created', 'modified')
 
-    def member_count(self, obj):
-        return obj.members.count()
+    # Properly assigned values!
+    inlines = [TeamMembershipInline, JoinRequestInline]
+    actions = ['approve_teams', 'reject_teams']
 
-    member_count.short_description = 'Members'
+    fieldsets = (
+        ('Core Info', {
+            'fields': ('id', 'name', 'mission', 'team_type', 'leader')
+        }),
+        ('Recruitment & Comms', {
+            'fields': ('roles_needed', 'is_recruiting', 'telegram_link')
+        }),
+        ('Admin Control', {
+            'fields': ('status', 'admin_feedback')
+        }),
+        ('Timestamps', {
+            'fields': ('created', 'modified'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def status_badge(self, obj):
+        colors = {
+            'PENDING': 'orange',
+            'APPROVED': 'green',
+            'REJECTED': 'red',
+            'ARCHIVED': 'gray'
+        }
+        color = colors.get(obj.status, 'black')
+        return format_html('<span style="color: {}; font-weight: bold;">{}</span>', color, obj.get_status_display())
+
+    status_badge.short_description = 'Status'
+
+    def recruiting_badge(self, obj):
+        return format_html('🟢 Yes') if obj.is_recruiting else format_html('🔴 No')
+
+    recruiting_badge.short_description = 'Accepting Members'
+
+    @admin.action(description='✅ Bulk Approve selected Teams')
+    def approve_teams(self, request, queryset):
+        updated = queryset.update(status=Team.Status.APPROVED)
+        self.message_user(request, f'{updated} teams successfully approved.')
+
+    @admin.action(description='❌ Bulk Reject selected Teams')
+    def reject_teams(self, request, queryset):
+        updated = queryset.update(status=Team.Status.REJECTED)
+        self.message_user(request, f'{updated} teams successfully rejected.')
 
 
-@admin.register(TeamMembership)
-class TeamMembershipAdmin(admin.ModelAdmin):
-    """
-    Registered separately for auditing purposes (e.g., seeing all roles across all teams).
-    """
-    list_display = ('user', 'team', 'role', 'category', 'created')
-    list_filter = ('category', 'created')
-    search_fields = ('user__full_name', 'team__name', 'role')
-    autocomplete_fields = ['user', 'team']
+# We also register JoinRequest individually in case admin wants to search all requests globally
+@admin.register(JoinRequest)
+class JoinRequestAdmin(admin.ModelAdmin):
+    list_display = ('applicant', 'team', 'status_badge', 'created')
+    list_filter = ('status', 'created')
+    search_fields = ('applicant__email', 'applicant__username', 'team__name', 'narrative')
+    raw_id_fields = ('team', 'applicant')
+    readonly_fields = ('id', 'created', 'modified')
+
+    def status_badge(self, obj):
+        colors = {'PENDING': 'orange', 'APPROVED': 'green', 'REJECTED': 'red'}
+        return format_html('<span style="color: {}; font-weight: bold;">{}</span>', colors.get(obj.status, 'black'),
+                           obj.get_status_display())
+
+    status_badge.short_description = 'Status'
 
 
 # ==============================================================================
-# 3. MARKETPLACE & OPERATIONS (The "Back Office")
+# SECTION 3: MARKETPLACE SUPPLY ADMIN
 # ==============================================================================
 
 @admin.register(PreferenceApplication)
 class PreferenceApplicationAdmin(admin.ModelAdmin):
-    """
-    Crucial for Admins to match Talent (Visionaries/Experts) to gigs.
-    """
-    list_display = ('user', 'target_role_title', 'seeking', 'status', 'preferred_location', 'available_from')
-    list_filter = ('status', 'seeking', 'created', 'available_from')
-    search_fields = ('user__full_name', 'user__phone_number', 'user__corelink_id', 'target_role_title',
-                     'value_proposition')
-    date_hierarchy = 'created'
-    readonly_fields = ('created', 'modified')
+    list_display = ('user', 'target_role_title', 'seeking', 'status_badge', 'available_from')
+    list_filter = ('status', 'seeking', 'available_from', 'created')
+    search_fields = ('user__email', 'user__username', 'target_role_title', 'ideal_company_desc', 'value_proposition')
+    raw_id_fields = ('user',)
+    readonly_fields = ('id', 'created', 'modified')
 
-    # Organize fields to separate User Input from Admin Work
     fieldsets = (
-        ('Candidate Info', {
-            'fields': ('user', 'target_role_title', 'seeking', 'available_from', 'preferred_location')
+        ('Applicant Details', {
+            'fields': ('id', 'user', 'target_role_title', 'seeking', 'preferred_location')
         }),
-        ('Pitch & Details', {
-            'fields': ('value_proposition', 'ideal_company_desc', 'min_pay_expectation'),
-            'classes': ('collapse',),
+        ('Pitch & Expectations', {
+            'fields': ('available_from', 'ideal_company_desc', 'min_pay_expectation', 'value_proposition')
         }),
-        ('Internal Operations', {
-            'fields': ('status', 'admin_match_notes'),
-            'description': "Use these fields to track the vetting and placement process."
+        ('Admin Vetting', {
+            'fields': ('status', 'admin_match_notes')
         }),
         ('Timestamps', {
             'fields': ('created', 'modified'),
-            'classes': ('collapse',),
+            'classes': ('collapse',)
         }),
     )
+
+    def status_badge(self, obj):
+        colors = {
+            'SUBMITTED': 'orange',
+            'VETTING': 'blue',
+            'HUNTING': 'purple',
+            'PLACED': 'green',
+            'ARCHIVED': 'gray'
+        }
+        color = colors.get(obj.status, 'black')
+        return format_html('<span style="color: {}; font-weight: bold;">{}</span>', color, obj.get_status_display())
+
+    status_badge.short_description = 'Status'
 
 
 @admin.register(ConnectionRequest)
 class ConnectionRequestAdmin(admin.ModelAdmin):
-    """
-    Crucial for managing Introductions.
-    """
-    list_display = ('title', 'user', 'status', 'assigned_connection', 'created')
+    list_display = ('title', 'user', 'status_badge', 'assigned_connection', 'created')
     list_filter = ('status', 'created')
-    search_fields = ('title', 'user__full_name', 'user__phone_number', 'description', 'target_people_description')
-    autocomplete_fields = ['user', 'assigned_connection']
-    readonly_fields = ('created', 'modified')
-    date_hierarchy = 'created'
+    search_fields = ('title', 'user__email', 'user__username', 'description', 'target_people_description',
+                     'admin_notes')
+    raw_id_fields = ('user', 'assigned_connection')
+    readonly_fields = ('id', 'created', 'modified')
 
     fieldsets = (
         ('Request Details', {
-            'fields': ('user', 'title', 'target_people_description', 'description')
+            'fields': ('id', 'user', 'title', 'description', 'target_people_description')
         }),
-        ('Admin Action', {
-            'fields': ('status', 'assigned_connection', 'admin_notes'),
-            'description': "If status is CONNECTED, ensure 'Assigned Connection' is filled."
+        ('Resolution', {
+            'fields': ('status', 'assigned_connection', 'admin_notes')
         }),
         ('Timestamps', {
             'fields': ('created', 'modified'),
-            'classes': ('collapse',),
+            'classes': ('collapse',)
         }),
     )
+
+    def status_badge(self, obj):
+        colors = {
+            'APPLIED': 'orange',
+            'REVIEWING': 'blue',
+            'MATCHING': 'purple',
+            'CONNECTED': 'green',
+            'REJECTED': 'red',
+            'CLOSED': 'gray'
+        }
+        color = colors.get(obj.status, 'black')
+        return format_html('<span style="color: {}; font-weight: bold;">{}</span>', color, obj.get_status_display())
+
+    status_badge.short_description = 'Status'

@@ -62,24 +62,6 @@ class CompanyNeedForm(TailwindFormMixin, forms.ModelForm):
             'required_skills': forms.TextInput(attrs={'placeholder': 'Python, React, AWS (Comma separated)'}),
             'description': forms.Textarea(attrs={'rows': 5}),
         }
-
-class TeamForm(TailwindFormMixin, forms.ModelForm):
-    class Meta:
-        model = Team
-        fields = ['name', 'type', 'mission', 'is_recruiting']
-        widgets = {
-            'name': forms.TextInput(attrs={'placeholder': 'e.g. Project Phoenix'}),
-            'mission': forms.Textarea(attrs={'rows': 4}),
-        }
-
-class TeamMembershipForm(TailwindFormMixin, forms.ModelForm):
-    class Meta:
-        model = TeamMembership
-        fields = ['role', 'category']
-        widgets = {
-            'role': forms.TextInput(attrs={'placeholder': 'e.g. Lead Designer'}),
-        }
-
 class PreferenceApplicationForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = PreferenceApplication
@@ -97,4 +79,31 @@ class ConnectionRequestForm(TailwindFormMixin, forms.ModelForm):
         widgets = {
             'description': forms.Textarea(attrs={'rows': 4}),
             'target_people_description': forms.Textarea(attrs={'rows': 4}),
+
+        }
+
+
+from django import forms
+from .models import Team, JoinRequest
+
+class TeamProposalForm(forms.ModelForm):
+    class Meta:
+        model = Team
+        # We DO NOT include 'status' or 'leader' as those are set automatically
+        fields = ['name', 'team_type', 'mission', 'roles_needed', 'telegram_link', 'is_recruiting']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500', 'placeholder': 'e.g. Project Apollo'}),
+            'team_type': forms.Select(attrs={'class': 'w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-blue-500'}),
+            'mission': forms.Textarea(attrs={'class': 'w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500', 'rows': 4, 'placeholder': 'Describe the objective clearly...'}),
+            'roles_needed': forms.Textarea(attrs={'class': 'w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500', 'rows': 3, 'placeholder': '- 1 UI Designer\n- 2 Backend Devs'}),
+            'telegram_link': forms.URLInput(attrs={'class': 'w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500', 'placeholder': 'https://t.me/...'}),
+            'is_recruiting': forms.CheckboxInput(attrs={'class': 'w-5 h-5 rounded border-gray-600 text-blue-600 focus:ring-blue-500 bg-gray-700'}),
+        }
+
+class JoinRequestForm(forms.ModelForm):
+    class Meta:
+        model = JoinRequest
+        fields = ['narrative']
+        widgets = {
+            'narrative': forms.Textarea(attrs={'class': 'w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500', 'rows': 3, 'placeholder': 'I have 3 years of React experience and I love this mission because...'}),
         }

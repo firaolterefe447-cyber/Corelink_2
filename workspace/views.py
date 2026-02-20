@@ -2,10 +2,12 @@ import logging
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView
+from django.db.models import Q
 
 # Local Imports
 from .models import (
@@ -13,47 +15,28 @@ from .models import (
     CompanyNeed,
     Team,
     TeamMembership,
+    JoinRequest,
     PreferenceApplication,
     ConnectionRequest
 )
 from .forms import (
     BusinessChallengeForm,
     CompanyNeedForm,
-    TeamForm,
-    TeamMembershipForm,
+    TeamProposalForm,
+    JoinRequestForm,
     PreferenceApplicationForm,
     ConnectionRequestForm
 )
 
 # Initialize Logger
 logger = logging.getLogger(__name__)
+User = get_user_model()
 
 
 # ==============================================================================
 # HELPER: ROLE-BASED REDIRECTION LOGIC
 # ==============================================================================
-from django.shortcuts import render
-from django.contrib.auth import get_user_model
-from django.db.models import Q
 
-User = get_user_model()
-
-def nexus_feed(request):
-    """
-    The Nexus Feed: Displays all active users with their 'Right Now' status.
-    We use select_related to grab Visionary, Founder, and Expert profiles
-    in a single database query for speed.
-    """
-    network_users = User.objects.filter(is_active=True).select_related(
-        'visionary_profile',
-        'founder_profile',
-        'expert_profile'
-    ).order_by('-date_joined')[:100]  # Get latest 100 active users
-
-    context = {
-        'network_users': network_users
-    }
-    return render(request, 'workspace/nexus_feed.html', context)
 def get_role_specific_dashboard(user):
     """
     Determines where to redirect the user based on their Role.
@@ -106,8 +89,8 @@ class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
             context['needs'] = []
             context['company_name'] = "My Company"
 
-        # 2. Shared Data
-        context['my_teams'] = Team.objects.filter(members__user=user).distinct()
+        # 2. Shared Data - FIXED: memberships__user
+        context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
         return context
 
 
@@ -120,7 +103,8 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context['my_teams'] = Team.objects.filter(members__user=user).distinct()
+        # FIXED: memberships__user
+        context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
         context['my_requests'] = user.connection_applications.all().order_by('-created')
         return context
 
@@ -141,8 +125,8 @@ def visionary_action_page(request):
         # 2. Fetch Connection Requests (Using the related_name from models.py)
         'my_requests': user.connection_applications.all().order_by('-created'),
 
-        # 3. Fetch Teams (Where the user is a member)
-        'my_teams': Team.objects.filter(members__user=user).distinct(),
+        # 3. Fetch Teams (Where the user is a member) - FIXED: memberships__user
+        'my_teams': Team.objects.filter(memberships__user=user).distinct(),
     }
 
     return render(request, 'workspace/visionary_action_page.html', context)
@@ -164,13 +148,149 @@ def expert_action_page(request):
         # 2. Connection Requests
         'my_requests': user.connection_applications.all().order_by('-created'),
 
-        # 3. Advisory/Team Roles
-        'my_teams': Team.objects.filter(members__user=user).distinct(),
+        # 3. Advisory/Team Roles - FIXED: memberships__user
+        'my_teams': Team.objects.filter(memberships__user=user).distinct(),
     }
 
     return render(request, 'workspace/expert_action_page.html', context)
+
+
 # ==============================================================================
-# SECTION 2: FOUNDER ACTIONS (Challenges & Needs)
+# SECTION 2: TEAM LOGIC (Creation, Joining, Managing)
+# ==============================================================================
+
+# 1. CREATE TEAM (PROPOSAL)
+@login_required
+def create_team_proposal(request):
+    if request.method == 'POST':
+        form = TeamProposalForm(request.POST)
+        if form.is_valid():
+            team = form.save(commit=False)
+            team.leader = request.user
+            team.status = Team.Status.PENDING  # Default to Pending Admin Review
+            team.save()
+
+            # Add leader as first member
+            TeamMembership.objects.create(team=team, user=request.user, role=TeamMembership.Role.LEADER)
+
+            messages.success(request, f"Team '{team.name}' proposal submitted! Admin will review it shortly.")
+
+            # Smart Redirect based on Role
+            return redirect(get_role_specific_dashboard(request.user))
+    else:
+        form = TeamProposalForm()
+
+    return render(request, 'workspace/create_team.html', {'form': form})
+
+
+# 2. TEAM NEXUS (PUBLIC FEED)
+def team_nexus(request):
+    # Only show APPROVED teams
+    teams = Team.objects.filter(status=Team.Status.APPROVED).order_by('-created')
+    return render(request, 'workspace/team_nexus.html', {'teams': teams})
+
+
+# 3. TEAM DETAIL & JOIN REQUEST
+@login_required
+def team_detail(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    # Check if user is already a member
+    is_member = TeamMembership.objects.filter(team=team, user=request.user).exists()
+    # Check if user has a pending request
+    has_pending_request = JoinRequest.objects.filter(team=team, applicant=request.user,
+                                                     status=JoinRequest.Status.PENDING).exists()
+
+    if request.method == 'POST':
+        if is_member or has_pending_request:
+            return redirect('team_detail', team_id=team.id)
+
+        form = JoinRequestForm(request.POST)
+        if form.is_valid():
+            req = form.save(commit=False)
+            req.team = team
+            req.applicant = request.user
+            req.save()
+            messages.success(request, "Request sent to the Team Leader!")
+            return redirect('team_detail', team_id=team.id)
+    else:
+        form = JoinRequestForm()
+
+    return render(request, 'workspace/team_detail.html', {
+        'team': team,
+        'is_member': is_member,
+        'has_pending_request': has_pending_request,
+        'form': form
+    })
+
+
+# 4. MANAGE TEAM (FOR LEADERS)
+@login_required
+def manage_team(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    # Security: Only leader can manage
+    if team.leader != request.user:
+        return redirect('team_nexus')
+
+    pending_requests = team.join_requests.filter(status=JoinRequest.Status.PENDING)
+
+    if request.method == 'POST':
+        # CHECK FOR TOGGLE RECRUITING ACTION
+        if 'toggle_recruiting' in request.POST:
+            team.is_recruiting = not team.is_recruiting
+            team.save()
+            status_msg = "Open" if team.is_recruiting else "Closed"
+            messages.success(request, f"Recruitment status updated to: {status_msg}")
+            return redirect('manage_team', team_id=team.id)
+
+        # CHECK FOR APPROVE/REJECT ACTION
+        if 'action' in request.POST:
+            req_id = request.POST.get('request_id')
+            action = request.POST.get('action')
+
+            join_req = get_object_or_404(JoinRequest, id=req_id, team=team)
+
+            if action == 'approve':
+                join_req.status = JoinRequest.Status.APPROVED
+                join_req.save()
+                TeamMembership.objects.create(team=team, user=join_req.applicant)
+                messages.success(request, f"Welcome {join_req.applicant.first_name}!")
+
+            elif action == 'reject':
+                join_req.status = JoinRequest.Status.REJECTED
+                join_req.save()
+                messages.info(request, "Request rejected.")
+
+            return redirect('manage_team', team_id=team.id)
+
+    return render(request, 'workspace/manage_team.html', {
+        'team': team,
+        'pending_requests': pending_requests
+    })
+
+
+# 5. NEXUS FEED (USER DIRECTORY)
+def nexus_feed(request):
+    """
+    The Nexus Feed: Displays all active users with their 'Right Now' status.
+    We use select_related to grab Visionary, Founder, and Expert profiles
+    in a single database query for speed.
+    """
+    network_users = User.objects.filter(is_active=True).select_related(
+        'visionary_profile',
+        'founder_profile',
+        'expert_profile'
+    ).order_by('-date_joined')[:100]  # Get latest 100 active users
+
+    context = {
+        'network_users': network_users
+    }
+    return render(request, 'workspace/nexus_feed.html', context)
+
+
+# ==============================================================================
+# SECTION 3: FOUNDER ACTIONS (Challenges & Needs)
 # ==============================================================================
 
 class BusinessChallengeCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
@@ -212,75 +332,6 @@ class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
 
 
 # ==============================================================================
-# SECTION 3: TEAM ACTIONS (Shared)
-# ==============================================================================
-
-class TeamCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    model = Team
-    form_class = TeamForm
-    template_name = 'workspace/Form_team.html'
-    success_message = "Team created successfully!"
-
-    def form_valid(self, form):
-        form.instance.creator = self.request.user
-        response = super().form_valid(form)
-        # Add creator as a FOUNDER member
-        TeamMembership.objects.create(
-            team=self.object,
-            user=self.request.user,
-            role="Creator",
-            category=TeamMembership.RoleCategory.FOUNDER
-        )
-        return response
-
-    def get_success_url(self):
-        # Redirects to the specific dashboard for that user type upon completion
-        return get_role_specific_dashboard(self.request.user)
-
-    def get_context_data(self, **kwargs):
-        # Passes 'back_url' to the template so the "Return to Workspace" link is dynamic
-        context = super().get_context_data(**kwargs)
-        context['back_url'] = get_role_specific_dashboard(self.request.user)
-        return context
-
-
-class TeamMembershipCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    model = TeamMembership
-    form_class = TeamMembershipForm
-    template_name = 'workspace/submit_team_membership.html'
-    success_message = "You have successfully joined the team."
-
-    def dispatch(self, request, *args, **kwargs):
-        self.team = get_object_or_404(Team, id=kwargs.get('team_id'))
-        return super().dispatch(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        form.instance.team = self.team
-        form.instance.user = self.request.user
-        return super().form_valid(form)
-
-    def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
-
-
-class TeamListView(LoginRequiredMixin, ListView):
-    model = Team
-    template_name = 'workspace/team_list.html'
-    ordering = ['-created']
-
-
-class TeamDetailView(LoginRequiredMixin, DetailView):
-    model = Team
-    template_name = 'workspace/team_detail.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        team = self.get_object()
-        context['user_is_member'] = team.members.filter(user=self.request.user).exists()
-        return context
-
-
-# ==============================================================================
 # SECTION 4: MARKETPLACE ACTIONS (Talent/Expert)
 # ==============================================================================
 
@@ -298,12 +349,12 @@ class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, C
         return super().form_valid(form)
 
     def get_success_url(self):
-        # Redirect back to the Visionary Dashboard
-        return reverse('visionary_action_page')
+        return get_role_specific_dashboard(self.request.user)
+
 
 class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     """
-    Handles the 'Network' button for Visionaries.
+    Handles the 'Network' button for Visionaries/Experts.
     """
     model = ConnectionRequest
     form_class = ConnectionRequestForm
@@ -315,28 +366,11 @@ class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, Creat
         return super().form_valid(form)
 
     def get_success_url(self):
-        # Redirect back to the Visionary Dashboard
-        return reverse('visionary_action_page')
-
-class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Used by anyone to request an intro.
-    """
-    model = ConnectionRequest
-    form_class = ConnectionRequestForm
-    template_name = 'workspace/submit_connection_request.html'
-    success_message = "Request received."
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
-
-    def get_success_url(self):
         return get_role_specific_dashboard(self.request.user)
 
 
 # ==============================================================================
-# SECURITY MIXIN
+# SECTION 5: SECURITY MIXIN
 # ==============================================================================
 
 class OwnerRequiredMixin(UserPassesTestMixin):
@@ -351,7 +385,7 @@ class OwnerRequiredMixin(UserPassesTestMixin):
         # 1. Direct User Ownership (Preferences, Requests, Teams)
         if hasattr(obj, 'user') and obj.user == user:
             return True
-        if hasattr(obj, 'creator') and obj.creator == user:
+        if hasattr(obj, 'leader') and obj.leader == user:  # Changed from creator to leader based on Model
             return True
 
         # 2. Company Ownership (Challenges, Needs)
@@ -362,7 +396,7 @@ class OwnerRequiredMixin(UserPassesTestMixin):
 
 
 # ==============================================================================
-# SECTION 5: UPDATE & DELETE VIEWS
+# SECTION 6: UPDATE & DELETE VIEWS
 # ==============================================================================
 
 # --- BUSINESS CHALLENGES ---
@@ -415,56 +449,6 @@ class CompanyNeedDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessa
         return reverse('founder_workspace')
 
 
-# --- TEAMS ---
-class TeamUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
-    model = Team
-    form_class = TeamForm
-    template_name = 'workspace/Form_team.html'
-    success_message = "Team details updated."
-
-    def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['is_edit'] = True
-        # Ensure back button goes to correct dashboard during edit too
-        context['back_url'] = get_role_specific_dashboard(self.request.user)
-        return context
-
-
-class TeamDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
-    model = Team
-    template_name = 'workspace/confirm_delete.html'
-    success_message = "Team disbanded."
-
-    def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
-
-
-# --- TEAM MEMBERSHIPS (Leave/Edit Role) ---
-class TeamMembershipUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
-    model = TeamMembership
-    form_class = TeamMembershipForm
-    template_name = 'workspace/submit_team_membership.html'
-    success_message = "Role updated."
-
-    def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
-
-
-class TeamMembershipDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
-    """
-    Used for a user to 'Leave' a team.
-    """
-    model = TeamMembership
-    template_name = 'workspace/confirm_delete.html'
-    success_message = "You have left the team."
-
-    def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
-
-
 # --- PREFERENCE APPLICATIONS ---
 class PreferenceApplicationUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
     model = PreferenceApplication
@@ -510,16 +494,6 @@ class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     model = ConnectionRequest
     template_name = 'workspace/confirm_delete.html'
     success_message = "Request cancelled."
-
-    def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
-# In workspace/views.py
-
-
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
 
     def get_success_url(self):
         return get_role_specific_dashboard(self.request.user)

@@ -89,54 +89,131 @@ class CompanyNeed(TimeStampedModel):
 # SECTION 2: TEAMS
 # ==============================================================================
 
+# workspace/models.py
+
+from django.db import models
+from django.conf import settings
+from model_utils.models import TimeStampedModel
+import uuid
+
+
+# ==============================================================================
+# SECTION 2: ROBUST TEAMS SYSTEM
+# ==============================================================================
+
+from django.db import models
+from django.conf import settings
+from model_utils.models import TimeStampedModel
+import uuid
+
+
+# ==============================================================================
+# SECTION 2: ROBUST TEAMS SYSTEM
+# ==============================================================================
+
 class Team(TimeStampedModel):
     class TeamType(models.TextChoices):
-        STARTUP = 'STARTUP', _('Startup Venture')
-        BUSINESS = 'BUSINESS', _('SME / Agency')
-        PROJECT = 'PROJECT', _('Specific Project')
-        PARTNERSHIP = 'PARTNERSHIP', _('Business Partnership')
-        RESEARCH = 'RESEARCH', _('Research & Development')
-        HACKATHON = 'HACK', _('Hackathon Team')
-        COMMUNITY = 'COMMUNITY', _('Learning Group')
-        NON_PROFIT = 'NON_PROFIT', _('Social Impact / NGO')
+        STARTUP = 'STARTUP', '🚀 Startup Venture'
+        BUSINESS = 'BUSINESS', '💼 SME / Business'
+        PROJECT = 'PROJECT', '🛠️ Specific Project'
+        HACKATHON = 'HACK', '⚡ Hackathon Team'
+        LEARNING = 'LEARNING', '📚 Learning Group'
+        NON_PROFIT = 'NON_PROFIT', '🌍 Social Impact'
+
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', '⏳ Pending Admin Review'
+        APPROVED = 'APPROVED', '✅ Active (Public)'
+        REJECTED = 'REJECTED', '❌ Rejected'
+        ARCHIVED = 'ARCHIVED', '📦 Archived'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='created_teams')
-    name = models.CharField(max_length=150, unique=True)
-    mission = models.TextField()
-    type = models.CharField(max_length=20, choices=TeamType.choices, default=TeamType.PROJECT)
-    is_recruiting = models.BooleanField(default=True)
+
+
+    name = models.CharField("Team Name", max_length=150, unique=True)
+    mission = models.TextField("Mission Statement", help_text="What is the specific goal? Be detailed.")
+
+    # Renamed from 'type' to 'team_type' to avoid Python keyword conflicts
+    team_type = models.CharField(max_length=20, choices=TeamType.choices, default=TeamType.PROJECT)
+
+    # Capacity Planning
+    # Change these two lines to allow NULL temporarily
+    leader = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='led_teams',
+        null=True,  # Add this
+        blank=True  # Add this
+    )
+
+    roles_needed = models.TextField(
+        "Roles Needed",
+        null=True,  # Add this
+        blank=True,  # Add this
+        help_text="..."
+    )
+
+    # Community Link (Hidden until joined)
+    telegram_link = models.URLField("Telegram Group Link", blank=True, null=True,
+                                    help_text="Create a group and paste the link here. Only members will see this.")
+
+    # Status Fields
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
+
+    # THE FIELD YOU REQUESTED: Controls if the "Join" button is visible
+    is_recruiting = models.BooleanField("Accepting Members", default=True,
+                                        help_text="Toggle this off when your team is full.")
+
+    admin_feedback = models.TextField(blank=True, help_text="Reason for rejection or feedback.")
 
     class Meta:
-        verbose_name = _("Team")
-        verbose_name_plural = _("Teams")
-        ordering = ['name']
+        verbose_name = "Team"
+        verbose_name_plural = "Teams"
+        ordering = ['-created']
 
     def __str__(self):
-        return self.name
+        return f"{self.name} ({self.get_status_display()})"
 
 
 class TeamMembership(TimeStampedModel):
-    class RoleCategory(models.TextChoices):
-        FOUNDER = 'FOUNDER', _('Founder/Lead')
-        MEMBER = 'MEMBER', _('Member/Builder')
-        ADVISOR = 'ADVISOR', _('Advisor/Mentor')
+    """
+    Tracks who is officially IN the team.
+    """
+
+    class Role(models.TextChoices):
+        LEADER = 'LEADER', '👑 Leader'
+        MEMBER = 'MEMBER', '🛠️ Member'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='members')
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='memberships')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='team_memberships')
-    role = models.CharField(max_length=50)
-    category = models.CharField(max_length=20, choices=RoleCategory.choices, default=RoleCategory.MEMBER)
+    role = models.CharField(max_length=20, choices=Role.choices, default=Role.MEMBER)
+    joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ('team', 'user')
-        verbose_name = _("Team Member")
-        verbose_name_plural = _("Team Members")
-
-    def __str__(self):
-        return f"{self.user} in {self.team.name}"
+        verbose_name = "Team Membership"
 
 
+class JoinRequest(TimeStampedModel):
+    """
+    Tracks users asking to join a team.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', '⏳ Pending Leader Review'
+        APPROVED = 'APPROVED', '✅ Accepted'
+        REJECTED = 'REJECTED', '❌ Declined'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='join_requests')
+    applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='team_applications')
+
+    narrative = models.TextField("Why do you want to join?", help_text="Explain your skills and motivation.")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+
+    class Meta:
+        unique_together = ('team', 'applicant')
+        ordering = ['-created']
 # ==============================================================================
 # SECTION 3: MARKETPLACE SUPPLY
 # ==============================================================================

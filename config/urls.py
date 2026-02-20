@@ -13,22 +13,23 @@ from operations import views as ops_views
 # --- WORKSPACE VIEWS ---
 from workspace.views import (
     # Dashboards & Landing Pages
-    FounderWorkspaceView,nexus_feed,
+    FounderWorkspaceView,nexus_feed,create_team_proposal,
+    team_nexus,
+    team_detail,
+    manage_team,
     WorkspaceDashboardView,
     visionary_action_page,
     expert_action_page,
     # Update Views
     BusinessChallengeUpdateView, BusinessChallengeDeleteView,
     CompanyNeedUpdateView, CompanyNeedDeleteView,
-    TeamUpdateView, TeamDeleteView,
-    TeamMembershipUpdateView, TeamMembershipDeleteView,
+
     PreferenceApplicationUpdateView, PreferenceApplicationDeleteView,
     ConnectionRequestUpdateView, ConnectionRequestDeleteView,
     # Forms
     BusinessChallengeCreateView,
     CompanyNeedCreateView,
-    TeamCreateView,
-    TeamMembershipCreateView,
+
     PreferenceApplicationCreateView,
     ConnectionRequestCreateView
 )
@@ -118,8 +119,28 @@ urlpatterns += i18n_patterns(
     # ====================================================
     # WORKSPACE & REQUESTS (ROLE BASED)
     # ====================================================
-# The Nexus Feed
-    path('nexus/', nexus_feed, name='nexus_feed'),
+   # The Nexus Feed
+
+
+path('teams/<uuid:team_id>/', team_detail, name='team_detail'),
+path('teams/<uuid:team_id>/manage/', manage_team, name='manage_team'),
+path('nexus/', nexus_feed, name='nexus_feed'),
+path('nexus/', nexus_feed, name='nexus_feed'),
+   # TEAM ROUTES
+
+    # 1. Changed name='create_team' to name='submit_team'
+    path('teams/create/', create_team_proposal, name='submit_team'),
+path('teams/', team_nexus, name='team_nexus'),
+    path('teams/', team_nexus, name='team_nexus'),
+    path('teams/<uuid:team_id>/', team_detail, name='team_detail'),
+    path('teams/<uuid:team_id>/manage/', manage_team, name='manage_team'),
+
+    # 2. ADD THESE LINES (Aliases to prevent template errors)
+    # Maps 'join_team' to the detail page (where the join form is)
+    path('teams/<uuid:team_id>/join/', team_detail, name='join_team'),
+    # Maps 'edit_team' and 'delete_team' to the manage page for now
+    path('teams/<uuid:team_id>/edit/', manage_team, name='edit_team'),
+    path('teams/<uuid:team_id>/delete/', manage_team, name='delete_team'),
     # --- DASHBOARDS ---
     path('workspace/founder/', FounderWorkspaceView.as_view(), name='founder_workspace'),
     path('workspace/dashboard/', WorkspaceDashboardView.as_view(), name='workspace_dashboard'),
@@ -129,8 +150,8 @@ urlpatterns += i18n_patterns(
     # --- CREATION FORMS ---
     path('workspace/challenge/new/', BusinessChallengeCreateView.as_view(), name='submit_challenge'),
     path('workspace/need/new/', CompanyNeedCreateView.as_view(), name='submit_need'),
-    path('workspace/team/new/', TeamCreateView.as_view(), name='submit_team'),
-    path('workspace/team/<uuid:team_id>/join/', TeamMembershipCreateView.as_view(), name='join_team'),
+
+
     path('workspace/waitlist/apply/', PreferenceApplicationCreateView.as_view(), name='submit_preference_application'),
     path('workspace/connect/request/', ConnectionRequestCreateView.as_view(), name='submit_connection_request'),
 
@@ -139,10 +160,7 @@ urlpatterns += i18n_patterns(
     path('workspace/challenge/<uuid:pk>/delete/', BusinessChallengeDeleteView.as_view(), name='delete_challenge'),
     path('workspace/need/<uuid:pk>/edit/', CompanyNeedUpdateView.as_view(), name='edit_need'),
     path('workspace/need/<uuid:pk>/delete/', CompanyNeedDeleteView.as_view(), name='delete_need'),
-    path('workspace/team/<uuid:pk>/edit/', TeamUpdateView.as_view(), name='edit_team'),
-    path('workspace/team/<uuid:pk>/delete/', TeamDeleteView.as_view(), name='delete_team'),
-    path('workspace/membership/<uuid:pk>/edit/', TeamMembershipUpdateView.as_view(), name='edit_membership'),
-    path('workspace/membership/<uuid:pk>/leave/', TeamMembershipDeleteView.as_view(), name='leave_team'),
+
     path('workspace/waitlist/<uuid:pk>/edit/', PreferenceApplicationUpdateView.as_view(), name='edit_preference'),
     path('workspace/waitlist/<uuid:pk>/delete/', PreferenceApplicationDeleteView.as_view(), name='delete_preference'),
     path('workspace/connect/<uuid:pk>/edit/', ConnectionRequestUpdateView.as_view(), name='edit_request'),
