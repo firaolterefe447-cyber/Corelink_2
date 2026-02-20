@@ -8,7 +8,7 @@
     ==============================================
 -->
 <div class="fixed top-6 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
-    <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-1 sm:gap-2 transition-transform duration-500 hover:scale-105 max-w-full overflow-x-auto no-scrollbar">
+    <nav class="pointer-events-auto bg-slate-900/85 backdrop-blur-2xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-lg border border-white/10 flex items-center gap-1 sm:gap-2 transition-all duration-500 hover:shadow-xl max-w-full overflow-x-auto no-scrollbar">
 
         <!-- Brand -->
         <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center sm:mr-1 shadow-sm group">
@@ -18,7 +18,7 @@
         <!-- Desktop Links -->
         <div class="hidden md:flex items-center gap-1">
             {% if not is_inspector %}
-                <div class="shrink-0 px-6 py-2.5 bg-white/10 text-white text-xs font-bold rounded-full flex items-center gap-2.5 shadow-inner border border-white/5 uppercase tracking-widest">
+                <div class="shrink-0 px-6 py-2.5 bg-white/15 text-white text-xs font-bold rounded-full flex items-center gap-2.5 shadow-inner border border-white/10 uppercase tracking-widest">
                     <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-400"></i> My Console
                 </div>
                 <button onclick="handleRestrictedFeature()" class="shrink-0 px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5 uppercase tracking-widest">
@@ -27,7 +27,7 @@
                 <a href="{% url 'expert_network' %}" class="shrink-0 px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5 uppercase tracking-widest">
                     <i data-lucide="globe" class="w-3.5 h-3.5 opacity-70"></i> Network
                 </a>
-                <a href="{% url 'expert_action_page' %}" class="group relative mx-2 px-6 py-2.5 bg-slate-100 hover:bg-white text-slate-900 rounded-full shadow-lg shadow-white/10 transition-all flex items-center gap-2 overflow-hidden border border-slate-200">
+                <a href="{% url 'expert_action_page' %}" class="group relative mx-2 px-6 py-2.5 bg-gradient-to-r from-slate-100 to-white hover:from-white hover:to-white text-slate-900 rounded-full shadow-md transition-all flex items-center gap-2 overflow-hidden border border-slate-200">
                     <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500 fill-current group-hover:scale-110 transition-transform"></i>
                     <span class="font-black text-xs uppercase tracking-widest">Services</span>
                 </a>
@@ -48,6 +48,7 @@
 
 {% block content %}
 <style>
+    /* Premium App Background */
     body {
         background-color: #F8FAFC;
         color: #0F172A;
@@ -55,383 +56,432 @@
         -webkit-font-smoothing: antialiased;
     }
 
+    /* Ultra-Refined Glassmorphic Bento Card (Expert Edition) */
     .expert-card {
-        background: rgba(255, 255, 255, 0.95);
-        border: 1px solid rgba(226, 232, 240, 0.8);
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.8);
         border-radius: 1.5rem;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01), 0 10px 15px -3px rgba(0,0,0,0.02);
+        box-shadow:
+            0 4px 6px -1px rgba(0,0,0,0.02),
+            0 10px 15px -3px rgba(0,0,0,0.03),
+            inset 0 1px 0 rgba(255,255,255,0.6);
         transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        backdrop-filter: blur(10px);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
     .expert-card:hover {
-        border-color: #CBD5E1;
-        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.04), 0 10px 10px -5px rgba(0,0,0,0.01);
-        transform: translateY(-4px);
+        border-color: rgba(255,255,255,1);
+        box-shadow:
+            0 20px 25px -5px rgba(0,0,0,0.05),
+            0 10px 10px -5px rgba(0,0,0,0.02),
+            inset 0 1px 0 rgba(255,255,255,0.8);
+        transform: translateY(-2px);
     }
 
-    /* Form Input styling for inline edit */
+    /* Form Input styling */
     .clean-input {
         width: 100%;
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
+        background: rgba(248, 250, 252, 0.6);
+        border: 1px solid rgba(226, 232, 240, 0.8);
         border-radius: 1rem;
         padding: 0.875rem 1.25rem;
         font-size: 0.875rem;
-        font-weight: 500;
+        font-weight: 600;
         color: #334155;
         transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         outline: none;
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
     }
     .clean-input:focus {
-        background-color: #FFFFFF;
-        border-color: #10B981; /* Emerald color to match Expert theme */
+        background: rgba(255, 255, 255, 0.9);
+        border-color: #10B981; /* Emerald focus for Expert */
         box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1), 0 4px 12px rgba(0,0,0,0.05);
         transform: translateY(-1px);
     }
 
+    /* Typography Utility */
+    .section-label {
+        font-size: 0.7rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: #64748B;
+    }
+
+    .whitespace-pre-line { white-space: pre-line; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
 
 <!-- ==============================================
-     1. AMBIENT BACKGROUND (Clean & Professional)
+     1. AMBIENT BACKGROUND
      ============================================== -->
 <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-    <!-- Soft, elegant glowing blurs instead of a harsh cover image -->
+    <!-- Soft, elegant glowing blurs for Expert Identity -->
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-slate-200/50 rounded-full blur-3xl"></div>
     <div class="absolute top-20 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl"></div>
-    <div class="absolute top-40 left-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl"></div>
+    <div class="absolute top-40 left-0 w-96 h-96 bg-teal-500/5 rounded-full blur-3xl"></div>
 </div>
 
 <!-- ==============================================
-     2. MAIN CONTENT CONTAINER
+     MAIN DASHBOARD BENTO GRID
      ============================================== -->
-<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-40 pb-32">
+<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-32">
 
-    <!-- ==============================================
-         HEADER: MY IDENTITY
-         ============================================== -->
-    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-10 mb-16">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8">
 
-        <!-- Left: Avatar, Name & Bio -->
-        <div class="flex-1">
+        <!-- ==============================================
+             ROW 1: IDENTITY & STATUS
+             ============================================== -->
 
-            <!-- Avatar & Name side-by-side on desktop -->
-            <div class="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8 mb-8">
-                <!-- Avatar -->
-                <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl border border-slate-200 shadow-xl overflow-hidden bg-white shrink-0 group relative z-10">
-                    <img src="{{ user.get_avatar_url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+        <!-- LEFT: Identity Card -->
+        <div class="md:col-span-12 xl:col-span-8 flex flex-col h-full">
+            <div class="expert-card flex-1 p-1"> <!-- Inner padding for true bento feel -->
+
+                <!-- Inner Cover Image Container (Expert Gradient Style) -->
+                <div class="relative h-36 sm:h-48 w-full rounded- shrink-0 overflow-hidden bg-gradient-to-r from-emerald-100 via-teal-50 to-emerald-50 border border-emerald-100/50">
+                    <div class="absolute inset-0 bg-white/20 mix-blend-overlay"></div>
+                    <!-- Edit Visuals Button -->
+                    <a href="{% url 'media_manager' %}" class="absolute top-4 right-4 bg-white/90 hover:bg-white backdrop-blur-md text-slate-900 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-sm flex items-center gap-2 group border border-white/50 z-20">
+                        <i data-lucide="image" class="w-3.5 h-3.5 text-emerald-600 group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden sm:inline">Visuals</span>
+                    </a>
                 </div>
 
-                <!-- Name & Title -->
-                <div>
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-2 sm:mb-3 leading-none">{{ profile.user.full_name }}</h1>
-                    <p class="text-emerald-600 font-bold text-lg sm:text-xl tracking-tight flex items-center gap-2">
-                        <i data-lucide="check-circle-2" class="w-5 h-5 fill-emerald-100"></i>
-                        {% if headlines.first %}{{ headlines.first.title }}{% else %}Professional Operator{% endif %}
-                    </p>
+                <!-- Profile Data -->
+                <div class="px-5 sm:px-8 pb-8 -mt-16 sm:-mt-20 relative flex flex-col sm:flex-row gap-5 sm:gap-8 flex-1">
+
+                    <!-- AVATAR AREA (With Dynamic Fallback) -->
+                    <div class="relative shrink-0 self-start">
+                        <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl border-4 border-white/90 shadow-2xl overflow-hidden relative group z-10 flex items-center justify-center bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 text-white backdrop-blur-sm">
+
+                            {% if user.avatar %}
+                                <img src="{{ user.get_avatar_url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            {% else %}
+                                <!-- BEAUTIFUL FALLBACK FOR NO AVATAR -->
+                                <span class="font-black text-5xl sm:text-6xl drop-shadow-lg group-hover:scale-110 transition-transform duration-500">
+                                    {{ profile.user.full_name|first|default:user.username|first|upper }}
+                                </span>
+                            {% endif %}
+
+                            <!-- Inner rim highlight -->
+                            <div class="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/20 pointer-events-none"></div>
+                        </div>
+
+                        <!-- Edit Avatar Button -->
+                        <a href="{% url 'media_manager' %}" class="absolute -bottom-2 -right-2 bg-white text-slate-900 p-3 rounded-2xl shadow-xl border border-slate-100 hover:text-emerald-600 hover:-translate-y-1 transition-all group z-20" title="Update Avatar">
+                            <i data-lucide="camera" class="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform"></i>
+                        </a>
+                    </div>
+
+                    <!-- Info Area -->
+                    <div class="pt-2 sm:pt-20 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                                <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-none">{{ profile.user.full_name }}</h1>
+                                <a href="{% url 'expert_settings' %}" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100/80 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-black uppercase tracking-widest transition-colors self-start shadow-sm border border-slate-200/50">
+                                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Edit Profile
+                                </a>
+                            </div>
+
+                            <p class="text-emerald-600 font-bold text-sm sm:text-lg tracking-wide uppercase mb-4 flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 fill-emerald-100 text-emerald-500 drop-shadow-sm"></i>
+                                {% if headlines.first %}{{ headlines.first.title }}{% else %}Professional Operator{% endif %}
+                            </p>
+
+                            <div class="flex flex-wrap items-center gap-5 text-xs font-black text-slate-500 uppercase tracking-widest mb-6">
+                                <span class="flex items-center gap-2 bg-white/50 px-3 py-1.5 rounded-lg border border-slate-200/50 shadow-sm"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> {{ profile.location|default:"Global" }}</span>
+                                <span class="flex items-center gap-2 bg-white/50 px-3 py-1.5 rounded-lg border border-slate-200/50 shadow-sm"><i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i> {{ profile.years_experience|default:"0" }} Years Exp.</span>
+                            </div>
+
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-medium whitespace-pre-line bg-white/40 p-5 rounded-2xl border border-white/60 shadow-sm border-l-4 border-l-emerald-500">
+                                {{ profile.bio_narrative|default:"This dashboard serves as your operational command center. Use it to construct your professional narrative and manage output." }}
+                            </p>
+                        </div>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Meta Data (Location, Exp) -->
-            <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-black text-slate-400 uppercase tracking-widest mb-6">
-                <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-slate-300"></i> {{ profile.location|default:"Global" }}</span>
-                <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-slate-300"></i> {{ profile.years_experience|default:"0" }} Years Experience</span>
-            </div>
-
-            <!-- Narrative / Bio -->
-            <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-3xl font-medium border-l-4 border-slate-200 pl-4 whitespace-pre-line">
-                {{ profile.bio_narrative|default:"This dashboard serves as your operational command center. Use it to construct your professional narrative and manage output." }}
-            </p>
-
-            <!-- ACTION BUTTONS: Edit Profile & Visuals -->
-            <div class="flex flex-wrap items-center gap-3 mt-8">
-                <a href="{% url 'expert_settings' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-md hover:-translate-y-0.5">
-                    <i data-lucide="settings-2" class="w-4 h-4 text-emerald-300"></i> Edit Profile Info
-                </a>
-
-                <a href="{% url 'media_manager' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-sm">
-                    <i data-lucide="image" class="w-4 h-4 text-slate-400"></i> Visuals
-                </a>
             </div>
         </div>
 
-        <!-- ==============================================
-             RIGHT: INTERACTIVE STATUS PILL
-             ============================================== -->
-        <div class="lg:w-96 shrink-0 mt-8 lg:mt-0">
-            <div class="expert-card p-7 relative overflow-hidden group">
-                <div class="absolute -top-10 -right-10 w-48 h-48 bg-emerald-50/50 rounded-full -z-10 pointer-events-none"></div>
+        <!-- RIGHT: Current Status Module -->
+        <div class="md:col-span-12 xl:col-span-4 flex flex-col h-full">
+            <div class="expert-card p-6 sm:p-8 relative flex-1 group">
+                <div class="absolute -top-10 -right-10 w-48 h-48 bg-gradient-to-br from-emerald-100 to-transparent rounded-full -z-10 pointer-events-none opacity-50 group-hover:scale-110 transition-transform duration-700"></div>
 
                 <!-- DISPLAY STATE -->
-                <div id="status-display-state" class="block">
-                    <!-- Top Header with EXTREMELY VISIBLE Edit Button -->
-                    <div class="flex items-center justify-between mb-5">
+                <div id="status-display-state" class="flex flex-col h-full transition-opacity duration-300">
+                    <div class="flex items-center justify-between mb-8">
                         <div class="flex items-center gap-3">
-                            <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Right Now</p>
-                            <div class="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center shadow-sm">
-                                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <div class="relative flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 shadow-sm"></span>
                             </div>
+                            <h2 class="section-label">Right Now</h2>
                         </div>
-
-                        <button onclick="toggleStatusEdit()" class="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-md shadow-emerald-600/20">
-                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit Status
+                        <button onclick="toggleStatusEdit()" class="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-200 rounded-lg text-xs font-black uppercase tracking-widest transition-all shadow-sm">
+                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit
                         </button>
                     </div>
 
-                    <div class="mb-6">
-                        <p class="font-bold text-slate-900 text-base leading-relaxed whitespace-pre-line">{{ profile.right_now|default:"Defining my current professional focus and tasks..." }}</p>
-                    </div>
+                    <p class="font-bold text-slate-800 text-base leading-relaxed whitespace-pre-line mb-8 flex-1">
+                        {{ profile.right_now|default:"Defining my current professional focus and tasks..." }}
+                    </p>
 
-                    <div class="h-px bg-slate-100 w-full my-5"></div>
-
-                    <div class="flex flex-col gap-4">
-                        <!-- Primary Goal -->
-                        <div>
-                            <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Primary Goal</p>
-                            <div class="inline-flex items-center gap-2.5 px-4 py-2.5 border border-slate-100 bg-slate-50/80 rounded-xl shadow-sm w-full">
-                                <i data-lucide="target" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-                                <p class="font-bold text-slate-900 text-sm truncate">{{ profile.get_current_search_display|default:"Strategic Consulting" }}</p>
-                            </div>
+                    <div class="flex flex-col gap-3 mt-auto border-t border-slate-200/60 pt-6">
+                        <div class="flex items-center justify-between bg-white/60 border border-white px-4 py-3.5 rounded-xl shadow-sm">
+                            <span class="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider"><i data-lucide="target" class="w-4 h-4 text-emerald-400"></i> Goal</span>
+                            <span class="font-black text-slate-900 text-xs uppercase tracking-wide truncate max-w- text-right">
+                                {{ profile.get_current_search_display|default:"Strategic Consulting" }}
+                            </span>
                         </div>
-
-                        <!-- NEW FIELD: Collaboration Status / Availability -->
-                        <div>
-                            <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Availability</p>
-                            <div class="inline-flex items-center gap-2.5 px-4 py-2.5 border border-slate-100 bg-slate-50/80 rounded-xl shadow-sm w-full">
-                                <i data-lucide="radio" class="w-4 h-4 text-indigo-500 shrink-0"></i>
-                                <p class="font-bold text-slate-900 text-sm truncate">{{ profile.get_collaboration_status_display|default:"🟢 Open to Collaborate" }}</p>
-                            </div>
+                        <div class="flex items-center justify-between bg-white/60 border border-white px-4 py-3.5 rounded-xl shadow-sm">
+                            <span class="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider"><i data-lucide="radio" class="w-4 h-4 text-emerald-400"></i> Avail</span>
+                            <span class="font-black {% if profile.collaboration_status == 'OPEN' %}text-emerald-600{% elif profile.collaboration_status == 'BUSY' %}text-amber-600{% else %}text-rose-600{% endif %} text-xs uppercase tracking-wide">
+                                {{ profile.get_collaboration_status_display|default:"Open to Collaborate" }}
+                            </span>
                         </div>
                     </div>
                 </div>
 
-                <!-- INLINE EDIT STATE -->
-                <div id="status-edit-state" class="hidden">
-                    <!-- Note: Action points to expert_settings to save changes to ExpertProfile -->
-                    <form method="POST" action="{% url 'expert_settings' %}" class="flex flex-col gap-5">
+                <!-- INLINE EDIT STATE (Hidden by default) -->
+                <div id="status-edit-state" class="hidden flex-col h-full animate-fade-in">
+                    <form method="POST" action="{% url 'expert_settings' %}" class="flex flex-col h-full">
                         {% csrf_token %}
                         <!-- Hidden fields to preserve existing profile data -->
                         <input type="hidden" name="location" value="{{ profile.location|default_if_none:'' }}">
                         <input type="hidden" name="years_experience" value="{{ profile.years_experience|default_if_none:0 }}">
                         <input type="hidden" name="bio_narrative" value="{{ profile.bio_narrative|default_if_none:'' }}">
 
-                        <div>
-                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Right Now</label>
-                            <textarea name="right_now" rows="3" class="clean-input resize-none" placeholder="What professional project are you tackling this week?">{{ profile.right_now|default_if_none:'' }}</textarea>
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="section-label text-emerald-600">Update Status</h2>
                         </div>
 
-                        <div>
-                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Primary Goal</label>
-                            <select name="current_search" class="clean-input appearance-none">
-                                <option value="INTERN" {% if profile.current_search == 'INTERN' %}selected{% endif %}>Looking for an Internship</option>
-                                <option value="FUNDING" {% if profile.current_search == 'FUNDING' %}selected{% endif %}>Looking for Funding</option>
-                                <option value="STARTUP" {% if profile.current_search == 'STARTUP' %}selected{% endif %}>Looking for a Startup Team</option>
-                                <option value="PROJECT" {% if profile.current_search == 'PROJECT' %}selected{% endif %}>Looking for a Project to join</option>
-                                <option value="MINDSET" {% if profile.current_search == 'MINDSET' %}selected{% endif %}>Meet people with the same mindset</option>
-                                <option value="LEARNING" {% if profile.current_search == 'LEARNING' %}selected{% endif %}>Just focusing on Studying</option>
-                                <option value="FULL_TIME" {% if profile.current_search == 'FULL_TIME' %}selected{% endif %}>Looking for a Full-time Job</option>
-                                <option value="PART_TIME" {% if profile.current_search == 'PART_TIME' %}selected{% endif %}>Looking for a Part-time Job</option>
-                            </select>
+                        <div class="space-y-5 flex-1">
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 mb-2 block uppercase tracking-widest">Focus Right Now</label>
+                                <textarea name="right_now" rows="3" class="clean-input resize-none" placeholder="What professional project are you tackling?">{{ profile.right_now|default_if_none:'' }}</textarea>
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 mb-2 block uppercase tracking-widest">Primary Goal</label>
+                                <select name="current_search" class="clean-input">
+                                    <option value="INTERN" {% if profile.current_search == 'INTERN' %}selected{% endif %}>Looking for an Internship</option>
+                                    <option value="FUNDING" {% if profile.current_search == 'FUNDING' %}selected{% endif %}>Looking for Funding</option>
+                                    <option value="STARTUP" {% if profile.current_search == 'STARTUP' %}selected{% endif %}>Looking for a Startup Team</option>
+                                    <option value="PROJECT" {% if profile.current_search == 'PROJECT' %}selected{% endif %}>Looking for a Project to join</option>
+                                    <option value="MINDSET" {% if profile.current_search == 'MINDSET' %}selected{% endif %}>Meet people with the same mindset</option>
+                                    <option value="LEARNING" {% if profile.current_search == 'LEARNING' %}selected{% endif %}>Just focusing on Studying</option>
+                                    <option value="FULL_TIME" {% if profile.current_search == 'FULL_TIME' %}selected{% endif %}>Looking for a Full-time Job</option>
+                                    <option value="PART_TIME" {% if profile.current_search == 'PART_TIME' %}selected{% endif %}>Looking for a Part-time Job</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 mb-2 block uppercase tracking-widest">Availability</label>
+                                <select name="collaboration_status" class="clean-input">
+                                    <option value="OPEN" {% if profile.collaboration_status == 'OPEN' %}selected{% endif %}>🟢 Open to Collaborate</option>
+                                    <option value="BUSY" {% if profile.collaboration_status == 'BUSY' %}selected{% endif %}>🟡 Deep Work (Slow Response)</option>
+                                    <option value="CLOSED" {% if profile.collaboration_status == 'CLOSED' %}selected{% endif %}>🔴 Not Accepting</option>
+                                </select>
+                            </div>
                         </div>
 
-                        <!-- NEW FIELD: Collaboration Status Dropdown -->
-                        <div>
-                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Availability</label>
-                            <select name="collaboration_status" class="clean-input appearance-none">
-                                <option value="OPEN" {% if profile.collaboration_status == 'OPEN' %}selected{% endif %}>🟢 Open to Collaborate</option>
-                                <option value="BUSY" {% if profile.collaboration_status == 'BUSY' %}selected{% endif %}>🟡 Deep Work (Slow Response)</option>
-                                <option value="CLOSED" {% if profile.collaboration_status == 'CLOSED' %}selected{% endif %}>🔴 Not Accepting Requests</option>
-                            </select>
-                        </div>
-
-                        <div class="flex items-center gap-3 pt-2 border-t border-slate-100 mt-2">
-                            <button type="button" onclick="toggleStatusEdit()" class="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-200 transition-colors">Cancel</button>
-                            <button type="submit" class="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-600/20">Save</button>
+                        <div class="flex items-center gap-3 mt-6 pt-5 border-t border-slate-200/60">
+                            <button type="button" onclick="toggleStatusEdit()" class="flex-1 py-3 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-sm">Cancel</button>
+                            <button type="submit" class="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-md hover:shadow-lg">Save Status</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- ==============================================
-         GRID: 1/3 SIDEBAR & 2/3 MAIN
-         ============================================== -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
 
         <!-- ==============================================
-             LEFT COLUMN
+             ROW 2: PORTFOLIO & EXPERIENCE
              ============================================== -->
-        <div class="lg:col-span-4 space-y-12">
 
-            <!-- My Skills -->
-            <section>
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-2xl font-black text-slate-900 tracking-tight">My Skills</h2>
-                    <a href="{% url 'manage_skills' %}" class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-lg transition-colors"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
+        <!-- Selected Work (Projects) -->
+        <div class="md:col-span-12 xl:col-span-7 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
+                <div>
+                    <h2 class="section-label">My Selected Work</h2>
+                    <p class="text-xs text-slate-500 font-medium mt-1">A curated portfolio of projects and solutions.</p>
                 </div>
-                <p class="text-sm font-medium text-slate-500 mb-5">The proven technical stack and operational capabilities I command.</p>
-
-                <div class="flex flex-wrap gap-2.5">
-                    {% for skill in skills|slice:":8" %}
-                    <div class="expert-card px-4 py-2.5 flex items-center gap-2 bg-white/60">
-                        <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
-                        <!-- EXACT DATA FIELD: name -->
-                        <span class="text-xs font-black text-slate-700">{{ skill.name }}</span>
-                    </div>
-                    {% empty %}
-                    <div class="expert-card w-full p-6 text-center border-dashed bg-transparent shadow-none border-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">No skills mapped</p>
-                    </div>
-                    {% endfor %}
+                <div class="flex items-center gap-2">
+                    <a href="{% url 'project_create' %}" class="w-9 h-9 flex items-center justify-center bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl transition-colors border border-indigo-100 shadow-sm" title="Add Project">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{% url 'manage_projects' %}" class="px-4 py-2 bg-white border border-slate-200 hover:border-indigo-200 text-slate-600 hover:text-indigo-600 rounded-xl text-xs font-black uppercase tracking-widest transition-colors shadow-sm">
+                        View All
+                    </a>
                 </div>
-            </section>
+            </div>
 
-            <!-- My Targets (Preferences) -->
-            <section>
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Targets</h2>
-                    <a href="{% url 'manage_preferences' %}" class="text-amber-500 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 p-2 rounded-lg transition-colors"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></a>
-                </div>
-                <p class="text-sm font-medium text-slate-500 mb-5">The types of roles and environments I am looking for.</p>
-
-                <div class="space-y-3">
-                    {% for pref in preferences|slice:":3" %}
-                    <div class="expert-card p-4 flex items-center justify-between bg-white/60">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="briefcase" class="w-5 h-5 {% if pref.is_active %}text-emerald-500{% else %}text-slate-300{% endif %} shrink-0"></i>
-                            <div>
-                                <!-- EXACT DATA FIELDS: role_title, work_arrangement -->
-                                <p class="text-sm font-bold text-slate-700 truncate">{{ pref.role_title }}</p>
-                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">{{ pref.work_arrangement|slice:":4" }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 flex-1">
+                {% for project in projects|slice:":2" %}
+                <div class="expert-card group flex flex-col h-full !p-1.5">
+                    <div class="h-40 bg-slate-100 relative overflow-hidden shrink-0 rounded-2xl border-b border-slate-100">
+                        {% if project.gallery.first %}
+                            <img src="{{ project.gallery.first.image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        {% else %}
+                            <div class="absolute inset-0 flex items-center justify-center text-slate-300 bg-gradient-to-br from-indigo-50 to-slate-100">
+                                <i data-lucide="image" class="w-8 h-8 text-indigo-200"></i>
                             </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-5 flex flex-col flex-1">
+                        <h3 class="font-black text-slate-900 text-base mb-1 leading-tight line-clamp-1">{{ project.title }}</h3>
+                        <p class="text-xs font-medium text-slate-500 leading-relaxed line-clamp-2 mb-4">{{ project.role }}</p>
+                        <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text- font-black text-indigo-500 uppercase tracking-widest bg-indigo-50 px-2.5 py-1 rounded-md">Portfolio</span>
+                            <a href="{% url 'manage_projects' %}" class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"><i data-lucide="arrow-right" class="w-4 h-4"></i></a>
                         </div>
                     </div>
-                    {% empty %}
-                    <div class="expert-card p-6 text-center border-dashed bg-transparent shadow-none border-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">No targets set</p>
-                    </div>
-                    {% endfor %}
                 </div>
-            </section>
+                {% empty %}
+                <div class="col-span-full expert-card bg-white/40 border-dashed border-2 border-slate-300 flex flex-col items-center justify-center text-center p-10 h-full">
+                    <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm mb-4 border border-slate-100">
+                        <i data-lucide="layout-grid" class="w-6 h-6 text-indigo-400"></i>
+                    </div>
+                    <p class="text-base font-black text-slate-900">No projects recorded</p>
+                    <p class="text-sm font-medium text-slate-500 mt-2 max-w-sm">Showcase what you've built to stand out to clients.</p>
+                    <a href="{% url 'project_create' %}" class="mt-6 px-6 py-2.5 bg-indigo-50 text-indigo-700 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-100 transition-colors border border-indigo-100">Add First Project</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
 
+        <!-- Track Record (Experience) -->
+        <div class="md:col-span-12 xl:col-span-5 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
+                <div>
+                    <h2 class="section-label">My Track Record</h2>
+                    <p class="text-xs text-slate-500 font-medium mt-1">Professional history defining your career.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="{% url 'experience_create' %}" class="w-9 h-9 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors border border-slate-200" title="Add Experience">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{% url 'manage_experience' %}" class="px-4 py-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 rounded-xl text-xs font-black uppercase tracking-widest transition-colors shadow-sm">
+                        View All
+                    </a>
+                </div>
+            </div>
+
+            <div class="expert-card p-3 flex-1 flex flex-col gap-1">
+                {% for exp in experiences|slice:":3" %}
+                <div class="flex items-start gap-4 p-4 hover:bg-white/80 rounded-2xl border border-transparent hover:border-slate-200 transition-all group hover:shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:bg-emerald-600 transition-colors">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1 min-w-0 pt-0.5">
+                        <h3 class="font-black text-slate-900 text-sm mb-1 truncate group-hover:text-emerald-700 transition-colors">{{ exp.role_title }}</h3>
+                        <p class="text-xs font-bold text-slate-500 truncate mb-2">{{ exp.company_name }}</p>
+                        <span class="inline-block px-2 py-1 bg-slate-100 text- font-black text-slate-500 rounded-md uppercase tracking-widest">
+                            {{ exp.start_date|date:"Y" }} — {% if exp.is_current %}Now{% else %}{{ exp.end_date|date:"Y" }}{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="flex flex-col items-center justify-center text-center p-8 h-full border-2 border-dashed border-slate-200 rounded-2xl bg-white/30 m-2">
+                    <i data-lucide="briefcase" class="w-8 h-8 text-slate-300 mb-3"></i>
+                    <p class="text-sm font-black text-slate-900">Document your work history</p>
+                    <p class="text-xs font-medium text-slate-500 mt-1">Add roles that establish your expertise.</p>
+                </div>
+                {% endfor %}
+            </div>
         </div>
 
         <!-- ==============================================
-             RIGHT COLUMN
+             ROW 3: INSIGHTS, SKILLS & TARGETS
              ============================================== -->
-        <div class="lg:col-span-8 space-y-12">
 
-            <!-- My Portfolio (Projects) -->
-            <section>
-                <div class="flex items-end justify-between mb-5">
-                    <div class="max-w-xl">
-                        <h2 class="text-3xl font-black text-slate-900 tracking-tighter">My Selected Work</h2>
-                        <p class="text-sm font-medium text-slate-500 mt-2">A curated portfolio of projects and solutions I have built.</p>
-                    </div>
-                    <a href="{% url 'manage_projects' %}" class="shrink-0 text-xs font-black uppercase tracking-widest text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-lg transition-colors border border-indigo-100">Manage All</a>
+        <!-- Insights (Thoughts) -->
+        <div class="md:col-span-12 xl:col-span-4 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
+                <div>
+                    <h2 class="section-label">My Insights</h2>
+                    <p class="text-xs text-slate-500 font-medium mt-1">A personal log of ideas and learnings.</p>
                 </div>
+                <a href="{% url 'manage_thoughts' %}" class="shrink-0 w-9 h-9 flex items-center justify-center bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 rounded-xl transition-colors border border-fuchsia-100 shadow-sm" title="Manage Insights">
+                    <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                </a>
+            </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    {% for project in projects|slice:":2" %}
-                    <div class="expert-card overflow-hidden group flex flex-col">
-                        <div class="aspect-video relative overflow-hidden bg-slate-100 border-b border-slate-100">
-                            {% if project.gallery.first %}
-                                <!-- EXACT DATA FIELD: image.url (NOT file.url) -->
-                                <img src="{{ project.gallery.first.image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                            {% else %}
-                                <div class="absolute inset-0 flex items-center justify-center text-slate-300 bg-gradient-to-br from-indigo-50 to-slate-100">
-                                    <i data-lucide="image" class="w-8 h-8 text-indigo-200"></i>
-                                </div>
-                            {% endif %}
-                        </div>
-                        <div class="p-6 flex flex-col flex-grow bg-white/40">
-                            <!-- EXACT DATA FIELDS: title, role -->
-                            <h3 class="font-black text-slate-900 text-lg mb-2">{{ project.title }}</h3>
-                            <p class="text-sm font-medium text-slate-500 leading-relaxed line-clamp-2 mb-4">{{ project.role }}</p>
-                            <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-xs font-bold text-indigo-500 uppercase tracking-widest bg-indigo-50 px-2 py-1 rounded">Portfolio</span>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="col-span-full expert-card p-12 text-center border-dashed border-2 bg-transparent shadow-none flex flex-col items-center">
-                        <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="layout-grid" class="w-6 h-6 text-indigo-500"></i></div>
-                        <p class="text-base font-black text-slate-900 mb-1">No projects recorded</p>
-                        <p class="text-sm font-medium text-slate-500 max-w-sm">Showcase what you've built.</p>
-                        <a href="{% url 'project_create' %}" class="mt-6 px-6 py-2 bg-white border border-slate-200 text-xs font-black uppercase tracking-widest text-slate-700 rounded-lg hover:border-indigo-300 hover:text-indigo-600 transition-colors shadow-sm">Add Project</a>
-                    </div>
-                    {% endfor %}
+            <div class="expert-card p-6 flex-1 flex flex-col gap-5 border-t-4 border-t-fuchsia-500">
+                {% for thought in thoughts|slice:":3" %}
+                <div class="pb-5 border-b border-slate-100 last:border-0 last:pb-0 flex flex-col gap-1.5 group cursor-pointer" onclick="window.location='{% url 'manage_thoughts' %}'">
+                    <span class="text- font-bold text-slate-400 uppercase tracking-widest">{{ thought.created_at|date:"M d, Y" }}</span>
+                    <h3 class="font-black text-slate-900 text-sm leading-snug group-hover:text-fuchsia-600 transition-colors line-clamp-2">{{ thought.title }}</h3>
                 </div>
-            </section>
-
-            <!-- My Experience -->
-            <section>
-                <div class="flex items-end justify-between mb-5">
-                    <div class="max-w-xl">
-                        <h2 class="text-3xl font-black text-slate-900 tracking-tighter">My Track Record</h2>
-                        <p class="text-sm font-medium text-slate-500 mt-2">The roles, companies, and professional history that define my career.</p>
-                    </div>
-                    <a href="{% url 'manage_experience' %}" class="shrink-0 text-xs font-black uppercase tracking-widest text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 px-4 py-2.5 rounded-lg transition-colors shadow-sm">Manage</a>
+                {% empty %}
+                <div class="flex flex-col items-center justify-center text-center p-6 h-full border-2 border-dashed border-slate-200 rounded-xl bg-white/30">
+                    <p class="text-sm font-black text-slate-900">No insights shared yet</p>
                 </div>
-
-                <div class="space-y-4">
-                    {% for exp in experiences|slice:":3" %}
-                    <div class="expert-card p-6 bg-white/60">
-                        <div class="flex items-start gap-4">
-                            <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-md">
-                                <i data-lucide="briefcase" class="w-5 h-5"></i>
-                            </div>
-                            <div class="flex-1">
-                                <!-- EXACT DATA FIELDS: role_title, company_name, start_date, is_current, end_date -->
-                                <h3 class="font-black text-slate-900 text-lg mb-1">{{ exp.role_title }}</h3>
-                                <p class="text-sm font-bold text-slate-500 mb-2">{{ exp.company_name }}</p>
-                                <span class="inline-block px-2 py-1 bg-slate-100 text-xs font-bold text-slate-500 rounded uppercase tracking-wide">
-                                    {{ exp.start_date|date:"Y" }} — {% if exp.is_current %}Now{% else %}{{ exp.end_date|date:"Y" }}{% endif %}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="expert-card p-10 text-center border-dashed bg-transparent shadow-none border-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Document your work history</p>
-                        <a href="{% url 'experience_create' %}" class="inline-flex text-xs font-black uppercase tracking-widest text-slate-900 bg-white shadow-sm border border-slate-200 hover:border-slate-300 px-6 py-2.5 rounded-lg transition-colors">Add Experience</a>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <!-- My Insights (Micro-Blog) -->
-            <section>
-                <div class="flex items-end justify-between mb-5">
-                    <div class="max-w-xl">
-                        <h2 class="text-3xl font-black text-slate-900 tracking-tighter">My Insights</h2>
-                        <p class="text-sm font-medium text-slate-500 mt-2">A personal log of my ideas, learnings, and industry thoughts.</p>
-                    </div>
-                    <a href="{% url 'manage_thoughts' %}" class="shrink-0 text-xs font-black uppercase tracking-widest text-fuchsia-600 hover:text-fuchsia-800 bg-fuchsia-50 hover:bg-fuchsia-100 px-4 py-2.5 rounded-lg transition-colors border border-fuchsia-100">Journal</a>
-                </div>
-
-                <div class="space-y-4">
-                    {% for thought in thoughts|slice:":3" %}
-                    <div class="expert-card p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 bg-white/60 group">
-                        <div class="flex-1">
-                            <!-- EXACT DATA FIELDS: title, created_at -->
-                            <h3 class="font-black text-slate-900 text-base mb-1 group-hover:text-fuchsia-600 transition-colors">{{ thought.title }}</h3>
-                        </div>
-                        <div class="shrink-0 flex flex-col items-end gap-2">
-                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ thought.created_at|date:"M d" }}</span>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="expert-card p-8 text-center border-dashed bg-transparent shadow-none border-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Share what you are learning or thinking about.</p>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-
+                {% endfor %}
+            </div>
         </div>
+
+        <!-- Skills -->
+        <div class="md:col-span-12 xl:col-span-4 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
+                <div>
+                    <h2 class="section-label">My Skills</h2>
+                    <p class="text-xs text-slate-500 font-medium mt-1">Technical stack & capabilities.</p>
+                </div>
+                <a href="{% url 'manage_skills' %}" class="shrink-0 w-9 h-9 flex items-center justify-center bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl transition-colors border border-emerald-100/50 shadow-sm" title="Edit Skills">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <div class="expert-card p-6 flex-1 bg-white/60 flex items-start content-start flex-wrap gap-2.5">
+                {% for skill in skills|slice:":8" %}
+                <div class="px-3.5 py-2 flex items-center gap-2 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-emerald-200 transition-colors cursor-default">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                    <span class="text- font-black text-slate-700 uppercase tracking-wide">{{ skill.name }}</span>
+                </div>
+                {% empty %}
+                <div class="w-full h-full flex flex-col items-center justify-center text-center border-2 border-dashed border-slate-200 rounded-xl bg-white/30">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">No skills mapped</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Targets (Preferences) -->
+        <div class="md:col-span-12 xl:col-span-4 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
+                <div>
+                    <h2 class="section-label">Targets</h2>
+                    <p class="text-xs text-slate-500 font-medium mt-1">Desired roles & environments.</p>
+                </div>
+                <a href="{% url 'manage_preferences' %}" class="shrink-0 w-9 h-9 flex items-center justify-center bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl transition-colors border border-amber-100/50 shadow-sm" title="Edit Preferences">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <div class="expert-card p-5 flex-1 flex flex-col gap-4 justify-center">
+                {% for pref in preferences|slice:":3" %}
+                <div class="flex items-center gap-4 p-3 border border-slate-100 rounded-2xl bg-white/60 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 shadow-sm flex items-center justify-center shrink-0">
+                        <i data-lucide="target" class="w-4 h-4 {% if pref.is_active %}text-emerald-500{% else %}text-slate-300{% endif %}"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-black text-slate-800 truncate">{{ pref.role_title }}</p>
+                        <p class="text- font-bold text-slate-400 uppercase tracking-widest mt-0.5">{{ pref.work_arrangement|slice:":4" }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="flex flex-col items-center justify-center text-center p-6 h-full border-2 border-dashed border-slate-200 rounded-xl bg-white/30">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">No targets set</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
     </div>
 </div>
 
@@ -444,25 +494,25 @@
         <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-900 relative h-full pt-1">
             <div class="absolute top-0 w-8 h-1 bg-emerald-500 rounded-b-full shadow-sm"></div>
             <i data-lucide="layout-grid" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Dash</span>
+            <span class="text- font-black uppercase tracking-widest">Dash</span>
         </a>
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="briefcase" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Jobs</span>
+            <span class="text- font-black uppercase tracking-widest">Jobs</span>
         </a>
         <a href="{% url 'expert_action_page' %}" class="flex flex-col items-center justify-center relative h-full group">
-            <div class="absolute -top-6 w-14 h-14 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-900/20 group-active:scale-95 transition-transform border-4 border-white">
+            <div class="absolute -top-6 w-14 h-14 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-lg group-active:scale-95 transition-transform border-4 border-white">
                 <i data-lucide="zap" class="w-6 h-6 text-amber-400 fill-current"></i>
             </div>
-            <span class="text-xs font-black uppercase tracking-widest text-slate-900 mt-auto">Services</span>
+            <span class="text- font-black uppercase tracking-widest text-slate-900 mt-auto">Services</span>
         </a>
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="globe" class="w-5 h-5"></i>
-            <span class="text-xs font-bold uppercase tracking-widest">Network</span>
+            <span class="text- font-bold uppercase tracking-widest">Network</span>
         </button>
         <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="user-circle" class="w-5 h-5"></i>
-            <span class="text-xs font-bold uppercase tracking-widest">Profile</span>
+            <span class="text- font-bold uppercase tracking-widest">Profile</span>
         </a>
     </div>
 </div>
@@ -473,26 +523,41 @@
      TOASTS & SCRIPTS
      ============================================== -->
 <div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
-    <div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700">
+    <div class="bg-slate-900/95 backdrop-blur-md text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10">
         <i data-lucide="lock" class="w-5 h-5 text-emerald-400"></i>
         <span class="text-xs font-black uppercase tracking-widest">Module Secured</span>
     </div>
 </div>
 
+<style>
+    .animate-fade-in { animation: fadeIn 0.3s ease-in-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
 <script>
     lucide.createIcons();
 
-    // Status Inline Edit Toggle Function
+    // ==========================================
+    // PERFECT STATUS TOGGLE LOGIC
+    // ==========================================
     function toggleStatusEdit() {
         const displayDiv = document.getElementById('status-display-state');
         const editDiv = document.getElementById('status-edit-state');
 
         if (displayDiv.classList.contains('hidden')) {
+            // SHOW display, HIDE edit
             displayDiv.classList.remove('hidden');
+            displayDiv.classList.add('flex');
+
             editDiv.classList.add('hidden');
+            editDiv.classList.remove('flex');
         } else {
+            // HIDE display, SHOW edit
             displayDiv.classList.add('hidden');
+            displayDiv.classList.remove('flex');
+
             editDiv.classList.remove('hidden');
+            editDiv.classList.add('flex');
         }
     }
 
@@ -503,6 +568,7 @@
         toast.classList.remove('translate-y-24', 'opacity-0');
         toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2500);
     }
+
     function handleRestrictedFeature() {
         if (navigator.vibrate) navigator.vibrate(10);
         showComingSoon();

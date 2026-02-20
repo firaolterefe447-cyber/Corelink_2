@@ -1,59 +1,351 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block navbar %}
+<!--
+    ==============================================
+    DESKTOP NAVBAR (Workspace Context)
+    ==============================================
+-->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
+    <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-2xl shadow-slate-900/20 border border-white/10 flex items-center gap-1 sm:gap-2 transition-all duration-300 hover:shadow-slate-900/40 max-w-full overflow-x-auto no-scrollbar">
+
+        <!-- Brand -->
+        <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center sm:mr-2 shadow-sm group transition-transform hover:scale-105">
+            <span class="font-black text-sm sm:text-lg tracking-tighter">CL</span>
+        </a>
+
+        <!-- Desktop Links -->
+        <div class="flex items-center gap-1">
+            {% if not is_inspector %}
+                <!-- 1. Dashboard -->
+                <a href="{% url 'dashboard' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="layout-grid" class="w-4 h-4 opacity-70"></i> Dashboard
+                </a>
+
+                <div class="w-px h-5 bg-white/20 mx-1 lg:mx-2"></div>
+
+                <!-- 2. Home (Smart Routing) -->
+                <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="home" class="w-4 h-4 opacity-70"></i> Home
+                </a>
+
+                <!-- 3. Pool -->
+                <a href="{% url 'nexus_feed' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="pen-tool" class="w-4 h-4 opacity-70"></i> Pool
+                </a>
+
+                <!-- 4. Teams (Fixed Link) -->
+                <a href="{% url 'submit_team' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="users" class="w-4 h-4 opacity-70"></i> Teams
+                </a>
+
+                <!-- 5. Settings (Active Context) -->
+                <div class="group relative px-4 lg:px-6 py-2.5 bg-emerald-600 text-white rounded-full shadow-lg shadow-emerald-900/50 flex items-center gap-2 overflow-hidden border border-emerald-500">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-white fill-current"></i>
+                    <span class="font-black text-xs uppercase tracking-widest">Prefs</span>
+                </div>
+            {% else %}
+                <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Pool Browser
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+</div>
+{% endblock navbar %}
+
 {% block content %}
-<div class="min-h-screen bg-slate-50 pt-32 pb-12 px-4">
-    <div class="max-w-2xl mx-auto">
-        <div class="mb-8 text-center">
-            <h1 class="text-3xl font-black text-slate-900 mb-2">Career Preferences</h1>
-            <p class="text-slate-500 text-sm">Let founders know what you are looking for.</p>
+<style>
+    :root {
+        --bg-gradient-start: #F8FAFC;
+        --bg-gradient-end: #F1F5F9;
+        --card-bg: rgba(255, 255, 255, 0.95);
+    }
+
+    body {
+        background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
+        background-attachment: fixed;
+        color: #0F172A;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Refined Glassmorphic Card UI Kit */
+    .clean-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 1.5rem;
+        box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.02),
+            0 20px 40px -5px rgba(0, 0, 0, 0.04),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(20px);
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s;
+    }
+
+    /* Custom Form Styling */
+    .nexus-input {
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #0F172A;
+        transition: all 0.2s;
+        outline: none;
+    }
+    .nexus-input:focus {
+        background-color: #FFFFFF;
+        border-color: #10B981; /* Emerald-500 */
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    .nexus-textarea {
+        padding-left: 1rem;
+        min-height: 120px;
+        resize: none;
+    }
+</style>
+
+<!-- MAIN CONTAINER -->
+<div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-40 pb-32 sm:pb-24 min-h-screen">
+
+    <!-- HEADER -->
+    <div class="mb-10 text-center relative">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mb-4 shadow-sm border border-emerald-100">
+            <i data-lucide="briefcase" class="w-6 h-6"></i>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8">
-            <form method="post" class="space-y-6">
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tighter mb-2">Career Preferences</h1>
+        <p class="text-base font-medium text-slate-500 leading-relaxed">
+            Let founders know exactly what you are looking for.
+        </p>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="clean-card overflow-hidden">
+
+        <!-- Brand Strip -->
+        <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+
+        <div class="p-6 md:p-10">
+            <form method="post" class="space-y-8">
                 {% csrf_token %}
 
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Target Role Title</label>
-                        {{ form.target_role_title }}
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- SECTION 1: ROLE & AVAILABILITY -->
+                <div>
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[10px] font-bold border border-slate-200">1</span>
+                        Role & Availability
+                    </h3>
+
+                    <div class="grid gap-6">
+                        <!-- Role Title -->
                         <div>
-                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Seeking</label>
-                            {{ form.seeking }}
+                            <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Target Role Title</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-lucide="tag" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                                </div>
+                                {{ form.target_role_title }}
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Available From</label>
-                            {{ form.available_from }}
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Seeking -->
+                            <div>
+                                <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Seeking</label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i data-lucide="search" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                                    </div>
+                                    {{ form.seeking }}
+                                </div>
+                            </div>
+                            <!-- Available From -->
+                            <div>
+                                <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Available From</label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i data-lucide="calendar" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                                    </div>
+                                    {{ form.available_from }}
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Preferred Location</label>
-                        {{ form.preferred_location }}
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Salary Expectation</label>
-                        {{ form.min_pay_expectation }}
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Ideal Company</label>
-                        {{ form.ideal_company_desc }}
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Value Proposition</label>
-                        {{ form.value_proposition }}
                     </div>
                 </div>
 
-                <div class="pt-4 flex gap-3">
-                    <button type="submit" class="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-all">
-                        Save Profile
-                    </button>
-                    <a href="{% url 'visionary_action_page' %}" class="px-6 py-3 font-bold text-slate-500 bg-slate-100 rounded-xl hover:bg-slate-200">Cancel</a>
+                <div class="w-full h-px bg-slate-100"></div>
+
+                <!-- SECTION 2: LOGISTICS -->
+                <div>
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[10px] font-bold border border-slate-200">2</span>
+                        Logistics
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Location -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Preferred Location</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-lucide="map-pin" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                                </div>
+                                {{ form.preferred_location }}
+                            </div>
+                        </div>
+                        <!-- Salary -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Salary Expectation</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-lucide="dollar-sign" class="h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                                </div>
+                                {{ form.min_pay_expectation }}
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                <div class="w-full h-px bg-slate-100"></div>
+
+                <!-- SECTION 3: FIT & VALUE -->
+                <div>
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[10px] font-bold border border-slate-200">3</span>
+                        Strategic Fit
+                    </h3>
+
+                    <div class="space-y-6">
+                        <!-- Ideal Company -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Ideal Company</label>
+                            <div class="relative group">
+                                {{ form.ideal_company_desc }}
+                                <div class="absolute top-3 right-3 pointer-events-none">
+                                    <i data-lucide="building" class="h-4 w-4 text-slate-300"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Value Prop -->
+                        <div>
+                            <label class="block text-xs font-black uppercase tracking-wide text-slate-700 mb-2 ml-1">Value Proposition</label>
+                            <div class="relative group">
+                                {{ form.value_proposition }}
+                                <div class="absolute top-3 right-3 pointer-events-none">
+                                    <i data-lucide="zap" class="h-4 w-4 text-slate-300"></i>
+                                </div>
+                            </div>
+                            <p class="text-[10px] font-medium text-slate-400 mt-1.5 ml-1">What unique value do you bring to the table?</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="pt-6 flex flex-col md:flex-row items-center gap-4">
+                    <a href="javascript:history.back()" class="w-full md:w-auto text-center px-6 py-3.5 font-bold text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-all uppercase tracking-widest text-xs">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="w-full md:flex-1 bg-slate-900 text-white font-bold py-3.5 rounded-xl hover:bg-emerald-600 transition-all shadow-lg shadow-slate-900/20 hover:shadow-emerald-600/30 active:scale-[0.98] flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        Save Preferences
+                    </button>
+                </div>
+
             </form>
         </div>
     </div>
 </div>
+
+<!-- ==============================================
+     MOBILE BOTTOM NAVIGATION
+     ============================================== -->
+{% if not is_inspector %}
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-2xl border-t border-slate-200/60 z-50 pb-safe shadow-2xl">
+    <div class="flex items-center justify-between px-4 h-16 sm:h-20">
+
+        <!-- 1. Dashboard -->
+        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Dash</span>
+        </a>
+
+        <!-- 2. Home (Smart Routing) -->
+        <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Home</span>
+        </a>
+
+        <!-- 3. Pool -->
+        <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
+            <i data-lucide="pen-tool" class="w-5 h-5"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Pool</span>
+        </a>
+
+        <!-- 4. Teams (Fixed Link) -->
+        <a href="{% url 'submit_team' %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Teams</span>
+        </a>
+
+        <!-- 5. Settings (Active) -->
+        <div class="flex flex-col items-center justify-center w-full h-full relative group">
+            <div class="absolute top-0 w-8 h-1 bg-emerald-600 rounded-b-full shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+            <div class="flex items-center justify-center w-10 h-10 bg-emerald-50 rounded-xl text-emerald-600 border border-emerald-100/80 shadow-inner mb-0.5 mt-1">
+                <i data-lucide="settings" class="w-5 h-5 fill-emerald-600/20"></i>
+            </div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-emerald-600 leading-none mt-0.5">Settings</span>
+        </div>
+
+    </div>
+</div>
+<style> .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); } </style>
+{% endif %}
+
+<!-- TOASTS & SCRIPTS -->
+<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
+    <div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-slate-900/50 flex items-center gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-indigo-400"></i>
+        <span class="text-xs font-black uppercase tracking-widest">Feature Coming Soon</span>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    // Apply styling classes to Django Form Fields via JS
+    document.addEventListener("DOMContentLoaded", function() {
+        // Text Inputs & Selects
+        const inputs = document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], input[type="url"], select');
+        inputs.forEach(input => {
+            input.classList.add('nexus-input');
+        });
+
+        // Textareas
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(txt => {
+            txt.classList.add('nexus-input', 'nexus-textarea');
+        });
+    });
+
+    let toastTimeout;
+    function showComingSoon() {
+        const toast = document.getElementById('coming-soon-toast');
+        clearTimeout(toastTimeout);
+        toast.classList.remove('translate-y-24', 'opacity-0');
+        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2500);
+    }
+    function handleRestrictedFeature() {
+        if (navigator.vibrate) navigator.vibrate(10);
+        showComingSoon();
+    }
+</script>
 {% endblock %}
