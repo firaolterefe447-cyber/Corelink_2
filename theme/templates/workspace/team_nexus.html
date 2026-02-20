@@ -4,53 +4,43 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVBAR (Teams Edition)
+    DESKTOP NAVIGATION (Ultra-Clean, Text Only)
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
-    <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-2xl text-white py-2 px-2.5 sm:py-3 sm:px-4 rounded-full shadow-2xl shadow-slate-900/20 border border-white/10 flex items-center gap-1 sm:gap-2 transition-all duration-300 hover:shadow-slate-900/40 max-w-full overflow-x-auto no-scrollbar">
+    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
 
-        <!-- Brand -->
-        <a href="{% if is_inspector %}{% url 'ops_pool_browser' profile.user.role|lower %}{% else %}{% url 'dashboard' %}{% endif %}" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-white text-slate-950 rounded-full flex items-center justify-center sm:mr-2 shadow-sm group transition-transform hover:scale-105">
-            <span class="font-black text-sm sm:text-lg tracking-tighter">CL</span>
-        </a>
+        {% if not is_inspector %}
+            <!-- 1. Dashboard -->
+            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                DASHBOARD
+            </a>
 
-        <!-- Desktop Links -->
-        <div class="flex items-center gap-1">
-            {% if not is_inspector %}
-                <!-- 1. Dashboard -->
-                <a href="{% url 'dashboard' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="layout-grid" class="w-4 h-4 opacity-70"></i> Dashboard
-                </a>
+            <!-- 2. Workspace -->
+            <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                WORKSPACE
+            </a>
 
-                <div class="w-px h-5 bg-white/20 mx-1 lg:mx-2"></div>
+            <!-- 3. Pool -->
+            <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                POOL
+            </a>
 
-                <!-- 2. Home (Smart Routing) -->
-                <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="home" class="w-4 h-4 opacity-70"></i> Home
-                </a>
+            <!-- 4. Teams (Active) -->
+            <div class="relative px-5 py-2.5 bg-slate-900 text-white rounded-full flex items-center cursor-default shadow-md">
+                <span class="font-black text-xs uppercase tracking-widest">TEAMS</span>
+            </div>
 
-                <!-- 3. Pool (Nexus Feed) -->
-                <a href="{% url 'nexus_feed' %}" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="pen-tool" class="w-4 h-4 opacity-70"></i> Pool
-                </a>
+            <!-- 5. Settings -->
+            <button onclick="handleRestrictedFeature()" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                SETTINGS
+            </button>
+        {% else %}
+            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> POOL BROWSER
+            </a>
+        {% endif %}
 
-                <!-- 4. Teams (Active View) -->
-                <div class="group relative px-4 lg:px-6 py-2.5 bg-purple-600 text-white rounded-full shadow-lg shadow-purple-900/50 flex items-center gap-2 overflow-hidden border border-purple-500">
-                    <i data-lucide="users" class="w-4 h-4 text-white fill-current"></i>
-                    <span class="font-black text-xs uppercase tracking-widest">Teams</span>
-                </div>
-
-                <!-- 5. Settings -->
-                <button onclick="handleRestrictedFeature()" class="shrink-0 px-3 lg:px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="settings" class="w-4 h-4 opacity-70"></i> Settings
-                </button>
-            {% else %}
-                <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Pool Browser
-                </a>
-            {% endif %}
-        </div>
     </nav>
 </div>
 {% endblock navbar %}
@@ -71,252 +61,229 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    /* Refined Glassmorphic Card UI Kit */
-    .clean-card {
-        background: var(--card-bg);
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        border-radius: 1.5rem;
-        box-shadow:
-            0 4px 6px -1px rgba(0, 0, 0, 0.02),
-            0 20px 40px -5px rgba(0, 0, 0, 0.04),
-            inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-        backdrop-filter: blur(20px);
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s, opacity 0.3s;
-    }
-    .clean-card:hover {
-        transform: translateY(-2px);
-        box-shadow:
-            0 30px 50px -10px rgba(0, 0, 0, 0.06),
-            0 10px 10px -5px rgba(0, 0, 0, 0.02);
-        border-color: rgba(255, 255, 255, 1);
-    }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 5rem); }
+    .custom-scroll::-webkit-scrollbar { display: none; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Scrollbar Hiding utility */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .whitespace-pre-line { white-space: pre-line; }
-
-    /* Smooth hiding for JS filters */
+    /* Masonry Card Animation Styles */
     .team-card {
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, box-shadow 0.2s;
+        /* Fixes jumping when transforming inside columns */
+        transform-origin: top center;
     }
 </style>
 
 <!-- MAIN CONTAINER -->
-<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-36 pb-32 md:pb-24 min-h-screen">
+<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 md:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
 
-    <!-- HEADER -->
-    <div class="mb-8 md:mb-10 text-center relative max-w-3xl mx-auto">
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-3 md:mb-4">Team Nexus</h1>
-        <p class="text-sm sm:text-base md:text-lg font-medium text-slate-500 leading-relaxed max-w-xl mx-auto px-4">
+    <!-- CLEAN & PROFESSIONAL HEADER -->
+    <div class="mb-10 text-center relative max-w-3xl mx-auto">
+        <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-4">Team Nexus</h1>
+        <p class="text-sm md:text-base font-medium text-slate-500 leading-relaxed max-w-2xl mx-auto">
             Find a mission. Join a squad. Build the future.
         </p>
-        <div class="mt-6 md:mt-8 mb-4">
-            <a href="{% url 'submit_team' %}" class="inline-flex items-center gap-2 px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs sm:text-sm font-black uppercase tracking-widest transition-all shadow-xl shadow-slate-900/20 hover:shadow-slate-900/40 hover:-translate-y-0.5 border border-slate-700">
-                <i data-lucide="plus" class="w-4 h-4"></i> Create New Team
+        <div class="mt-8 mb-4">
+            <a href="{% url 'submit_team' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i> ASSEMBLE SQUAD
             </a>
         </div>
     </div>
 
     <!-- ==============================================
-         HORIZONTAL CATEGORY NAVIGATION
+         HORIZONTAL CATEGORY NAVIGATION (Monochrome)
          ============================================== -->
-    <div class="mb-10 md:mb-12 relative w-full overflow-hidden">
+    <div class="mb-10 relative w-full overflow-hidden">
         <!-- Left/Right Fades -->
-        <div class="hidden md:block absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-50 to-transparent z-10 pointer-events-none"></div>
-        <div class="hidden md:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none"></div>
+        <div class="hidden md:block absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from- to-transparent z-10 pointer-events-none"></div>
+        <div class="hidden md:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from- to-transparent z-10 pointer-events-none"></div>
 
-        <div class="flex items-center justify-start md:justify-center overflow-x-auto no-scrollbar gap-2 px-1 py-2 snap-x snap-mandatory">
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text- sm:text-xs font-black uppercase tracking-widest transition-all bg-purple-600 text-white shadow-lg shadow-purple-900/40 border border-purple-500" data-filter="ALL">
-                🌍 All Teams
+        <div class="flex items-center justify-start md:justify-center overflow-x-auto custom-scroll gap-2 px-1 py-2 snap-x snap-mandatory">
+            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-slate-900 text-white shadow-md border border-slate-900" data-filter="ALL">
+                ALL TEAMS
             </button>
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text- sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="STARTUP">
-                🚀 Startup
+            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm border border-slate-200" data-filter="STARTUP">
+                STARTUP
             </button>
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text- sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="BUSINESS">
-                💼 Business
+            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm border border-slate-200" data-filter="BUSINESS">
+                BUSINESS
             </button>
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text- sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="PROJECT">
-                🛠️ Project
+            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm border border-slate-200" data-filter="PROJECT">
+                PROJECT
             </button>
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text- sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="HACKATHON">
-                ⚡ Hackathon
+            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm border border-slate-200" data-filter="HACKATHON">
+                HACKATHON
             </button>
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text- sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="LEARNING">
-                📚 Learning
+            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm border border-slate-200" data-filter="LEARNING">
+                LEARNING
             </button>
-            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text- sm:text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 hover:border-slate-300" data-filter="NON_PROFIT">
-                🤝 Social
+            <button class="filter-btn shrink-0 snap-start px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-white/80 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm border border-slate-200" data-filter="NON_PROFIT">
+                SOCIAL
             </button>
         </div>
     </div>
 
-    <!-- MAIN GRID -->
-    <div id="teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        {% if teams %}
+    <!-- PINTEREST STYLE MASONRY GRID -->
+    <!-- Replaced Grid logic with columns-1 md:columns-2 lg:columns-3 -->
+    {% if teams %}
+        <div id="teams-grid" class="columns-1 md:columns-2 lg:columns-3 gap-6 lg:gap-8 w-full transition-all duration-300">
             {% for team in teams %}
-            <div class="team-card clean-card p-5 sm:p-6 flex flex-col group hover:border-purple-200 min-h-full" data-team-type="{{ team.team_type }}">
+            <!-- Added: break-inside-avoid, inline-block, w-full, mb-6 lg:mb-8 to handle Pinterest staggered layout -->
+            <div class="team-card break-inside-avoid inline-block w-full mb-6 lg:mb-8 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:border-slate-300 hover:shadow-md transition-all group" data-team-type="{{ team.team_type }}">
 
-                <div class="flex justify-between items-start mb-5 gap-2">
-                    <span class="shrink-0 px-2.5 py-1.5 rounded-lg text- sm:text-xs font-black uppercase tracking-widest bg-purple-50 text-purple-600 border border-purple-100 flex items-center gap-1.5">
+                <!-- HEADER -->
+                <div class="flex justify-between items-start mb-4 gap-2">
+                    <span class="shrink-0 px-2.5 py-1 rounded-md text- font-black uppercase tracking-widest bg-slate-100 text-slate-600 border border-slate-200">
                         {{ team.get_team_type_display }}
                     </span>
 
-                    {% if user == team.leader %}
-                        <a href="{% url 'edit_team' team.id %}" class="text- sm:text-xs font-black text-slate-400 hover:text-purple-600 uppercase tracking-widest bg-slate-50 hover:bg-purple-50 px-2.5 py-1.5 rounded-lg border border-transparent hover:border-purple-100 transition-colors">
-                            Manage
-                        </a>
-                    {% endif %}
-                </div>
-
-                <h3 class="font-black text-slate-900 text-lg sm:text-xl leading-tight mb-2 sm:mb-3 group-hover:text-purple-600 transition-colors">{{ team.name }}</h3>
-                <p class="text-xs sm:text-sm font-medium text-slate-600 leading-relaxed mb-5 whitespace-pre-line line-clamp-3 flex-grow">{{ team.mission }}</p>
-
-                <!-- Status & Capacity Badges -->
-                <div class="mb-5 flex flex-wrap gap-2">
-                    {% if team.is_recruiting %}
-                        <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-100 text- font-black uppercase tracking-widest flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Recruiting
-                        </span>
-                    {% else %}
-                        <span class="px-2.5 py-1 rounded-md bg-slate-50 text-slate-500 border border-slate-200 text- font-black uppercase tracking-widest">
-                            Team Full
-                        </span>
-                    {% endif %}
-                </div>
-
-                <!-- UPDATED FOOTER IN team_nexus.html -->
-                <div class="pt-4 border-t border-gray-800 flex items-center justify-between mt-auto">
                     <div class="flex items-center gap-2">
+                        {% if team.is_recruiting %}
+                            <div class="flex items-center gap-1.5 px-2.5 py-1 bg-green-500/10 rounded-full border border-green-500/20">
+                                <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                                <span class="text- font-black text-green-600 uppercase tracking-widest">Recruiting</span>
+                            </div>
+                        {% else %}
+                            <div class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 rounded-full border border-slate-200">
+                                <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                                <span class="text- font-black text-slate-500 uppercase tracking-widest">Team Full</span>
+                            </div>
+                        {% endif %}
+
+                        {% if user == team.leader %}
+                            <a href="{% url 'edit_team' team.id %}" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-900 bg-slate-50 hover:bg-slate-200 rounded-md transition-colors border border-transparent">
+                                <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- TITLE & FULL MISSION TEXT (Removed line-clamp to allow varied heights) -->
+                <h3 class="font-black text-slate-900 text-lg leading-tight mb-2 group-hover:text-slate-600 transition-colors">{{ team.name }}</h3>
+                <p class="text-xs font-medium text-slate-500 leading-relaxed mb-6 whitespace-pre-line">{{ team.mission }}</p>
+
+                <!-- FOOTER -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
+                    <div class="flex items-center gap-2.5">
                         <!-- Leader Avatar -->
-                        <div class="h-6 w-6 rounded-full bg-gray-700 flex items-center justify-center overflow-hidden">
+                        <div class="h-8 w-8 rounded-full bg-slate-900 text-white flex items-center justify-center overflow-hidden shadow-sm shrink-0 border border-slate-200">
                             {% if team.leader.profile_image %}
-                                <img src="{{ team.leader.profile_image.url }}" class="h-full w-full object-cover">
+                                <img src="{{ team.leader.profile_image.url }}" class="h-full w-full object-cover grayscale">
                             {% else %}
-                                <span class="text- font-bold text-gray-400">{{ team.leader.first_name|slice:":1" }}</span>
+                                <span class="text-xs font-black">{{ team.leader.first_name|slice:":1" }}</span>
                             {% endif %}
                         </div>
 
-                        <!-- CLICKABLE LEADER LINK -->
-                        <span class="text-xs text-gray-500">
-                            Led by
-                            <a href="{% url 'public_profile' team.leader.corelink_id %}" class="text-blue-400 hover:text-blue-300 font-bold hover:underline">
+                        <div class="flex flex-col">
+                            <span class="text- font-black text-slate-400 uppercase tracking-widest">Led By</span>
+                            <a href="{% url 'public_profile' team.leader.corelink_id %}" class="text-xs font-bold text-slate-900 hover:text-slate-500 transition-colors truncate max-w-">
                                 {{ team.leader.first_name }}
                             </a>
-                        </span>
+                        </div>
                     </div>
 
-                    <a href="{% url 'team_detail' team.id %}" class="px-4 py-2 bg-white text-black text-xs font-bold rounded-full hover:bg-blue-500 hover:text-white transition-all">
-                        Details
+                    <a href="{% url 'team_detail' team.id %}" class="shrink-0 px-4 py-2 bg-slate-50 hover:bg-slate-200 text-slate-900 text- font-black uppercase tracking-widest rounded-lg transition-all border border-slate-200">
+                        View Details
                     </a>
                 </div>
             </div>
             {% endfor %}
-        {% else %}
-            <!-- Universal Empty Database State -->
-            <div class="col-span-full clean-card p-10 sm:p-12 flex flex-col items-center justify-center text-center bg-white/50 border-dashed border-slate-300">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-full flex items-center justify-center shadow-sm mb-5 border border-slate-100">
-                    <i data-lucide="layers" class="w-8 h-8 sm:w-10 sm:h-10 text-slate-400"></i>
-                </div>
-                <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-2">No active teams right now</h3>
-                <p class="text-xs sm:text-sm font-medium text-slate-500 mb-8 max-w-sm">Be the first to launch one and build the future.</p>
-                <a href="{% url 'submit_team' %}" class="px-8 py-3.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text- sm:text-sm font-black uppercase tracking-widest transition-all shadow-sm border border-purple-100">
-                    Create Team
-                </a>
-            </div>
-        {% endif %}
-
-        <!-- Filter Empty State (Hidden by default, shown via JS) -->
-        <div id="filter-empty-state" class="hidden col-span-full clean-card p-12 flex-col items-center justify-center text-center bg-white/50 border-dashed border-slate-300 transition-opacity duration-300 opacity-0">
-            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 border border-slate-100">
-                <i data-lucide="search-x" class="w-8 h-8 text-slate-400"></i>
-            </div>
-            <h3 class="text-lg font-black text-slate-900 mb-2">No teams found in this category</h3>
-            <p class="text-xs sm:text-sm font-medium text-slate-500 mb-6">Try selecting a different filter or create your own.</p>
-            <button onclick="document.querySelector('.filter-btn').click()" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text- sm:text-xs font-black uppercase tracking-widest transition-all shadow-sm border border-slate-200">
-                View All Teams
-            </button>
         </div>
+    {% else %}
+        <!-- Universal Empty Database State -->
+        <div class="w-full flex flex-col items-center justify-center text-center bg-slate-50/50 border border-dashed border-slate-300 rounded-2xl p-12">
+            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 border border-slate-200">
+                <i data-lucide="layers" class="w-5 h-5 text-slate-400"></i>
+            </div>
+            <h3 class="text-sm font-black text-slate-900 mb-1">No active teams right now</h3>
+            <p class="text-xs font-medium text-slate-500 mb-6">Be the first to launch one and build the future.</p>
+            <a href="{% url 'submit_team' %}" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm">
+                ASSEMBLE SQUAD
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Filter Empty State (Pulled outside the grid to span full width gracefully) -->
+    <div id="filter-empty-state" class="hidden flex-col items-center justify-center text-center w-full bg-slate-50/50 border border-dashed border-slate-300 rounded-2xl p-12 transition-opacity duration-300 opacity-0">
+        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-4 border border-slate-200">
+            <i data-lucide="search-x" class="w-5 h-5 text-slate-400"></i>
+        </div>
+        <h3 class="text-sm font-black text-slate-900 mb-1">No teams found</h3>
+        <p class="text-xs font-medium text-slate-500 mb-6">Try selecting a different category or create your own.</p>
+        <button onclick="document.querySelector('.filter-btn').click()" class="px-6 py-3 bg-white hover:bg-slate-100 text-slate-900 rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm border border-slate-200">
+            VIEW ALL TEAMS
+        </button>
     </div>
+
 </div>
 
 <!-- ==============================================
-     MOBILE BOTTOM NAVIGATION (Teams Edition)
+     MOBILE BOTTOM NAVIGATION (Text Only, Clean)
      ============================================== -->
 {% if not is_inspector %}
-<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-2xl border-t border-slate-200/60 z-50 pb-safe shadow-2xl">
-    <div class="flex items-center justify-between px-4 h-16 sm:h-20">
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
+    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
 
-        <!-- 1. Dashboard -->
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="layout-grid" class="w-5 h-5"></i>
-            <span class="text- font-black uppercase tracking-widest">Dash</span>
+        <!-- DASH -->
+        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">DASH</span>
         </a>
 
-        <!-- 2. Home (Smart Routing) -->
-        <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="home" class="w-5 h-5"></i>
-            <span class="text- font-black uppercase tracking-widest">Home</span>
+        <!-- WORK -->
+        <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">WORK</span>
         </a>
 
-        <!-- 3. Pool (Nexus Feed) -->
-        <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="pen-tool" class="w-5 h-5"></i>
-            <span class="text- font-black uppercase tracking-widest">Pool</span>
+        <!-- POOL -->
+        <a href="{% url 'nexus_feed' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">POOL</span>
         </a>
 
-        <!-- 4. Teams (Active - Elevated) -->
-        <div class="flex flex-col items-center justify-center w-full h-full relative group">
-            <!-- Top Highlight -->
-            <div class="absolute top-0 w-8 h-1 bg-purple-600 rounded-b-full shadow-"></div>
-
-            <!-- Icon Box -->
-            <div class="flex items-center justify-center w-10 h-10 bg-purple-50 rounded-xl text-purple-600 border border-purple-100/80 shadow-inner mb-0.5 mt-1">
-                <i data-lucide="users" class="w-5 h-5 fill-purple-600/20"></i>
-            </div>
-            <span class="text- font-black uppercase tracking-widest text-purple-600 leading-none mt-0.5">Teams</span>
+        <!-- TEAMS (Active) -->
+        <div class="flex flex-col items-center justify-center w-full h-full relative cursor-default">
+            <div class="absolute top-0 w-8 h-1 bg-slate-900 rounded-b-full"></div>
+            <span class="text- sm:text-xs font-black uppercase tracking-widest text-slate-900 mt-1">TEAMS</span>
         </div>
 
-        <!-- 5. Settings -->
-        <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-800 transition-colors gap-1 pt-1">
-            <i data-lucide="settings" class="w-5 h-5"></i>
-            <span class="text- font-black uppercase tracking-widest">Settings</span>
+        <!-- SETTINGS -->
+        <button onclick="handleRestrictedFeature()" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text- sm:text-xs font-black uppercase tracking-widest">SETTING</span>
         </button>
 
     </div>
 </div>
-<style> .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); } </style>
 {% endif %}
 
 <!-- TOASTS & SCRIPTS -->
-<div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">
-    <div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-slate-900/50 flex items-center gap-3">
-        <i data-lucide="info" class="w-5 h-5 text-indigo-400"></i>
-        <span class="text- sm:text-xs font-black uppercase tracking-widest">Feature Coming Soon</span>
+<div id="coming-soon-toast" class="fixed bottom-28 md:bottom-10 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 translate-y-10 opacity-0 pointer-events-none">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg flex items-center gap-2 border border-slate-700">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+        <span class="text-xs font-black uppercase tracking-widest">FEATURE RESTRICTED</span>
     </div>
 </div>
 
 <script>
-    lucide.createIcons();
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
 
     let toastTimeout;
     function showComingSoon() {
         const toast = document.getElementById('coming-soon-toast');
         clearTimeout(toastTimeout);
-        toast.classList.remove('translate-y-24', 'opacity-0');
-        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 2500);
+        toast.classList.remove('translate-y-10', 'opacity-0');
+        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); }, 2000);
     }
     function handleRestrictedFeature() {
         if (navigator.vibrate) navigator.vibrate(10);
         showComingSoon();
     }
 
-    // Interactive Front-End Filtering Logic
+    // Interactive Front-End Filtering Logic tailored for CSS Columns (Masonry)
     document.addEventListener('DOMContentLoaded', () => {
         const filterBtns = document.querySelectorAll('.filter-btn');
         const teamCards = document.querySelectorAll('.team-card');
         const emptyState = document.getElementById('filter-empty-state');
+        const teamsGrid = document.getElementById('teams-grid');
 
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -324,26 +291,26 @@
 
                 // 1. Reset all buttons to inactive state
                 filterBtns.forEach(b => {
-                    b.classList.remove('bg-purple-600', 'text-white', 'shadow-lg', 'shadow-purple-900/40', 'border-purple-500');
-                    b.classList.add('bg-white/80', 'text-slate-500', 'hover:text-slate-800', 'hover:bg-white', 'border-slate-200', 'hover:border-slate-300');
+                    b.classList.remove('bg-slate-900', 'text-white', 'shadow-md', 'border-slate-900');
+                    b.classList.add('bg-white/80', 'text-slate-500', 'hover:text-slate-900', 'hover:bg-slate-50', 'border-slate-200');
                 });
 
                 // 2. Set clicked button to active state
-                btn.classList.remove('bg-white/80', 'text-slate-500', 'hover:text-slate-800', 'hover:bg-white', 'border-slate-200', 'hover:border-slate-300');
-                btn.classList.add('bg-purple-600', 'text-white', 'shadow-lg', 'shadow-purple-900/40', 'border-purple-500');
+                btn.classList.remove('bg-white/80', 'text-slate-500', 'hover:text-slate-900', 'hover:bg-slate-50', 'border-slate-200');
+                btn.classList.add('bg-slate-900', 'text-white', 'shadow-md', 'border-slate-900');
 
                 // Scroll the clicked button into view on mobile
                 btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 
-                // 3. Filter cards with smooth animation
+                // 3. Filter cards with smooth animation suitable for column masonry
                 let visibleCount = 0;
 
                 teamCards.forEach(card => {
                     const cardType = card.getAttribute('data-team-type');
 
                     if (filter === 'ALL' || cardType === filter) {
-                        // Show card
-                        card.style.display = 'flex';
+                        // Show card - use inline-block to preserve Masonry breaks
+                        card.style.display = 'inline-block';
                         setTimeout(() => {
                             card.style.opacity = '1';
                             card.style.transform = 'scale(1) translateY(0)';
@@ -357,17 +324,19 @@
                             if (card.style.opacity === '0') {
                                 card.style.display = 'none';
                             }
-                        }, 400);
+                        }, 400); // Wait for transition to finish
                     }
                 });
 
-                // 4. Handle empty state display
+                // 4. Handle empty state display specifically for columns
                 setTimeout(() => {
                     if (visibleCount === 0 && teamCards.length > 0) {
+                        if(teamsGrid) teamsGrid.classList.add('hidden');
                         emptyState.classList.remove('hidden');
                         emptyState.classList.add('flex');
                         setTimeout(() => { emptyState.classList.add('opacity-100'); emptyState.classList.remove('opacity-0'); }, 10);
                     } else {
+                        if(teamsGrid) teamsGrid.classList.remove('hidden');
                         emptyState.classList.remove('opacity-100');
                         emptyState.classList.add('opacity-0');
                         setTimeout(() => {

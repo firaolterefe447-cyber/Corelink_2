@@ -104,9 +104,10 @@ class ExpertProfile(TimeStampedModel):
 
     # OPTIMIZATION: SmallInteger uses 2 bytes vs 4 bytes.
     years_experience = models.PositiveSmallIntegerField(_("Seniority"), default=1)
-    right_now = models.CharField(
+    right_now = models.TextField(
         _("Current Focus"),
-        max_length=150,
+        # max_length is optional for TextField but helps with validation
+        max_length=500,
         null=True, blank=True,
         help_text=_(
             "What specific task or project are you tackling this week? "
@@ -444,9 +445,10 @@ class VisionaryProfile(TimeStampedModel):
         )
     )
 
-    right_now = models.CharField(
+    right_now = models.TextField(
         _("Current Focus"),
-        max_length=150,
+        # max_length is optional for TextField but helps with validation
+        max_length=500,
         null=True, blank=True,
         help_text=_(
             "What specific task or project are you tackling this week? "
@@ -837,9 +839,10 @@ class FounderProfile(TimeStampedModel):
         blank=True,
         help_text="Upload a square image (PNG or JPG) for best results."
     )
-    right_now = models.CharField(
+    right_now = models.TextField(
         _("Current Focus"),
-        max_length=150,
+        # max_length is optional for TextField but helps with validation
+        max_length=500,
         null=True, blank=True,
         help_text=_(
             "What specific task or project are you tackling this week? "

@@ -111,7 +111,10 @@ class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
         widgets = {
             'location': forms.TextInput(attrs={'placeholder': 'e.g. Addis Ababa'}),
             'years_experience': forms.NumberInput(attrs={'placeholder': 'e.g. 3', 'min': '0'}),
-            'right_now': forms.TextInput(attrs={'placeholder': 'What are you working on this week?'}),
+            'right_now': forms.Textarea(attrs={
+    'rows': 3, # Use 3 rows so it's smaller than the main bio but bigger than a CharField
+    'placeholder': 'What are you working on this week?'
+}),
             'bio_narrative': forms.Textarea(attrs={
                 'rows': 6,
                 'placeholder': 'Tell your professional story... What problems do you solve?'
@@ -145,7 +148,10 @@ class VisionaryBioForm(TailwindFormMixin, forms.ModelForm):
             'current_title': forms.TextInput(attrs={'placeholder': 'e.g. 3rd Year Computer Science Student'}),
             'field_of_interest': forms.TextInput(attrs={'placeholder': 'e.g. FinTech, Public Health, AI'}),
             'location': forms.TextInput(attrs={'placeholder': 'e.g. Bahir Dar, Ethiopia'}),
-            'right_now': forms.TextInput(attrs={'placeholder': 'What are you working on this week?'}),
+            'right_now': forms.Textarea(attrs={
+    'rows': 3, # Use 3 rows so it's smaller than the main bio but bigger than a CharField
+    'placeholder': 'What are you working on this week?'
+}),
             'bio_narrative': forms.Textarea(attrs={
                 'rows': 5,
                 'placeholder': 'Long-term Goal: Who do you intend to become?'
