@@ -22,62 +22,76 @@
             -webkit-font-smoothing: antialiased;
         }
         .master-card {
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid rgba(255,255,255,0.6);
-            border-radius: 2rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01), 0 20px 40px -5px rgba(0,0,0,0.05), inset 0 0 0 1px rgba(255,255,255,0.5);
+            background: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(255,255,255,0.8);
+            border-radius: 2.5rem;
+            box-shadow:
+                0 4px 6px -1px rgba(0,0,0,0.01),
+                0 20px 40px -5px rgba(0,0,0,0.05),
+                inset 0 0 0 1px rgba(255,255,255,0.5);
             backdrop-filter: blur(20px);
             position: relative;
             overflow: hidden;
+            transform: scale(1);
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
         }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-6 relative">
+<body class="h-screen overflow-hidden">
 
-    <!-- Background Danger Glow -->
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-rose-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+    <!-- POP-UP OVERLAY (Darkened for Focus) -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
 
-    <div class="master-card max-w-md w-full">
-        <!-- Danger Decorative Header Blob -->
-        <div class="absolute -top-16 -right-16 w-48 h-48 bg-gradient-to-br from-rose-100 to-red-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+        <!-- DIALOG CARD (Smaller max-width for delete confirmation) -->
+        <div class="master-card max-w-md w-full relative">
 
-        <div class="relative z-10">
-            <!-- Header Zone -->
-            <div class="p-8 pb-6 flex items-center gap-5 border-b border-slate-100/60 bg-white/50">
-                <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center shrink-0 border border-rose-100 shadow-sm shadow-rose-100">
-                    <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+            <!-- Danger Decorative Header Blob -->
+            <div class="absolute -top-16 -right-16 w-48 h-48 bg-gradient-to-br from-rose-100 to-red-50 rounded-full blur-3xl opacity-80 pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <!-- Header Zone -->
+                <div class="p-8 pb-6 flex items-center gap-5 border-b border-slate-100/60 bg-white/50">
+                    <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center shrink-0 border border-rose-100 shadow-sm shadow-rose-100">
+                        <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-slate-900 tracking-tight">Confirm Deletion</h2>
+                        <p class="text-rose-600 font-black text-xs uppercase tracking-widest mt-1">Irreversible Action</p>
+                    </div>
                 </div>
-                <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Confirm Deletion</h2>
-                    <p class="text-rose-600 font-bold text-xs uppercase tracking-widest mt-1">Irreversible Action</p>
+
+                <!-- Content Zone -->
+                <div class="p-8 text-center bg-white/30">
+                    <p class="text-slate-500 font-medium text-base leading-relaxed">
+                        Are you entirely sure you want to delete <br>
+                        <span class="text-slate-900 font-black text-lg mt-2 inline-block border-b-2 border-rose-200">"{{ object }}"</span>?
+                    </p>
+                    <p class="text-slate-400 text-xs font-black mt-6 bg-slate-50 inline-block px-4 py-2 rounded-xl border border-slate-100 uppercase tracking-widest">
+                        This item will be permanently removed.
+                    </p>
                 </div>
+
+                <!-- Actions Zone -->
+                <form method="post" class="p-6 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+                    {% csrf_token %}
+
+                    <!-- Instead of history.back(), keeping the JS fallback is safest for a dynamic generic delete page -->
+                    <a href="javascript:history.back()" class="flex-1 py-4 px-4 bg-white border border-slate-200 text-slate-500 font-black text-xs uppercase tracking-widest rounded-2xl text-center hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Cancel
+                    </a>
+
+                    <button type="submit" class="group relative flex-1 py-4 px-4 bg-rose-600 text-white font-black text-xs uppercase tracking-widest rounded-2xl hover:bg-rose-700 transition-all transform hover:-translate-y-1 active:translate-y-0 active:scale-95 shadow-xl shadow-rose-600/20 flex items-center justify-center gap-2 overflow-hidden border border-rose-500 cursor-pointer">
+                        <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                        <i data-lucide="trash-2" class="w-4 h-4 relative z-10"></i>
+                        <span class="relative z-10">Delete</span>
+                    </button>
+                </form>
             </div>
-
-            <!-- Content Zone -->
-            <div class="p-8 text-center bg-white/30">
-                <p class="text-slate-500 font-medium text-base leading-relaxed">
-                    Are you entirely sure you want to delete <br>
-                    <span class="text-slate-900 font-black text-lg mt-2 inline-block border-b-2 border-rose-200">"{{ object }}"</span>?
-                </p>
-                <p class="text-slate-400 text-xs font-bold mt-6 bg-slate-50 inline-block px-4 py-2 rounded-lg border border-slate-100">
-                    This item will be permanently removed.
-                </p>
-            </div>
-
-            <!-- Actions Zone -->
-            <form method="post" class="p-6 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
-                {% csrf_token %}
-
-                <a href="javascript:history.back()" class="flex-1 py-3.5 px-4 bg-white border border-slate-200 text-slate-500 font-black text-xs uppercase tracking-widest rounded-2xl text-center hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Cancel
-                </a>
-
-                <button type="submit" class="group relative flex-1 py-3.5 px-4 bg-rose-600 text-white font-black text-xs uppercase tracking-widest rounded-2xl hover:bg-rose-700 transition-all shadow-lg shadow-rose-200 flex items-center justify-center gap-2 overflow-hidden border border-rose-500 cursor-pointer">
-                    <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                    <i data-lucide="trash-2" class="w-4 h-4 relative z-10"></i>
-                    <span class="relative z-10">Delete</span>
-                </button>
-            </form>
         </div>
     </div>
 

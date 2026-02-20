@@ -5,88 +5,111 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Set Preference | CoreLink</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        body { background: radial-gradient(circle at center, #F8FAFC, #E2E8F0); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; }
-        .master-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); }
-        input, select, textarea { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.875rem 1rem; border-radius: 0.75rem; font-weight: 600; color: #334155; outline: none; transition: all 0.2s; font-size: 16px; }
-        input:focus, select:focus, textarea:focus { background: white; border-color: #6366F1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
-        textarea { min-height: 120px; }
+        :root { --bg-gradient-start: #F8FAFC; --bg-gradient-end: #E2E8F0; }
+        body { background: radial-gradient(circle at center, var(--bg-gradient-start), var(--bg-gradient-end)); min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+        input:not(), select, textarea {
+            width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 1rem 1.25rem; border-radius: 1.25rem; font-size: 0.875rem; font-weight: 600; color: #1E293B; outline: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+        input:not():focus, select:focus, textarea:focus {
+            background: #FFFFFF; border-color: #6366F1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1), 0 4px 12px rgba(0,0,0,0.05); transform: translateY(-2px);
+        }
+        select { appearance: none; -webkit-appearance: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="pt-24 pb-12 px-4 sm:px-6">
+<body class="h-screen w-screen">
 
-    <!-- Close Button -->
-    <a href="{% url 'manage_preferences' %}" class="fixed top-6 right-6 w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg text-slate-400 hover:text-slate-900 hover:rotate-90 transition-all z-50">
-        <i data-lucide="x" class="w-6 h-6"></i>
-    </a>
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full h-full md:max-h- md:max-w-3xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
 
-    <div class="max-w-xl mx-auto master-card rounded-[2.5rem] p-8 sm:p-12 relative animate-fade-in-up">
-
-        <div class="mb-10">
-            <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
-                <i data-lucide="sliders-horizontal" class="w-7 h-7"></i>
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-50">
+                <a href="{% url 'manage_preferences' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Signals
+                </a>
             </div>
-            <h1 class="text-3xl font-black text-slate-900 tracking-tighter mb-2">
-                {% if form.instance.pk %}Edit Signal{% else %}New Signal{% endif %}
-            </h1>
-            <p class="text-slate-500 font-medium">Define the opportunities you want to attract.</p>
+
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative flex flex-col justify-center">
+                <div class="absolute top-10 right-0 w-64 h-64 bg-indigo-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 w-full mx-auto">
+                    <!-- Header -->
+                    <div class="text-center mb-10">
+                        <div class="w-16 h-16 bg-slate-900 text-white rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-slate-900/20 transform hover:scale-105 transition-transform duration-300">
+                            <i data-lucide="sliders-horizontal" class="w-8 h-8"></i>
+                        </div>
+                        <h1 class="text-3xl font-black text-slate-900 tracking-tight">
+                            {% if form.instance.pk %}Edit Signal{% else %}New Signal{% endif %}
+                        </h1>
+                        <p class="text-slate-500 font-medium text-sm mt-2">Define the opportunities you want to attract.</p>
+                    </div>
+
+                    <form method="post" class="space-y-6 max-w-2xl mx-auto">
+                        {% csrf_token %}
+
+                        <!-- Target Role -->
+                        <div class="space-y-2 group">
+                            <label class="flex items-center gap-2 text- font-black text-slate-400 uppercase tracking-widest pl-1">Target Role Title</label>
+                            <div class="relative group-focus-within:scale- transition-transform duration-300">{{ form.role_title }}</div>
+                        </div>
+
+                        <!-- Dropdowns -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2 group">
+                                <label class="flex items-center gap-2 text- font-black text-slate-400 uppercase tracking-widest pl-1">Arrangement</label>
+                                <div class="relative group-focus-within:scale- transition-transform duration-300">
+                                    {{ form.work_arrangement }}
+                                    <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400"><i data-lucide="chevron-down" class="w-4 h-4"></i></div>
+                                </div>
+                            </div>
+                            <div class="space-y-2 group">
+                                <label class="flex items-center gap-2 text- font-black text-slate-400 uppercase tracking-widest pl-1">Commitment</label>
+                                <div class="relative group-focus-within:scale- transition-transform duration-300">
+                                    {{ form.commitment_type }}
+                                    <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400"><i data-lucide="chevron-down" class="w-4 h-4"></i></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Narrative -->
+                        <div class="space-y-2 group">
+                            <label class="flex items-center gap-2 text- font-black text-slate-400 uppercase tracking-widest pl-1">Preferences Narrative</label>
+                            <div class="relative group-focus-within:scale- transition-transform duration-300">{{ form.description }}</div>
+                            <p class="text- text-slate-400 pl-1">E.g., "Looking for fintech projects only."</p>
+                        </div>
+
+                        <!-- Active Toggle -->
+                        <div class="flex items-center gap-4 p-5 bg-slate-50 rounded-2xl border border-slate-100 cursor-pointer hover:bg-white hover:border-indigo-200 hover:shadow-md transition-all group mt-2">
+                            <div class="scale-125">{{ form.is_active }}</div>
+                            <div>
+                                <div class="text-xs font-black text-slate-900 uppercase tracking-widest group-hover:text-indigo-600 transition-colors">Active Signal</div>
+                                <div class="text- font-medium text-slate-400 mt-0.5">Recruiters will see this immediately.</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Bar -->
+                        <div class="pt-6 mt-8 flex flex-col-reverse sm:flex-row gap-4">
+                            <a href="{% url 'manage_preferences' %}" class="w-full sm:w-1/3 py-4 text-center text-slate-500 font-bold text-xs uppercase tracking-widest hover:bg-slate-100 hover:text-slate-900 rounded-2xl transition-colors">Cancel</a>
+                            <button type="submit" class="group/btn relative w-full sm:w-2/3 py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-xl hover:bg-indigo-600 transition-all hover:-translate-y-1 overflow-hidden">
+                                <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></span>
+                                <span class="relative z-10 flex items-center justify-center gap-2">Save Preference <i data-lucide="check" class="w-4 h-4"></i></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-
-        <form method="post" class="space-y-6">
-            {% csrf_token %}
-
-            <div class="space-y-2">
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Target Role Title</label>
-                {{ form.role_title }}
-            </div>
-
-            <div class="grid grid-cols-2 gap-6">
-                <div class="space-y-2">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Arrangement</label>
-                    <div class="relative">
-                        {{ form.work_arrangement }}
-                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="space-y-2">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Commitment</label>
-                    <div class="relative">
-                        {{ form.commitment_type }}
-                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-2">
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Preferences Narrative</label>
-                {{ form.description }}
-                <p class="text-[10px] text-slate-400 pl-1">E.g., "Looking for fintech projects only."</p>
-            </div>
-
-            <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
-                <div class="scale-125">{{ form.is_active }}</div>
-                <div>
-                    <div class="text-xs font-bold text-slate-900 uppercase tracking-wide">Active Signal</div>
-                    <div class="text-[10px] text-slate-400">Recruiters will see this immediately.</div>
-                </div>
-            </div>
-
-            <div class="flex gap-4 pt-6">
-                <a href="{% url 'manage_preferences' %}" class="flex-1 py-4 text-center text-slate-500 font-bold text-xs hover:bg-slate-100 rounded-xl transition-colors">Discard</a>
-                <button type="submit" class="flex-[2] py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg hover:bg-indigo-600 transition-all hover:-translate-y-1">
-                    Save Preference
-                </button>
-            </div>
-        </form>
     </div>
-
     <script>lucide.createIcons();</script>
 </body>
 </html>

@@ -5,87 +5,147 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Expert Thoughts | CoreLink</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        body { background: radial-gradient(circle at top right, #F8FAFC, #F1F5F9); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; }
-        .nav-glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); }
-        .card-glass { background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255,255,255,0.6); backdrop-filter: blur(10px); }
+        :root {
+            --bg-gradient-start: #F8FAFC;
+            --bg-gradient-end: #F1F5F9;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
+            background-attachment: fixed;
+            font-family: 'Inter', system-ui, sans-serif;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden; /* Prevents background scrolling */
+        }
+
+        /* Glassmorphism Card Effect */
+        .master-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .master-card:hover {
+            background: rgba(255, 255, 255, 0.98);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            border-color: #818CF8; /* Indigo hover accent */
+        }
+
+        /* Hide scrollbars for clean look */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="pt-28 pb-12 px-4 sm:px-6">
+<body class="h-screen w-screen">
 
-    <!-- Floating Navbar -->
-    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center pointer-events-none">
-        <nav class="pointer-events-auto nav-glass text-white py-3 px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-2 md:gap-4 transition-transform hover:scale-[1.01]">
-            <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-white text-slate-950 rounded-full flex items-center justify-center font-black text-lg tracking-tighter">CL</a>
-            <div class="w-px h-5 bg-white/20 hidden md:block"></div>
-            <a href="{% url 'dashboard' %}" class="hidden md:block text-xs font-bold text-slate-300 hover:text-white px-2">Dashboard</a>
+    <!-- POP-UP OVERLAY -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
 
-            <a href="{% url 'thought_create' %}" class="ml-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white rounded-full flex items-center gap-2 shadow-lg shadow-emerald-900/20 transition-all active:scale-95">
-                <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
-                <span class="text-xs font-black tracking-wide uppercase">Write</span>
-            </a>
-        </nav>
-    </div>
+        <!-- POP-UP DIALOG BOX -->
+        <div class="w-full h-full md:max-h- md:max-w-5xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
 
-    <!-- Main Content -->
-    <div class="max-w-3xl mx-auto">
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-50">
+                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
+                </a>
+            </div>
 
-        <div class="text-center md:text-left mb-12">
-            <h1 class="text-4xl font-black text-slate-900 tracking-tighter mb-2">Expert Thoughts</h1>
-            <p class="text-slate-500 font-medium">Your micro-blog and private notes collection.</p>
-        </div>
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative">
 
-        <div class="grid gap-6">
-            {% for thought in thoughts %}
-            <div class="card-glass p-6 md:p-8 rounded-[2rem] hover:bg-white hover:shadow-xl transition-all duration-300 group">
-                <div class="flex justify-between items-start mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-indigo-50 transition-colors">
-                            <i data-lucide="message-square" class="w-4 h-4 text-slate-400 group-hover:text-indigo-500"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-lg font-black text-slate-900 leading-tight">{{ thought.title }}</h2>
-                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">{{ thought.created_at|date:"M d, Y" }}</div>
-                        </div>
+                <!-- Background Abstract Blobs -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+                <!-- Page Header -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 relative z-10">
+                    <div>
+                        <h1 class="text-4xl lg:text-5xl font-black text-slate-900 tracking-tighter mb-3">Expert Thoughts</h1>
+                        <p class="text-slate-500 font-medium max-w-lg leading-relaxed text-sm md:text-base">
+                            Your micro-blog and private notes collection. Document your journey and share your expertise.
+                        </p>
                     </div>
 
-                    {% if thought.visibility == 'PUBLIC' %}
-                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-[9px] font-black uppercase tracking-widest rounded-full border border-emerald-200">Public</span>
-                    {% else %}
-                        <span class="px-3 py-1 bg-slate-100 text-slate-500 text-[9px] font-black uppercase tracking-widest rounded-full border border-slate-200">Private</span>
-                    {% endif %}
-                </div>
-
-                <div class="prose prose-slate prose-sm text-slate-500 mb-6 line-clamp-3 pl-14">
-                    {{ thought.content }}
-                </div>
-
-                <div class="flex items-center gap-4 pl-14 border-t border-slate-50 pt-4 opacity-70 group-hover:opacity-100 transition-opacity">
-                    <a href="{% url 'thought_edit' thought.id %}" class="text-xs font-bold text-slate-600 hover:text-indigo-600 flex items-center gap-1.5 transition-colors">
-                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
-                    </a>
-                    <div class="w-px h-3 bg-slate-300"></div>
-                    <a href="{% url 'thought_delete' thought.id %}" class="text-xs font-bold text-slate-400 hover:text-red-500 flex items-center gap-1.5 transition-colors">
-                        <i data-lucide="trash" class="w-3.5 h-3.5"></i> Delete
+                    <!-- Add Action Pill -->
+                    <a href="{% url 'thought_create' %}" class="inline-flex items-center justify-center gap-2 px-6 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-3xl shadow-lg shadow-indigo-900/20 transition-all hover:-translate-y-1 active:scale-95 group shrink-0">
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
+                            <i data-lucide="pen-tool" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-xs font-black tracking-widest uppercase pr-2">Write Thought</span>
                     </a>
                 </div>
-            </div>
-            {% empty %}
-            <div class="text-center py-20 bg-white/50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
-                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
-                    <i data-lucide="feather" class="w-8 h-8"></i>
+
+                <!-- Thoughts List / Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10 pb-8">
+                    {% for thought in thoughts %}
+                    <div class="master-card p-8 rounded- flex flex-col justify-between group relative overflow-hidden min-h-">
+
+                        <!-- Background decoration reacting to hover -->
+                        <div class="absolute -right-8 -top-8 w-32 h-32 bg-indigo-50/50 rounded-full transition-transform group-hover:scale-150 duration-700 ease-out z-0 pointer-events-none"></div>
+
+                        <div class="relative z-10 flex-1 flex flex-col">
+                            <div class="flex justify-between items-start mb-5 gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-slate-50 shadow-sm flex items-center justify-center text-slate-400 border border-slate-100 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors duration-300 shrink-0">
+                                        <i data-lucide="message-square" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="text- font-bold text-slate-400 uppercase tracking-wider">{{ thought.created_at|date:"M d, Y" }}</div>
+                                </div>
+
+                                <!-- Dynamic Badges -->
+                                {% if thought.visibility == 'PUBLIC' %}
+                                    <span class="px-3.5 py-1.5 bg-emerald-100 border border-emerald-200 text-emerald-700 text- font-black uppercase tracking-widest rounded-full shadow-sm whitespace-nowrap">Public</span>
+                                {% else %}
+                                    <span class="px-3.5 py-1.5 bg-slate-100 border border-slate-200 text-slate-500 text- font-black uppercase tracking-widest rounded-full shadow-sm whitespace-nowrap">Private</span>
+                                {% endif %}
+                            </div>
+
+                            <h3 class="text-xl font-black text-slate-900 mb-2 tracking-tight leading-tight group-hover:text-indigo-900 transition-colors">{{ thought.title }}</h3>
+                            <p class="text-sm text-slate-500 font-medium line-clamp-3 leading-relaxed flex-1">
+                                {{ thought.content }}
+                            </p>
+                        </div>
+
+                        <!-- Footer Hover Actions -->
+                        <div class="relative z-10 mt-6 pt-5 border-t border-slate-100 flex items-center gap-3 opacity-100 md:opacity-0 md:translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                            <a href="{% url 'thought_edit' thought.id %}" class="flex-1 py-2.5 text-center text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all shadow-sm flex items-center justify-center gap-2">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+                            </a>
+                            <a href="{% url 'thought_delete' thought.id %}" class="px-4 py-2.5 flex items-center justify-center text-slate-400 bg-white border border-slate-200 rounded-xl hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all shadow-sm">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <!-- Empty State -->
+                    <div class="col-span-1 md:col-span-2 text-center py-24 bg-white/50 backdrop-blur-sm rounded- border-2 border-dashed border-slate-200">
+                        <div class="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center mx-auto mb-6 text-indigo-400 shadow-inner">
+                            <i data-lucide="feather" class="w-10 h-10"></i>
+                        </div>
+                        <p class="text-slate-900 font-black text-2xl tracking-tight mb-2">No thoughts recorded yet</p>
+                        <p class="text-slate-500 font-medium text-sm mb-8 max-w-sm mx-auto">Start documenting your professional journey. You can keep them private or share them publicly.</p>
+                        <a href="{% url 'thought_create' %}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-full shadow-lg transition-all hover:-translate-y-1 font-bold text-xs uppercase tracking-widest">
+                            Write your first thought <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
                 </div>
-                <h3 class="text-slate-900 font-bold">No thoughts yet</h3>
-                <p class="text-slate-400 text-sm mt-1 mb-6">Start documenting your journey.</p>
-                <a href="{% url 'thought_create' %}" class="text-indigo-600 font-bold text-sm hover:underline">Write your first thought</a>
             </div>
-            {% endfor %}
         </div>
-
-        <div class="h-20"></div>
     </div>
 
     <script>lucide.createIcons();</script>

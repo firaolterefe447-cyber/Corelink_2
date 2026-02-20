@@ -4,74 +4,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Write Thought | CoreLink</title>
+    <title>Studio | CoreLink</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        body { background: radial-gradient(circle at top center, #F8FAFC, #E2E8F0); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; }
-        .master-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.1); }
-        input, select, textarea { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 1rem; border-radius: 1rem; font-weight: 500; color: #334155; outline: none; transition: all 0.2s; font-size: 16px; }
-        input:focus, select:focus, textarea:focus { background: white; border-color: #6366F1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
-        textarea { min-height: 200px; line-height: 1.6; }
+        :root {
+            --bg-gradient-start: #F8FAFC;
+            --bg-gradient-end: #E2E8F0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--bg-gradient-start), var(--bg-gradient-end));
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+        }
+
+        /* Form Inputs */
+        input, select, textarea {
+            width: 100%;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            padding: 1rem 1.25rem;
+            border-radius: 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #1E293B;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        textarea {
+            min-height: 250px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            background: #FFFFFF;
+            border-color: #6366F1; /* Indigo focus */
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1), 0 4px 12px rgba(0,0,0,0.05);
+            transform: translateY(-2px);
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        /* Hide scrollbars */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="pt-24 pb-10 px-4 sm:px-6">
+<body class="h-screen w-screen">
 
-    <!-- Floating Navbar -->
-    <div class="fixed top-6 left-0 right-0 flex justify-center z-50 pointer-events-none">
-        <nav class="pointer-events-auto bg-slate-900/90 backdrop-blur-md text-white py-3 px-6 rounded-full shadow-2xl flex items-center justify-between gap-6 border border-white/10 min-w-[300px] max-w-lg w-full">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full flex items-center justify-center">
-                    <i data-lucide="pen-tool" class="w-4 h-4 text-white"></i>
-                </div>
-                <span class="font-bold text-sm">Studio</span>
+    <!-- POP-UP OVERLAY -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+
+        <!-- POP-UP DIALOG BOX (NARROWER FOR FORM) -->
+        <div class="w-full h-full md:max-h- md:max-w-3xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
+
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-50">
+                <!-- Navigates back to the Thoughts List -->
+                <a href="{% url 'manage_thoughts' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Thoughts
+                </a>
             </div>
-            <a href="{% url 'manage_thoughts' %}" class="text-slate-400 hover:text-white transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </a>
-        </nav>
-    </div>
 
-    <div class="max-w-2xl mx-auto master-card rounded-[2.5rem] p-8 md:p-12 relative">
-        <div class="mb-8">
-            <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter mb-2">
-                {% if form.instance.pk %}Edit Thought{% else %}New Thought{% endif %}
-            </h1>
-            <p class="text-slate-500 font-medium">Share your expertise. Use Markdown for formatting.</p>
-        </div>
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative flex flex-col">
 
-        <form method="post" class="space-y-6">
-            {% csrf_token %}
+                <!-- Background Abstract Blobs -->
+                <div class="absolute top-10 right-0 w-64 h-64 bg-indigo-400/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-10 left-0 w-64 h-64 bg-purple-400/10 rounded-full blur-3xl pointer-events-none"></div>
 
-            <div class="grid md:grid-cols-2 gap-6">
-                <div class="space-y-2">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Headline</label>
-                    {{ form.title }}
-                </div>
-                <div class="space-y-2">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Visibility</label>
-                    <div class="relative">
-                        {{ form.visibility }}
-                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                <div class="relative z-10 w-full mx-auto">
+                    <!-- Header -->
+                    <div class="text-center mb-10">
+                        <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-indigo-900/20 transform hover:scale-105 transition-transform duration-300">
+                            <i data-lucide="pen-tool" class="w-8 h-8"></i>
                         </div>
+                        <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
+                            {% if form.instance.pk %}Edit Thought{% else %}Studio Draft{% endif %}
+                        </h1>
+                        <p class="text-slate-500 font-medium text-sm mt-2">Write your thoughts. Markdown formatting is supported.</p>
                     </div>
+
+                    <form method="post" class="space-y-6">
+                        {% csrf_token %}
+
+                        <!-- Top Grid: Title & Visibility -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Title -->
+                            <div class="space-y-2 group md:col-span-2">
+                                <label class="flex items-center gap-2 text- font-black text-slate-400 uppercase tracking-widest pl-1">
+                                    Headline
+                                </label>
+                                <div class="relative group-focus-within:scale- transition-transform duration-300">
+                                    {{ form.title }}
+                                </div>
+                            </div>
+
+                            <!-- Visibility -->
+                            <div class="space-y-2 group md:col-span-1">
+                                <label class="flex items-center gap-2 text- font-black text-slate-400 uppercase tracking-widest pl-1">
+                                    Visibility
+                                </label>
+                                <div class="relative group-focus-within:scale- transition-transform duration-300">
+                                    {{ form.visibility }}
+                                    <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Content Body -->
+                        <div class="space-y-2 group">
+                            <label class="flex items-center justify-between text- font-black text-slate-400 uppercase tracking-widest pl-1">
+                                <span>Content Body</span>
+                            </label>
+                            <div class="relative group-focus-within:scale- transition-transform duration-300">
+                                {{ form.content }}
+                            </div>
+                        </div>
+
+                        <!-- Action Bar -->
+                        <div class="pt-6 mt-8 flex flex-col-reverse sm:flex-row gap-4">
+                            <!-- Discard/Cancel -->
+                            <a href="{% url 'manage_thoughts' %}" class="w-full sm:w-1/3 py-4 text-center text-slate-500 font-bold text-xs uppercase tracking-widest hover:bg-slate-100 hover:text-slate-900 rounded-2xl transition-colors">
+                                Cancel
+                            </a>
+                            <!-- Save/Publish -->
+                            <button type="submit" class="group/btn relative w-full sm:w-2/3 py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-xl hover:bg-indigo-600 transition-all hover:-translate-y-1 overflow-hidden">
+                                <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></span>
+                                <span class="relative z-10 flex items-center justify-center gap-2">
+                                    Publish Thought <i data-lucide="send" class="w-4 h-4"></i>
+                                </span>
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-            <div class="space-y-2">
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Content Body</label>
-                {{ form.content }}
-            </div>
-
-            <div class="flex gap-4 pt-4 border-t border-slate-100 mt-8">
-                <a href="{% url 'manage_thoughts' %}" class="flex-1 py-4 text-center text-slate-500 font-bold text-xs hover:bg-slate-50 rounded-xl transition-colors">Discard</a>
-                <button type="submit" class="flex-[2] py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg hover:bg-indigo-600 hover:shadow-indigo-500/30 transition-all hover:-translate-y-1">
-                    Publish Thought
-                </button>
-            </div>
-        </form>
+        </div>
     </div>
 
     <script>lucide.createIcons();</script>

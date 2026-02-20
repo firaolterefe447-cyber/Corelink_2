@@ -5,66 +5,118 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Titles | CoreLink</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        body { background: radial-gradient(circle at top left, #F8FAFC, #E2E8F0); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; }
+        :root {
+            --bg-gradient-start: #F8FAFC;
+            --bg-gradient-end: #F1F5F9;
+        }
+        body {
+            background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
+            font-family: 'Inter', system-ui, sans-serif;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+        }
+        .master-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(12px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .master-card:hover {
+            background: rgba(255, 255, 255, 0.98);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.1);
+            border-color: #93C5FD;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="pt-28 pb-12 px-4 sm:px-6">
+<body class="h-screen w-screen">
 
-    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center pointer-events-none">
-        <nav class="pointer-events-auto bg-slate-900/85 backdrop-blur-2xl text-white py-3 px-4 rounded-full shadow-2xl border border-white/10 flex items-center gap-3">
-            <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-white text-slate-950 rounded-full flex items-center justify-center font-black text-lg tracking-tighter">CL</a>
-            <span class="text-xs font-bold text-slate-300 px-2 border-l border-white/20 ml-2">Titles</span>
-        </nav>
-    </div>
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full h-full md:max-h- md:max-w-3xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
 
-    <div class="max-w-xl mx-auto">
-        <div class="flex items-center justify-between mb-8 px-2">
-            <h1 class="text-3xl font-black text-slate-900 tracking-tighter">Your Titles</h1>
-            <a href="{% url 'headline_create' %}" class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-lg shadow-blue-200 hover:bg-blue-500 hover:scale-110 transition-all">
-                <i data-lucide="plus" class="w-5 h-5"></i>
-            </a>
-        </div>
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-50">
+                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
+                </a>
+            </div>
 
-        <div class="space-y-3">
-            {% for headline in headlines %}
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between group hover:border-blue-300 transition-all">
-                <div class="flex items-center gap-4">
-                    {% if headline.is_primary %}
-                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shadow-inner">
-                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                    </div>
-                    {% else %}
-                    <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-400 flex items-center justify-center">
-                        <i data-lucide="hash" class="w-5 h-5"></i>
-                    </div>
-                    {% endif %}
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative flex flex-col">
 
+                <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 relative z-10">
                     <div>
-                        <h3 class="font-bold text-slate-900 text-lg leading-none">{{ headline.title }}</h3>
-                        {% if headline.is_primary %}
-                        <span class="text-[9px] font-black text-blue-500 uppercase tracking-widest mt-1 block">Primary Display</span>
-                        {% endif %}
+                        <h1 class="text-4xl font-black text-slate-900 tracking-tighter mb-2">Professional Titles</h1>
+                        <p class="text-slate-500 font-medium text-sm md:text-base">Define how the network perceives your core identity.</p>
                     </div>
+
+                    <a href="{% url 'headline_create' %}" class="inline-flex items-center justify-center gap-2 px-6 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-3xl shadow-lg shadow-blue-900/20 transition-all hover:-translate-y-1 active:scale-95 group shrink-0">
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
+                            <i data-lucide="plus" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-xs font-black tracking-widest uppercase pr-2">Add Title</span>
+                    </a>
                 </div>
 
-                <div class="flex items-center gap-1">
-                    <a href="{% url 'headline_edit' headline.id %}" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                        <i data-lucide="edit-2" class="w-4 h-4"></i>
-                    </a>
-                    <a href="{% url 'headline_delete' headline.id %}" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </a>
+                <!-- Titles List -->
+                <div class="space-y-4 relative z-10 pb-8">
+                    {% for headline in headlines %}
+                    <div class="master-card p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between group">
+
+                        <div class="flex items-center gap-5 mb-4 sm:mb-0">
+                            {% if headline.is_primary %}
+                            <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shadow-inner shrink-0 group-hover:scale-110 transition-transform">
+                                <i data-lucide="star" class="w-6 h-6 fill-current"></i>
+                            </div>
+                            {% else %}
+                            <div class="w-14 h-14 rounded-2xl bg-slate-50 text-slate-400 flex items-center justify-center shrink-0 border border-slate-100 group-hover:scale-110 transition-transform">
+                                <i data-lucide="hash" class="w-6 h-6"></i>
+                            </div>
+                            {% endif %}
+
+                            <div>
+                                <h3 class="font-black text-slate-900 text-xl leading-tight group-hover:text-blue-600 transition-colors">{{ headline.title }}</h3>
+                                {% if headline.is_primary %}
+                                <span class="inline-block px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text- font-black uppercase tracking-widest mt-2 border border-blue-100 shadow-sm">Primary Display</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex items-center justify-end gap-2 pt-4 sm:pt-0 border-t border-slate-100 sm:border-0 opacity-100 sm:opacity-0 sm:translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                            <a href="{% url 'headline_edit' headline.id %}" class="w-10 h-10 flex items-center justify-center text-slate-500 bg-white border border-slate-200 rounded-xl hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all shadow-sm">
+                                <i data-lucide="edit-2" class="w-4 h-4"></i>
+                            </a>
+                            <a href="{% url 'headline_delete' headline.id %}" class="w-10 h-10 flex items-center justify-center text-slate-400 bg-white border border-slate-200 rounded-xl hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all shadow-sm">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-20 bg-white/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-slate-200">
+                        <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-400 shadow-inner">
+                            <i data-lucide="type" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 tracking-tight mb-1">No titles defined</h3>
+                        <p class="text-slate-500 font-medium text-sm mb-6">Add a professional title to represent your identity.</p>
+                        <a href="{% url 'headline_create' %}" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 hover:bg-blue-600 text-white rounded-full shadow-lg transition-all hover:-translate-y-1 font-bold text-xs uppercase tracking-widest">
+                            Create Title <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
-            {% empty %}
-            <div class="text-center py-12 bg-white/50 rounded-3xl border-2 border-dashed border-slate-200">
-                <p class="text-slate-400 font-bold">No headlines yet.</p>
-            </div>
-            {% endfor %}
         </div>
     </div>
     <script>lucide.createIcons();</script>

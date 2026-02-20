@@ -5,53 +5,116 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Headline | CoreLink</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        body { background: radial-gradient(circle at bottom, #F1F5F9, #E2E8F0); font-family: 'Inter', sans-serif; color: #0F172A; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .master-card { background: white; border-radius: 2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); border: 1px solid white; }
-        input[type="text"] { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 1rem; border-radius: 1rem; font-weight: 700; color: #334155; outline: none; transition: all 0.2s; font-size: 18px; text-align: center; }
-        input:focus { background: white; border-color: #3B82F6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+        :root {
+            --bg-gradient-start: #F8FAFC;
+            --bg-gradient-end: #E2E8F0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--bg-gradient-start), var(--bg-gradient-end));
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+        }
+
+        input {
+            width: 100%;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            padding: 1.25rem 1.5rem;
+            border-radius: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0F172A;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        input:focus {
+            background: #FFFFFF;
+            border-color: #3B82F6; /* Blue focus */
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1), 0 4px 12px rgba(0,0,0,0.05);
+            transform: translateY(-2px);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="p-6">
+<body class="h-screen w-screen">
 
-    <div class="w-full max-w-md master-card p-8 sm:p-12 relative overflow-hidden">
-        <!-- Decoration -->
-        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+        <!-- Narrower Dialog Box specifically for the Title Form -->
+        <div class="w-full h-full md:max-h- md:max-w-xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded- overflow-hidden relative transition-all">
 
-        <div class="text-center mb-10">
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight mb-2">
-                {% if form.instance.pk %}Edit Title{% else %}New Headline{% endif %}
-            </h1>
-            <p class="text-slate-500 text-sm">Define a professional role (e.g. "Senior Python Dev").</p>
+            <!-- Decoration Bar -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600 z-50"></div>
+
+            <!-- EXCLUSIVE NAVIGATION HEADER -->
+            <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-40 mt-2">
+                <a href="{% url 'manage_headlines' %}" class="group inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text- font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform"></i> Back to Titles
+                </a>
+            </div>
+
+            <!-- SCROLLABLE CONTENT CANVAS -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 no-scrollbar relative flex flex-col justify-center">
+
+                <div class="absolute top-10 right-0 w-48 h-48 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 w-full">
+                    <!-- Header -->
+                    <div class="text-center mb-8">
+                        <div class="w-14 h-14 bg-slate-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-xl shadow-slate-900/20 transform hover:scale-105 transition-transform duration-300">
+                            <i data-lucide="type" class="w-7 h-7"></i>
+                        </div>
+                        <h1 class="text-3xl font-black text-slate-900 tracking-tight">
+                            {% if form.instance.pk %}Edit Title{% else %}New Headline{% endif %}
+                        </h1>
+                        <p class="text-slate-500 font-medium text-sm mt-2">Define a professional role (e.g. "Senior Python Dev").</p>
+                    </div>
+
+                    <form method="post" class="space-y-8">
+                        {% csrf_token %}
+
+                        <!-- Input -->
+                        <div class="space-y-2 group">
+                            <label class="block text- font-black text-slate-400 uppercase tracking-widest text-center mb-3">Headline Title</label>
+                            <div class="relative group-focus-within:scale- transition-transform duration-300">
+                                {{ form.title }}
+                            </div>
+                        </div>
+
+                        <!-- Checkbox -->
+                        <div class="flex items-center justify-center gap-3 p-5 bg-slate-50 rounded-2xl border border-slate-100 cursor-pointer hover:bg-white hover:border-blue-200 hover:shadow-md transition-all group mt-2">
+                            <div class="scale-125">{{ form.is_primary }}</div>
+                            <label class="text-xs font-black text-slate-700 uppercase tracking-widest cursor-pointer mt-0.5 group-hover:text-blue-600 transition-colors">Set as Primary Display</label>
+                        </div>
+
+                        <div class="hidden">{{ form.order }}</div>
+
+                        <!-- Action Bar -->
+                        <div class="pt-6 mt-4 flex flex-col sm:flex-row gap-4">
+                            <a href="{% url 'manage_headlines' %}" class="w-full sm:w-1/3 py-4 text-center text-slate-500 font-bold text-xs uppercase tracking-widest hover:bg-slate-100 hover:text-slate-900 rounded-2xl transition-colors">Cancel</a>
+                            <button type="submit" class="group/btn relative w-full sm:w-2/3 py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-xl hover:bg-blue-600 transition-all hover:-translate-y-1 overflow-hidden">
+                                <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></span>
+                                <span class="relative z-10 flex items-center justify-center gap-2">Save Title <i data-lucide="check" class="w-4 h-4"></i></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-
-        <form method="post" class="space-y-8">
-            {% csrf_token %}
-
-            <div class="space-y-2">
-                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Headline Title</label>
-                {{ form.title }}
-            </div>
-
-            <div class="flex items-center justify-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
-                <div class="scale-125">{{ form.is_primary }}</div>
-                <label class="text-xs font-bold text-slate-700 uppercase tracking-wide">Set as Primary</label>
-            </div>
-
-            <div class="hidden">{{ form.order }}</div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <a href="{% url 'manage_headlines' %}" class="py-3.5 text-center text-slate-500 font-bold text-xs bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors">Cancel</a>
-                <button type="submit" class="py-3.5 bg-slate-900 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg hover:bg-blue-600 transition-all">
-                    Save
-                </button>
-            </div>
-        </form>
     </div>
-
     <script>lucide.createIcons();</script>
 </body>
 </html>
