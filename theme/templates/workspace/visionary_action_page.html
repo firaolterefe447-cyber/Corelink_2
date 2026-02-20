@@ -4,7 +4,7 @@
 {% block navbar %}
 <!--
     ==============================================
-    FLOATING NAVBAR (Exact match to Dashboard)
+    SELF-CONTAINED WORKSPACE NAVBAR
     ==============================================
 -->
 <div class="fixed top-6 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
@@ -15,26 +15,31 @@
             <span class="font-black text-sm sm:text-lg tracking-tighter">CL</span>
         </a>
 
-        <!-- Desktop Links -->
+        <!-- Desktop Links (Workspace Specific) -->
         <div class="hidden md:flex items-center gap-1">
             {% if not is_inspector %}
+                <!-- 1. Dashboard (Back to main) -->
                 <a href="{% url 'dashboard' %}" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
                     <i data-lucide="layout-grid" class="w-4 h-4 opacity-70"></i> Dashboard
                 </a>
-                <button onclick="handleRestrictedFeature()" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="briefcase" class="w-4 h-4 opacity-70"></i> Jobs
-                </button>
-                <button onclick="handleRestrictedFeature()" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
-                    <i data-lucide="globe" class="w-4 h-4 opacity-70"></i> Network
-                </button>
-                <div class="group relative mx-2 px-6 py-2.5 bg-blue-600 text-white rounded-full shadow-lg shadow-blue-900/50 flex items-center gap-2 overflow-hidden border border-blue-500">
-                    <i data-lucide="zap" class="w-4 h-4 text-white fill-current"></i>
-                    <span class="font-black text-xs uppercase tracking-widest">Workspace</span>
-                </div>
+
                 <div class="w-px h-5 bg-white/20 mx-2"></div>
-                <a href="{% url 'public_profile' user.corelink_id|default:user.phone_number %}" target="_blank" class="shrink-0 px-6 py-2.5 bg-white text-slate-900 text-xs font-black rounded-full hover:bg-slate-100 transition-colors flex items-center gap-2 uppercase tracking-widest group">
-                    Profile <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+
+                <!-- 2. Home (Active Workspace View) -->
+                <div class="group relative px-6 py-2.5 bg-blue-600 text-white rounded-full shadow-lg shadow-blue-900/50 flex items-center gap-2 overflow-hidden border border-blue-500">
+                    <i data-lucide="home" class="w-4 h-4 text-white fill-current"></i>
+                    <span class="font-black text-xs uppercase tracking-widest">Home</span>
+                </div>
+
+                <!-- 3. Post (Linked to Nexus Feed) -->
+                <a href="{% url 'nexus_feed' %}" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="pen-tool" class="w-4 h-4 opacity-70"></i> Post
                 </a>
+
+                <!-- 4. Settings (Coming Soon) -->
+                <button onclick="handleRestrictedFeature()" class="shrink-0 px-5 py-2.5 rounded-full text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 uppercase tracking-widest">
+                    <i data-lucide="settings" class="w-4 h-4 opacity-70"></i> Settings
+                </button>
             {% else %}
                 <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-6 py-2.5 rounded-full text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2.5">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i> Pool Browser
@@ -48,7 +53,6 @@
 
 {% block content %}
 <style>
-    /* Premium Ultra-Clean Background matching the Dashboard */
     :root {
         --bg-gradient-start: #F8FAFC;
         --bg-gradient-end: #F1F5F9;
@@ -85,25 +89,21 @@
         border-color: rgba(255, 255, 255, 1);
     }
 
-    /* Scrollbar hidden for internal columns */
     .custom-scroll::-webkit-scrollbar { display: none; }
     .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     .whitespace-pre-line { white-space: pre-line; }
 </style>
 
 <!-- MAIN CONTAINER -->
-<div class="relative z-10 max-w- mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-40 pb-32 sm:pb-24 min-h-screen">
+<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-40 pb-32 sm:pb-24 min-h-screen">
 
-    <!-- HEADER -->
-    <div class="mb-10 sm:mb-12 relative">
-        <div class="absolute -top-10 -left-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-        <div class="flex items-center gap-3 mb-4">
-            <span class="px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-black uppercase tracking-widest shadow-sm">
-                Visionary Workspace
-            </span>
-        </div>
-        <h1 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tighter mb-2">{{ user.first_name|default:"Visionary" }}'s Command Center</h1>
-        <p class="text-base font-medium text-slate-500 max-w-2xl">Manage your career preferences, active network requests, and active team projects in one unified board.</p>
+    <!-- CLEAN & PROFESSIONAL HEADER -->
+    <div class="mb-12 text-center relative max-w-3xl mx-auto">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tighter mb-4">Workspace & Collaboration</h1>
+        <p class="text-base font-medium text-slate-500 leading-relaxed">
+            Your dedicated environment for managing job preferences, forming project teams, and building strategic professional connections.
+        </p>
     </div>
 
     <!-- MAIN GRID (3 Columns, Kanban Style) -->
@@ -112,7 +112,7 @@
         <!-- ==============================================
              COLUMN 1: CAREER (Preferences)
              ============================================== -->
-        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded- overflow-hidden h- lg:h-">
+        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96 lg:h-">
 
             <!-- Sticky Header -->
             <div class="p-6 border-b border-slate-100/80 bg-white/70 sticky top-0 z-10 flex items-center justify-between backdrop-blur-md">
@@ -122,7 +122,7 @@
                     </div>
                     <div>
                         <h2 class="text-xl font-black text-slate-900 tracking-tight">Career</h2>
-                        <p class="text- font-bold text-slate-400 uppercase tracking-widest mt-0.5">Availability</p>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">Availability</p>
                     </div>
                 </div>
                 <a href="{% url 'submit_preference_application' %}" class="flex items-center justify-center w-9 h-9 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-xl transition-colors shadow-sm border border-emerald-100/50">
@@ -177,7 +177,7 @@
         <!-- ==============================================
              COLUMN 2: NETWORK (Requests)
              ============================================== -->
-        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded- overflow-hidden h- lg:h-">
+        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96 lg:h-">
 
             <!-- Sticky Header -->
             <div class="p-6 border-b border-slate-100/80 bg-white/70 sticky top-0 z-10 flex items-center justify-between backdrop-blur-md">
@@ -187,7 +187,7 @@
                     </div>
                     <div>
                         <h2 class="text-xl font-black text-slate-900 tracking-tight">Network</h2>
-                        <p class="text- font-bold text-slate-400 uppercase tracking-widest mt-0.5">Intros</p>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">Intros</p>
                     </div>
                 </div>
                 <a href="{% url 'submit_connection_request' %}" class="flex items-center justify-center w-9 h-9 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl transition-colors shadow-sm border border-blue-100/50">
@@ -241,7 +241,7 @@
         <!-- ==============================================
              COLUMN 3: TEAMS (Projects)
              ============================================== -->
-        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded- overflow-hidden h- lg:h-">
+        <div class="flex flex-col bg-white/40 backdrop-blur-xl border border-slate-200/60 shadow-sm rounded-3xl overflow-hidden h-96 lg:h-">
 
             <!-- Sticky Header -->
             <div class="p-6 border-b border-slate-100/80 bg-white/70 sticky top-0 z-10 flex items-center justify-between backdrop-blur-md">
@@ -251,7 +251,7 @@
                     </div>
                     <div>
                         <h2 class="text-xl font-black text-slate-900 tracking-tight">Teams</h2>
-                        <p class="text- font-bold text-slate-400 uppercase tracking-widest mt-0.5">Projects</p>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-0.5">Projects</p>
                     </div>
                 </div>
                 <a href="{% url 'submit_team' %}" class="flex items-center justify-center w-9 h-9 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-xl transition-colors shadow-sm border border-purple-100/50">
@@ -309,37 +309,40 @@
 </div>
 
 <!-- ==============================================
-     MOBILE BOTTOM NAVIGATION (Exact match to Dashboard)
+     MOBILE BOTTOM NAVIGATION (Self-Contained Workspace)
      ============================================== -->
+{% if not is_inspector %}
 <div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-2xl">
-    <div class="grid grid-cols-5 h-16 sm:h-20 items-end pb-2">
+    <div class="grid grid-cols-4 h-16 sm:h-20 items-end pb-2">
+
+        <!-- 1. Dashboard (Back to main) -->
         <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="layout-grid" class="w-5 h-5"></i>
             <span class="text-xs font-black uppercase tracking-widest">Dash</span>
         </a>
-        <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
-            <i data-lucide="briefcase" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Jobs</span>
-        </button>
-        <!-- Center Action Button (Active State for Workspace) -->
-        <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center relative h-full group">
-            <div class="absolute top-0 w-8 h-1 bg-slate-900 rounded-b-full"></div>
-            <div class="absolute -top-7 w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 group-active:scale-95 transition-transform border-4 border-white">
-                <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
-            </div>
-            <span class="text-xs font-black uppercase tracking-widest text-blue-600 mt-auto">Work</span>
+
+        <!-- 2. Home (Active Workspace State) -->
+        <div class="flex flex-col items-center justify-center relative h-full group">
+            <div class="absolute top-0 w-8 h-1 bg-blue-600 rounded-b-full"></div>
+            <i data-lucide="home" class="w-5 h-5 text-blue-600"></i>
+            <span class="text-xs font-black uppercase tracking-widest text-blue-600 mt-1">Home</span>
+        </div>
+
+        <!-- 3. Post (Linked to Nexus Feed) -->
+        <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
+            <i data-lucide="pen-tool" class="w-5 h-5"></i>
+            <span class="text-xs font-black uppercase tracking-widest">Post</span>
         </a>
+
+        <!-- 4. Settings (Coming Soon) -->
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
-            <i data-lucide="globe" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Net</span>
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            <span class="text-xs font-black uppercase tracking-widest">Settings</span>
         </button>
-        <a href="{% url 'public_profile' user.corelink_id|default:user.phone_number %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
-            <i data-lucide="user-circle" class="w-5 h-5"></i>
-            <span class="text-xs font-black uppercase tracking-widest">Profile</span>
-        </a>
     </div>
 </div>
 <style> .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); } </style>
+{% endif %}
 
 <!-- TOASTS & SCRIPTS -->
 <div id="coming-soon-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-500 translate-y-24 opacity-0 pointer-events-none">

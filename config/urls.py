@@ -13,7 +13,7 @@ from operations import views as ops_views
 # --- WORKSPACE VIEWS ---
 from workspace.views import (
     # Dashboards & Landing Pages
-    FounderWorkspaceView,
+    FounderWorkspaceView,nexus_feed,
     WorkspaceDashboardView,
     visionary_action_page,
     expert_action_page,
@@ -118,7 +118,8 @@ urlpatterns += i18n_patterns(
     # ====================================================
     # WORKSPACE & REQUESTS (ROLE BASED)
     # ====================================================
-
+# The Nexus Feed
+    path('nexus/', nexus_feed, name='nexus_feed'),
     # --- DASHBOARDS ---
     path('workspace/founder/', FounderWorkspaceView.as_view(), name='founder_workspace'),
     path('workspace/dashboard/', WorkspaceDashboardView.as_view(), name='workspace_dashboard'),

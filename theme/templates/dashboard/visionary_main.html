@@ -129,7 +129,7 @@
 </div>
 
 <!-- ==============================================
-     2. MAIN CONTENT CONTAINER (Overlaps Cover via negative margin)
+     2. MAIN CONTENT CONTAINER
      ============================================== -->
 <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-24 pb-32 sm:pb-24">
 
@@ -214,12 +214,26 @@
                     <div class="mb-6">
                         <p class="font-bold text-slate-900 text-base leading-relaxed whitespace-pre-line">{{ profile.right_now|default:"Defining my current weekly focus and tasks..." }}</p>
                     </div>
+
                     <div class="h-px bg-slate-100 w-full my-5"></div>
-                    <div>
-                        <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Primary Goal</p>
-                        <div class="inline-flex items-center gap-2.5 px-4 py-2.5 border border-slate-100 bg-slate-50/80 rounded-xl shadow-sm">
-                            <i data-lucide="target" class="w-4 h-4 text-indigo-500"></i>
-                            <p class="font-bold text-slate-900 text-sm">{{ profile.get_current_search_display|default:"Open to Opportunities" }}</p>
+
+                    <div class="flex flex-col gap-4">
+                        <!-- Primary Goal -->
+                        <div>
+                            <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Primary Goal</p>
+                            <div class="inline-flex items-center gap-2.5 px-4 py-2.5 border border-slate-100 bg-slate-50/80 rounded-xl shadow-sm w-full">
+                                <i data-lucide="target" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                                <p class="font-bold text-slate-900 text-sm truncate">{{ profile.get_current_search_display|default:"Open to Opportunities" }}</p>
+                            </div>
+                        </div>
+
+                        <!-- NEW FIELD: Collaboration Status / Availability -->
+                        <div>
+                            <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Availability</p>
+                            <div class="inline-flex items-center gap-2.5 px-4 py-2.5 border border-slate-100 bg-slate-50/80 rounded-xl shadow-sm w-full">
+                                <i data-lucide="radio" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                                <p class="font-bold text-slate-900 text-sm truncate">{{ profile.get_collaboration_status_display|default:"🟢 Open to Collaborate" }}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -239,6 +253,7 @@
                             <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Right Now</label>
                             <textarea name="right_now" rows="3" class="clean-input resize-none" placeholder="What are you focusing on this week?">{{ profile.right_now|default_if_none:'' }}</textarea>
                         </div>
+
                         <div>
                             <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Primary Goal</label>
                             <select name="current_search" class="clean-input appearance-none">
@@ -252,6 +267,17 @@
                                 <option value="PART_TIME" {% if profile.current_search == 'PART_TIME' %}selected{% endif %}>Looking for a Part-time Job</option>
                             </select>
                         </div>
+
+                        <!-- NEW FIELD: Collaboration Status Dropdown -->
+                        <div>
+                            <label class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Availability</label>
+                            <select name="collaboration_status" class="clean-input appearance-none">
+                                <option value="OPEN" {% if profile.collaboration_status == 'OPEN' %}selected{% endif %}>🟢 Open to Collaborate</option>
+                                <option value="BUSY" {% if profile.collaboration_status == 'BUSY' %}selected{% endif %}>🟡 Deep Work (Slow Response)</option>
+                                <option value="CLOSED" {% if profile.collaboration_status == 'CLOSED' %}selected{% endif %}>🔴 Not Accepting Requests</option>
+                            </select>
+                        </div>
+
                         <div class="flex items-center gap-3 pt-2 border-t border-slate-100 mt-2">
                             <button type="button" onclick="toggleStatusEdit()" class="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-200 transition-colors">Cancel</button>
                             <button type="submit" class="flex-1 py-3 bg-indigo-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-600/20">Save</button>
@@ -565,32 +591,40 @@
 </div>
 
 <!-- ==============================================
-     MOBILE BOTTOM NAVIGATION
+     MOBILE BOTTOM NAVIGATION (Exact Match to Workspace)
      ============================================== -->
 {% if not is_inspector %}
 <div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-2xl">
     <div class="grid grid-cols-5 h-16 sm:h-20 items-end pb-2">
+        <!-- Dashboard Button (ACTIVE STATE shifted here since this is the Dashboard) -->
         <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 text-slate-900 relative h-full pt-1">
             <div class="absolute top-0 w-8 h-1 bg-slate-900 rounded-b-full"></div>
             <i data-lucide="layout-grid" class="w-5 h-5"></i>
             <span class="text-xs font-black uppercase tracking-widest">Dash</span>
         </a>
+
+        <!-- Jobs Button -->
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="briefcase" class="w-5 h-5"></i>
             <span class="text-xs font-black uppercase tracking-widest">Jobs</span>
         </button>
-        <!-- Center Action Button -->
+
+        <!-- Center Action Button (Workspace) -->
         <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center relative h-full group">
             <div class="absolute -top-7 w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 group-active:scale-95 transition-transform border-4 border-white">
                 <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
             </div>
-            <span class="text-xs font-black uppercase tracking-widest text-blue-600 mt-auto">Workspace</span>
+            <span class="text-xs font-black uppercase tracking-widest text-blue-600 mt-auto">Work</span>
         </a>
+
+        <!-- Network Button -->
         <button onclick="handleRestrictedFeature()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="globe" class="w-5 h-5"></i>
             <span class="text-xs font-black uppercase tracking-widest">Net</span>
         </button>
-        <a href="{% url 'public_profile' profile.user.corelink_id %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
+
+        <!-- Profile Button (Using fallback variable logic provided) -->
+        <a href="{% url 'public_profile' user.corelink_id|default:user.phone_number %}" target="_blank" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors h-full pt-1">
             <i data-lucide="user-circle" class="w-5 h-5"></i>
             <span class="text-xs font-black uppercase tracking-widest">Profile</span>
         </a>

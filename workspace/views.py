@@ -32,7 +32,28 @@ logger = logging.getLogger(__name__)
 # ==============================================================================
 # HELPER: ROLE-BASED REDIRECTION LOGIC
 # ==============================================================================
+from django.shortcuts import render
+from django.contrib.auth import get_user_model
+from django.db.models import Q
 
+User = get_user_model()
+
+def nexus_feed(request):
+    """
+    The Nexus Feed: Displays all active users with their 'Right Now' status.
+    We use select_related to grab Visionary, Founder, and Expert profiles
+    in a single database query for speed.
+    """
+    network_users = User.objects.filter(is_active=True).select_related(
+        'visionary_profile',
+        'founder_profile',
+        'expert_profile'
+    ).order_by('-date_joined')[:100]  # Get latest 100 active users
+
+    context = {
+        'network_users': network_users
+    }
+    return render(request, 'workspace/nexus_feed.html', context)
 def get_role_specific_dashboard(user):
     """
     Determines where to redirect the user based on their Role.

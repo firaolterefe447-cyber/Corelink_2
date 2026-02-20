@@ -87,17 +87,38 @@ class TailwindFormMixin:
 # 2. BIO / MAIN PROFILE UPDATE FORMS
 # ==============================================================================
 
+from django import forms
+# Assuming TailwindFormMixin and ExpertProfile are imported
+
+from django import forms
+
 class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
     """
     Used for 'Edit Profile' on the Dashboard.
+    Updated to include the new tracking and bandwidth fields.
     """
     class Meta:
         model = ExpertProfile
-        fields = ['years_experience', 'location', 'bio_narrative', 'cv_file']
+        fields = [
+            'location',
+            'years_experience',
+            'right_now',
+            'bio_narrative',
+            'current_search',
+            'collaboration_status',
+            'cv_file',
+        ]
         widgets = {
-            'bio_narrative': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Tell your professional story...'}),
             'location': forms.TextInput(attrs={'placeholder': 'e.g. Addis Ababa'}),
-            'cv_file': forms.FileInput(),
+            'years_experience': forms.NumberInput(attrs={'placeholder': 'e.g. 3', 'min': '0'}),
+            'right_now': forms.TextInput(attrs={'placeholder': 'What are you working on this week?'}),
+            'bio_narrative': forms.Textarea(attrs={
+                'rows': 6,
+                'placeholder': 'Tell your professional story... What problems do you solve?'
+            }),
+            'current_search': forms.Select(),
+            'collaboration_status': forms.Select(),
+            'cv_file': forms.FileInput(attrs={'accept': '.pdf'}),
         }
 
 
@@ -113,9 +134,10 @@ class VisionaryBioForm(TailwindFormMixin, forms.ModelForm):
             'current_title',
             'field_of_interest',
             'location',
-            'current_search',
             'right_now',
-            'bio_narrative'
+            'bio_narrative',
+            'current_search',
+            'collaboration_status',
         ]
         widgets = {
             'headline': forms.TextInput(attrs={'placeholder': 'e.g. Aspiring Surgeon dedicated to rural healthcare'}),
@@ -124,29 +146,13 @@ class VisionaryBioForm(TailwindFormMixin, forms.ModelForm):
             'field_of_interest': forms.TextInput(attrs={'placeholder': 'e.g. FinTech, Public Health, AI'}),
             'location': forms.TextInput(attrs={'placeholder': 'e.g. Bahir Dar, Ethiopia'}),
             'right_now': forms.TextInput(attrs={'placeholder': 'What are you working on this week?'}),
-            'journey_narrative': forms.Textarea(attrs={
-                'rows': 5,
-                'placeholder': 'Your background: What experiences led you to this field?'
-            }),
             'bio_narrative': forms.Textarea(attrs={
                 'rows': 5,
                 'placeholder': 'Long-term Goal: Who do you intend to become?'
             }),
             'current_search': forms.Select(),
+            'collaboration_status': forms.Select(),
         }
-
-
-class FounderBioForm(TailwindFormMixin, forms.ModelForm):
-    class Meta:
-        model = FounderProfile
-        fields = ['company_name', 'founder_name', 'sector', 'location', 'operating_since', 'mission_stmt', 'cover_image']
-        widgets = {
-            'mission_stmt': forms.Textarea(attrs={'rows': 6, 'placeholder': 'What is your company mission?'}),
-            'operating_since': forms.NumberInput(attrs={'placeholder': 'YYYY'}),
-            'cover_image': forms.FileInput(),
-        }
-
-
 # ==============================================================================
 # 3. EXPERT DASHBOARD ENTITY FORMS
 # ==============================================================================

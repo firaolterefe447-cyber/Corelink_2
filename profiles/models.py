@@ -104,6 +104,60 @@ class ExpertProfile(TimeStampedModel):
 
     # OPTIMIZATION: SmallInteger uses 2 bytes vs 4 bytes.
     years_experience = models.PositiveSmallIntegerField(_("Seniority"), default=1)
+    right_now = models.CharField(
+        _("Current Focus"),
+        max_length=150,
+        null=True, blank=True,
+        help_text=_(
+            "What specific task or project are you tackling this week? "
+            "Examples: 'Studying for MCAT Finals,' 'Building a React portfolio,' "
+            "or 'Preparing for the National Science Fair.'"
+        )
+    )
+
+    SEARCH_OPTIONS = [
+        ('INTERN', _('Looking for an Internship')),
+        ('FUNDING', _('Looking for Funding')),
+        ('STARTUP', _('Looking for a Startup Team')),
+        ('PROJECT', _('Looking for a Project to join')),
+        ('MINDSET', _('Looking to meet people with the same mindset')),
+        ('LEARNING', _('Just focusing on Studying')),
+        ('FULL_TIME', _('Looking for a Full-time Job')),
+        ('PART_TIME', _('Looking for a Part-time Job')),
+    ]
+
+    current_search = models.CharField(
+        _("Current Objective"),
+        max_length=20,
+        choices=SEARCH_OPTIONS,
+        default='LEARNING',
+        null=True, blank=True,
+        db_index=True,
+        help_text=_(
+            "Select your primary goal. This helps us suggest the right collaborators, "
+            "mentors, or opportunities for you. Be honest about what you need most today."
+        )
+    )
+    last_signal_update = models.DateTimeField(
+        auto_now=True,
+        help_text="Timestamp of the latest update. Used to calculate signal decay."
+    )
+
+    # 2. THE BANDWIDTH (The Traffic Light)
+    # This prevents busy students from getting spammed.
+    COLLAB_CHOICES = [
+        ('OPEN', '🟢 Open to Collaborate'),
+        ('BUSY', '🟡 Deep Work (Slow Response)'),
+        ('CLOSED', '🔴 Not Accepting Requests'),
+    ]
+    collaboration_status = models.CharField(
+        _("Availability"),
+        max_length=20,
+        choices=COLLAB_CHOICES,
+        default='OPEN',
+        help_text="Are you currently available to take on new projects or teammates?"
+    )
+
 
     cv_file = models.FileField(
         _("PDF Artifact"),
@@ -416,7 +470,25 @@ class VisionaryProfile(TimeStampedModel):
             "mentors, or opportunities for you. Be honest about what you need most today."
         )
     )
+    last_signal_update = models.DateTimeField(
+        auto_now=True,
+        help_text="Timestamp of the latest update. Used to calculate signal decay."
+    )
 
+    # 2. THE BANDWIDTH (The Traffic Light)
+    # This prevents busy students from getting spammed.
+    COLLAB_CHOICES = [
+        ('OPEN', '🟢 Open to Collaborate'),
+        ('BUSY', '🟡 Deep Work (Slow Response)'),
+        ('CLOSED', '🔴 Not Accepting Requests'),
+    ]
+    collaboration_status = models.CharField(
+        _("Availability"),
+        max_length=20,
+        choices=COLLAB_CHOICES,
+        default='OPEN',
+        help_text="Are you currently available to take on new projects or teammates?"
+    )
 
 
     admin_rating = models.PositiveSmallIntegerField(
@@ -736,6 +808,59 @@ class FounderProfile(TimeStampedModel):
         blank=True,
         help_text="Upload a square image (PNG or JPG) for best results."
     )
+    right_now = models.CharField(
+        _("Current Focus"),
+        max_length=150,
+        null=True, blank=True,
+        help_text=_(
+            "What specific task or project are you tackling this week? "
+            "Examples: 'Studying for MCAT Finals,' 'Building a React portfolio,' "
+            "or 'Preparing for the National Science Fair.'"
+        )
+    )
+
+    SEARCH_OPTIONS = [
+        ('INTERN', _('Looking for an Internship')),
+        ('FUNDING', _('Looking for Funding')),
+        ('STARTUP', _('Looking for a Startup Team')),
+        ('PROJECT', _('Looking for a Project to join')),
+        ('MINDSET', _('Looking to meet people with the same mindset')),
+        ('LEARNING', _('Just focusing on Studying')),
+        ('FULL_TIME', _('Looking for a Full-time Job')),
+        ('PART_TIME', _('Looking for a Part-time Job')),
+    ]
+
+    current_search = models.CharField(
+        _("Current Objective"),
+        max_length=20,
+        choices=SEARCH_OPTIONS,
+        default='LEARNING',
+        null=True, blank=True,
+        db_index=True,
+        help_text=_(
+            "Select your primary goal. This helps us suggest the right collaborators, "
+            "mentors, or opportunities for you. Be honest about what you need most today."
+        )
+    )
+    last_signal_update = models.DateTimeField(
+        auto_now=True,
+        help_text="Timestamp of the latest update. Used to calculate signal decay."
+    )
+
+    # 2. THE BANDWIDTH (The Traffic Light)
+    COLLAB_CHOICES = [
+        ('OPEN', '🟢 Open to Collaborate'),
+        ('BUSY', '🟡 Deep Work (Slow Response)'),
+        ('CLOSED', '🔴 Not Accepting Requests'),
+    ]
+    collaboration_status = models.CharField(
+        _("Availability"),
+        max_length=20,
+        choices=COLLAB_CHOICES,
+        default='OPEN',
+        help_text="Are you currently available to take on new projects or teammates?"
+    )
+
     is_hiring = models.BooleanField(
         default=False,
         help_text="Activates the 'Hiring Beacon' on your dashboard and public profile."
@@ -754,10 +879,9 @@ class FounderProfile(TimeStampedModel):
         default=Objective.BUILDING,
         verbose_name="Current Objective"
     )
+
     def __str__(self):
         return self.company_name
-
-
 class CompanyService(models.Model):
     """
     Table 18: B2B Product Catalog.
