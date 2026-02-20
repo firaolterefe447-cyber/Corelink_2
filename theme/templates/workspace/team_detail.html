@@ -1,126 +1,184 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block navbar %}
+<!--
+    ==============================================
+    DESKTOP NAVIGATION (Matches Workspace)
+    ==============================================
+-->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
+    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
+
+        {% if not is_inspector %}
+            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                DASHBOARD
+            </a>
+            <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                WORKSPACE
+            </a>
+            <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                POOL
+            </a>
+            <div class="relative px-5 py-2.5 bg-slate-900 text-white rounded-full flex items-center cursor-default shadow-md">
+                <span class="font-black text-xs uppercase tracking-widest">TEAMS</span>
+            </div>
+        {% else %}
+            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> POOL BROWSER
+            </a>
+        {% endif %}
+
+    </nav>
+</div>
+{% endblock navbar %}
 
 {% block content %}
-<div class="min-h-screen bg-[#050914] text-white py-12 px-4 sm:px-6">
-    <div class="max-w-4xl mx-auto bg-[#0F172A] rounded-3xl border border-gray-800 overflow-hidden shadow-2xl">
+<style>
+    :root { --bg-color: #FAFAFA; }
+    body {
+        background: var(--bg-color);
+        color: #0F172A;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+
+    /* Custom Input for Forms */
+    .nexus-textarea {
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 1rem;
+        padding: 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #0F172A;
+        min-height: 120px;
+        resize: none;
+        transition: all 0.3s;
+        outline: none;
+    }
+    .nexus-textarea:focus {
+        background-color: #FFFFFF;
+        border-color: #0F172A;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+    }
+</style>
+
+<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 md:px-6 lg:px-8 max-w-4xl mx-auto min-h-screen">
+
+    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
 
         <!-- ==========================
              1. HEADER SECTION
              ========================== -->
-        <div class="p-8 sm:p-10 border-b border-gray-800 bg-gray-900/50 relative overflow-hidden">
-            <!-- Background Glow -->
-            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
-
+        <div class="p-8 md:p-10 border-b border-slate-100 bg-slate-50/50 relative overflow-hidden">
             <div class="relative z-10">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <!-- Team Type Badge -->
-                    <span class="inline-flex items-center px-3 py-1 rounded-lg bg-gray-800 border border-gray-700 text-[10px] font-black uppercase tracking-widest text-blue-400">
+                    <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-white border border-slate-200 text- font-black uppercase tracking-widest text-slate-600 shadow-sm">
                         {{ team.get_team_type_display }}
                     </span>
 
                     <!-- Recruitment Status Badge -->
                     {% if team.is_recruiting %}
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 text-green-400 text-xs font-bold border border-green-500/20">
-                            <span class="relative flex h-2 w-2">
-                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                              <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                            </span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text- font-black uppercase tracking-widest border border-emerald-200 shadow-sm">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             Accepting Members
                         </span>
                     {% else %}
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-400 text-xs font-bold border border-red-500/20">
-                            <span class="h-2 w-2 rounded-full bg-red-500"></span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 text- font-black uppercase tracking-widest border border-slate-200 shadow-sm">
+                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
                             Recruitment Closed
                         </span>
                     {% endif %}
                 </div>
 
-                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-6">{{ team.name }}</h1>
+                <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tighter mb-8">{{ team.name }}</h1>
 
-                <!-- Leader Info (Clickable) -->
-                <div class="flex items-center gap-4">
-                    <a href="{% url 'public_profile' team.leader.corelink_id %}" class="relative group">
-                        <div class="h-12 w-12 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-sm overflow-hidden border-2 border-transparent group-hover:border-blue-400 transition-all">
+                <!-- Leader Info -->
+                <div class="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200 inline-flex shadow-sm">
+                    <a href="{% url 'public_profile' team.leader.corelink_id %}" class="relative group shrink-0">
+                        <div class="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 font-black text-sm overflow-hidden border border-slate-200 group-hover:border-slate-400 transition-all">
                             {% if team.leader.profile_image %}
-                                <img src="{{ team.leader.profile_image.url }}" class="h-full w-full object-cover">
+                                <img src="{{ team.leader.profile_image.url }}" class="h-full w-full object-cover grayscale">
                             {% else %}
                                 {{ team.leader.first_name|slice:":1" }}
                             {% endif %}
                         </div>
                     </a>
-                    <div class="flex flex-col">
-                        <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Team Leader</span>
-                        <a href="{% url 'public_profile' team.leader.corelink_id %}" class="text-sm text-white font-bold hover:text-blue-400 transition-colors">
-                            {{ team.leader.full_name }} &rarr;
+                    <div class="flex flex-col pr-2">
+                        <span class="text- font-black text-slate-400 uppercase tracking-widest">Team Leader</span>
+                        <a href="{% url 'public_profile' team.leader.corelink_id %}" class="text-sm text-slate-900 font-black hover:text-slate-500 transition-colors flex items-center gap-1 mt-0.5">
+                            {{ team.leader.full_name }} <i data-lucide="arrow-up-right" class="w-3 h-3 text-slate-400"></i>
                         </a>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="p-8 sm:p-10 space-y-10">
+        <div class="p-8 md:p-10 space-y-10">
 
             <!-- ==========================
                  2. MISSION & ROLES
                  ========================== -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <section>
-                    <h3 class="text-xs font-black text-gray-500 uppercase mb-4 tracking-widest flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <h3 class="text-xs font-black text-slate-400 uppercase mb-4 tracking-widest flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-md bg-slate-50 flex items-center justify-center border border-slate-200"><i data-lucide="target" class="w-3.5 h-3.5"></i></div>
                         Mission Protocol
                     </h3>
-                    <div class="text-gray-300 leading-relaxed text-sm whitespace-pre-line">{{ team.mission }}</div>
+                    <div class="text-slate-600 font-medium leading-relaxed text-sm whitespace-pre-line">{{ team.mission }}</div>
                 </section>
 
                 <section>
-                    <h3 class="text-xs font-black text-gray-500 uppercase mb-4 tracking-widest flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <h3 class="text-xs font-black text-slate-400 uppercase mb-4 tracking-widest flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-md bg-slate-50 flex items-center justify-center border border-slate-200"><i data-lucide="users" class="w-3.5 h-3.5"></i></div>
                         Personnel Needed
                     </h3>
-                    <div class="text-gray-300 text-sm whitespace-pre-line bg-gray-800/50 p-5 rounded-2xl border border-gray-700/50">
+                    <div class="text-slate-600 font-medium text-sm whitespace-pre-line bg-slate-50 p-5 rounded-2xl border border-slate-100 shadow-inner">
                         {{ team.roles_needed }}
                     </div>
                 </section>
             </div>
 
-            <hr class="border-gray-800">
+            <div class="w-full h-px bg-slate-100"></div>
 
             <!-- ==========================
-                 3. ACTIVE PERSONNEL (ROSTER) - FIXED LOGIC
+                 3. ACTIVE PERSONNEL (ROSTER)
                  ========================== -->
             <section>
                 <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-xs font-black text-gray-500 uppercase tracking-widest">
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">
                         Active Roster ({{ team.memberships.count }})
                     </h3>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {% for membership in team.memberships.all %}
-                    <div class="flex items-center gap-4 p-4 rounded-2xl bg-gray-800/30 border border-gray-700/50 hover:border-blue-500/30 transition-all group">
+                    <div class="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all group">
 
                         <!-- Member Avatar -->
-                        <div class="h-10 w-10 rounded-full bg-gray-700 overflow-hidden shrink-0 border border-gray-600 group-hover:border-blue-500 transition-colors">
+                        <div class="h-10 w-10 rounded-full bg-slate-50 overflow-hidden shrink-0 border border-slate-200 text-slate-400 font-black flex items-center justify-center">
                             {% if membership.user.profile_image %}
-                                <img src="{{ membership.user.profile_image.url }}" class="h-full w-full object-cover">
+                                <img src="{{ membership.user.profile_image.url }}" class="h-full w-full object-cover grayscale">
                             {% else %}
-                                <div class="h-full w-full flex items-center justify-center text-xs font-bold text-gray-300">
-                                    {{ membership.user.first_name|slice:":1" }}
-                                </div>
+                                {{ membership.user.first_name|slice:":1" }}
                             {% endif %}
                         </div>
 
                         <!-- Member Details -->
                         <div class="flex-grow min-w-0">
-                            <div class="flex items-center gap-2">
-                                <h4 class="text-sm font-bold text-white truncate">{{ membership.user.full_name }}</h4>
+                            <div class="flex items-center gap-2 mb-0.5">
+                                <h4 class="text-sm font-black text-slate-900 truncate">{{ membership.user.full_name }}</h4>
                                 {% if membership.role == 'LEADER' %}
-                                    <span class="text-[9px] bg-yellow-500/10 text-yellow-500 px-1.5 py-0.5 rounded border border-yellow-500/20 font-bold">LEADER</span>
+                                    <span class="text- bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded-md border border-amber-200 font-black uppercase tracking-widest">LEADER</span>
                                 {% endif %}
                             </div>
 
-                            <!-- Dynamic Title Fetching (FIXED to prevent crash) -->
-                            <p class="text-xs text-gray-500 truncate group-hover:text-blue-400 transition-colors">
+                            <!-- Dynamic Title Fetching -->
+                            <p class="text-xs font-medium text-slate-500 truncate group-hover:text-slate-900 transition-colors">
                                 {% if membership.user.role == 'VISIONARY' %}
                                     {{ membership.user.visionary_profile.current_title|default:membership.user.visionary_profile.headline|default:"Visionary" }}
                                 {% elif membership.user.role == 'FOUNDER' %}
@@ -134,8 +192,8 @@
                         </div>
 
                         <!-- Profile Link -->
-                        <a href="{% url 'public_profile' membership.user.corelink_id %}" target="_blank" class="p-2 text-gray-500 hover:text-white bg-gray-800 rounded-lg hover:bg-blue-600 transition-all">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        <a href="{% url 'public_profile' membership.user.corelink_id %}" target="_blank" class="shrink-0 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-lg border border-transparent hover:border-slate-200 transition-all">
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                         </a>
                     </div>
                     {% endfor %}
@@ -145,77 +203,82 @@
             <!-- ==========================
                  4. ACTION AREA (LOGIC CORE)
                  ========================== -->
-            <div class="pt-8 border-t border-gray-800">
+            <div class="pt-8 mt-2 border-t border-slate-100">
 
                 <!-- STATE 1: LEADER VIEW -->
                 {% if request.user == team.leader %}
-                    <div class="bg-gray-800/30 border border-gray-700 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 md:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
                         <div>
-                            <h3 class="text-white font-bold mb-1">Command Center</h3>
-                            <p class="text-xs text-gray-400">Review requests, toggle recruitment, and manage roster.</p>
+                            <h3 class="text-slate-900 font-black text-lg mb-1">Command Center</h3>
+                            <p class="text-sm font-medium text-slate-500">Review requests, toggle recruitment, and manage roster.</p>
                         </div>
-                        <a href="{% url 'manage_team' team.id %}" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-900/20 text-center">
+                        <a href="{% url 'manage_team' team.id %}" class="w-full sm:w-auto px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm shrink-0">
                             Manage Team Settings
                         </a>
                     </div>
 
                 <!-- STATE 2: MEMBER VIEW -->
                 {% elif is_member %}
-                    <div class="bg-green-500/10 border border-green-500/20 rounded-2xl p-6 text-center">
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-3xl p-8 text-center shadow-inner">
                         <div class="flex flex-col items-center">
-                            <div class="h-10 w-10 bg-green-500 rounded-full flex items-center justify-center text-white mb-3 shadow-lg shadow-green-900/20">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <div class="h-12 w-12 bg-emerald-500 rounded-full flex items-center justify-center text-white mb-4 shadow-sm">
+                                <i data-lucide="check" class="w-6 h-6"></i>
                             </div>
-                            <h3 class="text-green-400 font-bold text-lg mb-1">Access Granted</h3>
-                            <p class="text-green-500/70 text-sm mb-4">You are an active operative in this squad.</p>
+                            <h3 class="text-emerald-900 font-black text-xl mb-1">Access Granted</h3>
+                            <p class="text-emerald-700 font-medium text-sm mb-6">You are an active operative in this squad.</p>
 
                             {% if team.telegram_link %}
-                                <a href="{{ team.telegram_link }}" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/30">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.054 5.56-5.022c.242-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
-                                    Enter Comms Channel
+                                <a href="{{ team.telegram_link }}" target="_blank" class="inline-flex items-center gap-2 px-8 py-3.5 bg-white border border-emerald-200 text-emerald-700 rounded-full text-xs font-black uppercase tracking-widest hover:bg-emerald-100 transition-all shadow-sm">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i> Enter Comms Channel
                                 </a>
                             {% else %}
-                                <span class="text-xs font-mono text-gray-500 bg-gray-900 px-3 py-1 rounded-lg">Comms link pending leader setup.</span>
+                                <span class="text-xs font-bold text-slate-500 bg-white border border-slate-200 px-4 py-2 rounded-full shadow-sm">Comms link pending leader setup.</span>
                             {% endif %}
                         </div>
                     </div>
 
                 <!-- STATE 3: PENDING APPLICANT VIEW -->
                 {% elif has_pending_request %}
-                    <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-2xl p-6 text-center">
+                    <div class="bg-amber-50 border border-amber-100 rounded-3xl p-8 text-center shadow-inner">
                         <div class="flex flex-col items-center">
-                            <div class="h-10 w-10 bg-yellow-500/20 rounded-full flex items-center justify-center text-yellow-500 mb-3 animate-pulse">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div class="h-12 w-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-500 mb-4 animate-pulse">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
                             </div>
-                            <h3 class="text-yellow-500 font-bold text-lg">Signal Transmitted</h3>
-                            <p class="text-yellow-500/70 text-sm mt-1">Your application is on the Leader's dashboard awaiting review.</p>
+                            <h3 class="text-amber-900 font-black text-xl mb-1">Signal Transmitted</h3>
+                            <p class="text-amber-700 font-medium text-sm mt-1">Your application is on the Leader's dashboard awaiting review.</p>
                         </div>
                     </div>
 
                 <!-- STATE 4: NEW APPLICANT (IF RECRUITING) -->
                 {% else %}
                     {% if team.is_recruiting %}
-                        <div class="bg-gray-800/30 rounded-2xl p-6 border border-gray-700">
-                            <h3 class="text-white font-bold mb-4 flex items-center gap-2">
-                                <span class="h-2 w-2 rounded-full bg-blue-500"></span> Apply for Deployment
+                        <div class="bg-slate-50 rounded-3xl p-6 md:p-8 border border-slate-200 shadow-inner">
+                            <h3 class="text-slate-900 font-black text-lg mb-6 flex items-center gap-2">
+                                Apply for Deployment
                             </h3>
-                            <form method="POST" class="space-y-4">
+                            <form method="POST" class="space-y-6">
                                 {% csrf_token %}
                                 <div>
-                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Why are you the right fit?</label>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-3 ml-1">Why are you the right fit?</label>
                                     {{ form.narrative }}
+                                    <script>
+                                        // Auto-apply custom class to the rendered django text area
+                                        document.querySelector('textarea').classList.add('nexus-textarea');
+                                        document.querySelector('textarea').setAttribute('placeholder', 'Tell the leader what you bring to the table...');
+                                    </script>
                                 </div>
-                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2">
-                                    Transmit Join Request
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black uppercase tracking-widest text-xs py-4 rounded-full transition-all shadow-sm flex items-center justify-center gap-2">
+                                    <i data-lucide="send" class="w-4 h-4"></i> Transmit Join Request
                                 </button>
                             </form>
                         </div>
                     {% else %}
-                        <div class="bg-gray-800/40 rounded-2xl p-8 text-center border border-gray-700/50 opacity-75">
-                            <svg class="w-10 h-10 text-gray-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                            <p class="text-gray-400 font-bold">This unit is currently at full capacity.</p>
-                            <p class="text-xs text-gray-500 mt-1">Recruitment is closed by the team leader.</p>
+                        <div class="bg-slate-50 rounded-3xl p-10 text-center border border-slate-200 shadow-inner">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center border border-slate-200 mx-auto mb-4 text-slate-400">
+                                <i data-lucide="shield-off" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-slate-900 font-black text-lg">This unit is currently at full capacity.</p>
+                            <p class="text-sm font-medium text-slate-500 mt-2">Recruitment has been closed by the team leader.</p>
                         </div>
                     {% endif %}
                 {% endif %}
@@ -225,22 +288,32 @@
     </div>
 </div>
 
-<style>
-    /* Custom override for the form textarea */
-    textarea {
-        width: 100%;
-        background-color: rgba(30, 41, 59, 0.5) !important;
-        border: 1px solid rgba(51, 65, 85, 0.5) !important;
-        border-radius: 12px !important;
-        padding: 1rem !important;
-        color: white !important;
-        min-height: 120px;
-        transition: all 0.2s;
+<!-- ==============================================
+     MOBILE BOTTOM NAVIGATION
+     ============================================== -->
+{% if not is_inspector %}
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
+    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
+        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">DASH</span>
+        </a>
+        <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">WORK</span>
+        </a>
+        <a href="{% url 'nexus_feed' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">POOL</span>
+        </a>
+        <div class="flex flex-col items-center justify-center w-full h-full relative cursor-default">
+            <div class="absolute top-0 w-8 h-1 bg-slate-900 rounded-b-full"></div>
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest text-slate-900 mt-1">TEAMS</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
     }
-    textarea:focus {
-        border-color: #3b82f6 !important;
-        outline: none !important;
-        background-color: rgba(30, 41, 59, 0.8) !important;
-    }
-</style>
+</script>
 {% endblock %}
