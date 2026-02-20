@@ -123,37 +123,35 @@
     </div>
 
     <!-- PINTEREST STYLE MASONRY GRID -->
-    <!-- Replaced Grid logic with columns-1 md:columns-2 lg:columns-3 -->
     {% if teams %}
         <div id="teams-grid" class="columns-1 md:columns-2 lg:columns-3 gap-6 lg:gap-8 w-full transition-all duration-300">
             {% for team in teams %}
-            <!-- Added: break-inside-avoid, inline-block, w-full, mb-6 lg:mb-8 to handle Pinterest staggered layout -->
-            <div class="team-card break-inside-avoid inline-block w-full mb-6 lg:mb-8 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:border-slate-300 hover:shadow-md transition-all group" data-team-type="{{ team.team_type }}">
+            <!-- Added: data-time for strict sorting, break-inside-avoid, inline-block for Pinterest staggered layout -->
+            <div class="team-card break-inside-avoid inline-block w-full mb-6 lg:mb-8 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:border-slate-300 hover:shadow-md transition-all group"
+                 data-team-type="{{ team.team_type }}"
+                 data-time="{% if team.updated_at %}{{ team.updated_at|date:'U' }}{% elif team.created_at %}{{ team.created_at|date:'U' }}{% else %}0{% endif %}">
 
                 <!-- HEADER -->
                 <div class="flex justify-between items-start mb-4 gap-2">
-                    <span class="shrink-0 px-2.5 py-1 rounded-md text- font-black uppercase tracking-widest bg-slate-100 text-slate-600 border border-slate-200">
+                    <!-- Added team-badge class to strip out emojis from DB via JS -->
+                    <span class="team-badge shrink-0 px-2.5 py-1 rounded-md text- font-black uppercase tracking-widest bg-slate-100 text-slate-600 border border-slate-200">
                         {{ team.get_team_type_display }}
                     </span>
 
                     <div class="flex items-center gap-2">
                         {% if team.is_recruiting %}
-                            <div class="flex items-center gap-1.5 px-2.5 py-1 bg-green-500/10 rounded-full border border-green-500/20">
+                            <div class="flex items-center gap-1.5 px-2 py-1 bg-green-500/10 rounded-full border border-green-500/20">
                                 <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                                <span class="text- font-black text-green-600 uppercase tracking-widest">Recruiting</span>
+                                <!-- Changed to ACCEPTING and reduced text size -->
+                                <span class="text- font-black text-green-600 uppercase tracking-widest">Accepting</span>
                             </div>
                         {% else %}
-                            <div class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 rounded-full border border-slate-200">
+                            <div class="flex items-center gap-1.5 px-2 py-1 bg-slate-100 rounded-full border border-slate-200">
                                 <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
                                 <span class="text- font-black text-slate-500 uppercase tracking-widest">Team Full</span>
                             </div>
                         {% endif %}
-
-                        {% if user == team.leader %}
-                            <a href="{% url 'edit_team' team.id %}" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-900 bg-slate-50 hover:bg-slate-200 rounded-md transition-colors border border-transparent">
-                                <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
-                            </a>
-                        {% endif %}
+                        <!-- The overflowing edit icon was completely removed from here -->
                     </div>
                 </div>
 
@@ -278,31 +276,55 @@
         showComingSoon();
     }
 
-    // Interactive Front-End Filtering Logic tailored for CSS Columns (Masonry)
+    // Interactive Front-End Filtering & Sorting Logic tailored for CSS Columns (Masonry)
     document.addEventListener('DOMContentLoaded', () => {
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const teamCards = document.querySelectorAll('.team-card');
-        const emptyState = document.getElementById('filter-empty-state');
+
+        // Strip any emojis from the database's team category text
+        document.querySelectorAll('.team-badge').forEach(badge => {
+            badge.innerText = badge.innerText.replace(//g, "").trim();
+        });
+
+        // 1. Enforce Sorting Order Strictly by Updated Time (Newest First)
         const teamsGrid = document.getElementById('teams-grid');
+        const teamCardsNodeList = document.querySelectorAll('.team-card');
+
+        if (teamsGrid && teamCardsNodeList.length > 0) {
+            // Extract and sort by exact integer timestamp
+            let sortedCards = Array.from(teamCardsNodeList).sort((a, b) => {
+                const timeA = parseInt(a.getAttribute('data-time'), 10) || 0;
+                const timeB = parseInt(b.getAttribute('data-time'), 10) || 0;
+                return timeB - timeA; // Descending (Highest timestamp/Newest first)
+            });
+
+            // Re-inject elements cleanly into the grid container in sorted order
+            sortedCards.forEach(card => {
+                teamsGrid.appendChild(card);
+            });
+        }
+
+        // 2. Setup Variables for Filtering
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const teamCards = document.querySelectorAll('.team-card'); // Re-grab sorted nodes
+        const emptyState = document.getElementById('filter-empty-state');
 
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const filter = btn.getAttribute('data-filter');
 
-                // 1. Reset all buttons to inactive state
+                // Reset all buttons to inactive state
                 filterBtns.forEach(b => {
                     b.classList.remove('bg-slate-900', 'text-white', 'shadow-md', 'border-slate-900');
                     b.classList.add('bg-white/80', 'text-slate-500', 'hover:text-slate-900', 'hover:bg-slate-50', 'border-slate-200');
                 });
 
-                // 2. Set clicked button to active state
+                // Set clicked button to active state
                 btn.classList.remove('bg-white/80', 'text-slate-500', 'hover:text-slate-900', 'hover:bg-slate-50', 'border-slate-200');
                 btn.classList.add('bg-slate-900', 'text-white', 'shadow-md', 'border-slate-900');
 
                 // Scroll the clicked button into view on mobile
                 btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 
-                // 3. Filter cards with smooth animation suitable for column masonry
+                // Filter cards with smooth animation suitable for column masonry
                 let visibleCount = 0;
 
                 teamCards.forEach(card => {
@@ -328,7 +350,7 @@
                     }
                 });
 
-                // 4. Handle empty state display specifically for columns
+                // Handle empty state display specifically for columns
                 setTimeout(() => {
                     if (visibleCount === 0 && teamCards.length > 0) {
                         if(teamsGrid) teamsGrid.classList.add('hidden');

@@ -14,7 +14,7 @@ from operations import views as ops_views
 from workspace.views import (
     # Dashboards & Landing Pages
     FounderWorkspaceView,nexus_feed,create_team_proposal,
-    team_nexus,
+    team_nexus,manage_team ,
     team_detail,
     manage_team,
     WorkspaceDashboardView,
@@ -127,7 +127,7 @@ path('teams/<uuid:team_id>/manage/', manage_team, name='manage_team'),
 path('nexus/', nexus_feed, name='nexus_feed'),
 path('nexus/', nexus_feed, name='nexus_feed'),
    # TEAM ROUTES
-
+path('teams/<uuid:team_id>/manage/', manage_team, name='manage_team'),
     # 1. Changed name='create_team' to name='submit_team'
     path('teams/create/', create_team_proposal, name='submit_team'),
 path('teams/', team_nexus, name='team_nexus'),

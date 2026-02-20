@@ -518,3 +518,64 @@ class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
 
     def get_success_url(self):
         return get_role_specific_dashboard(self.request.user)
+
+
+@login_required
+def manage_team(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    # SECURITY: Only the Leader can access this page
+    if team.leader != request.user:
+        messages.error(request, "Access Denied: You are not the leader of this unit.")
+        return redirect('team_detail', team_id=team.id)
+
+    # Get Data
+    pending_requests = team.join_requests.filter(status=JoinRequest.Status.PENDING).select_related('applicant')
+    active_members = team.memberships.all().select_related('user')
+
+    # HANDLE FORM SUBMISSIONS
+    if request.method == 'POST':
+
+        # A. TOGGLE RECRUITMENT STATUS
+        if 'toggle_recruiting' in request.POST:
+            team.is_recruiting = not team.is_recruiting
+            team.save()
+            status_msg = "OPEN 🟢" if team.is_recruiting else "CLOSED 🔴"
+            messages.success(request, f"Recruitment channel is now {status_msg}")
+            return redirect('manage_team', team_id=team.id)
+
+        # B. HANDLE JOIN REQUESTS (Approve/Reject)
+        if 'action' in request.POST:
+            req_id = request.POST.get('request_id')
+            action = request.POST.get('action')  # 'approve' or 'reject'
+
+            # Verify the request belongs to this team
+            join_req = get_object_or_404(JoinRequest, id=req_id, team=team)
+
+            if action == 'approve':
+                # 1. Update Request Status
+                join_req.status = JoinRequest.Status.APPROVED
+                join_req.save()
+
+                # 2. Add to Team Roster
+                # Check if already a member to prevent duplicates
+                if not TeamMembership.objects.filter(team=team, user=join_req.applicant).exists():
+                    TeamMembership.objects.create(
+                        team=team,
+                        user=join_req.applicant,
+                        role=TeamMembership.Role.MEMBER
+                    )
+                    messages.success(request, f"Welcome {join_req.applicant.first_name} to the squad!")
+
+            elif action == 'reject':
+                join_req.status = JoinRequest.Status.REJECTED
+                join_req.save()
+                messages.info(request, "Application declined.")
+
+            return redirect('manage_team', team_id=team.id)
+
+    return render(request, 'workspace/manage_team.html', {
+        'team': team,
+        'pending_requests': pending_requests,
+        'active_members': active_members
+    })

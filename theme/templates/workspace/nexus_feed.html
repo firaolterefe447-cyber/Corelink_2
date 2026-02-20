@@ -81,16 +81,19 @@
         </button>
     </div>
 
-    <!-- MAIN GRID (Cards) -->
-    <div id="users-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- MAIN GRID (Pinterest Mode / Masonry Layout) -->
+    <div id="users-grid" class="columns-1 md:columns-2 lg:columns-3 gap-6">
 
         {% for network_user in network_users %}
 
             {% with profile=network_user.visionary_profile|default:network_user.founder_profile|default:network_user.expert_profile %}
             {% if profile %}
 
-            <!-- User Card -->
-            <div class="user-card bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col h-full hover:shadow-lg hover:shadow-slate-200/50 hover:border-slate-300 transition-all duration-300" data-role="{{ network_user.role }}">
+            <!-- User Card (Height adapts to text naturally) -->
+            <!-- Added data-time raw unix stamp from django to bulletproof the sorting -->
+            <div class="user-card break-inside-avoid mb-6 w-full bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col hover:shadow-lg hover:shadow-slate-200/50 hover:border-slate-300 transition-all duration-300"
+                 data-role="{{ network_user.role }}"
+                 data-time="{% if profile.last_signal_update %}{{ profile.last_signal_update|date:'U' }}{% else %}0{% endif %}">
 
                 <!-- A. IDENTITY ROW -->
                 <div class="flex items-start gap-4 mb-6">
@@ -206,7 +209,7 @@
         {% endfor %}
 
         <!-- Filter Empty State -->
-        <div id="filter-empty-state" class="hidden col-span-full py-16 flex-col items-center justify-center text-center">
+        <div id="filter-empty-state" class="hidden w-full py-16 flex-col items-center justify-center text-center" style="column-span: all;">
             <h3 class="text-lg font-semibold text-slate-900 mb-1">No members found</h3>
             <p class="text-sm text-slate-500 mb-6">There is no one matching this category right now.</p>
             <button onclick="document.querySelector('.filter-btn').click()" class="px-5 py-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 rounded-full text-sm font-medium transition-all shadow-sm">
@@ -263,7 +266,10 @@
 
     // Clean, minimalist time formatter
     function timeAgo(dateString) {
+        if (!dateString) return "Just now";
         const date = new Date(dateString);
+        if (isNaN(date)) return "Just now"; // Failsafe
+
         const seconds = Math.floor((new Date() - date) / 1000);
 
         let interval = seconds / 31536000;
@@ -293,19 +299,39 @@
 
     document.addEventListener('DOMContentLoaded', () => {
 
-        // Formatter loop
-        document.querySelectorAll('.signal-time').forEach(el => {
-            const ts = el.getAttribute('data-timestamp');
-            if(ts) {
-                el.textContent = timeAgo(ts);
-            }
+        // 1. Enforce Sorting Order Strictly by Updated Time (Newest First)
+        const grid = document.getElementById('users-grid');
+        const emptyState = document.getElementById('filter-empty-state');
+        const userCardsNodeList = document.querySelectorAll('.user-card');
+
+        // Extract and sort by exact integer timestamp
+        let sortedCards = Array.from(userCardsNodeList).sort((a, b) => {
+            const timeA = parseInt(a.getAttribute('data-time'), 10) || 0;
+            const timeB = parseInt(b.getAttribute('data-time'), 10) || 0;
+            return timeB - timeA; // Descending (Highest timestamp/Newest first)
         });
 
-        // Simple smooth Filter Logic
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const userCards = document.querySelectorAll('.user-card');
-        const emptyState = document.getElementById('filter-empty-state');
+        // Re-inject elements cleanly into the grid container in sorted order
+        sortedCards.forEach(card => {
+            grid.appendChild(card);
+        });
 
+        // Push empty state to the very bottom
+        if(emptyState) {
+            grid.appendChild(emptyState);
+        }
+
+        // 2. Format signal-time text
+        document.querySelectorAll('.signal-time').forEach(el => {
+            const ts = el.getAttribute('data-timestamp');
+            if(ts) el.textContent = timeAgo(ts);
+        });
+
+        // 3. Re-grab sorted nodes for filter functionality
+        const userCards = document.querySelectorAll('.user-card');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Filter Logic
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const filter = btn.getAttribute('data-filter');
