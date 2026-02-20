@@ -89,7 +89,8 @@
         {% for network_user in network_users %}
 
             {% with profile=network_user.visionary_profile|default:network_user.founder_profile|default:network_user.expert_profile %}
-            {% if profile %}
+            <!-- ONLY DISPLAY USERS WHO HAVE EXPLICITLY FILLED OUT THEIR "RIGHT NOW" FIELD -->
+            {% if profile and profile.right_now %}
 
             <!-- User Card (Height adapts to text naturally) -->
             <div class="user-card break-inside-avoid mb-6 w-full bg-white rounded-3xl border border-slate-200/80 p-6 flex flex-col hover:shadow-xl hover:shadow-slate-200/40 hover:-translate-y-1 transition-all duration-300"
@@ -177,8 +178,9 @@
                     </div>
 
                     <div class="flex-1 mt-1">
+                        <!-- ONLY DISPLAYING THE ACTUAL UPDATE TEXT -->
                         <p class="text-sm text-slate-700 leading-relaxed font-medium whitespace-pre-line">
-                            "{{ profile.right_now|default:'Exploring the network and taking it all in.' }}"
+                            "{{ profile.right_now }}"
                         </p>
                     </div>
                 </div>
@@ -214,7 +216,7 @@
                 <i data-lucide="search-x" class="w-5 h-5 text-slate-400"></i>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-1">No members found</h3>
-            <p class="text-sm font-medium text-slate-500 mb-6">There is no one matching this category right now.</p>
+            <p class="text-sm font-medium text-slate-500 mb-6">There is no one matching this category with a recent update.</p>
             <button onclick="document.querySelector('.filter-btn').click()" class="px-6 py-2.5 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm">
                 Clear Filters
             </button>
@@ -284,6 +286,12 @@
         const emptyState = document.getElementById('filter-empty-state');
         const userCardsNodeList = document.querySelectorAll('.user-card');
 
+        // Check if database returned completely empty before even filtering
+        if(userCardsNodeList.length === 0 && emptyState) {
+            emptyState.classList.remove('hidden');
+            emptyState.classList.add('flex', 'opacity-100');
+        }
+
         let sortedCards = Array.from(userCardsNodeList).sort((a, b) => {
             const timeA = parseInt(a.getAttribute('data-time'), 10) || 0;
             const timeB = parseInt(b.getAttribute('data-time'), 10) || 0;
@@ -342,7 +350,7 @@
                 });
 
                 setTimeout(() => {
-                    if (visibleCount === 0 && userCards.length > 0) {
+                    if (visibleCount === 0) {
                         emptyState.classList.remove('hidden');
                         emptyState.classList.add('flex');
                         setTimeout(() => { emptyState.classList.add('opacity-100'); emptyState.classList.remove('opacity-0'); }, 10);

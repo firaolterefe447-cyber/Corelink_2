@@ -133,12 +133,12 @@ class Team(TimeStampedModel):
     """
 
     class TeamType(models.TextChoices):
-        STARTUP = 'STARTUP', '🚀 Startup Venture'
-        BUSINESS = 'BUSINESS', '💼 SME / Business'
-        PROJECT = 'PROJECT', '🛠️ Specific Project'
-        HACKATHON = 'HACK', '⚡ Hackathon Team'
-        LEARNING = 'LEARNING', '📚 Learning Group'
-        NON_PROFIT = 'NON_PROFIT', '🌍 Social Impact'
+        STARTUP = 'STARTUP', 'Startup Venture'
+        BUSINESS = 'BUSINESS', 'SME / Business'
+        PROJECT = 'PROJECT', 'Specific Project'
+        HACKATHON = 'HACK', 'Hackathon Team'
+        LEARNING = 'LEARNING', 'Learning Group'
+        NON_PROFIT = 'NON_PROFIT', 'Social Impact'
 
     class Status(models.TextChoices):
         PENDING = 'PENDING', '⏳ Pending Admin Review'
