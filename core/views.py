@@ -1,90 +1,58 @@
-from django.shortcuts import render
 # core/views.py
-from django.shortcuts import render, get_object_or_404
 
+# ==========================================
+# 1. STANDARD LIBRARY IMPORTS
+# ==========================================
+import json
+import logging
+import secrets
+import random  # Kept for safety if used in other views
+import string  # Kept for safety if used in other views
+import threading  # Kept for safety if used in other views
+
+# ==========================================
+# 2. THIRD-PARTY IMPORTS
+# ==========================================
+import requests
+
+# ==========================================
+# 3. DJANGO IMPORTS
+# ==========================================
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.db import close_old_connections
+from django.http import HttpResponse
+from django.shortcuts import render, get_object_or_404
+from django.views.decorators.csrf import csrf_exempt
+
+# ==========================================
+# 4. INITIALIZATION
+# ==========================================
+# Initialize logger for debugging and define the User model
+logger = logging.getLogger(__name__)
+User = get_user_model()
+
+
+# ==========================================
+# 5. STANDARD WEB VIEWS
+# ==========================================
 def index_view(request):
     """
-    The Landing Page.
-    Renders the static HTML entry point.
+    Landing Page View.
+    Renders the static HTML entry point for the CoreLink platform.
     """
     return render(request, 'index.html')
 
 
-# core/views.py
-
-import json
-import requests
-import random
-import logging
-from django.conf import settings
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth import get_user_model
-from django.core.cache import cache  # We use this to temporarily save the OTP
-
-# Get your custom user model (CustomUser)
-User = get_user_model()
-logger = logging.getLogger(__name__)
-
-import json
-import requests
-import random
-import string
-import logging
-from django.conf import settings
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth import get_user_model
-
-# Use your CustomUser model
-User = get_user_model()
-logger = logging.getLogger(__name__)
-
-
-# ------------------------------------------------------------------------------
-# 1. HELPER: Send Message to Telegram
-# ------------------------------------------------------------------------------
-import json
-import requests
-import random
-import logging
-from django.conf import settings
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
-logger = logging.getLogger(__name__)
-
-import json
-import logging
-import secrets
-import requests
-import threading
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.conf import settings
-from django.contrib.auth import get_user_model
-from django.db import close_old_connections
-
-logger = logging.getLogger(__name__)
-User = get_user_model()
-
-import json
-import logging
-import secrets
-import requests
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.conf import settings
-from django.contrib.auth import get_user_model
-
-logger = logging.getLogger(__name__)
-User = get_user_model()
-
-
+# ==========================================
+# 6. TELEGRAM BOT HELPER FUNCTIONS
+# ==========================================
 def send_telegram_message(chat_id, text, reply_markup=None):
-    """Sends a professionally formatted message to the user."""
+    """
+    Helper function to send a professionally formatted HTML message to a Telegram user.
+    Includes a 5-second timeout to ensure the Django server never hangs.
+    """
     url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {
         'chat_id': chat_id,
@@ -92,19 +60,27 @@ def send_telegram_message(chat_id, text, reply_markup=None):
         'parse_mode': 'HTML',
         'disable_web_page_preview': True
     }
+
     if reply_markup:
         payload['reply_markup'] = reply_markup
 
     try:
-        # 5-second timeout ensures Django never hangs if Telegram servers are slow
+        # Timeout ensures our webhook stays lightning fast even if Telegram is slow
         requests.post(url, json=payload, timeout=5)
     except Exception as e:
         logger.error(f"Telegram Delivery Error: {e}")
 
 
+# ==========================================
+# 7. TELEGRAM WEBHOOK VIEW
+# ==========================================
 @csrf_exempt
 def telegram_webhook(request):
-    """Main webhook receiver. Synchronous for guaranteed execution."""
+    """
+    Main webhook receiver for the CoreLink Telegram Bot.
+    Synchronous execution for guaranteed delivery and server stability.
+    """
+    # Reject anything that isn't a POST request securely
     if request.method != 'POST':
         return HttpResponse("OK")
 
@@ -121,11 +97,12 @@ def telegram_webhook(request):
         from_user_id = message.get('from', {}).get('id')
         text = message.get('text', '').strip()
 
+        # Ignore system messages that lack a chat_id
         if not chat_id:
             return HttpResponse("OK")
 
         # ---------------------------------------------------------
-        # 1. INITIAL OUTREACH: Professional & Explicit Instructions
+        # A. INITIAL OUTREACH: Professional & Explicit Instructions
         # ---------------------------------------------------------
         if text in ['/start', '/help']:
             keyboard = {
@@ -145,14 +122,14 @@ def telegram_webhook(request):
             send_telegram_message(chat_id, welcome_text, reply_markup=keyboard)
 
         # ---------------------------------------------------------
-        # 2. VERIFICATION & PIN RESET (Strict 4-Digit Logic)
+        # B. VERIFICATION & PIN RESET (Strict 4-Digit Logic)
         # ---------------------------------------------------------
         elif 'contact' in message:
             contact = message['contact']
             contact_user_id = contact.get('user_id')
             phone = contact.get('phone_number', '').replace('+', '').replace(' ', '')
 
-            # Enforce strict contact ownership (Prevent spoofing)
+            # Enforce strict contact ownership (Prevent identity spoofing)
             if from_user_id != contact_user_id:
                 send_telegram_message(
                     chat_id,
@@ -171,12 +148,18 @@ def telegram_webhook(request):
                 user.set_password(new_pass)
                 user.save()
 
+                # Safely extract the user's actual name to personalize the message
+                display_name = user.get_full_name().strip()
+                if not display_name:
+                    # Fallback to first name or username if full name is completely blank
+                    display_name = getattr(user, 'first_name', '').strip() or getattr(user, 'username', 'User')
+
                 success_text = (
                     f"<b>Verification Successful.</b>\n\n"
-                    f"Welcome back to CoreLink, <b>{user.get_full_name() or 'Member'}</b>.\n\n"
+                    f"Welcome back to CoreLink, <b>{display_name}</b>.\n\n"
                     f"Your new 4-digit login PIN is:\n"
                     f"<code>{new_pass}</code> (Tap to copy)\n\n"
-                    f"You may now access the platform. We recommend updating this PIN in your account settings after logging in."
+                    f"Please keep this password safe so that you can use it anytime you want to log in to the platform."
                 )
 
                 inline_keyboard = {
@@ -204,7 +187,7 @@ def telegram_webhook(request):
                 )
 
         # ---------------------------------------------------------
-        # 3. UNRECOGNIZED INPUT (Handles Random Chat)
+        # C. UNRECOGNIZED INPUT (Handles Random Chat)
         # ---------------------------------------------------------
         else:
             send_telegram_message(
@@ -214,12 +197,12 @@ def telegram_webhook(request):
 
     except Exception as e:
         logger.error(f"Webhook Receiver Error: {e}", exc_info=True)
-        # If the database or code breaks, tell the user politely instead of staying silent.
+        # Graceful degradation: inform the user politely instead of staying silent.
         if 'chat_id' in locals() and chat_id:
             send_telegram_message(
                 chat_id,
                 "<b>Service Update:</b>\nThe system is currently processing updates or experiencing high load. Please try again shortly."
             )
 
-    # ALWAYS return a 200 OK to Telegram to stop it from retrying/crashing
+    # ALWAYS return a 200 OK to Telegram to stop it from endlessly retrying/crashing
     return HttpResponse("OK")
