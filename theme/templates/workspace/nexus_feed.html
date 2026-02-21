@@ -39,49 +39,34 @@
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 </style>
 
-<!-- MAIN CONTAINER
-     max-w-5xl constrains the content and creates a beautiful, centered workspace
--->
+<!-- MAIN CONTAINER -->
 <div class="relative z-10 max-w-5xl mx-auto pb-safe min-h-screen">
 
     <!--
         ==============================================
         UNIFIED PREMIUM HEADER & NAVIGATION
         ==============================================
-        Because the central desktop nav is gone, we reduced desktop padding (md:pt-16)
-        so this beautiful header sits perfectly at the top.
     -->
-    <div class="sticky top-0 z-40 md:static bg-[#FAFAFA]/95 md:bg-transparent backdrop-blur-2xl md:backdrop-blur-none border-b border-slate-200/60 md:border-none pt-safe pt-4 md:pt-16 pb-3 md:pb-10 px-4 sm:px-6 lg:px-8 transition-all flex flex-col items-center">
-
-        <!-- MICRO-HEADER (Unified for Mobile & Desktop) -->
-        <div class="flex items-center justify-center mb-4 md:mb-8 w-full">
-            <span class="text-[9px] md:text-xs font-black uppercase tracking-[0.2em] md:tracking-[0.25em] text-slate-400 flex items-center gap-2 md:gap-2.5">
-                <span class="relative flex h-2 w-2 md:h-2.5 md:w-2.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 md:h-2.5 md:w-2.5 bg-slate-500"></span>
-                </span>
-                Corelink Members Update
-            </span>
-        </div>
+    <div class="sticky top-0 z-40 md:static bg-[#FAFAFA]/90 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border-b border-slate-200/60 md:border-none pt-safe pt-4 md:pt-12 pb-4 md:pb-10 px-4 sm:px-6 lg:px-8 transition-all flex flex-col items-center justify-center">
 
         <!-- SHARED FILTER NAVIGATION -->
         <!-- Negative margin trick (-mx-4) allows smooth edge-to-edge scrolling on phones -->
-        <div class="w-full flex md:justify-center overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
-            <div class="inline-flex bg-slate-200/60 md:bg-white/60 backdrop-blur-md p-1.5 rounded-xl md:rounded-2xl border border-slate-200/60 w-max shadow-sm md:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.03)] transition-all">
+        <div class="w-full flex md:justify-center overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 py-1">
+            <div class="inline-flex bg-slate-200/50 md:bg-slate-100/80 p-1.5 rounded-[1.25rem] border border-slate-200/60 w-max shadow-inner transition-all items-center">
 
                 {% if user.role != 'VISIONARY' %}
-                <button class="filter-btn shrink-0 px-5 md:px-8 py-2 md:py-3 rounded-lg md:rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all bg-white text-slate-900 shadow-sm md:shadow" data-filter="ALL">
+                <button class="filter-btn shrink-0 px-6 md:px-10 py-2.5 md:py-3.5 rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all duration-300 bg-white text-slate-900 shadow-sm border border-slate-200/50" data-filter="ALL">
                     All
                 </button>
                 {% endif %}
 
-                <button class="filter-btn shrink-0 px-5 md:px-8 py-2 md:py-3 rounded-lg md:rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all {% if user.role == 'VISIONARY' %}bg-white text-slate-900 shadow-sm md:shadow{% else %}text-slate-500 hover:text-slate-900{% endif %}" data-filter="VISIONARY">
+                <button class="filter-btn shrink-0 px-6 md:px-10 py-2.5 md:py-3.5 rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all duration-300 {% if user.role == 'VISIONARY' %}bg-white text-slate-900 shadow-sm border border-slate-200/50{% else %}text-slate-500 hover:text-slate-900{% endif %}" data-filter="VISIONARY">
                     Student
                 </button>
-                <button class="filter-btn shrink-0 px-5 md:px-8 py-2 md:py-3 rounded-lg md:rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all text-slate-500 hover:text-slate-900" data-filter="EXPERT">
+                <button class="filter-btn shrink-0 px-6 md:px-10 py-2.5 md:py-3.5 rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all duration-300 text-slate-500 hover:text-slate-900" data-filter="EXPERT">
                     Professionals
                 </button>
-                <button class="filter-btn shrink-0 px-5 md:px-8 py-2 md:py-3 rounded-lg md:rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all text-slate-500 hover:text-slate-900" data-filter="FOUNDER">
+                <button class="filter-btn shrink-0 px-6 md:px-10 py-2.5 md:py-3.5 rounded-xl text-[11px] md:text-xs font-black uppercase tracking-widest transition-all duration-300 text-slate-500 hover:text-slate-900" data-filter="FOUNDER">
                     Founders
                 </button>
 
@@ -275,28 +260,89 @@
 {% endif %}
 
 <!-- ==============================================
-     SECURITY / RESTRICTION MODAL FOR STUDENTS
+     SECURITY / RESTRICTION MODAL (FULL PAGE FEEL)
      ============================================== -->
-<div id="restriction-modal" class="fixed inset-0 z-[100] hidden items-center justify-center pointer-events-none px-4">
-    <!-- Backdrop -->
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 opacity-0" id="restriction-backdrop"></div>
+<div id="restriction-modal" class="fixed inset-0 z-[100] hidden flex-col items-center justify-end sm:justify-center pointer-events-none sm:p-6 md:p-12">
+    <!-- Backdrop (clickable to close) -->
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity duration-500 opacity-0 pointer-events-auto" id="restriction-backdrop" onclick="closeRestrictionModal()"></div>
 
-    <!-- Modal Content -->
-    <div class="relative bg-white rounded-[2rem] shadow-2xl border border-slate-200 w-full max-w-md p-8 md:p-10 transform scale-95 opacity-0 transition-all duration-300 pointer-events-auto flex flex-col items-center text-center" id="restriction-content">
+    <!-- Expansive Pop Page Container -->
+    <!-- On mobile: Bottom sheet (h-[95vh], rounded top). On Desktop: Huge elegant card -->
+    <div class="relative w-full h-[95vh] sm:h-auto sm:max-h-[90vh] max-w-5xl bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] flex flex-col transform translate-y-full sm:translate-y-12 sm:scale-95 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-auto overflow-hidden rounded-t-[2.5rem] sm:rounded-[2.5rem]" id="restriction-content">
 
-        <div class="w-16 h-16 md:w-20 md:h-20 bg-rose-50 rounded-full flex items-center justify-center mb-6 md:mb-8 border border-rose-100">
-            <i data-lucide="lock" class="w-7 h-7 md:w-8 md:h-8 text-rose-500"></i>
+        <!-- Header Bar with Soft Back Action -->
+        <div class="shrink-0 flex items-center justify-between px-6 py-6 md:px-12 md:py-8 bg-white/95 backdrop-blur-xl relative z-20">
+            <button onclick="closeRestrictionModal()" class="group flex items-center gap-3 py-2 pr-4 text-slate-400 hover:text-slate-900 transition-all active:scale-95">
+                <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
+                    <i data-lucide="arrow-left" class="w-5 h-5 group-hover:-translate-x-1 transition-transform"></i>
+                </div>
+                <span class="text-xs font-black uppercase tracking-widest transition-colors">Back</span>
+            </button>
         </div>
 
-        <h2 class="text-2xl md:text-3xl font-black text-slate-900 mb-3 md:mb-4 tracking-tight">Community Notice</h2>
+        <!-- Roomy Scrollable Content Body -->
+        <div class="flex-1 overflow-y-auto px-6 md:px-16 lg:px-24 pb-12 md:pb-20 no-scrollbar relative z-10 scroll-smooth">
+            <div class="max-w-4xl mx-auto">
 
-        <p class="text-sm md:text-base text-slate-600 font-medium mb-8 md:mb-10 leading-relaxed">
-            Your profile is currently incomplete, which means you cannot yet connect and work with professionals or founders. Please fill your dashboard with data and show consistency to unlock these networking opportunities. A strong, complete profile ensures you stand out and are ready to find the right opportunity.
-        </p>
+                <!-- Icon & Title -->
+                <div class="mb-10 md:mb-14">
+                    <div class="w-16 h-16 md:w-20 md:h-20 bg-slate-50 border border-slate-100 rounded-3xl flex items-center justify-center rotate-3 mb-8 shadow-sm">
+                        <i data-lucide="shield-alert" class="w-8 h-8 md:w-10 md:h-10 text-slate-800 -rotate-3"></i>
+                    </div>
+                    <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">System Notice</h2>
+                </div>
 
-        <button onclick="closeRestrictionModal()" class="w-full py-4 px-6 bg-slate-900 text-white hover:bg-slate-800 rounded-2xl text-xs md:text-sm font-black uppercase tracking-widest transition-all shadow-md active:scale-[0.98]">
-            Understood
-        </button>
+                <div class="space-y-8 md:space-y-12">
+                    <!-- Intro Paragraphs -->
+                    <div class="space-y-6">
+                        <p class="text-[15px] md:text-[19px] text-slate-600 font-medium leading-relaxed">
+                            Your profile is currently incomplete. To unlock the ability to connect and work with professionals or founders, you must provide the community with a clear view of your potential. To find the right opportunity or your future job, we need to know who you are.
+                        </p>
+
+                        <p class="text-[15px] md:text-[19px] text-slate-600 font-medium leading-relaxed">
+                            Regardless of your field, success in this space depends on your commitment to transparency and growth:
+                        </p>
+                    </div>
+
+                    <!-- Spacious Grid for Requirements (No longer a stacked box) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                        <!-- Requirement 1 -->
+                        <div class="bg-slate-50/70 rounded-[2rem] p-8 md:p-10 border border-slate-100 hover:bg-slate-50 hover:shadow-lg hover:shadow-slate-200/50 hover:-translate-y-1 transition-all duration-300">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm mb-6 border border-slate-100">
+                                <i data-lucide="database" class="w-5 h-5 md:w-6 md:h-6 text-slate-700"></i>
+                            </div>
+                            <h3 class="text-lg md:text-xl font-black text-slate-900 tracking-wide uppercase mb-3">Complete Data Density</h3>
+                            <p class="text-[14.5px] md:text-base text-slate-600 leading-relaxed font-medium">Do not limit yourself to just a few sections. You must see each part of your dashboard and fill it with detailed data. Every field is an opportunity to showcase your background, skills, and progress.</p>
+                        </div>
+
+                        <!-- Requirement 2 -->
+                        <div class="bg-slate-50/70 rounded-[2rem] p-8 md:p-10 border border-slate-100 hover:bg-slate-50 hover:shadow-lg hover:shadow-slate-200/50 hover:-translate-y-1 transition-all duration-300">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm mb-6 border border-slate-100">
+                                <i data-lucide="activity" class="w-5 h-5 md:w-6 md:h-6 text-slate-700"></i>
+                            </div>
+                            <h3 class="text-lg md:text-xl font-black text-slate-900 tracking-wide uppercase mb-3">Active Consistency</h3>
+                            <p class="text-[14.5px] md:text-base text-slate-600 leading-relaxed font-medium">Maintaining an active presence is the only way to meet the right people and join a team that aligns with your goals. It demonstrates the reliability and drive needed to contribute to meaningful projects.</p>
+                        </div>
+                    </div>
+
+                    <!-- Footer Quote -->
+                    <div class="pt-6 md:pt-10">
+                        <p class="text-[15px] md:text-lg text-slate-400 font-medium italic leading-relaxed md:leading-loose max-w-3xl">
+                            "Building a professional identity requires more than just a placeholder; it requires a living history of your journey. This consistency transforms a simple profile into a powerful bridge for your next big career move."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Bottom Action (Explicit Back Button) -->
+        <div class="shrink-0 px-6 py-6 md:px-12 md:py-8 bg-white/95 backdrop-blur-xl relative z-20 flex justify-start md:justify-end border-t border-slate-50">
+            <button onclick="closeRestrictionModal()" class="w-full md:w-auto px-12 py-4 md:py-5 bg-slate-900 text-white hover:bg-slate-800 rounded-2xl md:rounded-[1.25rem] text-xs md:text-sm font-black uppercase tracking-widest transition-all shadow-xl shadow-slate-900/20 active:scale-[0.98] flex items-center justify-center gap-3">
+                <i data-lucide="arrow-left" class="w-4 h-4 md:w-5 md:h-5"></i>
+                Back
+            </button>
+        </div>
+
     </div>
 </div>
 
@@ -306,7 +352,7 @@
 
     lucide.createIcons();
 
-    // Modal Operations
+    // Modal Operations for the expansive Page Feel
     function showRestrictionModal() {
         const modal = document.getElementById('restriction-modal');
         const backdrop = document.getElementById('restriction-backdrop');
@@ -315,12 +361,15 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
 
+        // Small delay to ensure display block is registered before opacity/transform transitions
         setTimeout(() => {
             backdrop.classList.remove('opacity-0');
             backdrop.classList.add('opacity-100');
-            content.classList.remove('scale-95', 'opacity-0');
-            content.classList.add('scale-100', 'opacity-100');
-        }, 10);
+
+            // Unhide the pop page - slide up and scale to 100
+            content.classList.remove('translate-y-full', 'sm:translate-y-12', 'sm:scale-95', 'opacity-0');
+            content.classList.add('translate-y-0', 'sm:translate-y-0', 'sm:scale-100', 'opacity-100');
+        }, 20);
     }
 
     function closeRestrictionModal() {
@@ -330,13 +379,15 @@
 
         backdrop.classList.remove('opacity-100');
         backdrop.classList.add('opacity-0');
-        content.classList.remove('scale-100', 'opacity-100');
-        content.classList.add('scale-95', 'opacity-0');
+
+        // Hide the pop page - reverse animation
+        content.classList.remove('translate-y-0', 'sm:translate-y-0', 'sm:scale-100', 'opacity-100');
+        content.classList.add('translate-y-full', 'sm:translate-y-12', 'sm:scale-95', 'opacity-0');
 
         setTimeout(() => {
             modal.classList.remove('flex');
             modal.classList.add('hidden');
-        }, 300);
+        }, 500); // Matches the 500ms duration for ultra-smooth closing
     }
 
     function timeAgo(dateString) {
@@ -408,13 +459,13 @@
 
                 // Reset all Segmented Control Buttons
                 filterBtns.forEach(b => {
-                    b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'md:shadow');
+                    b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'border', 'border-slate-200/50');
                     b.classList.add('text-slate-500');
                 });
 
                 // Activate Clicked Segment
                 btn.classList.remove('text-slate-500');
-                btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'md:shadow');
+                btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'border', 'border-slate-200/50');
 
                 btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 
