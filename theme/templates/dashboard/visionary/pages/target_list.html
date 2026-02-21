@@ -116,20 +116,38 @@
 
 </div>
 
-<!-- MOBILE BOTTOM NAVIGATION -->
-<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
-    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
-        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">DASH</span>
-        </a>
-        <a href="{% url 'visionary_targets' %}" class="flex items-center justify-center w-full h-full text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">SKILLS</span>
-        </a>
-        <a href="{% url 'public_profile' user.id %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">PROF</span>
-        </a>
+<!-- ==============================================
+     MOBILE PROGRESSION DOCK (PREMIUM FLOATING NAV)
+     ============================================== -->
+{% if not is_inspector %}
+<div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
+
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 16px);">
+    <div class="px-4 mb-4">
+        <div class="pointer-events-auto bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-[2rem] p-1.5 flex items-center justify-between gap-1 w-full max-w-sm mx-auto relative">
+
+            <!-- DASH -->
+            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-3 text-slate-400 hover:text-slate-900 rounded-[1.5rem] transition-all active:bg-slate-50 active:scale-95 group">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">DASH</span>
+            </a>
+
+            <!-- SKILLS (Active) -->
+            <div class="flex-1 flex flex-col items-center justify-center py-3 bg-slate-900 text-white rounded-[1.5rem] cursor-default shadow-md transform transition-all">
+                <i data-lucide="crosshair" class="w-5 h-5 mb-1.5 opacity-100"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em]">SKILLS</span>
+            </div>
+
+            <!-- PROFILE -->
+            <a href="{% url 'public_profile' user.id %}" class="flex-1 flex flex-col items-center justify-center py-3 text-slate-400 hover:text-slate-900 rounded-[1.5rem] transition-all active:bg-slate-50 active:scale-95 group flex-shrink-0">
+                <i data-lucide="user" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">PROF</span>
+            </a>
+
+        </div>
     </div>
 </div>
+{% endif %}
 
 <script>
     if (typeof lucide !== 'undefined') lucide.createIcons();
