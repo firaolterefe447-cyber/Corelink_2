@@ -525,7 +525,7 @@ class VisionBlockForm(TailwindFormMixin, forms.ModelForm):
 
         widgets = {
             'title': forms.TextInput(attrs={
-                'placeholder': 'e.g. My Core Philosophy'
+                'placeholder': 'e.g. ,My long term goal,What i want be in 5 year'
             }),
             'content': forms.Textarea(attrs={
                 'rows': 6,
