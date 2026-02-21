@@ -2,141 +2,148 @@
 {% load static %}
 
 {% block navbar %}
-<!-- FLOATING NAV (Editor Context) -->
-<div class="fixed top-0 left-0 right-0 z-[100] flex justify-center pointer-events-none pt-6">
-    <nav class="pointer-events-auto bg-slate-950/90 backdrop-blur-2xl text-white py-2.5 px-3 rounded-full shadow-2xl border border-white/10 flex items-center gap-2">
-        <a href="{% url 'manage_news_list' %}" class="w-10 h-10 bg-slate-800 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-slate-700 transition-colors">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+<!-- DESKTOP FLOATING NAVIGATION (Context: Editor) -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
+
+        <a href="{% url 'manage_news_list' %}" class="px-4 py-2.5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 transition-all flex items-center gap-2 group">
+            <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i>
+            <span class="text-xs font-black uppercase tracking-widest">BACK</span>
         </a>
-        <div class="px-5 py-2 rounded-full text-[10px] font-bold tracking-widest uppercase text-white bg-white/10 border border-white/5">
-            Editorial Interface
+
+        <div class="w-px h-6 bg-slate-200/80 mx-1"></div>
+
+        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
+            <i data-lucide="edit-3" class="w-4 h-4"></i> EDITOR
         </div>
-    </nav>
+    </div>
+</div>
+
+<!-- MOBILE TOP NAV -->
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <a href="{% url 'manage_news_list' %}" class="pointer-events-auto px-4 py-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> BACK
+    </a>
 </div>
 {% endblock navbar %}
 
 {% block content %}
 <style>
-    body {
-        background-color: #f8fafc;
-        background-image: radial-gradient(at 100% 0%, hsla(210,100%,98%,1) 0, transparent 50%);
-        min-height: 100vh;
-    }
-    .glass-panel {
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(255, 255, 255, 0.6);
-        box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.03);
-    }
+    :root { --bg-color: #FAFAFA; }
+    body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .editorial-row { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08); border-color: rgba(226, 232, 240, 1); }
 
-    /* Editorial Inputs */
+    /* Magic Editorial Inputs */
     .editorial-title input {
-        width: 100%;
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid #e2e8f0;
-        padding: 1rem 0;
-        font-size: 2.25rem;
-        font-weight: 800;
-        color: #0f172a;
-        outline: none;
-        line-height: 1.1;
-        transition: border 0.3s;
+        width: 100%; background: transparent; border: none; border-bottom: 2px solid #e2e8f0;
+        padding: 1rem 0; font-size: 2rem; font-weight: 900; color: #0f172a; outline: none; line-height: 1.2; transition: all 0.3s;
     }
-    .editorial-title input:focus { border-color: #2563eb; } /* BLUE FOCUS */
+    .editorial-title input:focus { border-color: #0f172a; }
+
+    .editorial-excerpt textarea {
+        width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem;
+        padding: 1.25rem; font-size: 1rem; font-weight: 500; line-height: 1.6; outline: none; resize: none; transition: all 0.3s;
+    }
+    .editorial-excerpt textarea:focus { background: #fff; border-color: #0f172a; }
 
     .editorial-content textarea {
-        width: 100%;
-        background: transparent;
-        border: none;
-        font-size: 1.125rem;
-        line-height: 1.75;
-        color: #334155;
-        outline: none;
-        resize: vertical;
-        min-height: 400px;
-        padding: 0;
+        width: 100%; background: transparent; border: none; font-size: 1.125rem; line-height: 1.8;
+        color: #334155; outline: none; resize: vertical; min-height: 400px; padding: 0;
     }
 </style>
 
-<div class="pt-32 pb-32 px-4 md:px-8 max-w-6xl mx-auto min-h-screen">
+<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-6xl mx-auto min-h-screen">
 
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
-        <!-- HEADLINE AREA -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10 relative z-10">
+        <!-- HEADER -->
+        <div class="mb-12 md:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-                <span class="text-blue-600 font-bold text-xs uppercase tracking-widest mb-2 block">Content Creation</span>
-                <h1 class="text-4xl font-black text-slate-900 tracking-tight">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-5 shadow-sm">
+                    Content Creation
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-4 leading-tight">
                     {% if object %}Edit Story{% else %}New Broadcast{% endif %}
                 </h1>
             </div>
 
             <div class="hidden md:flex items-center gap-3">
-                 <a href="{% url 'manage_news_list' %}" class="px-6 py-3 rounded-xl text-slate-500 font-bold text-xs uppercase tracking-wider hover:bg-slate-100 transition-all">Discard</a>
-                 <button type="submit" class="group px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-xl shadow-blue-600/20 hover:bg-blue-500 transition-all active:scale-95 flex items-center gap-2">
-                    <i data-lucide="send" class="w-4 h-4"></i><span>Publish</span>
+                 <button type="submit" class="px-8 py-4 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5 flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i> Publish
                  </button>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
 
-            <!-- LEFT COLUMN: WRITING CANVAS -->
-            <div class="lg:col-span-8 space-y-6">
-                <div class="glass-panel p-8 md:p-12 rounded-[2rem]">
+            <!-- LEFT: WRITING CANVAS -->
+            <div class="lg:col-span-8 space-y-10">
+                <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-8 md:p-10">
+
                     <div class="editorial-title mb-8">
-                        {{ form.title }} <!-- Magic Class Injected via JS -->
+                        {{ form.title }}
                     </div>
 
-                    <div class="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-100">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Excerpt (Summary)</label>
+                    <div class="mb-8">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Excerpt / Summary</label>
                         <div class="editorial-excerpt">
                             {{ form.excerpt }}
                         </div>
                     </div>
 
-                    <div class="editorial-content">
-                        {{ form.content }}
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Full Story</label>
+                        <div class="editorial-content">
+                            {{ form.content }}
+                        </div>
                     </div>
+
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: ASSETS & META -->
+            <!-- RIGHT: ASSETS & SETTINGS -->
             <div class="lg:col-span-4 space-y-6">
 
-                <!-- Status -->
-                <div class="glass-panel p-6 rounded-[2rem]">
-                    <div class="flex items-center justify-between">
+                <!-- Visibility -->
+                <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center"><i data-lucide="eye" class="w-5 h-5 text-slate-500"></i></div>
+                        <h3 class="font-black text-lg text-slate-900">Visibility</h3>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
                         <div>
-                            <span class="block text-sm font-bold text-slate-900">Live Status</span>
-                            <span class="text-[10px] text-slate-500 font-medium">Toggle visibility</span>
+                            <span class="block text-sm font-black text-slate-900">Live Status</span>
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Publish to Profile</span>
                         </div>
-                        <div class="scale-125 mr-1">{{ form.is_published }}</div>
+                        <div class="scale-125 mr-1 accent-slate-900">{{ form.is_published }}</div>
                     </div>
                 </div>
 
                 <!-- Media Assets -->
-                <div class="glass-panel p-6 rounded-[2rem]">
-                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <i data-lucide="image" class="w-4 h-4 text-blue-500"></i> Media
-                    </h3>
+                <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center"><i data-lucide="image" class="w-5 h-5 text-slate-500"></i></div>
+                        <h3 class="font-black text-lg text-slate-900">Media</h3>
+                    </div>
 
                     <!-- Cover Image -->
-                    <div class="mb-6">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Cover Image</label>
-                        <div class="relative group aspect-video rounded-xl bg-slate-100 border-2 border-dashed border-slate-200 overflow-hidden cursor-pointer hover:border-blue-400 transition-all">
+                    <div class="mb-8">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Cover Image</label>
+                        <div class="relative group w-full h-40 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 overflow-hidden cursor-pointer hover:border-slate-400 transition-all">
                             {% if object.cover_image %}
                                 <img src="{{ object.cover_image.url }}" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity">
                             {% endif %}
 
-                            <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 group-hover:text-blue-600 transition-colors">
-                                <i data-lucide="upload" class="w-6 h-6 mb-1"></i>
-                                <span class="text-[9px] font-bold uppercase">Upload</span>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 group-hover:text-slate-600 transition-colors bg-white/50 opacity-0 group-hover:opacity-100 backdrop-blur-sm">
+                                <i data-lucide="upload-cloud" class="w-6 h-6 mb-2"></i>
+                                <span class="text-[10px] font-black uppercase tracking-widest">Upload Cover</span>
                             </div>
 
-                            <!-- Label Click Trick -->
                             <label for="{{ form.cover_image.id_for_label }}" class="absolute inset-0 cursor-pointer z-10"></label>
                             <div class="hidden">{{ form.cover_image }}</div>
                         </div>
@@ -144,58 +151,66 @@
 
                     <!-- Gallery -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Gallery Photos</label>
-                        <div class="relative group p-4 rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 hover:border-blue-300 transition-all text-center cursor-pointer">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Gallery Photos</label>
+                        <div class="relative group p-6 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 hover:border-slate-400 transition-all text-center cursor-pointer">
                             <input type="file" name="gallery_images" multiple accept="image/*" onchange="handleGallery(this)" class="absolute inset-0 w-full h-full opacity-0 z-50 cursor-pointer">
-                            <i data-lucide="images" class="w-5 h-5 text-slate-400 mx-auto mb-1"></i>
-                            <span class="text-[10px] font-bold text-slate-500 uppercase block" id="gallery-text">Add Photos</span>
+                            <i data-lucide="images" class="w-6 h-6 text-slate-400 mx-auto mb-2"></i>
+                            <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest block" id="gallery-text">Add Photos</span>
                         </div>
                     </div>
 
                     <!-- Existing Gallery List -->
                     {% if object and object.gallery.all %}
-                    <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
+                    <div class="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100">
                         {% for img in object.gallery.all %}
-                            <div class="relative aspect-square rounded-lg overflow-hidden group">
-                                <img src="{{ img.image.url }}" class="w-full h-full object-cover">
-                                <label class="absolute inset-0 bg-red-600/80 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
-                                    <input type="checkbox" name="delete_images" value="{{ img.id }}" class="hidden">
-                                    <i data-lucide="trash-2" class="w-4 h-4 text-white"></i>
-                                </label>
+                            <div class="relative aspect-square rounded-xl overflow-hidden group border border-slate-200 cursor-pointer" onclick="toggleDelete(this)">
+                                <img src="{{ img.image.url }}" class="w-full h-full object-cover transition-opacity duration-300">
+                                <div class="absolute inset-0 bg-rose-500/90 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity backdrop-blur-sm">
+                                    <i data-lucide="trash-2" class="w-4 h-4 text-white mb-1"></i>
+                                </div>
+                                <input type="checkbox" name="delete_images" value="{{ img.id }}" class="hidden delete-checkbox">
+                                <div class="absolute top-2 right-2 bg-rose-500 text-white rounded-full p-1 hidden check-indicator"><i data-lucide="x" class="w-3 h-3"></i></div>
                             </div>
                         {% endfor %}
                     </div>
                     {% endif %}
                 </div>
+
             </div>
         </div>
 
-        <!-- Mobile Floating Save (BLUE) -->
-        <div class="md:hidden fixed bottom-24 right-6 z-[90]">
-            <button type="submit" class="w-16 h-16 bg-blue-600 text-white rounded-full shadow-2xl shadow-blue-600/40 flex items-center justify-center border-4 border-white/10 active:scale-90 transition-transform">
-                <i data-lucide="check" class="w-8 h-8"></i>
+        <!-- Mobile Floating Save -->
+        <div class="md:hidden fixed bottom-6 right-6 z-[90]">
+            <button type="submit" class="w-16 h-16 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center active:scale-95 transition-transform border border-slate-700">
+                <i data-lucide="send" class="w-6 h-6 ml-1"></i>
             </button>
         </div>
     </form>
-</div>
-
-<!-- Mobile Nav -->
-<div class="md:hidden fixed bottom-0 left-0 right-0 z-[200] pb-safe bg-white/90 backdrop-blur-xl border-t border-slate-200">
-    <div class="grid grid-cols-5 h-[80px] items-center px-2 pb-2">
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="layout-grid" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Dash</span></a>
-        <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="box" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Work</span></a>
-        <a href="{% url 'manage_services' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="briefcase" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Svcs</span></a>
-        <!-- ACTIVE STATE: BLUE -->
-        <a href="{% url 'manage_news_list' %}" class="flex flex-col items-center gap-1.5 text-blue-600 relative pt-2"><div class="absolute top-0 w-8 h-1 bg-blue-600 rounded-b-full shadow-[0_2px_8px_rgba(37,99,235,0.4)]"></div><i data-lucide="newspaper" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">News</span></a>
-        <a href="{% url 'founder_settings' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="settings-2" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Set</span></a>
-    </div>
 </div>
 
 <script>
     function handleGallery(input) {
         if(input.files && input.files.length > 0) {
             document.getElementById('gallery-text').textContent = `${input.files.length} Selected`;
-            document.getElementById('gallery-text').classList.add('text-blue-600');
+            document.getElementById('gallery-text').classList.add('text-slate-900');
+        }
+    }
+
+    function toggleDelete(element) {
+        const checkbox = element.querySelector('.delete-checkbox');
+        const indicator = element.querySelector('.check-indicator');
+        const img = element.querySelector('img');
+
+        checkbox.checked = !checkbox.checked;
+
+        if(checkbox.checked) {
+            indicator.classList.remove('hidden');
+            img.classList.add('opacity-30', 'grayscale');
+            element.classList.add('ring-2', 'ring-rose-500');
+        } else {
+            indicator.classList.add('hidden');
+            img.classList.remove('opacity-30', 'grayscale');
+            element.classList.remove('ring-2', 'ring-rose-500');
         }
     }
 
@@ -208,9 +223,8 @@
 
         const excerpt = document.querySelector('textarea[name="excerpt"]');
         if(excerpt) {
-            excerpt.classList.add('w-full', 'bg-transparent', 'border-0', 'resize-none', 'text-slate-600', 'leading-relaxed', 'focus:ring-0');
             excerpt.placeholder = "Write a short summary (2 sentences)...";
-            excerpt.rows = 2;
+            excerpt.rows = 3;
         }
 
         const content = document.querySelector('textarea[name="content"]');

@@ -2,169 +2,153 @@
 {% load static %}
 
 {% block navbar %}
-<!-- FLOATING EXECUTIVE NAV (Context: Newsroom) -->
-<div class="fixed top-0 left-0 right-0 z-[100] flex justify-center pointer-events-none pt-6">
-    <nav class="pointer-events-auto bg-slate-950/90 backdrop-blur-2xl text-white py-2.5 px-3 rounded-full shadow-2xl shadow-blue-900/20 border border-white/10 flex items-center gap-2 transition-all hover:scale-[1.005] duration-500">
-        <a href="{% url 'dashboard' %}" class="w-10 h-10 bg-gradient-to-br from-slate-800 to-slate-950 text-white rounded-full flex items-center justify-center shadow-lg border border-white/10">
-            <i data-lucide="layout-grid" class="w-4 h-4 text-slate-200"></i>
+<!-- DESKTOP FLOATING NAVIGATION -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">COMMAND</a>
+        <a href="{% url 'founder_workspace' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">WORKSPACE</a>
+        <a href="{% url 'manage_services' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">SERVICES</a>
+
+        <!-- Active Link -->
+        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
+            <i data-lucide="newspaper" class="w-4 h-4"></i> NEWSROOM
+        </div>
+
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
+            SEE SITE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
         </a>
-        <div class="hidden md:flex items-center gap-1 pl-2">
-            <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[10px] font-bold tracking-widest uppercase text-slate-400 hover:text-white hover:bg-white/5 transition-all">Overview</a>
-            <a href="{% url 'founder_workspace' %}" class="px-5 py-2 rounded-full text-[10px] font-bold tracking-widest uppercase text-slate-400 hover:text-white hover:bg-white/5 transition-all">Workspace</a>
-            <a href="{% url 'manage_services' %}" class="px-5 py-2 rounded-full text-[10px] font-bold tracking-widest uppercase text-slate-400 hover:text-white hover:bg-white/5 transition-all">Services</a>
+    </div>
+</div>
 
-            <!-- ACTIVE STATE: BLUE -->
-            <a href="{% url 'manage_news_list' %}" class="px-5 py-2 bg-white/10 text-white text-[10px] font-bold tracking-widest uppercase rounded-full shadow-inner ring-1 ring-white/5">
-                <i data-lucide="newspaper" class="w-3 h-3 mr-2 text-blue-400 inline"></i>Newsroom
-            </a>
-
-            <a href="{% url 'founder_settings' %}" class="px-5 py-2 rounded-full text-[10px] font-bold tracking-widest uppercase text-slate-400 hover:text-white hover:bg-white/5 transition-all">Settings</a>
-            <div class="w-px h-4 bg-white/10 mx-2"></div>
-            <a href="{% url 'public_profile' user.corelink_id %}" target="_blank" class="px-5 py-2 bg-white text-slate-950 text-[10px] font-black tracking-widest uppercase rounded-full hover:bg-blue-50 transition-all flex items-center gap-2">
-                See Site <i data-lucide="arrow-up-right" class="w-3 h-3 text-slate-500"></i>
-            </a>
-        </div>
-        <div class="md:hidden px-4 font-black text-xs tracking-widest uppercase text-white flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Editorial
-        </div>
-    </nav>
+<!-- MOBILE TOP NAV -->
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-end px-4 md:hidden pointer-events-none pt-safe">
+    <a href="{% url 'news_create' %}" class="pointer-events-auto px-4 py-2.5 bg-slate-900 text-white shadow-xl rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+        <i data-lucide="plus" class="w-4 h-4"></i> WRITE
+    </a>
 </div>
 {% endblock navbar %}
 
 {% block content %}
 <style>
-    body {
-        background-color: #f8fafc;
-        background-image: radial-gradient(at 100% 0%, hsla(210,100%,98%,1) 0, transparent 50%);
-        min-height: 100vh;
-        overflow-x: hidden;
-    }
-    .glass-card {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.6);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01);
-    }
+    :root { --bg-color: #FAFAFA; }
+    body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .editorial-row { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08); border-color: rgba(226, 232, 240, 1); }
 </style>
 
-<div class="pt-32 pb-32 px-4 md:px-8 max-w-[1600px] mx-auto min-h-screen">
+<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-7xl mx-auto min-h-screen">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
 
-    <!-- HEADER & ACTIONS -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 relative z-10 mb-10">
-        <div>
-            <div class="flex items-center gap-3 mb-2">
-                <span class="px-3 py-1 rounded-md bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest">
-                    Broadcast System
-                </span>
-                <span class="text-xs font-bold text-slate-400">{{ news_list.count }} Stories</span>
+        <!-- Sticky Sidebar Header -->
+        <div class="lg:col-span-4">
+            <div class="sticky top-32">
+                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-[1.25rem] flex items-center justify-center mb-6">
+                    <i data-lucide="newspaper" class="w-6 h-6"></i>
+                </div>
+                <h1 class="text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 tracking-tighter mb-4 leading-tight">Newsroom</h1>
+                <p class="text-[14px] md:text-[15px] font-medium text-slate-500 leading-relaxed mb-8">
+                    Publish press releases, thought leadership, and operational updates to broadcast your narrative to the community.
+                </p>
+                <div class="hidden md:flex gap-3">
+                    <a href="{% url 'news_create' %}" class="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i> Draft Story
+                    </a>
+                </div>
             </div>
-            <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">Newsroom</h1>
-            <p class="text-slate-500 font-medium text-sm md:text-base mt-2 max-w-xl">
-                Publish press releases, updates, and thought leadership articles to your public profile.
-            </p>
         </div>
 
-        <a href="{% url 'news_create' %}" class="group relative px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl shadow-xl shadow-blue-600/20 hover:shadow-blue-600/30 transition-all active:scale-95 flex items-center gap-3 w-full md:w-auto justify-center">
-            <i data-lucide="pen-tool" class="w-5 h-5"></i>
-            <span class="tracking-wide uppercase text-xs font-black">Write Article</span>
-        </a>
-    </div>
+        <!-- News List -->
+        <div class="lg:col-span-8 space-y-6">
+            {% for article in news_list %}
+            <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-6 md:p-8 flex flex-col sm:flex-row gap-6 md:gap-8 group relative overflow-hidden">
 
-    <!-- NEWS GRID -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {% for article in news_list %}
-        <div class="glass-card group rounded-[2rem] overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-2xl transition-all duration-500 h-full">
+                <!-- Image -->
+                <div class="w-full sm:w-48 h-48 sm:h-auto rounded-[1.25rem] bg-slate-50 border border-slate-100 overflow-hidden flex-shrink-0 relative">
+                    {% if article.cover_image %}
+                        <img src="{{ article.cover_image.url }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center">
+                            <i data-lucide="newspaper" class="w-8 h-8 text-slate-300"></i>
+                        </div>
+                    {% endif %}
+                </div>
 
-            <!-- Visual Top -->
-            <div class="relative h-48 bg-slate-100 overflow-hidden">
-                {% if article.cover_image %}
-                    <img src="{{ article.cover_image.url }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
-                {% else %}
-                    <div class="w-full h-full flex items-center justify-center bg-slate-50">
-                        <i data-lucide="newspaper" class="w-10 h-10 text-slate-300"></i>
+                <!-- Content -->
+                <div class="flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            {% if article.is_published %}
+                                <span class="px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest bg-slate-100 text-slate-500 border border-slate-200">Draft</span>
+                            {% endif %}
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                <i data-lucide="calendar" class="w-3 h-3 inline pb-0.5"></i> {{ article.created_at|date:"M d, Y" }}
+                            </span>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-3 leading-tight group-hover:text-slate-600 transition-colors">
+                            {{ article.title }}
+                        </h3>
+                        <p class="text-[14px] font-medium text-slate-500 leading-relaxed line-clamp-2">
+                            {{ article.excerpt|default:"No summary provided." }}
+                        </p>
                     </div>
-                {% endif %}
 
-                <!-- Status Overlay -->
-                <div class="absolute top-4 right-4">
-                    {% if article.is_published %}
-                        <div class="px-3 py-1 bg-white/90 backdrop-blur rounded-full text-[9px] font-black uppercase tracking-widest text-emerald-600 shadow-sm border border-emerald-100 flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live
-                        </div>
-                    {% else %}
-                        <div class="px-3 py-1 bg-slate-900/90 backdrop-blur rounded-full text-[9px] font-black uppercase tracking-widest text-white shadow-sm flex items-center gap-1.5">
-                            Draft
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- Content Body -->
-            <div class="p-6 flex-grow flex flex-col">
-                <div class="flex items-center gap-2 mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    <i data-lucide="calendar" class="w-3 h-3"></i> {{ article.created_at|date:"M d, Y" }}
-                </div>
-
-                <h3 class="text-xl font-black text-slate-900 mb-2 leading-tight group-hover:text-blue-600 transition-colors">
-                    {{ article.title }}
-                </h3>
-
-                <p class="text-slate-500 text-sm font-medium line-clamp-3 leading-relaxed mb-4 flex-grow">
-                    {{ article.excerpt|default:"No summary provided for this article." }}
-                </p>
-
-                <!-- Action Bar -->
-                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                    {% if article.is_published %}
-                        <a href="{% url 'news_detail' article.slug %}" target="_blank" class="text-xs font-bold text-slate-400 hover:text-blue-600 flex items-center gap-1 transition-colors">
-                            View <i data-lucide="external-link" class="w-3 h-3"></i>
-                        </a>
-                    {% else %}
-                        <span class="text-[10px] font-bold text-slate-300 uppercase">Unpublished</span>
-                    {% endif %}
-
-                    <div class="flex gap-2">
-                        <a href="{% url 'news_edit' article.slug %}" class="p-2 bg-slate-50 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-colors">
+                    <!-- Actions Desktop -->
+                    <div class="hidden sm:flex items-center gap-2 mt-6 pt-4 border-t border-slate-100">
+                        {% if article.is_published %}
+                            <a href="{% url 'news_detail' article.slug %}" target="_blank" class="px-4 py-2 bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors border border-slate-200 shadow-sm flex items-center gap-1.5 mr-auto">
+                                View Post <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'news_edit' article.slug %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-400 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 flex items-center justify-center transition-all ml-auto">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
                         </a>
-                        <a href="{% url 'news_delete' article.slug %}" class="p-2 bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg transition-colors">
+                        <a href="{% url 'news_delete' article.slug %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-100 flex items-center justify-center transition-all">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </a>
                     </div>
+
+                    <!-- Actions Mobile -->
+                    <div class="flex sm:hidden gap-2 mt-6 pt-4 border-t border-slate-100">
+                        <a href="{% url 'news_edit' article.slug %}" class="flex-1 py-3 bg-slate-50 text-slate-700 text-center rounded-xl text-[11px] font-black uppercase tracking-widest border border-slate-200">Edit</a>
+                        <a href="{% url 'news_delete' article.slug %}" class="px-5 py-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+                    </div>
                 </div>
             </div>
-        </div>
-        {% empty %}
-        <!-- Empty State -->
-        <div class="col-span-full py-20">
-            <div class="glass-card max-w-md mx-auto p-12 text-center rounded-[2rem] border-dashed border-2 border-slate-200">
-                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-6 text-slate-300">
-                    <i data-lucide="rss" class="w-8 h-8"></i>
-                </div>
-                <h3 class="text-xl font-black text-slate-900 mb-2">Newsroom Offline</h3>
-                <p class="text-slate-500 mb-8">Create your first broadcast to engage your audience.</p>
-                <a href="{% url 'news_create' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white font-bold rounded-xl shadow-lg hover:bg-slate-800 transition-all">
-                    Start Writing
-                </a>
+            {% empty %}
+            <!-- Native Empty State -->
+            <div class="border-2 border-dashed border-slate-200 rounded-[2rem] p-12 md:p-16 flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-5"><i data-lucide="rss" class="w-6 h-6 text-slate-400"></i></div>
+                <p class="text-xl font-black text-slate-900 mb-2">Newsroom Empty</p>
+                <p class="text-[15px] font-medium text-slate-500 max-w-md mb-8">Draft your first press release or operational update to engage with the network.</p>
+                <a href="{% url 'news_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md">Start Writing</a>
             </div>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
+    </section>
 </div>
 
-<!-- Mobile Nav -->
-<div class="md:hidden fixed bottom-0 left-0 right-0 z-[200] pb-safe bg-white/90 backdrop-blur-xl border-t border-slate-200">
-    <div class="grid grid-cols-5 h-[80px] items-center px-2 pb-2">
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="layout-grid" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Dash</span></a>
-        <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="box" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Work</span></a>
-        <a href="{% url 'manage_services' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="briefcase" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Svcs</span></a>
-        <!-- ACTIVE STATE: BLUE -->
-        <a href="{% url 'manage_news_list' %}" class="flex flex-col items-center gap-1.5 text-blue-600 relative pt-2">
-            <div class="absolute top-0 w-8 h-1 bg-blue-600 rounded-b-full shadow-[0_2px_8px_rgba(37,99,235,0.4)]"></div>
-            <i data-lucide="newspaper" class="w-6 h-6"></i>
-            <span class="text-[9px] font-bold uppercase tracking-widest">News</span>
-        </a>
-        <a href="{% url 'founder_settings' %}" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-900 pt-2"><i data-lucide="settings-2" class="w-6 h-6"></i><span class="text-[9px] font-bold uppercase tracking-widest">Set</span></a>
+<!-- MOBILE PROGRESSION DOCK -->
+<div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
+    <div class="px-4 mb-4">
+        <div class="pointer-events-auto bg-white/80 backdrop-blur-3xl border border-white shadow-[0_10px_40px_rgb(0,0,0,0.1)] rounded-full p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
+            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="layout-grid" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">DASH</span></a>
+            <a href="{% url 'founder_workspace' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="briefcase" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">WORK</span></a>
+            <a href="{% url 'manage_services' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="layers" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">SVCS</span></a>
+
+            <!-- Active State -->
+            <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
+                <i data-lucide="newspaper" class="w-5 h-5 mb-1.5 drop-shadow-sm"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em]">NEWS</span>
+                <div class="absolute -bottom-0.5 w-1 h-1 bg-slate-900 rounded-full"></div>
+            </div>
+
+            <a href="{{ user.get_absolute_url }}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="arrow-up-right" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">SITE</span></a>
+        </div>
     </div>
 </div>
 

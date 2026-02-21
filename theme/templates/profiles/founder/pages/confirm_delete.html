@@ -2,48 +2,56 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Confirm Deletion</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --bg-color: #FAFAFA; }
+        body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .editorial-modal {
+            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(24px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
 </head>
-<body class="bg-slate-50 antialiased">
+<body class="min-h-screen flex items-center justify-center p-4">
 
-    <div class="min-h-screen pt-32 pb-12 px-6 flex items-center justify-center">
-        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-            
-            <div class="bg-red-50 p-6 border-b border-red-100 flex items-center gap-4">
-                <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center shrink-0">
-                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <h2 class="text-lg font-black text-red-900">Confirm Deletion</h2>
-                    <p class="text-red-700 text-sm">This action cannot be undone.</p>
-                </div>
+    <!-- Ambient Glow Background -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
+        <div class="w-[500px] h-[500px] bg-rose-500/10 rounded-full blur-3xl mix-blend-multiply"></div>
+    </div>
+
+    <div class="w-full max-w-md editorial-modal rounded-[2rem] overflow-hidden relative z-10 animate-fade-in-up">
+
+        <div class="p-8 pb-6 flex flex-col items-center text-center">
+            <div class="w-20 h-20 bg-rose-50 border border-rose-100 rounded-full flex items-center justify-center mb-6 shadow-inner text-rose-500 relative">
+                <i data-lucide="alert-triangle" class="w-10 h-10 relative z-10"></i>
+                <div class="absolute inset-0 bg-rose-500 rounded-full animate-ping opacity-20"></div>
             </div>
 
-            <div class="p-8 text-center">
-                <p class="text-slate-600 font-medium text-lg">
-                    Are you sure you want to delete <br>
-                    <span class="text-slate-900 font-black">"{{ object }}"</span>?
-                </p>
-                <p class="text-slate-400 text-sm mt-2">
-                    This item will be permanently removed from your workspace.
-                </p>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">Delete Permanently?</h2>
+            <p class="text-[15px] font-medium text-slate-500 leading-relaxed max-w-sm mx-auto">
+                Are you absolutely sure you want to delete <br>
+                <span class="font-black text-slate-900">"{{ object }}"</span>?
+            </p>
+            <div class="mt-4 px-3 py-1.5 bg-rose-50 text-[10px] font-black text-rose-600 uppercase tracking-widest rounded-md border border-rose-100">
+                This action cannot be undone.
             </div>
-
-            <form method="post" class="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
-                {% csrf_token %}
-                
-                <a href="javascript:history.back()" class="flex-1 py-3 px-4 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl text-center hover:bg-slate-50 transition-colors">
-                    Cancel
-                </a>
-                
-                <button type="submit" class="flex-1 py-3 px-4 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-red-200">
-                    Yes, Delete It
-                </button>
-            </form>
         </div>
+
+        <form method="post" class="p-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+            {% csrf_token %}
+
+            <a href="javascript:history.back()" class="flex-1 py-3.5 px-4 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 text-[11px] font-black uppercase tracking-widest rounded-xl text-center hover:bg-slate-50 hover:border-slate-300 transition-all">
+                Cancel
+            </a>
+
+            <button type="submit" class="flex-1 py-3.5 px-4 bg-rose-600 text-white text-[11px] font-black uppercase tracking-widest rounded-xl hover:bg-rose-700 transition-all shadow-md hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Confirm Delete
+            </button>
+        </form>
     </div>
 
     <script>
