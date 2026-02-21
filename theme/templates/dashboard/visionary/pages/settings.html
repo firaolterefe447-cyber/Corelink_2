@@ -4,32 +4,74 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (Matches Workspace)
+    THE FLOATING ISLAND NAVIGATION (DESKTOP)
     ==============================================
 -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
-    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
 
         {% if not is_inspector %}
-            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+            <!-- Inactive Link (Dashboard) -->
+            <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">
                 DASHBOARD
             </a>
-            <a href="{% url 'visionary_action_page' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+
+            <!-- Inactive Link -->
+            <a href="{% url 'visionary_action_page' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">
                 WORKSPACE
             </a>
-            <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+
+            <!-- Inactive Link -->
+            <a href="{% url 'nexus_feed' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">
                 POOL
             </a>
-            <a href="{% url 'team_nexus' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
-                TEAMS
+
+            <!-- Active Link (Settings) -->
+            <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
+                <i data-lucide="settings" class="w-4 h-4"></i> SETTINGS
+            </div>
+
+            <!-- Inactive Link -->
+            <a href="{{ user.get_absolute_url }}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
+                PROFILE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
+            </a>
+
+            <!-- Divider -->
+            <div class="w-px h-6 bg-slate-200/80 mx-1"></div>
+
+            <!-- Actions (Share & Logout) -->
+            <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 transition-all group flex items-center gap-2" title="Share Profile">
+                <i data-lucide="share-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[10px] font-black uppercase tracking-widest">Share</span>
+            </button>
+
+            <a href="{% url 'logout' %}" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all group flex items-center gap-2" title="Logout">
+                <span class="text-[10px] font-black uppercase tracking-widest">Logout</span>
+                <i data-lucide="power" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
             </a>
         {% else %}
-            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all flex items-center gap-2">
+            <!-- Inspector Nav -->
+            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md flex items-center gap-2">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i> POOL BROWSER
             </a>
         {% endif %}
 
-    </nav>
+    </div>
+</div>
+
+<!--
+    ==============================================
+    MOBILE TOP ACTIONS (Floating Pills)
+    ==============================================
+-->
+<div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-4 py-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+        <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
+    </button>
+
+    <a href="{% url 'logout' %}" class="pointer-events-auto p-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-all">
+        <i data-lucide="power" class="w-4 h-4"></i>
+    </a>
 </div>
 {% endblock navbar %}
 
@@ -44,14 +86,49 @@
         color: #0F172A;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* MAGIC INPUTS: Soft, rounded, clean */
+    .magic-input {
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 1.25rem;
+        padding: 1rem 1.25rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #0F172A;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        outline: none;
+        appearance: none; /* Removes default OS styling */
+    }
+    .magic-input:focus {
+        background-color: #FFFFFF;
+        border-color: #0F172A;
+        box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Strict padding enforcement for icons to prevent text overlap */
+    .magic-input.has-left-icon {
+        padding-left: 3.25rem !important;
+    }
+    .magic-input.has-right-icon {
+        padding-right: 3.25rem !important;
+    }
+
+    .magic-textarea {
+        min-height: 160px;
+        resize: vertical;
+        line-height: 1.6;
     }
 
     /* POPUP CARD EFFECT */
     .popup-card {
         background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
+        border: 1px solid rgba(226, 232, 240, 0.6);
         border-radius: 2rem;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
         transform: translateY(20px) scale(0.98);
         opacity: 0;
         animation: popupFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -61,72 +138,46 @@
         to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Sleek Inputs */
-    .nexus-input {
-        width: 100%;
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 1rem;
-        padding: 1rem 1.25rem 1rem 3rem; /* Left padding accommodates icons */
-        font-size: 0.95rem;
-        font-weight: 500;
-        color: #0F172A;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        outline: none;
-        appearance: none;
-    }
-    .nexus-input:focus {
-        background-color: #FFFFFF;
-        border-color: #0F172A;
-        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
-    }
-    .nexus-textarea {
-        padding-left: 1.25rem !important;
-        padding-right: 1.25rem !important;
-        min-height: 160px;
-        resize: vertical;
-        line-height: 1.6;
-    }
-
-    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 </style>
 
-<!-- MAIN CONTAINER (Scrolls naturally with the browser) -->
-<div class="relative z-10 min-h-screen flex justify-center pt-28 pb-safe px-4 sm:px-6 lg:px-8">
+<!-- MAIN CONTAINER -->
+<div class="relative z-10 min-h-screen flex justify-center pt-24 md:pt-36 pb-safe px-4 sm:px-6 lg:px-8">
 
     <!-- FORM CARD -->
-    <div class="popup-card w-full max-w-3xl relative overflow-hidden z-20 flex flex-col mb-12 h-fit">
+    <div class="popup-card w-full max-w-4xl relative overflow-hidden z-20 flex flex-col mb-12 h-fit">
 
         <!-- Popup Header -->
-        <div class="p-6 md:p-8 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-slate-200 shadow-sm shrink-0">
-                    <i data-lucide="settings" class="w-5 h-5 text-slate-900"></i>
+        <div class="p-8 md:p-10 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shrink-0 relative z-10 bg-white">
+            <div class="flex items-center gap-5">
+                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-[1.25rem] flex items-center justify-center shrink-0">
+                    <i data-lucide="settings" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Profile Settings</h2>
-                    <p class="text-xs md:text-sm font-medium text-slate-500 mt-1">Update your profile image and cover image to make your public profile more polished and professional.</p>
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Profile Settings</h2>
+                    <p class="text-[14px] md:text-[15px] font-medium text-slate-500 mt-1 leading-relaxed max-w-lg">Update your profile information to make your public presence polished and visible to the community.</p>
                 </div>
             </div>
 
             <!-- Close Button -->
-            <a href="{% url 'dashboard' %}" class="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-colors shadow-sm shrink-0">
-                <i data-lucide="x" class="w-4 h-4"></i>
+            <a href="{% url 'dashboard' %}" class="w-12 h-12 flex items-center justify-center bg-white border border-slate-200/80 shadow-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all shrink-0">
+                <i data-lucide="x" class="w-5 h-5"></i>
             </a>
         </div>
 
-        <!-- Form Body (No internal scrollbar, scrolls with page) -->
-        <div class="p-6 md:p-10">
+        <!-- Form Body -->
+        <div class="p-8 md:p-12">
 
             <!-- Messages -->
             {% if messages %}
-                <div class="mb-8 space-y-2">
+                <div class="mb-10 space-y-3">
                     {% for message in messages %}
-                        <div class="px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-2
+                        <div class="px-5 py-4 rounded-2xl text-[14px] font-bold flex items-center gap-3
                             {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-100
                             {% elif message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-100
                             {% else %}bg-blue-50 text-blue-700 border border-blue-100{% endif %}">
-                            <i data-lucide="info" class="w-4 h-4"></i> {{ message }}
+                            <i data-lucide="info" class="w-5 h-5"></i> {{ message }}
                         </div>
                     {% endfor %}
                 </div>
@@ -135,78 +186,90 @@
             <form method="post" enctype="multipart/form-data" class="space-y-12">
                 {% csrf_token %}
 
+                <!-- UPDATE MEDIA CALLOUT BANNER -->
+                <div class="p-6 bg-slate-50 border border-slate-100 rounded-[1.25rem] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 hover:bg-slate-100/50 transition-colors">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center shrink-0">
+                            <i data-lucide="image-plus" class="w-5 h-5 text-slate-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Profile Media</h4>
+                            <p class="text-[13px] font-medium text-slate-500 mt-0.5">Click here to update your profile and cover image.</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'media_manager' %}" class="w-full sm:w-auto px-6 py-3 bg-slate-900 text-white rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5 flex items-center justify-center gap-2 shrink-0">
+                        <i data-lucide="camera" class="w-4 h-4"></i> UPDATE MEDIA
+                    </a>
+                </div>
+
                 <!-- SECTION 1: BASIC INFORMATION -->
                 <div>
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-6">
-                        <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-8">
+                        <h3 class="text-[11px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-3">
                             <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200 text-[10px]">1</span>
                             Basic Information
                         </h3>
-                        <!-- MEDIA BUTTON (Matched to screenshot) -->
-                        <a href="{% url 'media_manager' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all shadow-sm">
-                            <i data-lucide="image" class="w-4 h-4 text-slate-500"></i> MEDIA
-                        </a>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div>
-                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Institution</label>
+                            <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Institution</label>
                             <div class="relative group">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <i data-lucide="building" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                 </div>
                                 {{ form.institution }}
                             </div>
-                            {% if form.institution.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.institution.errors.0 }}</p>{% endif %}
+                            {% if form.institution.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.institution.errors.0 }}</p>{% endif %}
                         </div>
 
                         <div>
-                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Current Status</label>
+                            <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Current Status</label>
                             <div class="relative group">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <i data-lucide="briefcase" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                 </div>
                                 {{ form.current_title }}
                             </div>
-                            {% if form.current_title.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.current_title.errors.0 }}</p>{% endif %}
+                            {% if form.current_title.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.current_title.errors.0 }}</p>{% endif %}
                         </div>
 
                         <div>
-                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Field of Interest or Study</label>
+                            <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Field of Interest or Study</label>
                             <div class="relative group">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <i data-lucide="microscope" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                 </div>
                                 {{ form.field_of_interest }}
                             </div>
-                            {% if form.field_of_interest.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.field_of_interest.errors.0 }}</p>{% endif %}
+                            {% if form.field_of_interest.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.field_of_interest.errors.0 }}</p>{% endif %}
                         </div>
 
                         <div>
-                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Location</label>
+                            <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Location</label>
                             <div class="relative group">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <i data-lucide="map-pin" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                 </div>
                                 {{ form.location }}
                             </div>
-                            {% if form.location.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.location.errors.0 }}</p>{% endif %}
+                            {% if form.location.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.location.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
                 </div>
 
                 <!-- SECTION 2: CURRENT FOCUS -->
                 <div>
-                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <h3 class="text-[11px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-3 border-b border-slate-100 pb-4 mb-8">
                         <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200 text-[10px]">2</span>
                         Current Focus
                     </h3>
 
-                    <div class="space-y-8">
+                    <div class="space-y-10">
                         <div>
-                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Profile Headline</label>
-                            <p class="text-sm font-medium text-slate-500 mb-4 leading-relaxed max-w-2xl">
-                                Combine your current status and future goals into a single, unique headline like "2nd Year Software Student | Aspiring AI Engineer." This clearly defines your professional identity and direction to the community.
+                            <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Profile Headline</label>
+                            <p class="text-[14px] font-medium text-slate-500 leading-relaxed mb-4 max-w-3xl">
+                                Combine your current status and future goals into a single, unique headline like "2nd Year Software Student | Aspiring AI Engineer."
                             </p>
                             <div class="relative group">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -214,26 +277,26 @@
                                 </div>
                                 {{ form.headline }}
                             </div>
-                            {% if form.headline.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.headline.errors.0 }}</p>{% endif %}
+                            {% if form.headline.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.headline.errors.0 }}</p>{% endif %}
                         </div>
 
                         <div>
-                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Currently</label>
-                            <p class="text-sm font-medium text-slate-500 mb-4 leading-relaxed max-w-2xl">
-                                Describe what you are currently building, learning, or doing to give the community a clear picture of your work. This information will be posted to the community pool to help others understand your expertise and find ways to collaborate. Sharing your current projects and skills ensures you get discovered by the right people.
+                            <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Currently</label>
+                            <p class="text-[14px] font-medium text-slate-500 leading-relaxed mb-4 max-w-3xl">
+                                Describe what you are currently building, learning, or doing to give the community a clear picture of your work.
                             </p>
                             <div class="relative group">
                                 {{ form.right_now }}
                             </div>
-                            {% if form.right_now.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.right_now.errors.0 }}</p>{% endif %}
+                            {% if form.right_now.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.right_now.errors.0 }}</p>{% endif %}
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div>
-                                <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Current Objective</label>
-                                <p class="text-xs font-medium text-slate-500 mb-3">What opportunity are you seeking?</p>
+                                <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Current Objective</label>
+                                <p class="text-[13px] font-medium text-slate-400 mb-4 ml-1">What opportunity are you seeking?</p>
                                 <div class="relative group">
-                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
                                         <i data-lucide="target" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                     </div>
                                     {{ form.current_search }}
@@ -241,14 +304,14 @@
                                         <i data-lucide="chevron-down" class="h-5 w-5 text-slate-400"></i>
                                     </div>
                                 </div>
-                                {% if form.current_search.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.current_search.errors.0 }}</p>{% endif %}
+                                {% if form.current_search.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.current_search.errors.0 }}</p>{% endif %}
                             </div>
 
                             <div>
-                                <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Collaboration Status</label>
-                                <p class="text-xs font-medium text-slate-500 mb-3">Are you open for collaboration?</p>
+                                <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">Collaboration Status</label>
+                                <p class="text-[13px] font-medium text-slate-400 mb-4 ml-1">Are you open for collaboration?</p>
                                 <div class="relative group">
-                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
                                         <i data-lucide="radio" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                     </div>
                                     {{ form.collaboration_status }}
@@ -256,31 +319,30 @@
                                         <i data-lucide="chevron-down" class="h-5 w-5 text-slate-400"></i>
                                     </div>
                                 </div>
-                                {% if form.collaboration_status.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.collaboration_status.errors.0 }}</p>{% endif %}
+                                {% if form.collaboration_status.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.collaboration_status.errors.0 }}</p>{% endif %}
                             </div>
                         </div>
 
-                        <div class="pt-4">
-                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">My Narrative</label>
-                            <p class="text-sm font-medium text-slate-500 mb-4 leading-relaxed max-w-2xl">
-                                Share the background and unique journey that led you to where you are today. Describe the experiences and challenges that have shaped your skills to provide a deeper look at who you are. Telling your story helps the community understand your motivations and ensures you find the right opportunities.
+                        <div class="pt-6">
+                            <label class="text-[11px] font-black text-slate-500 mb-3 block uppercase tracking-widest ml-1">My Narrative</label>
+                            <p class="text-[14px] font-medium text-slate-500 leading-relaxed mb-4 max-w-3xl">
+                                Share the background and unique journey that led you to where you are today. Describe the experiences and challenges that have shaped your skills to provide a deeper look at who you are.
                             </p>
                             <div class="relative group">
                                 {{ form.bio_narrative }}
                             </div>
-                            {% if form.bio_narrative.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.bio_narrative.errors.0 }}</p>{% endif %}
+                            {% if form.bio_narrative.errors %}<p class="text-rose-500 text-xs font-bold mt-1.5 ml-1">{{ form.bio_narrative.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
                 </div>
 
                 <!-- ACTIONS -->
-                <div class="pt-8 mt-8 border-t border-slate-100 flex flex-col-reverse md:flex-row items-center gap-4">
-                    <a href="{% url 'dashboard' %}" class="w-full md:w-auto text-center px-8 py-4 font-black text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full border border-transparent hover:border-slate-200 transition-all uppercase tracking-widest text-xs">
-                        Cancel
+                <div class="flex flex-col-reverse sm:flex-row items-center gap-4 mt-12 pt-10 border-t border-slate-100">
+                    <a href="{% url 'dashboard' %}" class="w-full sm:w-auto px-8 py-4 bg-white border border-slate-200 text-slate-600 rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-50 hover:text-slate-900 transition-colors flex items-center justify-center">
+                        CANCEL
                     </a>
-
-                    <button type="submit" class="w-full md:flex-1 bg-slate-900 text-white font-black py-4 rounded-full hover:bg-slate-800 transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
-                        <i data-lucide="check" class="w-4 h-4"></i> Save Changes
+                    <button type="submit" class="w-full sm:flex-1 py-4 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i> SAVE CHANGES
                     </button>
                 </div>
             </form>
@@ -289,38 +351,42 @@
 </div>
 
 <!-- ==============================================
-     MOBILE PROGRESSION DOCK (PREMIUM FLOATING NAV)
+     MOBILE PROGRESSION DOCK (ELEGANT APPLE-STYLE)
      ============================================== -->
 {% if not is_inspector %}
+<!-- Subtle Gradient Base Mask -->
 <div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
 
-<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 16px);">
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
     <div class="px-4 mb-4">
-        <!-- Floating Pill Container -->
-        <div class="pointer-events-auto bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-[2rem] p-1.5 flex items-center justify-between gap-1 w-full max-w-sm mx-auto relative">
+
+        <!-- Apple-Style Floating Dock Container -->
+        <div class="pointer-events-auto bg-white/80 backdrop-blur-3xl border border-white shadow-[0_10px_40px_rgb(0,0,0,0.1)] rounded-full p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
 
             <!-- DASH -->
-            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-3 text-slate-400 hover:text-slate-900 rounded-[1.5rem] transition-all active:bg-slate-50 active:scale-95 group">
+            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
                 <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">DASH</span>
             </a>
 
-            <!-- WORKSPACE -->
-            <a href="{% url 'visionary_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-3 text-slate-400 hover:text-slate-900 rounded-[1.5rem] transition-all active:bg-slate-50 active:scale-95 group">
+            <!-- WORK -->
+            <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
                 <i data-lucide="briefcase" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">WORK</span>
             </a>
 
-            <!-- NETWORK -->
-            <button onclick="handleRestrictedFeature()" class="flex-1 flex flex-col items-center justify-center py-3 text-slate-400 hover:text-slate-900 rounded-[1.5rem] transition-all active:bg-slate-50 active:scale-95 group">
+            <!-- POOL -->
+            <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
                 <i data-lucide="users" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
-                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">NET</span>
-            </button>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">POOL</span>
+            </a>
 
-            <!-- PROFILE (Active for Settings) -->
-            <div class="flex-1 flex flex-col items-center justify-center py-3 bg-slate-900 text-white rounded-[1.5rem] cursor-default shadow-md transform transition-all">
-                <i data-lucide="user" class="w-5 h-5 mb-1.5 opacity-100"></i>
+            <!-- PROF (Active Tab - Elegant Indication) -->
+            <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
+                <i data-lucide="user" class="w-5 h-5 mb-1.5 drop-shadow-sm"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em]">PROF</span>
+                <!-- Tiny Active Dot -->
+                <div class="absolute -bottom-0.5 w-1 h-1 bg-slate-900 rounded-full"></div>
             </div>
 
         </div>
@@ -328,41 +394,57 @@
 </div>
 {% endif %}
 
-<!-- TOASTS & SCRIPTS -->
-<div id="coming-soon-toast" class="fixed bottom-28 md:bottom-10 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 translate-y-10 opacity-0 pointer-events-none">
-    <div class="bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg flex items-center gap-2 border border-slate-700">
-        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
-        <span class="text-xs font-black uppercase tracking-widest">FEATURE RESTRICTED</span>
-    </div>
+<!-- ==============================================
+     TOASTS & SCRIPTS (EXACT SLUG SHARING)
+     ============================================== -->
+<!-- Share Toast -->
+<div id="share-toast" class="fixed bottom-32 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3.5 rounded-full shadow-2xl transition-all duration-500 transform translate-y-32 opacity-0 z-[100] font-black text-xs uppercase tracking-widest flex items-center gap-3 border border-slate-700 pointer-events-none">
+    <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Link Copied
 </div>
 
 <script>
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
-
     document.addEventListener("DOMContentLoaded", function() {
-        const inputs = document.querySelectorAll('input:not([type="hidden"]), select');
-        inputs.forEach(input => {
-            input.classList.add('nexus-input');
+        // Initialize inputs with the magical aesthetic
+        const formFields = document.querySelectorAll('input:not([type="hidden"]), select, textarea');
+
+        formFields.forEach(field => {
+            field.classList.add('magic-input');
+
+            // Textarea special sizing
+            if (field.tagName.toLowerCase() === 'textarea') {
+                field.classList.add('magic-textarea');
+            }
+
+            // Check if there is an icon wrapper on the left
+            if (field.parentElement && field.parentElement.querySelector('.left-0')) {
+                field.classList.add('has-left-icon');
+            }
+
+            // Check if there is an icon wrapper on the right (dropdown chevrons)
+            if (field.parentElement && field.parentElement.querySelector('.right-0')) {
+                field.classList.add('has-right-icon');
+            }
         });
 
-        const textareas = document.querySelectorAll('textarea');
-        textareas.forEach(txt => {
-            txt.classList.add('nexus-input', 'nexus-textarea');
-        });
+        // Initialize Lucide icons ONLY AFTER we evaluate the DOM structure!
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
     });
 
-    let toastTimeout;
-    function showComingSoon() {
-        const toast = document.getElementById('coming-soon-toast');
-        clearTimeout(toastTimeout);
-        toast.classList.remove('translate-y-10', 'opacity-0');
-        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); }, 2000);
-    }
-    function handleRestrictedFeature() {
-        if (navigator.vibrate) navigator.vibrate(10);
-        showComingSoon();
+    // Exact Slug Sharing Logic (Inherited from Dashboard)
+    let shareToastTimeout;
+    function copyExactProfileLink(djangoUrlPath) {
+        const fullUrl = window.location.origin + djangoUrlPath;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            const toast = document.getElementById('share-toast');
+            clearTimeout(shareToastTimeout);
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            if (navigator.vibrate) navigator.vibrate(10);
+            shareToastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+            }, 3000);
+        });
     }
 </script>
 {% endblock %}
