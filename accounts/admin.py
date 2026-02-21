@@ -79,13 +79,16 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     list_display = [
         'display_header',
         'role',
-        'public_link',  # Your Custom Copy Button
+        'public_link',   # Your Custom Copy Button
         'phone_number',
-        'is_verified',
-        'has_cv',
+        'telegram_link', # Added: Telegram Direct Message Button
+        'is_verified',   # Turned into a toggle/button via list_editable below
         'last_login_display',
         'is_active',
     ]
+
+    # Added: This enables the admin to simply click/toggle the verification directly from the table list
+    list_editable = ['is_verified']
 
     list_filter = ['role', 'is_verified', 'is_staff', 'is_active', 'date_joined']
     search_fields = ['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
@@ -219,14 +222,20 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             image_url, obj.full_name, obj.telegram_handle or obj.phone_number
         )
 
-    @display(description=_("CV"), label=True)
-    def has_cv(self, obj):
-        latest_app = obj.application_requests.order_by('-created_at').first()
-        if latest_app and latest_app.cv_file:
+    @display(description=_("Telegram Action"))
+    def telegram_link(self, obj):
+        """Added Telegram Message Button functionality for Admin"""
+        if obj.telegram_handle:
+            # Strip the '@' just in case they typed it in the database
+            handle = obj.telegram_handle.lstrip('@')
             return format_html(
-                '<a href="{}" target="_blank" style="display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: #dbeafe; color: #1e40af; border-radius: 50%; font-size: 14px; text-decoration: none;">📎</a>',
-                latest_app.cv_file.url)
-        return format_html('<span style="color: #d1d5db; font-size: 18px;">&times;</span>')
+                '<a href="https://t.me/{}" target="_blank" '
+                'style="background: #2eaadc; color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-size: 11px; font-weight: bold; display: inline-block;">'
+                'Send Message'
+                '</a>',
+                handle
+            )
+        return format_html('<span style="color: #9ca3af; font-size: 11px;">N/A</span>')
 
     @display(description=_("Last Seen"), ordering="last_login")
     def last_login_display(self, obj):
