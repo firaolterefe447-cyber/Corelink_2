@@ -70,9 +70,21 @@ from django.db import close_old_connections
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
+import json
+import logging
+import secrets
+import requests
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
+from django.contrib.auth import get_user_model
+
+logger = logging.getLogger(__name__)
+User = get_user_model()
+
 
 def send_telegram_message(chat_id, text, reply_markup=None):
-    """Sends a formatted message to the user."""
+    """Sends a professionally formatted message to the user."""
     url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {
         'chat_id': chat_id,
@@ -84,32 +96,40 @@ def send_telegram_message(chat_id, text, reply_markup=None):
         payload['reply_markup'] = reply_markup
 
     try:
-        # Short timeout to ensure efficiency
+        # 5-second timeout ensures Django never hangs if Telegram servers are slow
         requests.post(url, json=payload, timeout=5)
     except Exception as e:
         logger.error(f"Telegram Delivery Error: {e}")
 
 
-def process_telegram_update(data):
-    """
-    Background worker that handles the logic.
-    This prevents Telegram from waiting and keeps your server fast.
-    """
+@csrf_exempt
+def telegram_webhook(request):
+    """Main webhook receiver. Synchronous for guaranteed execution."""
+    if request.method != 'POST':
+        return HttpResponse("OK")
+
     try:
-        message = data.get('message', {})
+        data = json.loads(request.body)
+
+        # 🛑 SAFETY FIX: Telegram sends different update types (like 'edited_message').
+        # If it's not a standard 'message', we safely ignore it to prevent crashes.
+        message = data.get('message')
+        if not message:
+            return HttpResponse("OK")
+
         chat_id = message.get('chat', {}).get('id')
         from_user_id = message.get('from', {}).get('id')
         text = message.get('text', '').strip()
 
         if not chat_id:
-            return
+            return HttpResponse("OK")
 
         # ---------------------------------------------------------
         # 1. INITIAL OUTREACH: Professional & Explicit Instructions
         # ---------------------------------------------------------
         if text in ['/start', '/help']:
             keyboard = {
-                'keyboard': [[{'text': "Verify My Phone Number", 'request_contact': True}]],
+                'keyboard': [[{'text': "📱 Verify My Phone Number", 'request_contact': True}]],
                 'resize_keyboard': True,
                 'one_time_keyboard': True
             }
@@ -132,13 +152,13 @@ def process_telegram_update(data):
             contact_user_id = contact.get('user_id')
             phone = contact.get('phone_number', '').replace('+', '').replace(' ', '')
 
-            # Enforce strict contact ownership
+            # Enforce strict contact ownership (Prevent spoofing)
             if from_user_id != contact_user_id:
                 send_telegram_message(
                     chat_id,
                     "<b>Security Notice:</b>\nIdentity verification failed. You may only authenticate using the phone number registered to your own Telegram account."
                 )
-                return
+                return HttpResponse("OK")
 
             try:
                 # Match user by last 9 digits (accommodates standard Ethiopian numbering formats)
@@ -184,7 +204,7 @@ def process_telegram_update(data):
                 )
 
         # ---------------------------------------------------------
-        # 3. UNRECOGNIZED INPUT
+        # 3. UNRECOGNIZED INPUT (Handles Random Chat)
         # ---------------------------------------------------------
         else:
             send_telegram_message(
@@ -193,32 +213,13 @@ def process_telegram_update(data):
             )
 
     except Exception as e:
-        logger.error(f"CoreLink Webhook Processing Error: {e}", exc_info=True)
+        logger.error(f"Webhook Receiver Error: {e}", exc_info=True)
+        # If the database or code breaks, tell the user politely instead of staying silent.
         if 'chat_id' in locals() and chat_id:
-            send_telegram_message(chat_id,
-                                  "<b>Service Update:</b>\nThe system is currently processing updates. Please try again shortly.")
-    finally:
-        # CRITICAL: Clean up database connections in background threads
-        close_old_connections()
+            send_telegram_message(
+                chat_id,
+                "<b>Service Update:</b>\nThe system is currently processing updates or experiencing high load. Please try again shortly."
+            )
 
-
-@csrf_exempt
-def telegram_webhook(request):
-    """
-    Main webhook receiver.
-    Accepts the request and immediately delegates to a background thread.
-    """
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            # Start a background thread to process the message instantly
-            thread = threading.Thread(target=process_telegram_update, args=(data,))
-            thread.start()
-        except json.JSONDecodeError:
-            logger.warning("Received invalid JSON at Telegram webhook.")
-        except Exception as e:
-            logger.error(f"Webhook Receiver Error: {e}")
-
-    # INSTANT RESPONSE: Always return 200 OK immediately.
-    # This prevents server lag and stops Telegram from sending duplicate requests.
+    # ALWAYS return a 200 OK to Telegram to stop it from retrying/crashing
     return HttpResponse("OK")
