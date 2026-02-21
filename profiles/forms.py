@@ -116,7 +116,7 @@ class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
     'placeholder': 'What are you working on this week?'
 }),
             'bio_narrative': forms.Textarea(attrs={
-                'rows': 6,
+                'rows': 10,
                 'placeholder': 'Tell your professional story... What problems do you solve?'
             }),
             'current_search': forms.Select(),
@@ -149,11 +149,11 @@ class VisionaryBioForm(TailwindFormMixin, forms.ModelForm):
             'field_of_interest': forms.TextInput(attrs={'placeholder': 'e.g. FinTech, Public Health, AI'}),
             'location': forms.TextInput(attrs={'placeholder': 'e.g. Bahir Dar, Ethiopia'}),
             'right_now': forms.Textarea(attrs={
-    'rows': 3, # Use 3 rows so it's smaller than the main bio but bigger than a CharField
+    'rows': 10, # Use 3 rows so it's smaller than the main bio but bigger than a CharField
     'placeholder': 'What are you working on this week?'
 }),
             'bio_narrative': forms.Textarea(attrs={
-                'rows': 5,
+                'rows': 10,
                 'placeholder': 'Long-term Goal: Who do you intend to become?'
             }),
             'current_search': forms.Select(),

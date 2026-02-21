@@ -536,7 +536,7 @@ class ExpertSettingsView(LoginRequiredMixin, UpdateView):
     model = ExpertProfile
     form_class = ExpertBioForm
     template_name = 'dashboard/expert/pages/settings.html'
-    success_url = reverse_lazy('expert_settings')
+    success_url = reverse_lazy('dashboard')
 
     def get_object(self):
         return get_object_or_404(ExpertProfile, user=self.request.user)

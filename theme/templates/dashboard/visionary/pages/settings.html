@@ -1,330 +1,350 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile Settings | CoreLink</title>
+{% extends 'base.html' %}
+{% load static %}
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <!-- DESIGN SYSTEM STYLES -->
-    <style>
-        :root {
-            --bg-gradient-start: #F8FAFC;
-            --bg-gradient-end: #F1F5F9;
-            --card-bg: rgba(255, 255, 255, 0.85);
-            --text-heading: #0F172A;
-        }
-
-        body {
-            background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
-            background-attachment: fixed;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            color: var(--text-heading);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* MASTER CARD: The Glass/Levitating Effect */
-        .master-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.6);
-            border-radius: 2rem;
-            box-shadow:
-                0 10px 40px -10px rgba(0,0,0,0.05),
-                inset 0 0 0 1px rgba(255,255,255,0.8);
-            backdrop-filter: blur(20px);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-        }
-
-        /* FORM INPUT MAGIC: Auto-style Django Widgets */
-        input,
-        select,
-        textarea {
-            width: 100%;
-            background-color: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 1.25rem;
-            padding: 1rem 1.5rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: #334155;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            outline: none;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-        }
-
-        /* Make textarea explicitly taller and styled */
-        textarea {
-            min-height: 150px;
-            resize: vertical;
-            line-height: 1.6;
-        }
-
-        input:focus, select:focus, textarea:focus {
-            background-color: #FFFFFF;
-            border-color: #7C3AED;
-            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1), 0 4px 12px rgba(0,0,0,0.05);
-            transform: translateY(-2px);
-        }
-
-        /* Hide Scrollbar for cleaner look */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-
-        /* Hide scrollbar on scrollable content canvas */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-</head>
-<body class="h-screen overflow-hidden">
-
-    <!--
+{% block navbar %}
+<!--
     ==============================================
-    SECTION: POP-UP OVERLAY
+    DESKTOP NAVIGATION (Matches Workspace)
     ==============================================
-    -->
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
+-->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
+    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
 
-        <!-- POP-UP DIALOG BOX (Constrained Width for Vertical Readability) -->
-        <div class="w-full h-full md:max-h- md:max-w-4xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
+        {% if not is_inspector %}
+            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                DASHBOARD
+            </a>
+            <a href="{% url 'visionary_action_page' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                WORKSPACE
+            </a>
+            <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                POOL
+            </a>
+            <a href="{% url 'team_nexus' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+                TEAMS
+            </a>
+        {% else %}
+            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> POOL BROWSER
+            </a>
+        {% endif %}
 
-            <!-- EXCLUSIVE NAVIGATION HEADER (Only "Back" exists, No Generic Logos) -->
-            <div class="shrink-0 px-6 py-4 border-b border-slate-200/50 bg-white/80 backdrop-blur-md flex items-center z-50">
-                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
-                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
-                </a>
+    </nav>
+</div>
+{% endblock navbar %}
+
+{% block content %}
+<style>
+    :root {
+        --bg-color: #FAFAFA;
+    }
+
+    body {
+        background: var(--bg-color);
+        color: #0F172A;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* POPUP CARD EFFECT */
+    .popup-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+        transform: translateY(20px) scale(0.98);
+        opacity: 0;
+        animation: popupFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popupFadeIn {
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Sleek Inputs */
+    .nexus-input {
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 1rem;
+        padding: 1rem 1.25rem 1rem 3rem; /* Left padding accommodates icons */
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #0F172A;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        outline: none;
+        appearance: none;
+    }
+    .nexus-input:focus {
+        background-color: #FFFFFF;
+        border-color: #0F172A;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+    }
+    .nexus-textarea {
+        padding-left: 1.25rem !important;
+        padding-right: 1.25rem !important;
+        min-height: 160px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+</style>
+
+<!-- MAIN CONTAINER (Scrolls naturally with the browser) -->
+<div class="relative z-10 min-h-screen flex justify-center pt-28 pb-safe px-4 sm:px-6 lg:px-8">
+
+    <!-- FORM CARD -->
+    <div class="popup-card w-full max-w-3xl relative overflow-hidden z-20 flex flex-col mb-12 h-fit">
+
+        <!-- Popup Header -->
+        <div class="p-6 md:p-8 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-slate-200 shadow-sm shrink-0">
+                    <i data-lucide="settings" class="w-5 h-5 text-slate-900"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Profile Settings</h2>
+                    <p class="text-xs md:text-sm font-medium text-slate-500 mt-1">Update your profile image and cover image to make your public profile more polished and professional.</p>
+                </div>
             </div>
 
-            <!-- SCROLLABLE CONTENT CANVAS -->
-            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative">
+            <!-- Close Button -->
+            <a href="{% url 'dashboard' %}" class="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-colors shadow-sm shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </a>
+        </div>
 
-                <!-- Page Header -->
-                <div class="mb-12 text-center relative z-10">
-                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl -z-10"></div>
-                    <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-4">My Profile Settings</h1>
-                    <p class="text-slate-500 font-medium text-sm md:text-base max-w-lg mx-auto leading-relaxed">
-                        Update your basic information and current focus. This is how the network perceives you.
-                    </p>
+        <!-- Form Body (No internal scrollbar, scrolls with page) -->
+        <div class="p-6 md:p-10">
+
+            <!-- Messages -->
+            {% if messages %}
+                <div class="mb-8 space-y-2">
+                    {% for message in messages %}
+                        <div class="px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-2
+                            {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-100
+                            {% elif message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-100
+                            {% else %}bg-blue-50 text-blue-700 border border-blue-100{% endif %}">
+                            <i data-lucide="info" class="w-4 h-4"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="space-y-12">
+                {% csrf_token %}
+
+                <!-- SECTION 1: BASIC INFORMATION -->
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-6">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200 text-[10px]">1</span>
+                            Basic Information
+                        </h3>
+                        <!-- MEDIA BUTTON (Matched to screenshot) -->
+                        <a href="{% url 'media_manager' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all shadow-sm">
+                            <i data-lucide="image" class="w-4 h-4 text-slate-500"></i> MEDIA
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Institution</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <i data-lucide="building" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
+                                </div>
+                                {{ form.institution }}
+                            </div>
+                            {% if form.institution.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.institution.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Current Status</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <i data-lucide="briefcase" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
+                                </div>
+                                {{ form.current_title }}
+                            </div>
+                            {% if form.current_title.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.current_title.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Field of Interest or Study</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <i data-lucide="microscope" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
+                                </div>
+                                {{ form.field_of_interest }}
+                            </div>
+                            {% if form.field_of_interest.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.field_of_interest.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Location</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <i data-lucide="map-pin" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
+                                </div>
+                                {{ form.location }}
+                            </div>
+                            {% if form.location.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.location.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
                 </div>
 
-                <!-- System Messages (Success/Error feedback after submission) -->
-                {% if messages %}
-                    <div class="mb-6 space-y-2 relative z-10">
-                        {% for message in messages %}
-                            <div class="px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-2
-                                {% if message.tags == 'success' %}bg-green-100 text-green-800 border border-green-200
-                                {% elif message.tags == 'error' %}bg-red-100 text-red-800 border border-red-200
-                                {% else %}bg-blue-100 text-blue-800 border border-blue-200{% endif %}">
-                                <i data-lucide="info" class="w-4 h-4"></i> {{ message }}
+                <!-- SECTION 2: CURRENT FOCUS -->
+                <div>
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-3 border-b border-slate-100 pb-3">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200 text-[10px]">2</span>
+                        Current Focus
+                    </h3>
+
+                    <div class="space-y-8">
+                        <div>
+                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Profile Headline</label>
+                            <p class="text-sm font-medium text-slate-500 mb-4 leading-relaxed max-w-2xl">
+                                Combine your current status and future goals into a single, unique headline like "2nd Year Software Student | Aspiring AI Engineer." This clearly defines your professional identity and direction to the community.
+                            </p>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <i data-lucide="type" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
+                                </div>
+                                {{ form.headline }}
                             </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
+                            {% if form.headline.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.headline.errors.0 }}</p>{% endif %}
+                        </div>
 
-                <form method="post" enctype="multipart/form-data" class="space-y-8 relative z-10">
-                    {% csrf_token %}
+                        <div>
+                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Currently</label>
+                            <p class="text-sm font-medium text-slate-500 mb-4 leading-relaxed max-w-2xl">
+                                Describe what you are currently building, learning, or doing to give the community a clear picture of your work. This information will be posted to the community pool to help others understand your expertise and find ways to collaborate. Sharing your current projects and skills ensures you get discovered by the right people.
+                            </p>
+                            <div class="relative group">
+                                {{ form.right_now }}
+                            </div>
+                            {% if form.right_now.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.right_now.errors.0 }}</p>{% endif %}
+                        </div>
 
-                    <!-- 1. Basic Information -->
-                    <div class="master-card relative overflow-hidden group">
-                        <!-- Decorative Gradient Blob -->
-                        <div class="absolute -top-20 -right-20 w-64 h-64 bg-gradient-to-br from-purple-100 to-indigo-50 rounded-full blur-3xl opacity-60 group-hover:opacity-80 transition-opacity"></div>
-
-                        <div class="p-6 md:p-10 relative z-10">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-900/20">
-                                        <i data-lucide="user" class="w-6 h-6"></i>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Current Objective</label>
+                                <p class="text-xs font-medium text-slate-500 mb-3">What opportunity are you seeking?</p>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <i data-lucide="target" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                     </div>
-                                    <div>
-                                        <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Basic Information</h2>
-                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-0.5">Core Details</p>
+                                    {{ form.current_search }}
+                                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none bg-transparent">
+                                        <i data-lucide="chevron-down" class="h-5 w-5 text-slate-400"></i>
                                     </div>
                                 </div>
-
-                                <!-- MANAGE AVATAR & COVER BUTTON -->
-                                <a href="{% url 'media_manager' %}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-sm shrink-0">
-                                    <i data-lucide="image" class="w-4 h-4"></i> Manage Avatar & Cover
-                                </a>
+                                {% if form.current_search.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.current_search.errors.0 }}</p>{% endif %}
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <!-- Field Group -->
-                                <div class="space-y-3">
-                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-wide">
-                                        <i data-lucide="bookmark" class="w-3.5 h-3.5 text-slate-300"></i> Institution
-                                    </label>
-                                    <div class="relative group-focus-within:scale-105 transition-transform duration-300">
-                                        {{ form.institution }}
+                            <div>
+                                <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Collaboration Status</label>
+                                <p class="text-xs font-medium text-slate-500 mb-3">Are you open for collaboration?</p>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <i data-lucide="radio" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                                     </div>
-                                    {% if form.institution.errors %}
-                                        <p class="text-red-500 text-xs font-bold mt-1">{{ form.institution.errors.0 }}</p>
-                                    {% endif %}
-                                </div>
-
-                                <div class="space-y-3">
-                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-wide">
-                                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-slate-300"></i> Current Status
-                                    </label>
-                                    <div class="relative group-focus-within:scale-105 transition-transform duration-300">
-                                        {{ form.current_title }}
+                                    {{ form.collaboration_status }}
+                                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none bg-transparent">
+                                        <i data-lucide="chevron-down" class="h-5 w-5 text-slate-400"></i>
                                     </div>
-                                    {% if form.current_title.errors %}
-                                        <p class="text-red-500 text-xs font-bold mt-1">{{ form.current_title.errors.0 }}</p>
-                                    {% endif %}
                                 </div>
-
-                                <div class="space-y-3">
-                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-wide">
-                                        <i data-lucide="microscope" class="w-3.5 h-3.5 text-slate-300"></i> Primary Interest
-                                    </label>
-                                    <div class="relative group-focus-within:scale-105 transition-transform duration-300">
-                                        {{ form.field_of_interest }}
-                                    </div>
-                                    {% if form.field_of_interest.errors %}
-                                        <p class="text-red-500 text-xs font-bold mt-1">{{ form.field_of_interest.errors.0 }}</p>
-                                    {% endif %}
-                                </div>
-
-                                <div class="space-y-3">
-                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-wide">
-                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-300"></i> Location
-                                    </label>
-                                    <div class="relative group-focus-within:scale-105 transition-transform duration-300">
-                                        {{ form.location }}
-                                    </div>
-                                    {% if form.location.errors %}
-                                        <p class="text-red-500 text-xs font-bold mt-1">{{ form.location.errors.0 }}</p>
-                                    {% endif %}
-                                </div>
+                                {% if form.collaboration_status.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.collaboration_status.errors.0 }}</p>{% endif %}
                             </div>
                         </div>
-                    </div>
 
-                    <!-- 2. Current Focus & Narrative -->
-                    <div class="master-card relative overflow-hidden group">
-                        <!-- Decorative Gradient Blob -->
-                        <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-gradient-to-tr from-blue-100 to-cyan-50 rounded-full blur-3xl opacity-60 group-hover:opacity-80 transition-opacity"></div>
-
-                        <div class="p-6 md:p-10 relative z-10">
-                            <div class="flex items-center gap-4 mb-8">
-                                <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/20">
-                                    <i data-lucide="compass" class="w-6 h-6"></i>
-                                </div>
-                                <div>
-                                    <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">My Current Focus</h2>
-                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-0.5">Active Goals & Bandwidth</p>
-                                </div>
+                        <div class="pt-4">
+                            <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">My Narrative</label>
+                            <p class="text-sm font-medium text-slate-500 mb-4 leading-relaxed max-w-2xl">
+                                Share the background and unique journey that led you to where you are today. Describe the experiences and challenges that have shaped your skills to provide a deeper look at who you are. Telling your story helps the community understand your motivations and ensures you find the right opportunities.
+                            </p>
+                            <div class="relative group">
+                                {{ form.bio_narrative }}
                             </div>
-
-                            <div class="space-y-8">
-
-                                <!-- Headline -->
-                                <div class="space-y-3">
-                                    <label class="flex items-center justify-between text-xs font-black text-slate-400 uppercase tracking-wide">
-                                        <span class="flex items-center gap-2"><i data-lucide="type" class="w-3.5 h-3.5 text-slate-300"></i> Headline</span>
-                                        <span class="text-slate-300 normal-case tracking-normal font-medium hidden sm:inline">Your 5-second pitch</span>
-                                    </label>
-                                    <div class="relative transition-transform duration-300 group-focus-within:scale-105">
-                                        {{ form.headline }}
-                                    </div>
-                                    {% if form.headline.errors %}
-                                        <p class="text-red-500 text-xs font-bold mt-1">{{ form.headline.errors.0 }}</p>
-                                    {% endif %}
-                                </div>
-
-                                <!-- Right Now (Full Width to accommodate more text) -->
-                                <div class="space-y-3">
-                                    <label class="flex items-center justify-between text-xs font-black text-slate-400 uppercase tracking-wide">
-                                        <span class="flex items-center gap-2"><i data-lucide="zap" class="w-3.5 h-3.5 text-slate-300"></i> Right Now</span>
-                                    </label>
-                                    <div class="relative transition-transform duration-300 group-focus-within:scale-105">
-                                        {{ form.right_now }}
-                                    </div>
-                                    <p class="text-xs font-medium text-slate-400 pl-1">What are you working on <b>this week</b>?</p>
-                                    {% if form.right_now.errors %}
-                                        <p class="text-red-500 text-xs font-bold mt-1">{{ form.right_now.errors.0 }}</p>
-                                    {% endif %}
-                                </div>
-
-                                <!-- Dropdowns Grid (Current Search & Collaboration Status) -->
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div class="space-y-3">
-                                        <label class="flex items-center justify-between text-xs font-black text-slate-400 uppercase tracking-wide">
-                                            <span class="flex items-center gap-2"><i data-lucide="target" class="w-3.5 h-3.5 text-slate-300"></i> Current Objective</span>
-                                        </label>
-                                        <div class="relative transition-transform duration-300 group-focus-within:scale-105">
-                                            {{ form.current_search }}
-                                        </div>
-                                        <p class="text-xs font-medium text-slate-400 pl-1">What opportunity are you seeking?</p>
-                                        {% if form.current_search.errors %}
-                                            <p class="text-red-500 text-xs font-bold mt-1">{{ form.current_search.errors.0 }}</p>
-                                        {% endif %}
-                                    </div>
-
-                                    <!-- NEW FIELD: Collaboration Status -->
-                                    <div class="space-y-3">
-                                        <label class="flex items-center justify-between text-xs font-black text-slate-400 uppercase tracking-wide">
-                                            <span class="flex items-center gap-2"><i data-lucide="radio" class="w-3.5 h-3.5 text-slate-300"></i> Availability</span>
-                                        </label>
-                                        <div class="relative transition-transform duration-300 group-focus-within:scale-105">
-                                            {{ form.collaboration_status }}
-                                        </div>
-                                        <p class="text-xs font-medium text-slate-400 pl-1">Are you open to joining new projects?</p>
-                                        {% if form.collaboration_status.errors %}
-                                            <p class="text-red-500 text-xs font-bold mt-1">{{ form.collaboration_status.errors.0 }}</p>
-                                        {% endif %}
-                                    </div>
-                                </div>
-
-                                <!-- Bio Narrative -->
-                                <div class="space-y-3">
-                                    <label class="flex items-center justify-between text-xs font-black text-slate-400 uppercase tracking-wide">
-                                        <span class="flex items-center gap-2"><i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-300"></i> Long-Term Goal</span>
-                                    </label>
-                                    <div class="relative transition-transform duration-300 group-focus-within:scale-105">
-                                        {{ form.bio_narrative }}
-                                        <div class="absolute bottom-4 right-4 pointer-events-none">
-                                            <i data-lucide="feather" class="w-4 h-4 text-slate-300"></i>
-                                        </div>
-                                    </div>
-                                    {% if form.bio_narrative.errors %}
-                                        <p class="text-red-500 text-xs font-bold mt-1">{{ form.bio_narrative.errors.0 }}</p>
-                                    {% endif %}
-                                </div>
-                            </div>
+                            {% if form.bio_narrative.errors %}<p class="text-rose-500 text-xs font-bold mt-1">{{ form.bio_narrative.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
+                </div>
 
-                    <!-- Action Area (Sticky at the bottom of the scrollable form) -->
-                    <div class="sticky bottom-0 z-50 flex justify-center pt-4 pb-6 bg-gradient-to-t from-white/95 via-white/80 to-transparent">
-                        <button type="submit" class="group relative px-10 py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-2xl transition-all transform hover:-translate-y-1 active:scale-95 flex items-center gap-3 overflow-hidden border border-slate-700">
-                            <!-- Standardized tailwind translate classes -->
-                            <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                <!-- ACTIONS -->
+                <div class="pt-8 mt-8 border-t border-slate-100 flex flex-col-reverse md:flex-row items-center gap-4">
+                    <a href="{% url 'dashboard' %}" class="w-full md:w-auto text-center px-8 py-4 font-black text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full border border-transparent hover:border-slate-200 transition-all uppercase tracking-widest text-xs">
+                        Cancel
+                    </a>
 
-                            <span class="font-black text-sm uppercase tracking-widest relative z-10">Save Changes</span>
-                            <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10">
-                                <i data-lucide="check" class="w-4 h-4"></i>
-                            </div>
-                        </button>
-                    </div>
-
-                </form>
-            </div>
+                    <button type="submit" class="w-full md:flex-1 bg-slate-900 text-white font-black py-4 rounded-full hover:bg-slate-800 transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
+                        <i data-lucide="check" class="w-4 h-4"></i> Save Changes
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 
-    <!-- Initialize Icons -->
-    <script>
+<!-- ==============================================
+     MOBILE BOTTOM NAVIGATION
+     ============================================== -->
+{% if not is_inspector %}
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
+    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
+        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">DASH</span>
+        </a>
+        <a href="{% url 'visionary_action_page' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">WORK</span>
+        </a>
+        <button onclick="handleRestrictedFeature()" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">NET</span>
+        </button>
+        <a href="{% url 'public_profile' profile.user.corelink_id|default:user.phone_number %}" target="_blank" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">PROF</span>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- TOASTS & SCRIPTS -->
+<div id="coming-soon-toast" class="fixed bottom-28 md:bottom-10 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 translate-y-10 opacity-0 pointer-events-none">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg flex items-center gap-2 border border-slate-700">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+        <span class="text-xs font-black uppercase tracking-widest">FEATURE RESTRICTED</span>
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') {
         lucide.createIcons();
-    </script>
-</body>
-</html>
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('input:not([type="hidden"]), select');
+        inputs.forEach(input => {
+            input.classList.add('nexus-input');
+        });
+
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(txt => {
+            txt.classList.add('nexus-input', 'nexus-textarea');
+        });
+    });
+
+    let toastTimeout;
+    function showComingSoon() {
+        const toast = document.getElementById('coming-soon-toast');
+        clearTimeout(toastTimeout);
+        toast.classList.remove('translate-y-10', 'opacity-0');
+        toastTimeout = setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); }, 2000);
+    }
+    function handleRestrictedFeature() {
+        if (navigator.vibrate) navigator.vibrate(10);
+        showComingSoon();
+    }
+</script>
+{% endblock %}

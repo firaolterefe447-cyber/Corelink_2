@@ -1,140 +1,121 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job Preferences | CoreLink</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+{% block navbar %}
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
+    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
+        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">DASHBOARD</a>
+        <a href="{% url 'expert_action_page' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">WORKSPACE</a>
+        <a href="#" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-900 bg-slate-50 rounded-full transition-all">SIGNALS</a>
+    </nav>
+</div>
+{% endblock navbar %}
 
-    <style>
-        :root {
-            --bg-gradient-start: #F8FAFC;
-            --bg-gradient-end: #F1F5F9;
-        }
+{% block content %}
+<style>
+    :root { --bg-color: #FAFAFA; }
+    body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 
-        body {
-            background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
-            font-family: 'Inter', system-ui, sans-serif;
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-            overflow: hidden;
-        }
+    .popup-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        animation: popupFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popupFadeIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+</style>
 
-        .master-card {
-            background: rgba(255, 255, 255, 0.85);
-            border: 1px solid rgba(255,255,255,0.8);
-            backdrop-filter: blur(12px);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+<div class="relative z-10 min-h-screen pt-28 pb-safe px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
-        .master-card:hover {
-            background: rgba(255, 255, 255, 0.98);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -10px rgba(79, 70, 229, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
-            border-color: #C7D2FE;
-        }
-
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-</head>
-<body class="h-screen w-screen">
-
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
-        <div class="w-full h-full md:max-h- md:max-w-4xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
-
-            <!-- EXCLUSIVE NAVIGATION HEADER -->
-            <div class="shrink-0 px-6 py-4 border-b border-slate-100 bg-white/80 backdrop-blur-md flex items-center justify-between z-50">
-                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
-                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
-                </a>
+    <div class="popup-card w-full p-6 md:p-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4 text-center md:text-left">
+            <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100 shrink-0 hidden md:flex">
+                <i data-lucide="radio" class="w-5 h-5 text-slate-900"></i>
             </div>
+            <div>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Job Signals</h1>
+                <p class="text-sm font-medium text-slate-500 mt-1">Manage what recruiters see about your availability.</p>
+            </div>
+        </div>
 
-            <!-- SCROLLABLE CONTENT CANVAS -->
-            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative">
+        <a href="{% url 'preference_create' %}" class="shrink-0 px-6 py-3 bg-slate-900 text-white rounded-full hover:bg-slate-800 transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 uppercase tracking-widest text-xs font-black">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Signal
+        </a>
+    </div>
 
-                <div class="absolute top-0 right-0 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+    <div class="space-y-6">
+        {% for pref in preferences %}
+        <div class="popup-card p-8 rounded-3xl relative group overflow-hidden border hover:border-slate-300 transition-colors">
 
-                <!-- Page Header -->
-                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 relative z-10">
-                    <div>
-                        <h1 class="text-4xl lg:text-5xl font-black text-slate-900 tracking-tighter mb-3">Job Signals</h1>
-                        <p class="text-slate-500 font-medium max-w-lg leading-relaxed text-sm md:text-base">
-                            Manage what recruiters see about your availability and preferences.
-                        </p>
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if pref.is_active %}bg-emerald-500{% else %}bg-slate-200{% endif %}"></div>
+
+            <div class="flex flex-col md:flex-row justify-between gap-6 pl-4">
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-3">
+                        <h2 class="text-xl font-black text-slate-900 tracking-tight">{{ pref.role_title }}</h2>
+                        {% if pref.is_active %}
+                            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        {% endif %}
                     </div>
 
-                    <a href="{% url 'preference_create' %}" class="inline-flex items-center justify-center gap-2 px-6 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-3xl shadow-lg shadow-indigo-900/20 transition-all hover:-translate-y-1 active:scale-95 group shrink-0">
-                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
-                            <i data-lucide="plus" class="w-4 h-4 text-white"></i>
-                        </div>
-                        <span class="text-xs font-black tracking-widest uppercase pr-2">Add Signal</span>
-                    </a>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-100 text-[10px] font-black uppercase tracking-widest rounded-lg">
+                            {{ pref.get_work_arrangement_display }}
+                        </span>
+                        <span class="px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-100 text-[10px] font-black uppercase tracking-widest rounded-lg">
+                            {{ pref.get_commitment_type_display }}
+                        </span>
+                        {% if not pref.is_active %}
+                            <span class="px-2.5 py-1 bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-black uppercase tracking-widest rounded-lg">Paused</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-sm text-slate-500 font-medium leading-relaxed max-w-xl">{{ pref.description }}</p>
                 </div>
 
-                <!-- Preferences List -->
-                <div class="space-y-6 relative z-10 pb-8">
-                    {% for pref in preferences %}
-                    <div class="master-card p-8 rounded-3xl relative group overflow-hidden">
-
-                        <!-- Status Bar Edge -->
-                        <div class="absolute left-0 top-0 bottom-0 w-2 {% if pref.is_active %}bg-emerald-500 shadow-{% else %}bg-slate-300{% endif %}"></div>
-
-                        <div class="flex flex-col md:flex-row justify-between gap-6 pl-4">
-                            <div class="flex-1">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <h2 class="text-2xl font-black text-slate-900 tracking-tight group-hover:text-indigo-700 transition-colors">{{ pref.role_title }}</h2>
-                                    {% if pref.is_active %}
-                                        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-sm"></div>
-                                    {% endif %}
-                                </div>
-
-                                <div class="flex flex-wrap gap-2 mb-4">
-                                    <span class="px-3.5 py-1.5 bg-blue-50 text-blue-700 border border-blue-100 text- font-black uppercase tracking-widest rounded-lg shadow-sm">
-                                        {{ pref.get_work_arrangement_display }}
-                                    </span>
-                                    <span class="px-3.5 py-1.5 bg-purple-50 text-purple-700 border border-purple-100 text- font-black uppercase tracking-widest rounded-lg shadow-sm">
-                                        {{ pref.get_commitment_type_display }}
-                                    </span>
-                                    {% if not pref.is_active %}
-                                        <span class="px-3.5 py-1.5 bg-slate-100 text-slate-500 border border-slate-200 text- font-black uppercase tracking-widest rounded-lg shadow-sm">Paused</span>
-                                    {% endif %}
-                                </div>
-
-                                <p class="text-sm text-slate-500 font-medium leading-relaxed max-w-xl">{{ pref.description }}</p>
-                            </div>
-
-                            <!-- Actions -->
-                            <div class="flex flex-row md:flex-col items-center justify-end gap-3 border-t md:border-t-0 md:border-l border-slate-100 pt-5 md:pt-0 md:pl-6 opacity-100 md:opacity-0 md:translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-                                <a href="{% url 'preference_edit' pref.id %}" class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 text-slate-500 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm">
-                                    <i data-lucide="edit-3" class="w-5 h-5"></i>
-                                </a>
-                                <a href="{% url 'preference_delete' pref.id %}" class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 text-slate-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200 flex items-center justify-center transition-all shadow-sm">
-                                    <i data-lucide="trash-2" class="w-5 h-5"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="text-center py-24 bg-white/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-slate-200">
-                        <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-6 text-indigo-400 shadow-inner">
-                            <i data-lucide="wind" class="w-10 h-10"></i>
-                        </div>
-                        <h3 class="text-2xl font-black text-slate-900 tracking-tight mb-2">No signals active</h3>
-                        <p class="text-slate-500 font-medium text-sm mb-8 max-w-sm mx-auto">Tell the network what you're looking for to attract the right opportunities.</p>
-                        <a href="{% url 'preference_create' %}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-full shadow-lg transition-all hover:-translate-y-1 font-bold text-xs uppercase tracking-widest">
-                            Create Preference <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </a>
-                    </div>
-                    {% endfor %}
+                <div class="flex flex-row md:flex-col items-center justify-end gap-3 border-t md:border-t-0 md:border-l border-slate-100 pt-5 md:pt-0 md:pl-6 opacity-100 md:opacity-0 md:translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                    <a href="{% url 'preference_edit' pref.id %}" class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all shadow-sm">
+                        <i data-lucide="edit-2" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{% url 'preference_delete' pref.id %}" class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200 flex items-center justify-center transition-all shadow-sm">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </a>
                 </div>
             </div>
         </div>
+        {% empty %}
+        <div class="col-span-full popup-card p-12 text-center flex flex-col items-center justify-center min-h-[300px]">
+            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-6 border border-slate-100">
+                <i data-lucide="radio" class="w-8 h-8 text-slate-300"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-2">No signals active</h3>
+            <p class="text-sm text-slate-500 max-w-xs mx-auto mb-8">Tell the network what you're looking for to attract the right opportunities.</p>
+            <a href="{% url 'preference_create' %}" class="px-8 py-3 bg-slate-900 text-white rounded-full hover:bg-slate-800 transition-all font-black uppercase tracking-widest text-xs">
+                Create Signal
+            </a>
+        </div>
+        {% endfor %}
     </div>
-    <script>lucide.createIcons();</script>
-</body>
-</html>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
+    <div class="flex items-center justify-between px-2 h-16">
+        <a href="{% url 'dashboard' %}" class="flex-1 flex items-center justify-center h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-[10px] font-black uppercase tracking-widest">DASH</span>
+        </a>
+        <a href="{% url 'manage_preferences' %}" class="flex-1 flex items-center justify-center h-full text-slate-900 transition-colors">
+            <span class="text-[10px] font-black uppercase tracking-widest">SIGNALS</span>
+        </a>
+        <a href="{% url 'public_profile' user.id %}" class="flex-1 flex items-center justify-center h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-[10px] font-black uppercase tracking-widest">PROF</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+</script>
+{% endblock %}

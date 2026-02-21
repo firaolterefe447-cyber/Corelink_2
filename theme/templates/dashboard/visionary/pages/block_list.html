@@ -1,164 +1,121 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Vision | CoreLink</title>
+{% extends 'base.html' %}
+{% load static %}
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+{% block navbar %}
+<!-- DESKTOP NAVIGATION -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
+    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
+        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+            DASHBOARD
+        </a>
+        <a href="{% url 'visionary_action_page' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+            WORKSPACE
+        </a>
+        <a href="#" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-900 bg-slate-50 rounded-full transition-all">
+            VISION
+        </a>
+    </nav>
+</div>
+{% endblock navbar %}
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+{% block content %}
+<style>
+    :root { --bg-color: #FAFAFA; }
+    body {
+        background: var(--bg-color);
+        color: #0F172A;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
 
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    .popup-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+        animation: popupFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popupFadeIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+</style>
 
-    <!-- DESIGN SYSTEM STYLES -->
-    <style>
-        :root {
-            --bg-gradient-start: #F8FAFC;
-            --bg-gradient-end: #F1F5F9;
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --text-heading: #0F172A;
-        }
+<!-- MAIN CONTAINER -->
+<div class="relative z-10 min-h-screen pt-28 pb-safe px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
-        body {
-            background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
-            background-attachment: fixed;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            color: var(--text-heading);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* The "Masterpiece" Card Class */
-        .master-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.6);
-            border-radius: 2rem;
-            box-shadow:
-                0 4px 6px -1px rgba(0, 0, 0, 0.01),
-                0 2px 4px -1px rgba(0, 0, 0, 0.01),
-                inset 0 0 0 1px rgba(255,255,255,0.5);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(10px);
-        }
-
-        .master-card:hover {
-            transform: translateY(-4px);
-            box-shadow:
-                0 20px 25px -5px rgba(0, 0, 0, 0.04),
-                0 10px 10px -5px rgba(0, 0, 0, 0.01);
-            border-color: rgba(255,255,255,1);
-        }
-
-        /* Hide Scrollbar for cleaner look */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-
-        /* Hide scrollbar on scrollable content */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-</head>
-<body class="h-screen overflow-hidden">
-
-    <!--
-    ==============================================
-    SECTION: POP-UP OVERLAY
-    ==============================================
-    -->
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-slate-900/40 backdrop-blur-sm">
-
-        <!-- POP-UP DIALOG BOX -->
-        <div class="w-full max-w-4xl max-h-full flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-3xl overflow-hidden relative">
-
-            <!-- EXCLUSIVE NAVIGATION HEADER -->
-            <div class="shrink-0 px-6 py-4 border-b border-slate-200/50 bg-white/50 flex items-center z-50">
-                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
-                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
-                </a>
+    <!-- HEADER SECTION -->
+    <div class="popup-card w-full p-6 md:p-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4 text-center md:text-left">
+            <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100 shrink-0 hidden md:flex">
+                <i data-lucide="feather" class="w-5 h-5 text-slate-900"></i>
             </div>
-
-            <!-- SCROLLABLE CONTENT CANVAS -->
-            <div class="flex-1 overflow-y-auto p-6 md:p-10 no-scrollbar relative">
-
-                <!-- Page Header -->
-                <div class="flex flex-col md:flex-row items-center justify-between mb-12 relative z-10">
-                    <!-- Background Glow -->
-                    <div class="absolute top-1/2 left-1/2 md:left-0 -translate-x-1/2 md:translate-x-0 -translate-y-1/2 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl -z-10"></div>
-
-                    <div class="text-center md:text-left mb-6 md:mb-0">
-                        <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-2">My Vision</h1>
-                        <!-- UPDATED TEXT HERE -->
-                        <p class="text-slate-500 font-medium text-sm md:text-base leading-relaxed">My long term plan, and what I want to be in future</p>
-                    </div>
-
-                    <!-- Primary Action -->
-                    <a href="{% url 'block_create' %}" class="group relative px-6 py-3 md:px-8 md:py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg transition-all transform hover:-translate-y-1 active:translate-y-0 active:scale-95 flex items-center gap-3 overflow-hidden border border-slate-700 hover:border-slate-600">
-                        <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                        <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        </div>
-                        <!-- UPDATED BUTTON TEXT HERE -->
-                        <span class="font-black text-xs uppercase tracking-widest relative z-10">Add Vision</span>
-                    </a>
-                </div>
-
-                <!-- Vision Blocks Feed -->
-                <div class="space-y-6 relative z-10">
-                    {% for block in blocks %}
-                    <div class="master-card group">
-                        <!-- Decorative Gradient Blob -->
-                        <div class="absolute -top-20 -right-20 w-64 h-64 bg-gradient-to-br from-purple-100 to-indigo-50 rounded-full blur-3xl opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-
-                        <div class="p-8 md:p-10 relative z-10">
-                            <div class="flex items-start justify-between gap-4 mb-6">
-                                <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{{ block.title }}</h2>
-                            </div>
-
-                            <div class="prose prose-slate prose-sm md:prose-base text-slate-600 mb-8 leading-relaxed max-w-none">
-                                {{ block.content|linebreaks|truncatewords:50 }}
-                            </div>
-
-                            <!-- Action Footer -->
-                            <div class="flex items-center gap-3 border-t border-slate-200/50 pt-6 mt-6">
-                                <a href="{% url 'block_edit' block.id %}" class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500 hover:text-purple-600 transition-colors bg-white/50 px-4 py-2.5 rounded-xl hover:bg-white shadow-sm border border-slate-100/50 hover:border-purple-100">
-                                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit
-                                </a>
-                                <a href="{% url 'block_delete' block.id %}" class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-400 hover:text-red-600 transition-colors bg-white/50 px-4 py-2.5 rounded-xl hover:bg-red-50 shadow-sm border border-slate-100/50 hover:border-red-100">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <!-- Exquisite Empty State -->
-                    <div class="master-card p-16 text-center border-dashed border-2 border-slate-300/50 bg-slate-50/50">
-                        <div class="w-20 h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm text-slate-300 border border-slate-100 transform transition-transform group-hover:scale-110">
-                            <i data-lucide="layout-template" class="w-10 h-10"></i>
-                        </div>
-                        <h3 class="text-xl font-black text-slate-900 tracking-tight mb-2">The Canvas is Blank</h3>
-                        <p class="text-sm text-slate-500 font-medium mb-8 max-w-sm mx-auto">Start defining your worldview. This is where you articulate your deepest ideas and manifestos.</p>
-
-                        <a href="{% url 'block_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-white border border-slate-200 text-slate-700 hover:text-purple-600 hover:border-purple-200 rounded-2xl text-xs font-black uppercase tracking-widest shadow-sm transition-all hover:-translate-y-1 hover:shadow-md">
-                            <i data-lucide="pen-tool" class="w-4 h-4"></i> Write First Vision
-                        </a>
-                    </div>
-                    {% endfor %}
-                </div>
-
+            <div>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">My Vision</h1>
+                <p class="text-sm font-medium text-slate-500 mt-1">My long term plan, and what I want to be in future.</p>
             </div>
         </div>
+
+        <a href="{% url 'block_create' %}" class="shrink-0 px-6 py-3 bg-slate-900 text-white rounded-full hover:bg-slate-800 transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 uppercase tracking-widest text-xs font-black">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Vision
+        </a>
     </div>
 
-    <!-- Initialize Icons -->
-    <script>
-        lucide.createIcons();
-    </script>
-</body>
-</html>
+    <!-- VISION BLOCKS GRID -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for block in blocks %}
+        <div class="popup-card h-full flex flex-col overflow-hidden group border hover:border-slate-300 transition-colors p-8 relative">
+            
+            <div class="flex items-start justify-between gap-4 mb-6">
+                <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">{{ block.title }}</h2>
+            </div>
+
+            <div class="prose prose-slate prose-sm text-slate-600 mb-8 leading-relaxed max-w-none flex-grow">
+                {{ block.content|linebreaks|truncatewords:50 }}
+            </div>
+
+            <!-- Action Footer -->
+            <div class="flex items-center gap-3 border-t border-slate-100 pt-6 mt-auto">
+                <a href="{% url 'block_edit' block.id %}" class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors">
+                    <i data-lucide="edit-2" class="w-3 h-3"></i> Edit
+                </a>
+                <a href="{% url 'block_delete' block.id %}" class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-rose-600 transition-colors">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i> Delete
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <!-- Empty State -->
+        <div class="col-span-full popup-card p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
+            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-6 border border-slate-100">
+                <i data-lucide="layout-template" class="w-8 h-8 text-slate-300"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-2">The Canvas is Blank</h3>
+            <p class="text-sm text-slate-500 max-w-xs mx-auto mb-8">Start defining your worldview. This is where you articulate your deepest ideas and manifestos.</p>
+            <a href="{% url 'block_create' %}" class="px-8 py-3 bg-slate-900 text-white rounded-full hover:bg-slate-800 transition-all font-black uppercase tracking-widest text-xs">
+                Write First Vision
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
+    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
+        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">DASH</span>
+        </a>
+        <a href="{% url 'visionary_blocks' %}" class="flex items-center justify-center w-full h-full text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">VISN</span>
+        </a>
+        <a href="{% url 'public_profile' user.id %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">PROF</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+</script>
+{% endblock %}

@@ -1,173 +1,174 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if form.instance.pk %}Edit{% else %}Add{% endif %} Skill | CoreLink</title>
+{% extends 'base.html' %}
+{% load static %}
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+{% block navbar %}
+<!-- DESKTOP NAVIGATION -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
+    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
+        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+            DASHBOARD
+        </a>
+        <a href="{% url 'visionary_action_page' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+            WORKSPACE
+        </a>
+        <a href="{% url 'visionary_targets' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-900 bg-slate-50 rounded-full transition-all">
+            SKILLS
+        </a>
+    </nav>
+</div>
+{% endblock navbar %}
 
-    <style>
-        :root {
-            --bg-gradient-start: #F8FAFC;
-            --bg-gradient-end: #F1F5F9;
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --text-heading: #0F172A;
-        }
+{% block content %}
+<style>
+    :root { --bg-color: #FAFAFA; }
+    body {
+        background: var(--bg-color);
+        color: #0F172A;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
 
-        body {
-            background: radial-gradient(circle at top left, var(--bg-gradient-start), var(--bg-gradient-end));
-            background-attachment: fixed;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            color: var(--text-heading);
-            -webkit-font-smoothing: antialiased;
-        }
+    /* POPUP CARD EFFECT */
+    .popup-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+        transform: translateY(20px) scale(0.98);
+        opacity: 0;
+        animation: popupFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popupFadeIn { to { opacity: 1; transform: translateY(0) scale(1); } }
 
-        .master-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.6);
-            border-radius: 2.5rem;
-            box-shadow:
-                0 4px 6px -1px rgba(0, 0, 0, 0.01),
-                0 20px 40px -5px rgba(0, 0, 0, 0.05),
-                inset 0 0 0 1px rgba(255,255,255,0.5);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(20px);
-        }
+    /* Sleek Inputs */
+    .nexus-input {
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 1rem;
+        padding: 1rem 1.25rem 1rem 3rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #0F172A;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        outline: none;
+        appearance: none;
+    }
+    .nexus-input:focus {
+        background-color: #FFFFFF;
+        border-color: #10B981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+</style>
 
-        .master-card:hover {
-            transform: translateY(-2px);
-            box-shadow:
-                0 30px 50px -10px rgba(0, 0, 0, 0.08),
-                0 10px 10px -5px rgba(0, 0, 0, 0.02);
-            border-color: rgba(255,255,255,1);
-        }
+<!-- MAIN CONTAINER -->
+<div class="relative z-10 min-h-screen flex justify-center pt-28 pb-safe px-4 sm:px-6 lg:px-8">
 
-        input, select, textarea {
-            width: 100%;
-            background-color: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 1.25rem;
-            padding: 1rem 1.5rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: #334155;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            outline: none;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-        }
+    <!-- FORM CARD -->
+    <div class="popup-card w-full max-w-3xl relative overflow-hidden z-20 flex flex-col mb-12 h-fit">
 
-        textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
-
-        input:focus, select:focus, textarea:focus {
-            background-color: #FFFFFF;
-            border-color: #10B981; /* Emerald Accent */
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1), 0 4px 12px rgba(0,0,0,0.05);
-            transform: translateY(-2px);
-        }
-
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-</head>
-<body class="h-screen overflow-hidden">
-
-    <!--
-    ==============================================
-    SECTION: POP-UP OVERLAY
-    ==============================================
-    -->
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6 lg:p-8 bg-slate-900/60 backdrop-blur-sm">
-
-        <!-- POP-UP DIALOG BOX -->
-        <div class="w-full h-full md:max-h-full md:max-w-4xl flex flex-col bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-none md:rounded-3xl overflow-hidden relative transition-all">
-
-            <!-- EXCLUSIVE NAVIGATION HEADER (Only "Back" exists) -->
-            <div class="shrink-0 px-6 py-4 border-b border-slate-200/50 bg-white/80 backdrop-blur-md flex items-center z-50">
-                <a href="{% url 'dashboard' %}" class="group inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-900 hover:text-white text-slate-700 rounded-full text-xs font-black uppercase tracking-widest shadow-sm border border-slate-200 transition-all duration-300">
-                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i> Back to Dashboard
-                </a>
+        <!-- Popup Header -->
+        <div class="p-6 md:p-8 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-slate-200 shadow-sm shrink-0">
+                    <i data-lucide="crosshair" class="w-5 h-5 text-slate-900"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">{% if form.instance.pk %}Edit Skill{% else %}Add Skill{% endif %}</h2>
+                    <p class="text-xs md:text-sm font-medium text-slate-500 mt-1">Learning Matrix</p>
+                </div>
             </div>
 
-            <!-- SCROLLABLE CONTENT CANVAS -->
-            <div class="flex-1 overflow-y-auto p-6 md:p-10 lg:p-12 no-scrollbar relative">
+            <!-- Close Button -->
+            <a href="{% url 'visionary_targets' %}" class="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-colors shadow-sm shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </a>
+        </div>
 
-                <div class="absolute top-10 left-1/2 -translate-x-1/2 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+        <!-- Form Body -->
+        <div class="p-6 md:p-10">
+            <form method="post" class="space-y-8">
+                {% csrf_token %}
 
-                <div class="master-card group max-w-3xl mx-auto">
-                    <div class="absolute -top-32 -right-32 w-80 h-80 bg-gradient-to-br from-emerald-100 to-teal-50 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity pointer-events-none"></div>
-
-                    <div class="p-8 md:p-12 relative z-10">
-                        <div class="flex items-center gap-4 mb-10">
-                            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-900/20">
-                                <i data-lucide="crosshair" class="w-7 h-7"></i>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <div>
+                        <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Skill Name</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i data-lucide="type" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                             </div>
-                            <div>
-                                <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{% if form.instance.pk %}Edit Skill{% else %}Add Skill{% endif %}</h1>
-                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Learning Matrix</p>
-                            </div>
+                            {{ form.skill_name }}
                         </div>
-
-                        <form method="post" class="space-y-8 relative z-20">
-                            {% csrf_token %}
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-                                <div class="space-y-3">
-                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                                        <i data-lucide="type" class="w-3.5 h-3.5 text-slate-300"></i> Skill Name
-                                    </label>
-                                    {{ form.skill_name }}
-                                </div>
-                                <div class="space-y-3">
-                                    <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                                        <i data-lucide="activity" class="w-3.5 h-3.5 text-slate-300"></i> Status
-                                    </label>
-                                    {{ form.status }}
-                                </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Status</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i data-lucide="activity" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
                             </div>
-
-                            <div class="space-y-3">
-                                <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                                    <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-slate-300"></i> Progress (%)
-                                </label>
-                                {{ form.progress_bar }}
-                            </div>
-
-                            <div class="space-y-3">
-                                <label class="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest">
-                                    <i data-lucide="zap" class="w-3.5 h-3.5 text-slate-300"></i> Motivation
-                                </label>
-                                {{ form.learning_motivation }}
-                            </div>
-
-                            <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-slate-100/80">
-                                <a href="{% url 'visionary_targets' %}" class="flex-1 py-4 text-center text-slate-500 font-black text-xs uppercase tracking-widest hover:bg-slate-50 border border-transparent hover:border-slate-200 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer">
-                                    <i data-lucide="x" class="w-4 h-4"></i> Cancel
-                                </a>
-                                <button type="submit" class="group/btn flex-1 py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 active:translate-y-0 active:scale-95 flex items-center justify-center gap-3 overflow-hidden border border-slate-700 relative cursor-pointer">
-                                    <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></span>
-                                    <span class="font-black text-xs uppercase tracking-widest relative z-10">Save Skill</span>
-                                    <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center relative z-10">
-                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                                    </div>
-                                </button>
-                            </div>
-                        </form>
+                            {{ form.status }}
+                        </div>
                     </div>
                 </div>
 
-            </div>
+                <div>
+                    <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Progress (%)</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="bar-chart-2" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
+                        </div>
+                        {{ form.progress_bar }}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Motivation</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="zap" class="h-5 w-5 text-slate-400 group-focus-within:text-slate-900 transition-colors"></i>
+                        </div>
+                        {{ form.learning_motivation }}
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="pt-8 mt-8 border-t border-slate-100 flex flex-col-reverse md:flex-row items-center gap-4">
+                    <a href="{% url 'visionary_targets' %}" class="w-full md:w-auto text-center px-8 py-4 font-black text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full border border-transparent hover:border-slate-200 transition-all uppercase tracking-widest text-xs">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="w-full md:flex-1 bg-slate-900 text-white font-black py-4 rounded-full hover:bg-slate-800 transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
+                        <i data-lucide="check" class="w-4 h-4"></i> Save Skill
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 
-    <script>lucide.createIcons();</script>
-</body>
-</html>
+<!-- MOBILE BOTTOM NAVIGATION -->
+<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
+    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
+        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">DASH</span>
+        </a>
+        <a href="{% url 'visionary_targets' %}" class="flex items-center justify-center w-full h-full text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">SKILLS</span>
+        </a>
+        <a href="{% url 'public_profile' user.id %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
+            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">PROF</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    
+    document.addEventListener("DOMContentLoaded", function() {
+        const inputs = document.querySelectorAll('input:not([type="hidden"]), select');
+        inputs.forEach(input => input.classList.add('nexus-input'));
+    });
+</script>
+{% endblock %}
