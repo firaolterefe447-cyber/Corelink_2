@@ -356,6 +356,18 @@ from django.utils.translation import gettext_lazy as _
 
 
 # Assuming TimeStampedModel is defined elsewhere in your project
+from django.db import models
+from django.conf import settings
+from django.utils import timezone
+from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import CheckConstraint, Q
+
+
+# Assuming TimeStampedModel is imported from your core/mixins
+# from core.models import TimeStampedModel
+
 class VisionaryProfile(TimeStampedModel):
     """
     This is the central model for the 'Visionary' user role.
@@ -380,17 +392,14 @@ class VisionaryProfile(TimeStampedModel):
     # A. IDENTITY & ACADEMIC STATUS (Matches HTML Application Form)
     # --------------------------------------------------------------------------
 
-    # HTML Field: {{ form.institution }}
     institution = models.CharField(
         _("Institution / School"),
         max_length=200,
-        db_index=True,  # Indexed for fast filtering by University
+        db_index=True,
         null=True, blank=True,
         help_text=_("Type the name of your university, school, or write 'Self-Taught' if independent.")
     )
 
-    # HTML Field: {{ form.current_status }}
-    # Replaces legacy 'current_title'
     current_title = models.CharField(
         max_length=100,
         null=True, blank=True,
@@ -411,7 +420,7 @@ class VisionaryProfile(TimeStampedModel):
     location = models.CharField(
         _("Location"),
         max_length=100,
-        db_index=True,  # Critical for finding local peers
+        db_index=True,
         null=True, blank=True,
         help_text=_(
             "The city or town where you are currently based. This helps us connect you "
@@ -447,7 +456,6 @@ class VisionaryProfile(TimeStampedModel):
 
     right_now = models.TextField(
         _("Current Focus"),
-        # max_length is optional for TextField but helps with validation
         max_length=500,
         null=True, blank=True,
         help_text=_(
@@ -481,14 +489,11 @@ class VisionaryProfile(TimeStampedModel):
         )
     )
 
-    # ✅ CHANGED: REMOVED auto_now=True → default=timezone.now
     last_signal_update = models.DateTimeField(
         default=timezone.now,
         help_text="Timestamp of the latest update. Used to calculate signal decay."
     )
 
-    # 2. THE BANDWIDTH (The Traffic Light)
-    # This prevents busy students from getting spammed.
     COLLAB_CHOICES = [
         ('OPEN', '🟢 Open to Collaborate'),
         ('BUSY', '🟡 Deep Work (Slow Response)'),
@@ -526,7 +531,6 @@ class VisionaryProfile(TimeStampedModel):
         verbose_name_plural = _("Visionary Profiles")
         ordering = ['-created_at']
 
-        # database-level safety to ensure rating is never > 5
         constraints = [
             CheckConstraint(
                 check=Q(admin_rating__gte=0) & Q(admin_rating__lte=5),
@@ -534,52 +538,58 @@ class VisionaryProfile(TimeStampedModel):
             )
         ]
 
-    # ✅ NEW: Track initial states on object load
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._initial_right_now = self.right_now
-        self._initial_current_search = self.current_search
-        self._initial_collaboration_status = self.collaboration_status
+    # ✅ FIXED: Use from_db instead of __init__ to prevent recursion on deferred queries
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        # Only set initial trackers if the fields were actually loaded from the database
+        if 'right_now' in field_names:
+            instance._initial_right_now = instance.right_now
+        if 'current_search' in field_names:
+            instance._initial_current_search = instance.current_search
+        if 'collaboration_status' in field_names:
+            instance._initial_collaboration_status = instance.collaboration_status
+        return instance
 
-    # ✅ UPDATED: Enhanced save() with signal tracking + slug logic
     def save(self, *args, **kwargs):
         """
         Overridden save method to ensure:
         1. ONLY update last_signal_update if right_now, current_search, OR collaboration_status changed
         2. Slugs are auto-generated and unique
         """
-        # ✅ NEW LOGIC: ONLY trigger update if these EXACT 3 fields changed
-        if hasattr(self, '_initial_right_now'):
-            if (self.right_now != self._initial_right_now or
-                    self.current_search != self._initial_current_search or
-                    self.collaboration_status != self._initial_collaboration_status):
+
+        # ✅ FIXED LOGIC: Safely check for changes only on existing instances
+        if self.pk:
+            changed = False
+            if hasattr(self, '_initial_right_now') and self.right_now != self._initial_right_now:
+                changed = True
+            if hasattr(self, '_initial_current_search') and self.current_search != self._initial_current_search:
+                changed = True
+            if hasattr(self,
+                       '_initial_collaboration_status') and self.collaboration_status != self._initial_collaboration_status:
+                changed = True
+
+            if changed:
                 self.last_signal_update = timezone.now()
 
-        # ORIGINAL SLUG LOGIC (KEEPING EVERYTHING)
+        # ORIGINAL SLUG LOGIC
         if not self.slug:
-            # 1. Determine base name
             base_name = "user"
 
-            # Try to get data from related User object safely
             if self.user:
                 if hasattr(self.user, 'full_name') and self.user.full_name:
                     base_name = self.user.full_name
                 elif hasattr(self.user, 'get_full_name') and self.user.get_full_name():
                     base_name = self.user.get_full_name()
                 elif hasattr(self.user, 'phone_number') and self.user.phone_number:
-                    # Fallback to last 4 digits of phone if no name
                     base_name = f"user-{str(self.user.phone_number)[-4:]}"
                 elif self.user.username:
                     base_name = self.user.username
 
-            # 2. Slugify the name (e.g., "Abebe Bikila" -> "abebe-bikila")
             base_slug = slugify(base_name)
-
-            # 3. Ensure Uniqueness (The Robust Loop)
             slug = base_slug
             counter = 1
 
-            # Efficiently check if this slug exists, excluding self
             while VisionaryProfile.objects.filter(slug=slug).exclude(pk=self.pk).exists():
                 slug = f"{base_slug}-{counter}"
                 counter += 1
@@ -588,13 +598,12 @@ class VisionaryProfile(TimeStampedModel):
 
         super().save(*args, **kwargs)
 
-        # ✅ NEW: Reset initial trackers after successful save
+        # ✅ FIXED: Reset trackers after a successful save so subsequent saves in the same request work correctly
         self._initial_right_now = self.right_now
         self._initial_current_search = self.current_search
         self._initial_collaboration_status = self.collaboration_status
 
     def __str__(self) -> str:
-        # Robust string representation
         user_display = str(self.user.pk)
         if hasattr(self.user, 'full_name'):
             user_display = self.user.full_name
@@ -602,7 +611,6 @@ class VisionaryProfile(TimeStampedModel):
             user_display = self.user.username
 
         return f"Profile: {user_display}"
-
 
 class Certification(models.Model):
     """
