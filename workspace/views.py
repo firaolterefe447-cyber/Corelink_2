@@ -13,6 +13,8 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from .models import Team
 # Local Imports
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
 from .models import (
     BusinessChallenge,
     CompanyNeed,
@@ -35,7 +37,15 @@ from .forms import (
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-
+class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """
+    Only allows the user who 'owns' the object to view/edit it.
+    """
+    def test_func(self):
+        obj = self.get_object()
+        # This assumes your model has a field named 'user' or 'founder'
+        # Adjust 'user' to match the field name in your model (e.g., obj.founder.user)
+        return obj.user == self.request.user
 # ==============================================================================
 # HELPER: ROLE-BASED REDIRECTION LOGIC
 # ==============================================================================
@@ -356,9 +366,14 @@ class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
 # SECTION 4: MARKETPLACE ACTIONS (Talent/Expert)
 # ==============================================================================
 
+from django.urls import reverse
+
+
+# (Keep your existing imports)
+
 class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     """
-    Handles the 'Career' button for Visionaries.
+    Handles the 'Career' button for Visionaries & Experts.
     """
     model = PreferenceApplication
     form_class = PreferenceApplicationForm
@@ -370,24 +385,37 @@ class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, C
         return super().form_valid(form)
 
     def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
+        user = self.request.user
+        # Redirect based on specific roles (excluding Founder)
+        if user.role == user.Role.VISIONARY:
+            return reverse('visionary_action_page')
+        elif user.role == user.Role.EXPERT:
+            return reverse('expert_action_page')
+
+        return reverse('workspace_dashboard')
 
 
-class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Handles the 'Network' button for Visionaries/Experts.
-    """
-    model = ConnectionRequest
-    form_class = ConnectionRequestForm
-    template_name = 'workspace/submit_connection_request.html'
-    success_message = "Your connection request has been submitted."
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
+class PreferenceApplicationUpdateView(LoginRequiredMixin,  SuccessMessageMixin, UpdateView):
+    model = PreferenceApplication
+    form_class = PreferenceApplicationForm
+    template_name = 'workspace/submit_preference_application.html'
+    success_message = "Preferences updated."
 
     def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
+        user = self.request.user
+        # Redirect based on specific roles (excluding Founder)
+        if user.role == user.Role.VISIONARY:
+            return reverse('visionary_action_page')
+        elif user.role == user.Role.EXPERT:
+            return reverse('expert_action_page')
+
+        return reverse('workspace_dashboard')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_edit'] = True
+        return context
+
 
 
 # ==============================================================================
@@ -470,15 +498,7 @@ class CompanyNeedDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessa
         return reverse('founder_workspace')
 
 
-# --- PREFERENCE APPLICATIONS ---
-class PreferenceApplicationUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
-    model = PreferenceApplication
-    form_class = PreferenceApplicationForm
-    template_name = 'workspace/submit_preference_application.html'
-    success_message = "Preferences updated."
 
-    def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -496,21 +516,53 @@ class PreferenceApplicationDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Su
 
 
 # --- CONNECTION REQUESTS ---
-class ConnectionRequestUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+from django.urls import reverse
+
+
+class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """
+    Handles the 'Network' button for Visionaries/Experts.
+    """
+    model = ConnectionRequest
+    form_class = ConnectionRequestForm
+    template_name = 'workspace/submit_connection_request.html'
+    success_message = "Your connection request has been submitted."
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        user = self.request.user
+        # Redirect based on specific roles (excluding Founder)
+        if user.role == user.Role.VISIONARY:
+            return reverse('visionary_action_page')
+        elif user.role == user.Role.EXPERT:
+            return reverse('expert_action_page')
+
+        return reverse('workspace_dashboard')
+
+
+class ConnectionRequestUpdateView(LoginRequiredMixin,  SuccessMessageMixin, UpdateView):
     model = ConnectionRequest
     form_class = ConnectionRequestForm
     template_name = 'workspace/submit_connection_request.html'
     success_message = "Request updated."
 
     def get_success_url(self):
-        return get_role_specific_dashboard(self.request.user)
+        user = self.request.user
+        # Redirect based on specific roles (excluding Founder)
+        if user.role == user.Role.VISIONARY:
+            return reverse('visionary_action_page')
+        elif user.role == user.Role.EXPERT:
+            return reverse('expert_action_page')
+
+        return reverse('workspace_dashboard')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['is_edit'] = True
         return context
-
-
 class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
     model = ConnectionRequest
     template_name = 'workspace/confirm_delete.html'

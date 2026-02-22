@@ -67,14 +67,13 @@ class CompanyNeedForm(TailwindFormMixin, forms.ModelForm):
 class PreferenceApplicationForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = PreferenceApplication
+        # REMOVED 'status' because it shouldn't be set by the user in this form
         fields = ['target_role_title', 'seeking', 'preferred_location',
-                  'ideal_company_desc', 'value_proposition', 'status']
+                  'ideal_company_desc', 'value_proposition']
         widgets = {
             'ideal_company_desc': forms.Textarea(attrs={'rows': 4}),
             'value_proposition': forms.Textarea(attrs={'rows': 4}),
         }
-
-
 class ConnectionRequestForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = ConnectionRequest
