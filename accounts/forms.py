@@ -1,12 +1,15 @@
+import logging
+import uuid
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
-import logging
 
 # --- MODEL IMPORTS ---
 from .models import (
     CustomUser,
+    StaffUser,
     UniversalSocialLink,
     UniversalContactMethod,
     ApplicationRequest,
@@ -15,19 +18,19 @@ from .models import (
 
 # --- PROFILE IMPORTS ---
 from profiles.models import (
-    ExpertProfile, ExpertHeadline, ExpertSkill,
-    VisionaryProfile, VisionBlock, LearningTarget,
-    FounderProfile
+    ExpertProfile,
+    ExpertHeadline,
+    VisionaryProfile,
+    FounderProfile,
+    Company,
+    CompanyMember
 )
 
 logger = logging.getLogger(__name__)
 
-
 # ==============================================================================
 # 0. UI MIXINS & UTILITIES
 # ==============================================================================
-from django import forms
-from .models import StaffUser
 
 class StaffUserForm(forms.ModelForm):
     # Use a password widget so the characters are hidden while typing
@@ -46,17 +49,17 @@ class StaffUserForm(forms.ModelForm):
             user.save()
             self.save_m2m() # Required for the 'groups' field to save
         return user
+
+
 class TailwindFormMixin:
     """
     Supercharged Mixin: Adds Icons, Hover Effects, and Pro Typography.
     Optimized for Tailwind CSS.
     """
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         # --- ICON ASSETS (Encoded SVGs for CSS) ---
-        # Kept inline to avoid extra HTTP requests
         ICONS = {
             'user': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' /%3E%3C/svg%3E",
             'mail': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E",
@@ -82,8 +85,7 @@ class TailwindFormMixin:
             # Dynamic Icon Injection
             if isinstance(widget, forms.EmailInput) or 'email' in field_name:
                 extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['mail']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
-            elif isinstance(widget,
-                            forms.URLInput) or 'url' in field_name or 'link' in field_name or 'website' in field_name:
+            elif isinstance(widget, forms.URLInput) or 'url' in field_name or 'link' in field_name or 'website' in field_name:
                 extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['link']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
             elif isinstance(widget, forms.DateInput) or 'date' in field_name:
                 extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['calendar']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
@@ -111,18 +113,12 @@ def normalize_eth_phone(phone: str) -> str:
     if not phone:
         return ""
 
-    # 1. Strip noise
     phone = phone.replace(" ", "").replace("-", "").strip()
 
-    # 2. Logic: Handle Local Format (Starts with '0')
     if phone.startswith('0') and len(phone) == 10:
         return f"+251{phone[1:]}"
-
-    # 3. Logic: Handle Short Format (Length 9)
     elif len(phone) == 9:
         return f"+251{phone}"
-
-    # 4. Logic: Handle International without Plus
     elif phone.startswith('251') and len(phone) == 12:
         return f"+{phone}"
 
@@ -134,9 +130,7 @@ def normalize_eth_phone(phone: str) -> str:
 # ==============================================================================
 
 class UserLoginForm(TailwindFormMixin, forms.Form):
-    """
-    Custom Login Form for Phone Number Authentication.
-    """
+    """Custom Login Form for Phone Number Authentication."""
     phone_number = forms.CharField(
         label=_("Phone Number"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. 09... or 07...', 'autofocus': 'true'})
@@ -148,10 +142,8 @@ class UserLoginForm(TailwindFormMixin, forms.Form):
 
     def clean_phone_number(self):
         phone = normalize_eth_phone(self.cleaned_data.get('phone_number', ''))
-
         if not phone.startswith('+251') or len(phone) != 13:
             raise ValidationError(_("Invalid Format. Please use 09..., 07... or +251..."))
-
         return phone
 
 
@@ -160,79 +152,32 @@ class UserLoginForm(TailwindFormMixin, forms.Form):
 # ==============================================================================
 
 class UniversalSocialLinkForm(TailwindFormMixin, forms.ModelForm):
-    """
-    Minimalist form for connecting your digital presence.
-    """
-
     class Meta:
         model = UniversalSocialLink
         fields = ['platform_name', 'url']
-
         help_texts = {
-            'platform_name': 'The name of the platform where you are active (e.g., LinkedIn, GitHub, Facebook, or your Portfolio).',
+            'platform_name': 'The name of the platform where you are active.',
             'url': 'The web address (link) to your profile so others can connect with you.',
         }
-
         widgets = {
-            'platform_name': forms.TextInput(attrs={
-                'placeholder': 'e.g. LinkedIn, GitHub, Portfolio'
-            }),
-            'url': forms.URLInput(attrs={
-                'placeholder': 'https://www.linkedin.com/in/yourprofile'
-            }),
+            'platform_name': forms.TextInput(attrs={'placeholder': 'e.g. LinkedIn, GitHub, Portfolio'}),
+            'url': forms.URLInput(attrs={'placeholder': 'https://www.linkedin.com/in/yourprofile'}),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        # Consistent Tailwind UI Base
-        base_css = (
-            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
-            'text-slate-800 focus:outline-none focus:border-indigo-600 '
-            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
-        )
-
-        for name, field in self.fields.items():
-            existing_classes = field.widget.attrs.get('class', '')
-            field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
 
 
 class UniversalContactMethodForm(TailwindFormMixin, forms.ModelForm):
-    """
-    Direct and efficient form for managing contact touchpoints.
-    """
-
     class Meta:
         model = UniversalContactMethod
         fields = ['type', 'value']
-
         help_texts = {
             'type': 'The way people should reach out (e.g., Email, Phone, or Telegram).',
             'value': 'Your contact handle or address (e.g., your@email.com).',
         }
-
         widgets = {
-            'type': forms.TextInput(attrs={
-                'placeholder': 'e.g. Email, Phone, Telegram'
-            }),
-            'value': forms.TextInput(attrs={
-                'placeholder': 'Enter the contact details...'
-            }),
+            'type': forms.TextInput(attrs={'placeholder': 'e.g. Email, Phone, Telegram'}),
+            'value': forms.TextInput(attrs={'placeholder': 'Enter the contact details...'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        # Consistent Tailwind UI Base
-        base_css = (
-            'w-full px-4 py-3 rounded-xl bg-white border-2 border-indigo-200 '
-            'text-slate-800 focus:outline-none focus:border-indigo-600 '
-            'focus:ring-4 focus:ring-indigo-500/10 transition-all'
-        )
-
-        for name, field in self.fields.items():
-            existing_classes = field.widget.attrs.get('class', '')
-            field.widget.attrs['class'] = f"{base_css} {existing_classes}".strip()
 
 class AvatarUpdateForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
@@ -248,10 +193,7 @@ class AvatarUpdateForm(TailwindFormMixin, forms.ModelForm):
 # ==============================================================================
 
 class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
-    """
-    The Foundation: Handles the Account Creation (CustomUser) for all roles.
-    Sets is_verified = False to lock them out until approval.
-    """
+    """The Foundation: Handles the Account Creation (CustomUser) for all roles."""
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={'placeholder': '4 digit PIN '}),
         label=_("Password")
@@ -260,7 +202,6 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
         widget=forms.PasswordInput(attrs={'placeholder': '••••••••'}),
         label=_("Confirm Password")
     )
-
     telegram_handle = forms.CharField(
         label=_("Telegram Username"),
         widget=forms.TextInput(attrs={'placeholder': '@username'})
@@ -282,37 +223,22 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
         }
 
     def clean_phone_number(self):
-        """
-        Normalize and check for uniqueness.
-        """
         phone = normalize_eth_phone(self.cleaned_data.get('phone_number', ''))
-
         if not phone.startswith('+251') or len(phone) != 13:
             raise ValidationError(_("Invalid Format. Use 09..., 07..., or +251..."))
-
         if CustomUser.objects.filter(phone_number=phone).exists():
             raise ValidationError(_("This phone number is already registered. Please login."))
-
         return phone
 
     def clean(self):
-        """
-        Cross-field validation for passwords.
-        """
         cleaned_data = super().clean()
         password = cleaned_data.get("password")
         confirm_password = cleaned_data.get("confirm_password")
-
         if password and confirm_password and password != confirm_password:
             self.add_error('confirm_password', _("Passwords do not match."))
-
         return cleaned_data
 
     def save_user(self, role_type):
-        """
-        Helper to create the User.
-        CRITICAL: Sets role BEFORE saving to trigger correct CoreLink ID generation.
-        """
         user = super().save(commit=False)
         user.role = role_type
         user.set_password(self.cleaned_data['password'])
@@ -322,7 +248,6 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
         return user
 
 
-# --- ROLE A: EXPERT FORM ---
 # --- ROLE A: EXPERT FORM ---
 class ExpertApplicationForm(BaseRegistrationForm):
     current_role = forms.CharField(
@@ -339,69 +264,40 @@ class ExpertApplicationForm(BaseRegistrationForm):
     )
     why_corelink = forms.CharField(
         widget=forms.Textarea(
-            attrs={'rows': 3,
-                   'placeholder': 'Why do you want to join our community? What do you expect from this community?'}),
+            attrs={'rows': 3, 'placeholder': 'Why do you want to join our community? What do you expect?'}),
         label=_("Why CoreLink? (Private)")
     )
-
-    # ---------------------------------------------------------
-    # CHANGE 1: Set required=False so Django allows empty submission
-    # ---------------------------------------------------------
     cv_file = forms.FileField(label=_("Upload CV (PDF)"), required=False)
 
     def save(self, commit=True):
         with transaction.atomic():
-            # 1. Create User
             user = self.save_user(role_type=CustomUser.Role.EXPERT)
 
-            # ============================================================
-            # NEW ADDITION: DUPLICATE CONTACT INFO TO UniversalContactMethod
-            # (Copied from Visionary Logic)
-            # ============================================================
-
-            # Save Phone Number
             if self.cleaned_data.get('phone_number'):
                 UniversalContactMethod.objects.create(
-                    user=user,
-                    type="Phone",
-                    value=self.cleaned_data['phone_number']
+                    user=user, type="Phone", value=self.cleaned_data['phone_number']
                 )
 
-            # Save Telegram Handle
             if self.cleaned_data.get('telegram_handle'):
                 UniversalContactMethod.objects.create(
-                    user=user,
-                    type="Telegram",
-                    value=self.cleaned_data['telegram_handle']
+                    user=user, type="Telegram", value=self.cleaned_data['telegram_handle']
                 )
-            # ============================================================
 
-            # ---------------------------------------------------------
-            # CHANGE 2: Safely handle the file logic
-            # ---------------------------------------------------------
             uploaded_cv = self.cleaned_data.get('cv_file')
+            cv_filename_str = uploaded_cv.name if uploaded_cv else "No CV Uploaded"
 
-            # Determine filename safely (Prevent 'NoneType' error)
-            if uploaded_cv:
-                cv_filename_str = uploaded_cv.name
-            else:
-                cv_filename_str = "No CV Uploaded"
-
-            # 2. Create Public Profile
             profile = ExpertProfile.objects.create(
                 user=user,
                 location=self.cleaned_data['current_location'],
                 bio_narrative=self.cleaned_data['professional_narrative'],
-                cv_file=uploaded_cv,  # Django handles None automatically here
+                cv_file=uploaded_cv,
                 years_experience=1
             )
 
-            # 3. Create Specifics (Headline ONLY)
             ExpertHeadline.objects.create(
                 profile=profile, title=self.cleaned_data['current_role'], is_primary=True
             )
 
-            # 4. Snapshot Data (For Admin Review)
             snapshot_data = {
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
@@ -411,16 +307,17 @@ class ExpertApplicationForm(BaseRegistrationForm):
                 "key_skills": self.cleaned_data['key_skills'],
                 "professional_narrative": self.cleaned_data['professional_narrative'],
                 "why_corelink": self.cleaned_data['why_corelink'],
-                "cv_filename": cv_filename_str  # <--- USE THE SAFE STRING HERE
+                "cv_filename": cv_filename_str
             }
 
-            # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=CustomUser.Role.EXPERT,
                 submission_data=snapshot_data
             )
             return user
+
+
 # --- ROLE B: VISIONARY FORM ---
 class VisionaryApplicationForm(BaseRegistrationForm):
     institution = forms.CharField(
@@ -442,12 +339,8 @@ class VisionaryApplicationForm(BaseRegistrationForm):
 
     def save(self, commit=True):
         with transaction.atomic():
-            # 1. Create User
-            # (This automatically saves Phone & Telegram to the main CustomUser table)
             user = self.save_user(role_type=CustomUser.Role.VISIONARY)
 
-            # 2. Create Public Profile
-            # (We save 'field_of_interest' ONLY here, as requested)
             profile = VisionaryProfile.objects.create(
                 user=user,
                 institution=self.cleaned_data['institution'],
@@ -457,32 +350,16 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 field_of_interest=self.cleaned_data['field_of_interest']
             )
 
-            # [REMOVED] Vision Block creation logic has been deleted.
-
-            # ============================================================
-            # 3. DUPLICATE CONTACT INFO TO UniversalContactMethod TABLE
-            # ============================================================
-
-            # Save Phone Number (Double-saved: User Table + Here)
             if self.cleaned_data.get('phone_number'):
                 UniversalContactMethod.objects.create(
-                    user=user,
-                    type="Phone",
-                    value=self.cleaned_data['phone_number']
+                    user=user, type="Phone", value=self.cleaned_data['phone_number']
                 )
 
-            # Save Telegram Handle (Double-saved: User Table + Here)
             if self.cleaned_data.get('telegram_handle'):
                 UniversalContactMethod.objects.create(
-                    user=user,
-                    type="Telegram",
-                    value=self.cleaned_data['telegram_handle']
+                    user=user, type="Telegram", value=self.cleaned_data['telegram_handle']
                 )
 
-            # ============================================================
-
-            # 4. Snapshot Data
-            # (Vision data removed from snapshot)
             snapshot_data = {
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
@@ -494,7 +371,6 @@ class VisionaryApplicationForm(BaseRegistrationForm):
                 "journey_narrative": self.cleaned_data['journey_narrative']
             }
 
-            # 5. Application Request
             ApplicationRequest.objects.create(
                 user=user,
                 role_type=ApplicationRequest.RoleType.VISIONARY,
@@ -504,109 +380,122 @@ class VisionaryApplicationForm(BaseRegistrationForm):
             return user
 
 
+# --- ROLE C: FOUNDER FORM (WITH INSTANT SLUGS & INDEPENDENT COMPANY) ---
+import uuid
 from django import forms
-from django.utils.translation import gettext_lazy as _
 from django.db import transaction
 from django.utils.text import slugify
-import uuid
+from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 
+
+# Adjust these imports based on your actual app structure
+# from accounts.models import CustomUser, FounderProfile
+# from companies.models import Company, CompanyMember
+# from registration.models import ApplicationRequest
+# from .base_forms import BaseRegistrationForm
 
 class FounderApplicationForm(BaseRegistrationForm):
-    # 1. IDENTITY & CONTACT (Inherited or explicitly defined)
-    # Ensure full_name, phone_number, telegram_handle, current_location
-    # are handled in your BaseRegistrationForm or added here.
-
-    # 2. ROLE (Free Text)
+    # 1. ROLE (Free Text)
     founder_role = forms.CharField(
         max_length=100,
         label=_("Your Role"),
         widget=forms.TextInput(attrs={'placeholder': _('e.g. CEO, Founder, Managing Director')})
     )
 
-    # 3. ORGANIZATION DETAILS
+    # 2. ORGANIZATION DETAILS
     company_name = forms.CharField(max_length=200, label=_("Company Name"))
     company_location = forms.CharField(max_length=100, label=_("Office Location"))
     sector = forms.CharField(max_length=100, label=_("Industry/Sector"))
-
     website = forms.CharField(
         label=_("Website / Social Link"),
         required=False,
         widget=forms.TextInput(attrs={'placeholder': 'https://...'})
     )
 
-    # 4. THE MISSION
+    # 3. THE MISSION
     mission_stmt = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4}),
         label=_("Company Mission")
     )
 
     def clean_website(self):
+        """Ensures all websites have proper HTTP/HTTPS protocols."""
         url = self.cleaned_data.get('website')
         if url and not url.startswith(('http://', 'https://')):
             url = 'https://' + url
         return url
 
     def save(self, commit=True):
+        # We use atomic to ensure if any step fails, the whole process rolls back
+        # No orphan users or half-created companies!
         with transaction.atomic():
             # A. CREATE THE USER
-            user = self.save_user(role_type=CustomUser.Role.FOUNDER)
+            # (Assuming save_user is a method from your BaseRegistrationForm)
+            user = self.save_user(role_type='FOUNDER')  # Update role_type reference if needed
 
-            # B. SYNC IDENTITY FIELDS (From the form to the User Model)
+            # B. SYNC IDENTITY FIELDS
             user.telegram_handle = self.cleaned_data.get('telegram_handle')
-            user.current_location = self.cleaned_data.get('current_location')  # Personal City
+            user.current_location = self.cleaned_data.get('current_location')
             user.save()
 
-            # C. GENERATE UNIQUE SLUG
-            base_slug = slugify(self.cleaned_data['company_name'])
-            unique_slug = f"{base_slug}-{str(uuid.uuid4())[:8]}"
+            # C. GENERATE INSTANT UNIQUE SLUGS
+            base_company_slug = slugify(self.cleaned_data['company_name']) or "company"
+            unique_company_slug = f"{base_company_slug}-{uuid.uuid4().hex[:6]}"
+            unique_personal_slug = f"founder-{uuid.uuid4().hex[:6]}"
 
-            # D. CREATE THE PROFILE (Mismatches fixed here)
+            # D. CREATE THE PERSONAL PROFILE
             FounderProfile.objects.create(
                 user=user,
-                slug=unique_slug,
-                company_name=self.cleaned_data['company_name'],
-                founder_name=user.full_name,
-                job_title=self.cleaned_data['founder_role'],  # Captured role
-                sector=self.cleaned_data['sector'],  # Captured industry
-                location=self.cleaned_data['company_location'],  # Office location
+                slug=unique_personal_slug
+            )
+
+            # E. CREATE THE INDEPENDENT COMPANY
+            company = Company.objects.create(
+                slug=unique_company_slug,
+                name=self.cleaned_data['company_name'],
+                sector=self.cleaned_data['sector'],
+                location=self.cleaned_data['company_location'],
                 mission_stmt=self.cleaned_data['mission_stmt']
             )
 
-            # E. CAPTURE EVERYTHING IN SNAPSHOT (The "Master Record")
+            # F. LINK THE FOUNDER AS THE OWNER OF THE COMPANY
+            CompanyMember.objects.create(
+                company=company,
+                user=user,
+                role='OWNER',  # Connects safely to CompanyMember.Role.OWNER
+                job_title=self.cleaned_data['founder_role'],
+                is_active=True
+            )
+
+            # G. CAPTURE EVERYTHING IN SNAPSHOT FOR ADMIN REVIEW
             snapshot_data = {
-                # Identity
                 "full_name": user.full_name,
                 "phone_number": str(user.phone_number),
                 "telegram_handle": user.telegram_handle,
                 "personal_location": self.cleaned_data.get('current_location'),
-
-                # Professional
                 "founder_role": self.cleaned_data['founder_role'],
                 "company_name": self.cleaned_data['company_name'],
                 "company_location": self.cleaned_data['company_location'],
                 "sector": self.cleaned_data['sector'],
                 "website": self.cleaned_data.get('website'),
-
-                # Narrative
                 "mission_statement": self.cleaned_data['mission_stmt'],
-
-                # Metadata
-                "submitted_at": str(user.created_at if hasattr(user, 'created_at') else "Just now")
+                "submitted_at": str(getattr(user, 'created_at', timezone.now()))
             }
 
-            # F. SAVE THE APPLICATION REQUEST
+            # H. SUBMIT THE REQUEST
             ApplicationRequest.objects.create(
                 user=user,
-                role_type=ApplicationRequest.RoleType.FOUNDER,
+                role_type='FOUNDER',  # Update role_type reference if needed
                 submission_data=snapshot_data
             )
 
             return user
-class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
-    """
-    Simple form for volunteers. No User creation.
-    """
+# ==============================================================================
+# 4. OTHER / ADMIN FORMS
+# ==============================================================================
 
+class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = CommunityContributor
         fields = ['full_name', 'telegram_username', 'contribution_area', 'message']
@@ -616,9 +505,6 @@ class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
             'contribution_area': forms.TextInput(attrs={'placeholder': 'e.g. Tech Support, Event Organizing'}),
             'message': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Why do you want to help the hub?'}),
         }
-
-
-# --- ADMIN FORMS ---
 
 class CustomUserAdminCreationForm(forms.ModelForm):
     password = forms.CharField(

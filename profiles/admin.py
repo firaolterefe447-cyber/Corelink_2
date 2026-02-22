@@ -16,7 +16,43 @@ from .models import (
     FounderProfile, CompanyService, ServiceGalleryImage, CompanyMilestone
 )
 
+from django.contrib import admin
+from .models import (
+    FounderProfile, Company, CompanyMember,
+    CompanyService, CompanyMilestone, CompanyNews
+)
 
+# 1. Setup Inlines for the Company
+class CompanyMemberInline(admin.TabularInline):
+    model = CompanyMember
+    extra = 1
+
+class CompanyServiceInline(admin.StackedInline):
+    model = CompanyService
+    extra = 0
+
+class CompanyMilestoneInline(admin.TabularInline):
+    model = CompanyMilestone
+    extra = 0
+
+class CompanyNewsInline(admin.StackedInline):
+    model = CompanyNews
+    extra = 0
+
+# 2. Register the Company (with its services and milestones inside it!)
+@admin.register(Company)
+class CompanyAdmin(admin.ModelAdmin):
+    list_display = ('name', 'sector', 'location', 'operating_since')
+    search_fields = ('name', 'sector')
+    prepopulated_fields = {'slug': ('name',)}
+    inlines = [CompanyMemberInline, CompanyServiceInline, CompanyMilestoneInline, CompanyNewsInline]
+
+# 3. Register the pure Personal Profile
+@admin.register(FounderProfile)
+class FounderProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'current_search', 'collaboration_status')
+    search_fields = ('user__full_name',)
+    # NO INLINES HERE ANYMORE!
 # =========================================================
 # 0. SHARED HELPERS
 # =========================================================
@@ -113,18 +149,6 @@ class VisionBlockInline(StackedInline):
     tab = True
 
 
-# --- FOUNDER INLINES ---
-class CompanyServiceInline(StackedInline):
-    model = CompanyService
-    extra = 0
-    show_change_link = True
-    tab = True
-
-
-class CompanyMilestoneInline(TabularInline):
-    model = CompanyMilestone
-    extra = 0
-    tab = True
 
 
 # --- GALLERY INLINES ---
@@ -138,9 +162,7 @@ class VisionaryProjectImageInline(TabularInline):
     extra = 1
 
 
-class ServiceGalleryImageInline(TabularInline):
-    model = ServiceGalleryImage
-    extra = 1
+
 
 
 # =========================================================
@@ -204,56 +226,6 @@ class VisionaryProfileAdmin(ModelAdmin):
         return rating_badge(obj.admin_rating)
 
 
-@admin.register(FounderProfile)
-class FounderProfileAdmin(ModelAdmin):
-    list_display = [
-        'company_name',
-        'founder_name',
-        'job_title',
-        'sector',
-        'location',
-        'mission_stmt',
-        'slug',
-        'created_at'
-    ]
-
-    list_filter = ['sector', 'location', 'created_at']
-    search_fields = [
-        'company_name',
-        'founder_name',
-        'job_title',
-        'sector',
-        'mission_stmt'
-    ]
-
-    inlines = [CompanyServiceInline, CompanyMilestoneInline]
-
-    fieldsets = (
-        (_("Database Identity"), {
-            "fields": ('user', 'slug'),
-        }),
-        (_("Business Data"), {
-            "fields": (
-                'company_name',
-                'founder_name',
-                'job_title',
-                'sector',
-                'location',
-                'operating_since'
-            ),
-        }),
-        (_("Raw Narrative"), {
-            "fields": ('mission_stmt',),
-        }),
-        (_("Media"), {
-            "fields": ('cover_image',),
-        }),
-    )
-
-    readonly_fields = ['slug']
-
-    def get_queryset(self, request):
-        return super().get_queryset(request).select_related('user')
 
 
 # =========================================================
@@ -324,11 +296,3 @@ class CertificationAdmin(ModelAdmin):
     def profile_user(self, obj): return obj.profile.user.full_name
 
 
-# --- FOUNDER SUB-MODELS ---
-@admin.register(CompanyService)
-class CompanyServiceAdmin(ModelAdmin):
-    list_display = ['name', 'founder_company', 'is_active']
-    list_filter = ['is_active']
-    inlines = [ServiceGalleryImageInline]
-
-    def founder_company(self, obj): return obj.founder.company_name

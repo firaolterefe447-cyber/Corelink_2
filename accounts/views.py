@@ -90,28 +90,29 @@ def apply_visionary_view(request):
 
 
 @transaction.atomic
+@transaction.atomic
 def apply_founder_view(request):
-    """
-    Handles Founder Registration.
-    """
     if request.method == 'POST':
         form = FounderApplicationForm(request.POST)
         if form.is_valid():
             try:
-                form.save()
-                messages.success(request, "Company Profile Received. We will review your pitch.")
+                # The form.save() now handles User + Profile + Company + Membership
+                user = form.save()
+
+                # Success! The Snapshot is also created inside form.save()
+                messages.success(request, "Application submitted! Your company and profile have been initialized.")
                 return redirect('application_success')
             except Exception as e:
-                logger.error(f"Founder Application Failed: {str(e)}")
-                messages.error(request, "An internal error occurred. Please try again.")
+                # This will catch the 'AttributeError' if something
+                # inside form.save() is still looking for old fields
+                logger.error(f"Founder Application Critical Failure: {str(e)}")
+                messages.error(request, f"Error: {str(e)}")
         else:
             messages.error(request, "Please correct the errors below.")
     else:
         form = FounderApplicationForm()
 
     return render(request, 'auth/apply_founder.html', {'form': form})
-
-
 def apply_contributor_view(request):
     """
     Handles Volunteer Registration.

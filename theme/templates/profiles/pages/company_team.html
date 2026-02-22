@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 pt-32 pb-24 px-4 md:px-8">
+    <div class="max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <div class="mb-10">
+            <a href="{% url 'company_public_profile' company.slug %}" class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors mb-6">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Profile
+            </a>
+            <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">Team Management</h1>
+            <p class="text-slate-500 font-medium mt-3 text-lg">Control who has administrative access to {{ company.name }}.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Left Column: Current Team -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-[2rem] border border-slate-200/60 shadow-sm overflow-hidden">
+                    <div class="p-6 md:p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <h2 class="text-xl font-black text-slate-900">Active Members</h2>
+                        <span class="px-3 py-1 bg-slate-200 text-slate-700 rounded-full text-xs font-bold">{{ team.count }} Users</span>
+                    </div>
+
+                    <div class="divide-y divide-slate-100">
+                        {% for member in team %}
+                        <div class="p-6 md:p-8 flex items-center justify-between group transition-colors hover:bg-slate-50/50">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full overflow-hidden bg-slate-200 border border-slate-300">
+                                    <img src="{{ member.user.get_avatar_url }}" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                        {{ member.user.full_name }}
+                                        {% if member.role == 'OWNER' %}
+                                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[9px] font-black tracking-widest uppercase rounded">Owner</span>
+                                        {% endif %}
+                                    </h3>
+                                    <p class="text-sm text-slate-500 font-medium">{{ member.job_title }} &bull; {{ member.get_role_display }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Prevent deleting the owner -->
+                            {% if member.role != 'OWNER' %}
+                            <form action="{% url 'company_team_remove' company.slug member.id %}" method="POST" onsubmit="return confirm('Are you sure you want to revoke access for this user?');">
+                                {% csrf_token %}
+                                <button type="submit" class="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors" title="Revoke Access">
+                                    <i data-lucide="user-minus" class="w-5 h-5"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Add Member Form -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-[2rem] border border-slate-200/60 shadow-sm p-6 md:p-8 sticky top-32">
+                    <div class="w-12 h-12 bg-slate-900 text-white rounded-[1rem] flex items-center justify-center mb-6 shadow-md">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-xl font-black text-slate-900 mb-2">Add Team Member</h2>
+                    <p class="text-sm text-slate-500 mb-6 font-medium">Invite existing platform users to manage your company profile.</p>
+
+                    <form method="POST" class="space-y-5">
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                        <div>
+                            <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1 mb-2">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <p class="text-xs text-slate-400 mt-1.5 font-medium ml-1">{{ field.help_text }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+
+                        <button type="submit" class="w-full py-4 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-[0.15em] hover:bg-slate-800 transition-all shadow-md mt-4">
+                            Grant Access
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

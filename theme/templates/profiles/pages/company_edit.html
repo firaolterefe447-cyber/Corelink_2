@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Edit Identity | {{ company.name }}</title>
+
+    <!-- Core Assets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Premium Typography: Inter & Instrument Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Instrument Serif"', 'serif'],
+                    },
+                    colors: {
+                        slate: { 50: '#fafafa', 900: '#0f172a', 950: '#020617' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: hidden; }
+        .noise-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; opacity: 0.04; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); }
+        /* Toast Animation */
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast-enter { animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen pb-24 relative">
+
+    <div class="noise-bg"></div>
+
+    <!-- DJANGO MESSAGES (TOAST NOTIFICATIONS) -->
+    {% if messages %}
+    <div class="fixed top-24 right-6 z-[100] flex flex-col gap-3">
+        {% for message in messages %}
+        <div class="toast-enter flex items-center gap-3 px-5 py-4 rounded-2xl shadow-2xl border backdrop-blur-md cursor-pointer
+            {% if message.tags == 'error' %}bg-rose-900/90 border-rose-700/50 text-white
+            {% elif message.tags == 'success' %}bg-emerald-900/90 border-emerald-700/50 text-white
+            {% else %}bg-slate-900/90 border-slate-700/50 text-white{% endif %}"
+            onclick="this.style.display='none'">
+            {% if message.tags == 'error' %}<i data-lucide="alert-circle" class="w-5 h-5 text-rose-400"></i>
+            {% else %}<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>{% endif %}
+            <p class="text-sm font-bold tracking-wide">{{ message }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full bg-white/80 backdrop-blur-2xl border-b border-slate-200/60 z-50 px-6 py-4 flex justify-between items-center transition-all">
+        <div class="flex items-center gap-4">
+            {% if company.logo %}
+                <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center overflow-hidden border border-slate-100 p-1">
+                    <img src="{{ company.logo.url }}" class="w-full h-full object-contain">
+                </div>
+            {% else %}
+                <div class="w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center font-serif text-xl shadow-md">
+                    {{ company.name|slice:":1"|default:"E" }}
+                </div>
+            {% endif %}
+            <span class="font-black tracking-tight text-lg">{{ company.name }}</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="{% url 'company_public_profile' company.slug %}" class="hidden md:flex text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 transition-colors items-center gap-2">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> View Public Site
+            </a>
+            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 bg-slate-900 text-white rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md flex items-center gap-2">
+                <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="relative z-10 pt-32 px-4 md:px-8 max-w-4xl mx-auto">
+
+        <!-- Header -->
+        <div class="mb-12">
+            <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 block flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-slate-900"></div> System Configuration
+            </span>
+            <h1 class="font-serif text-5xl md:text-7xl text-slate-900 tracking-tight leading-none mb-4">Edit Enterprise.</h1>
+            <p class="text-slate-500 font-medium text-lg max-w-xl leading-relaxed">Update your global identity, mission statement, and operational status.</p>
+        </div>
+
+        <!-- Form Container -->
+        <div class="bg-white rounded-[2.5rem] p-8 md:p-12 border border-slate-200/60 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)]">
+            <form method="POST" enctype="multipart/form-data" class="space-y-8">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="p-5 bg-rose-50 border border-rose-200 rounded-2xl mb-8">
+                    <p class="text-rose-600 text-sm font-bold flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i> {{ form.non_field_errors.0 }}
+                    </p>
+                </div>
+                {% endif %}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {% for field in form %}
+                        <div class="space-y-2 {% if field.name == 'mission_stmt' or field.name == 'cover_image' or field.name == 'logo' %}md:col-span-2{% endif %}">
+                            <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.errors %}
+                                <p class="text-rose-500 text-xs font-bold mt-2 flex items-center gap-1.5">
+                                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ field.errors.0 }}
+                                </p>
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <p class="text-slate-400 text-xs mt-2 font-medium ml-1">{{ field.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Submission Bar -->
+                <div class="pt-8 mt-6 border-t border-slate-100 flex justify-end">
+                    <button type="submit" class="px-8 py-4 bg-slate-900 text-white rounded-full text-[11px] font-black uppercase tracking-[0.15em] hover:bg-slate-800 transition-all shadow-xl hover:-translate-y-1 hover:shadow-slate-900/20 flex items-center gap-3">
+                        Save Identity <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

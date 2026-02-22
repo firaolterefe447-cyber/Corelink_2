@@ -2,6 +2,9 @@
 {% load static %}
 
 {% block navbar %}
+<!-- Fetch the user's primary company for this session -->
+{% with company=user.company_memberships.first.company %}
+
 <!--
     ==============================================
     THE FLOATING ISLAND NAVIGATION (DESKTOP)
@@ -28,7 +31,8 @@
             POOL
         </a>
 
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
+        <!-- Public Site Link -->
+        <a href="{% url 'company_public_profile' company.slug %}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
             SEE SITE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
         </a>
 
@@ -36,7 +40,7 @@
         <div class="w-px h-6 bg-slate-200/80 mx-1"></div>
 
         <!-- Actions (Share & Logout) -->
-        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 transition-all group flex items-center gap-2" title="Share Site">
+        <button onclick="copyExactProfileLink('{% url 'company_public_profile' company.slug %}')" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 transition-all group flex items-center gap-2" title="Share Site">
             <i data-lucide="share-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
             <span class="text-[10px] font-black uppercase tracking-widest">Share</span>
         </button>
@@ -55,7 +59,7 @@
     ==============================================
 -->
 <div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
-    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-4 py-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+    <button onclick="copyExactProfileLink('{% url 'company_public_profile' company.slug %}')" class="pointer-events-auto px-4 py-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
         <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
     </button>
 
@@ -63,9 +67,14 @@
         <i data-lucide="power" class="w-4 h-4"></i>
     </a>
 </div>
+
+{% endwith %}
 {% endblock navbar %}
 
+
 {% block content %}
+{% with company=user.company_memberships.first.company %}
+
 <style>
     :root {
         --bg-color: #FAFAFA;
@@ -91,19 +100,19 @@
 <div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-7xl mx-auto min-h-screen">
 
     <!-- ==============================================
-         HERO: FOUNDER IDENTITY
+         HERO: COMPANY IDENTITY
          ============================================== -->
     <div class="mb-16 md:mb-24 relative">
         <!-- Cover Area -->
         <div class="relative h-56 md:h-80 w-full bg-slate-100 rounded-[2rem] overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] group border border-slate-200/50">
-            {% if user.cover_image %}
-                <img src="{{ user.get_cover_image_url }}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
+            {% if company.cover_image %}
+                <img src="{{ company.cover_image.url }}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
             {% else %}
                 <div class="absolute inset-0 bg-slate-200"></div>
             {% endif %}
             <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent"></div>
 
-            <a href="{% url 'founder_settings' %}" class="absolute top-4 right-4 bg-white/70 backdrop-blur-xl text-slate-700 hover:text-slate-900 px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-md border border-white hover:scale-105 flex items-center gap-2">
+            <a href="{% url 'company_edit_profile' company.slug %}" class="absolute top-4 right-4 bg-white/70 backdrop-blur-xl text-slate-700 hover:text-slate-900 px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-md border border-white hover:scale-105 flex items-center gap-2">
                 <i data-lucide="image" class="w-3.5 h-3.5"></i> EDIT COVER
             </a>
         </div>
@@ -115,21 +124,19 @@
                 <div class="relative group inline-block">
                     <div class="w-32 h-32 md:w-44 md:h-44 bg-white/80 backdrop-blur-xl rounded-[2rem] p-2 shadow-2xl shadow-slate-900/10 border border-white flex-shrink-0 transition-transform duration-500 group-hover:-translate-y-2">
                         <div class="w-full h-full rounded-[1.5rem] bg-slate-50 overflow-hidden flex items-center justify-center relative border border-slate-100">
-                            {% if profile.logo %}
-                                <img src="{{ profile.logo.url }}" class="w-full h-full object-contain p-2">
-                            {% elif user.avatar %}
-                                <img src="{{ user.get_avatar_url }}" class="w-full h-full object-cover">
+                            {% if company.logo %}
+                                <img src="{{ company.logo.url }}" class="w-full h-full object-contain p-2">
                             {% else %}
                                 <i data-lucide="building-2" class="w-12 h-12 text-slate-300"></i>
                             {% endif %}
                         </div>
                     </div>
-                    <a href="{% url 'founder_settings' %}" class="absolute -bottom-2 -right-2 bg-slate-900 text-white p-3.5 rounded-2xl shadow-xl hover:bg-slate-700 hover:scale-110 transition-all duration-300 z-20 border-2 border-white">
+                    <a href="{% url 'company_edit_profile' company.slug %}" class="absolute -bottom-2 -right-2 bg-slate-900 text-white p-3.5 rounded-2xl shadow-xl hover:bg-slate-700 hover:scale-110 transition-all duration-300 z-20 border-2 border-white">
                         <i data-lucide="camera" class="w-4 h-4"></i>
                     </a>
                 </div>
 
-                <!-- Fast Actions -->
+                <!-- Fast Actions & Team Management -->
                 <div class="flex flex-wrap items-center gap-3 sm:pb-6">
                     <span class="flex items-center gap-2 text-slate-700 bg-white/80 backdrop-blur-xl px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest border border-white shadow-sm">
                         <span class="relative flex h-2 w-2">
@@ -138,8 +145,14 @@
                         </span>
                         SYSTEM OPERATIONAL
                     </span>
-                    <a href="{% url 'founder_settings' %}" class="flex items-center gap-2 text-xs font-black bg-slate-900 text-white px-5 py-2.5 rounded-full hover:bg-slate-800 transition-all uppercase tracking-widest shadow-md hover:-translate-y-0.5 border border-slate-800">
-                        <i data-lucide="settings" class="w-3.5 h-3.5 opacity-70"></i> SETTINGS
+
+                    <a href="{% url 'company_edit_profile' company.slug %}" class="flex items-center gap-2 text-xs font-black bg-slate-900 text-white px-5 py-2.5 rounded-full hover:bg-slate-800 transition-all uppercase tracking-widest shadow-md hover:-translate-y-0.5 border border-slate-800">
+                        <i data-lucide="settings" class="w-3.5 h-3.5 opacity-70"></i> EDIT COMPANY
+                    </a>
+
+                    <!-- NEW: TEAM MANAGEMENT BUTTON -->
+                    <a href="{% url 'company_team_manage' company.slug %}" class="flex items-center gap-2 text-xs font-black bg-white text-slate-900 px-5 py-2.5 rounded-full hover:bg-slate-50 transition-all uppercase tracking-widest shadow-sm hover:-translate-y-0.5 border border-slate-200">
+                        <i data-lucide="users" class="w-3.5 h-3.5 opacity-70"></i> MANAGE TEAM
                     </a>
                 </div>
             </div>
@@ -147,11 +160,11 @@
             <!-- Identity & Mission -->
             <div class="max-w-4xl pt-2">
                 <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-5 leading-tight text-balance">
-                    {{ profile.company_name|default:"Your Enterprise" }}
+                    {{ company.name|default:"Your Enterprise" }}
                 </h1>
 
                 <p class="text-slate-800 text-lg md:text-xl font-bold leading-snug mb-8 border-l-4 border-slate-300 pl-5 py-1 tracking-tight text-balance">
-                    "{{ profile.mission_stmt|default:"Define your core mission in settings to guide your enterprise's digital presence." }}"
+                    "{{ company.mission_stmt|default:"Define your core mission in settings to guide your enterprise's digital presence." }}"
                 </p>
             </div>
         </div>
@@ -177,7 +190,6 @@
         <!-- Data Column (Command Cards) -->
         <div class="lg:col-span-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
-
                 <!-- Teams Card -->
                 <a href="{% url 'team_nexus' %}" class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-6 md:p-8 flex flex-col h-full group">
                     <div class="flex justify-between items-start mb-6">
@@ -211,7 +223,6 @@
                         Enter Pool <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </div>
                 </a>
-
             </div>
         </div>
     </section>
@@ -254,7 +265,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION: CONNECT
+         SECTION: CONNECT (NETWORK)
          ============================================== -->
     <section class="py-12 md:py-20 border-t border-slate-200/60 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
         <div class="lg:col-span-4">
@@ -297,55 +308,42 @@
      MOBILE PROGRESSION DOCK (ELEGANT APPLE-STYLE)
      ============================================== -->
 {% if not is_inspector %}
-<!-- Subtle Gradient Base Mask -->
 <div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
 
 <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
     <div class="px-4 mb-4">
-
-        <!-- Apple-Style Floating Dock Container -->
         <div class="pointer-events-auto bg-white/80 backdrop-blur-3xl border border-white shadow-[0_10px_40px_rgb(0,0,0,0.1)] rounded-full p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
 
-            <!-- DASH (Active Tab - No Box, Just Elegant Indication) -->
             <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
                 <i data-lucide="layout-grid" class="w-5 h-5 mb-1.5 drop-shadow-sm"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em]">DASH</span>
-                <!-- Tiny Active Dot -->
                 <div class="absolute -bottom-0.5 w-1 h-1 bg-slate-900 rounded-full"></div>
             </div>
 
-            <!-- WORK -->
             <a href="{% url 'founder_workspace' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
                 <i data-lucide="briefcase" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">WORK</span>
             </a>
 
-            <!-- TEAMS -->
             <a href="{% url 'team_nexus' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
                 <i data-lucide="users" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">TEAMS</span>
             </a>
 
-            <!-- POOL -->
             <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
                 <i data-lucide="radio" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">POOL</span>
             </a>
 
-            <!-- PROFILE -->
-            <a href="{{ user.get_absolute_url }}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
+            <a href="{% url 'company_public_profile' company.slug %}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
                 <i data-lucide="arrow-up-right" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
                 <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">SITE</span>
             </a>
-
         </div>
     </div>
 </div>
 {% endif %}
 
-<!-- ==============================================
-     TOASTS & SCRIPTS (EXACT SLUG SHARING)
-     ============================================== -->
 <!-- Share Toast -->
 <div id="share-toast" class="fixed bottom-32 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3.5 rounded-full shadow-2xl transition-all duration-500 transform translate-y-32 opacity-0 z-[100] font-black text-xs uppercase tracking-widest flex items-center gap-3 border border-slate-700 pointer-events-none">
     <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Link Copied
@@ -356,27 +354,20 @@
         lucide.createIcons();
     }
 
-    // Exact Slug Sharing Logic
     let shareToastTimeout;
     function copyExactProfileLink(djangoUrlPath) {
-        // Construct the absolute URL exactly matching the public profile slug
         const fullUrl = window.location.origin + djangoUrlPath;
-
         navigator.clipboard.writeText(fullUrl).then(() => {
             const toast = document.getElementById('share-toast');
             clearTimeout(shareToastTimeout);
-
-            // Show toast
             toast.classList.remove('translate-y-32', 'opacity-0');
-
-            // Haptic feedback if supported
             if (navigator.vibrate) navigator.vibrate(10);
-
-            // Hide toast after 3 seconds
             shareToastTimeout = setTimeout(() => {
                 toast.classList.add('translate-y-32', 'opacity-0');
             }, 3000);
         });
     }
 </script>
+
+{% endwith %}
 {% endblock %}

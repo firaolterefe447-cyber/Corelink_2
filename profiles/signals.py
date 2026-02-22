@@ -27,21 +27,19 @@ def generate_unique_slug(klass, field_name, source_text):
 @receiver(post_save, sender=VisionaryProfile)
 @receiver(post_save, sender=ExpertProfile)
 @receiver(post_save, sender=FounderProfile)
+@receiver(post_save, sender=VisionaryProfile)
+@receiver(post_save, sender=ExpertProfile)
+@receiver(post_save, sender=FounderProfile)
 def manage_slug_generation(sender, instance, created, **kwargs):
-    # If the profile was just created, or slug is missing
+    # Check if slug needs to be generated
     if created or not instance.slug:
 
-        # 1. Determine the source text based on the model class
-        if sender == FounderProfile:
-            # For Founder, use the Company Name
-            source_text = instance.company_name
-        else:
-            # For Visionary and Expert, use the User's Full Name
-            source_text = instance.user.full_name
+        # FIX: Every profile (Visionary, Expert, AND Founder)
+        # should use the person's name for their PERSONAL profile URL.
+        source_text = getattr(instance.user, 'full_name', None)
 
-        # 2. Generate slug based on the determined source
         if source_text:
             new_slug = generate_unique_slug(sender, 'slug', source_text)
 
-            # 3. Update using .update() to avoid signal recursion
+            # Update database directly to avoid re-triggering this signal
             sender.objects.filter(pk=instance.pk).update(slug=new_slug)

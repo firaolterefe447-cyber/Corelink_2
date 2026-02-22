@@ -7,54 +7,31 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
+from django.core.exceptions import PermissionDenied
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
-from accounts.models import CustomUser
-from .forms import IdentityMediaForm
 from django.views.decorators.http import require_POST
-# ==============================================================================
-# 1. IMPORTS: MODELS & FORMS
-# ==============================================================================
 
-# --- ACCOUNTS DOMAIN ---
+# ==============================================================================
+# 1. IMPORTS
+# ==============================================================================
 from accounts.models import CustomUser, UniversalSocialLink, UniversalContactMethod
-from accounts.forms import UniversalSocialLinkForm, UniversalContactMethodForm
+from profiles.forms import SocialLinkForm, ContactMethodForm, IdentityMediaForm
 
-# --- PROFILES: FOUNDER ---
-from .models import (
-    FounderProfile, CompanyService, ServiceGalleryImage,
-    CompanyNews, NewsGalleryImage, CompanyMilestone
-)
-from .forms import (
-    FounderBioForm, FounderStatusForm, CompanyServiceForm,
-    CompanyNewsForm, CompanyMilestoneForm
-)
-
-# --- PROFILES: EXPERT ---
-from .models import (
+from profiles.models import (
+    FounderProfile, Company, CompanyMember, CompanyService, ServiceGalleryImage,
+    CompanyNews, NewsGalleryImage, CompanyMilestone,
     ExpertProfile, ExpertHeadline, ExpertSkill, ExpertCredential,
-    ExpertProject, ProjectGalleryImage, ExpertExperience,
-    JobPreference, ExpertThought
+    ExpertProject, ProjectGalleryImage, ExpertExperience, JobPreference, ExpertThought,
+    VisionaryProfile, LearningTarget, GrowthLog, VisionBlock, Certification, Project, ProjectImage
 )
-from .forms import (
+from profiles.forms import (
+    CompanyProfileUpdateForm, FounderPersonalUpdateForm, CompanyServiceForm,
+    CompanyNewsForm, CompanyMilestoneForm,
     ExpertBioForm, ExpertCVForm, ExpertHeadlineForm, ExpertSkillForm,
-    ExperienceForm, ProjectForm, ExpertCredentialForm,
-    ExpertThoughtForm, JobPreferenceForm
+    ExperienceForm, ProjectForm, ExpertCredentialForm, ExpertThoughtForm, JobPreferenceForm,
+    VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm, CertificationForm, VisionaryProjectForm
 )
 
-# --- PROFILES: VISIONARY ---
-from .models import (
-    VisionaryProfile, LearningTarget, GrowthLog, VisionBlock,
-    Certification, Project, ProjectImage
-)
-from .forms import (
-    VisionaryBioForm, LearningTargetForm, GrowthLogForm,
-    VisionBlockForm, CertificationForm, VisionaryProjectForm
-)
-
-# Shared Forms
-from .forms import SocialLinkForm, ContactMethodForm
-
-# Initialize Logger
 logger = logging.getLogger(__name__)
 
 
@@ -64,17 +41,12 @@ logger = logging.getLogger(__name__)
 
 @login_required
 def dashboard_view(request):
-    """
-    Central Command Center.
-    Routes the user to their specific dashboard template (Expert, Visionary, or Founder)
-    and loads the necessary context data for that specific role.
-    """
+    """Central Command Center."""
     try:
         user = CustomUser.objects.get(pk=request.user.pk)
     except CustomUser.DoesNotExist:
         return redirect('logout')
 
-    # Common Context (Shared across all dashboards)
     common_context = {
         'user': user,
         'avatar_url': user.get_avatar_url,
@@ -83,31 +55,22 @@ def dashboard_view(request):
         'contact_methods': user.contact_methods.all(),
     }
 
-    # --- EXPERT DASHBOARD ---
     if user.role == 'EXPERT':
         p, _ = ExpertProfile.objects.get_or_create(user=user)
         projects_qs = ExpertProject.objects.filter(profile=p).prefetch_related('gallery').order_by('order')
-
         context = {
-            'profile': p,
-            'headlines': p.headlines.all().order_by('-is_primary'),
-            'skills': p.skills.all(),
-            'experiences': p.experiences.all().order_by('-start_date'),
-            'projects': projects_qs,
-            'credentials': p.credentials.all().order_by('-year'),
-            'thoughts': p.thoughts.all().order_by('-created_at'),
-            'preferences': p.job_preferences.all(),
+            'profile': p, 'headlines': p.headlines.all().order_by('-is_primary'),
+            'skills': p.skills.all(), 'experiences': p.experiences.all().order_by('-start_date'),
+            'projects': projects_qs, 'credentials': p.credentials.all().order_by('-year'),
+            'thoughts': p.thoughts.all().order_by('-created_at'), 'preferences': p.job_preferences.all(),
             **common_context
         }
         return render(request, 'dashboard/expert_main.html', context)
 
-    # --- VISIONARY DASHBOARD ---
     elif user.role == 'VISIONARY':
         p, _ = VisionaryProfile.objects.get_or_create(user=user)
         context = {
-            'profile': p,
-            'targets': p.learning_targets.all(),
-            'logs': p.growth_logs.all().order_by('-date'),
+            'profile': p, 'targets': p.learning_targets.all(), 'logs': p.growth_logs.all().order_by('-date'),
             'blocks': p.vision_blocks.all().order_by('order'),
             'certifications': p.certifications.all().order_by('-issue_date'),
             'projects': p.projects.all().prefetch_related('gallery').order_by('-created_at'),
@@ -115,15 +78,26 @@ def dashboard_view(request):
         }
         return render(request, 'dashboard/visionary_main.html', context)
 
-    # --- FOUNDER DASHBOARD ---
     elif user.role == 'FOUNDER':
         p, _ = FounderProfile.objects.get_or_create(user=user)
-        services_qs = CompanyService.objects.filter(founder=p).prefetch_related('gallery').order_by('order')
+
+        # [FIXED LOGIC]: Get the company from the new CompanyMember table
+        membership = user.company_memberships.filter(is_active=True).first()
+        company = membership.company if membership else None
+
+        services_qs = CompanyService.objects.none()
+        milestones_qs = CompanyMilestone.objects.none()
+
+        if company:
+            # Query against the company, not the founder
+            services_qs = CompanyService.objects.filter(company=company).prefetch_related('gallery').order_by('order')
+            milestones_qs = CompanyMilestone.objects.filter(company=company).order_by('-year')
 
         context = {
             'profile': p,
+            'company': company,  # Passed so dashboard can display company info
             'services': services_qs,
-            'milestones': p.milestones.all().order_by('-year'),
+            'milestones': milestones_qs,
             **common_context
         }
         return render(request, 'dashboard/founder_main.html', context)
@@ -131,14 +105,68 @@ def dashboard_view(request):
     return redirect('/admin/')
 
 
+# ==============================================================================
+# 3. PUBLIC VIEWS (COMPANY & PERSONAL)
+# ==============================================================================
+
+def company_public_profile(request, slug):
+    """Renders the public company page at /p/company-name/"""
+    company = get_object_or_404(Company, slug=slug)
+    team_members = company.members.filter(is_active=True).select_related('user')
+    services = company.services.filter(is_active=True).order_by('order')
+
+    context = {
+        'company': company,
+        'team_members': team_members,
+        'services': services,
+        'milestones': company.milestones.all().order_by('-year'),
+        'news_list': company.news_articles.filter(is_published=True).order_by('-published_date'),
+    }
+    return render(request, 'profiles/pages/company_public.html', context)
+
+
+@login_required
+def company_edit_profile(request, slug):
+    """Allows editing of the Company profile by authorized users."""
+    company = get_object_or_404(Company, slug=slug)
+
+    is_authorized = CompanyMember.objects.filter(
+        company=company, user=request.user, is_active=True,
+        role__in=[CompanyMember.Role.OWNER, CompanyMember.Role.ADMIN]
+    ).exists()
+
+    if not is_authorized:
+        raise PermissionDenied("You do not have administrative access to this company.")
+
+    if request.method == 'POST':
+        form = CompanyProfileUpdateForm(request.POST, request.FILES, instance=company)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Company profile updated successfully!")
+            return redirect('company_public_profile', slug=company.slug)
+    else:
+        form = CompanyProfileUpdateForm(instance=company)
+
+    return render(request, 'profiles/pages/company_edit.html', {'form': form, 'company': company})
+
+
 def public_profile_view(request, identifier):
     """
-    Renders the public-facing profile page.
-    Supports lookup by Slug (SEO friendly) or CoreLink ID.
+    Universal Profile Router.
+    Checks if the identifier belongs to a Company first, then falls back to Users.
     """
-    target_user = None
+    # ==========================================
+    # 1. IS IT A COMPANY SLUG?
+    # ==========================================
+    company = Company.objects.filter(slug=identifier).first()
+    if company:
+        # Pass it to the company view function defined above in your views.py
+        return company_public_profile(request, slug=company.slug)
 
-    # 1. Search for a slug in ALL profile types
+    # ==========================================
+    # 2. IS IT A PERSONAL PROFILE SLUG?
+    # ==========================================
+    target_user = None
     v_prof = VisionaryProfile.objects.filter(slug=identifier).first()
     e_prof = ExpertProfile.objects.filter(slug=identifier).first()
     f_prof = FounderProfile.objects.filter(slug=identifier).first()
@@ -150,155 +178,89 @@ def public_profile_view(request, identifier):
     elif f_prof:
         target_user = f_prof.user
     else:
-        # 2. Fallback: Search by CoreLink ID
+        # 3. FALLBACK: Search by CoreLink ID (e.g., VIS-2024-001)
         target_user = get_object_or_404(CustomUser, corelink_id=identifier)
 
-        # SEO Redirect: If accessed by ID but slug exists, redirect
-        found_slug = None
-        if hasattr(target_user, 'visionary_profile') and target_user.visionary_profile.slug:
-            found_slug = target_user.visionary_profile.slug
-        elif hasattr(target_user, 'expert_profile') and target_user.expert_profile.slug:
-            found_slug = target_user.expert_profile.slug
-        elif hasattr(target_user, 'founder_profile') and target_user.founder_profile.slug:
-            found_slug = target_user.founder_profile.slug
-
+        # SEO Redirect: If found by ID, redirect to their proper Slug
+        found_slug = getattr(target_user.visionary_profile, 'slug', None) if hasattr(target_user,
+                                                                                     'visionary_profile') else getattr(
+            target_user.expert_profile, 'slug', None) if hasattr(target_user, 'expert_profile') else getattr(
+            target_user.founder_profile, 'slug', None) if hasattr(target_user, 'founder_profile') else None
         if found_slug:
             return redirect('public_profile', identifier=found_slug)
 
-    # Common Data
+    # Gather Universal Network Data
     contact_methods = UniversalContactMethod.objects.filter(user=target_user).order_by('-created_at')
     social_links = UniversalSocialLink.objects.filter(user=target_user).order_by('order')
 
-    # --- RENDER EXPERT ---
+    # Render Expert
     if hasattr(target_user, 'expert_profile'):
         profile = target_user.expert_profile
-        context = {
+        return render(request, 'profiles/public_expert.html', {
             'profile': profile, 'user': target_user, 'role_title': 'Expert',
             'contact_methods': contact_methods, 'social_links': social_links,
-            'headlines': profile.headlines.all(),
-            'skills': profile.skills.all(),
+            'headlines': profile.headlines.all(), 'skills': profile.skills.all(),
             'experiences': profile.experiences.all().order_by('-start_date'),
             'projects': profile.projects.all().order_by('order'),
             'credentials': profile.credentials.all().order_by('-year'),
             'thoughts': profile.thoughts.filter(visibility='PUBLIC').order_by('-created_at'),
             'job_preferences': profile.job_preferences.filter(is_active=True),
-        }
-        return render(request, 'profiles/public_expert.html', context)
+        })
 
-    # --- RENDER FOUNDER ---
-    if hasattr(target_user, 'founder_profile'):
-        profile = target_user.founder_profile
-        context = {
-            'profile': profile, 'user': target_user, 'role_title': 'Founder',
-            'contact_methods': contact_methods, 'social_links': social_links,
-            'milestones': profile.milestones.all().order_by('-year'),
-            'services': profile.services.filter(is_active=True).prefetch_related('gallery').order_by('order'),
-            'news_list': profile.news_articles.filter(is_published=True).order_by('-published_date'),
-        }
-        return render(request, 'profiles/public_founder.html', context)
-
-    # --- RENDER VISIONARY ---
+    # Render Visionary
     if hasattr(target_user, 'visionary_profile'):
         profile = target_user.visionary_profile
-        context = {
+        return render(request, 'profiles/public_visionary.html', {
             'profile': profile, 'user': target_user, 'role_title': 'Visionary',
             'contact_methods': contact_methods, 'social_links': social_links,
-            'targets': profile.learning_targets.all(),
-            'blocks': profile.vision_blocks.all().order_by('order'),
+            'targets': profile.learning_targets.all(), 'blocks': profile.vision_blocks.all().order_by('order'),
             'logs': profile.growth_logs.all().order_by('-date'),
             'certifications': profile.certifications.all().order_by('-issue_date'),
             'projects': profile.projects.all().prefetch_related('gallery').order_by('-created_at'),
-        }
-        return render(request, 'profiles/public_visionary.html', context)
+        })
+
+    # Render Founder (Redirects directly to their Company page)
+    if hasattr(target_user, 'founder_profile'):
+        membership = target_user.company_memberships.filter(is_active=True).first()
+        if membership:
+            # Route them to their company's beautiful page
+            return redirect('public_profile', identifier=membership.company.slug)
+        else:
+            # Absolute fallback if a founder somehow has no company yet
+            profile = target_user.founder_profile
+            return render(request, 'profiles/public_founder.html', {
+                'profile': profile, 'user': target_user, 'role_title': 'Founder',
+                'contact_methods': contact_methods, 'social_links': social_links,
+            })
 
     raise Http404("Profile not found.")
 
-
 # ==============================================================================
-# SHARED: ROBUST MEDIA MANAGER (Avatar & Cover)
-# ==============================================================================
-class IdentityMediaView(LoginRequiredMixin, UpdateView):
-    """
-    The Command Center for Visual Identity.
-    """
-    model = CustomUser
-    form_class = IdentityMediaForm
-    template_name = 'dashboard/shared/media_settings.html'
-    success_url = reverse_lazy('media_manager')
-
-    def get_object(self):
-        return self.request.user
-
-    def form_valid(self, form):
-        messages.success(self.request, "Visual identity updated.")
-        return super().form_valid(form)
-
-
-@login_required
-@require_POST
-def delete_media_asset(request, asset_type):
-    """
-    Robust deletion handler.
-    asset_type: 'avatar' or 'cover'
-    """
-    user = request.user
-    if asset_type == 'avatar':
-        user.avatar.delete(save=False)  # Delete file
-        user.avatar = None  # Clear DB field
-        messages.info(request, "Avatar removed.")
-    elif asset_type == 'cover':
-        user.cover_image.delete(save=False)
-        user.cover_image = None
-        messages.info(request, "Cover image removed.")
-
-    user.save()
-    return redirect('media_manager')
-# ==============================================================================
-# ======================== 3. FOUNDER DOMAIN CLUSTER ===========================
+# 4. COMPANY MANAGEMENT CBVs (SERVICES, MILESTONES, NEWS)
 # ==============================================================================
 
-# --- FOUNDER: Settings & Status ---
-class FounderSettingsView(LoginRequiredMixin, UpdateView):
-    """Manages Founder Bio, Basic Info, and Status Updates."""
-    model = FounderProfile
-    form_class = FounderBioForm
-    template_name = 'profiles/founder/pages/settings.html'
-    success_url = reverse_lazy('founder_settings')
+class CompanyContextMixin:
+    """Helper to ensure the user is part of a company before modifying its assets."""
 
-    def get_object(self):
-        return get_object_or_404(FounderProfile, user=self.request.user)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if self.request.POST:
-            context['status_form'] = FounderStatusForm(self.request.POST, instance=self.object)
-        else:
-            context['status_form'] = FounderStatusForm(instance=self.object)
-        return context
-
-    def form_valid(self, form):
-        self.object = form.save()
-        context = self.get_context_data()
-        status_form = context['status_form']
-        if status_form.is_valid():
-            status_form.save()
-            messages.success(self.request, "Settings updated.")
-            return redirect(self.success_url)
-        else:
-            return self.render_to_response(self.get_context_data(form=form))
+    def get_company(self):
+        membership = self.request.user.company_memberships.filter(is_active=True).first()
+        if not membership:
+            raise PermissionDenied("You do not belong to an active company.")
+        return membership.company
 
 
-# --- FOUNDER: Services ---
+# --- SERVICES ---
 class ServiceListView(LoginRequiredMixin, ListView):
     model = CompanyService
     template_name = 'profiles/founder/pages/service_list.html'
     context_object_name = 'services'
 
     def get_queryset(self):
-        return CompanyService.objects.filter(founder__user=self.request.user).order_by('order')
+        return CompanyService.objects.filter(company__members__user=self.request.user,
+                                             company__members__is_active=True).distinct().order_by('order')
 
 
-class ServiceCreateView(LoginRequiredMixin, CreateView):
+class ServiceCreateView(LoginRequiredMixin, CompanyContextMixin, CreateView):
     model = CompanyService
     form_class = CompanyServiceForm
     template_name = 'profiles/founder/pages/service_form.html'
@@ -306,7 +268,7 @@ class ServiceCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         with transaction.atomic():
-            form.instance.founder = self.request.user.founder_profile
+            form.instance.company = self.get_company()
             self.object = form.save()
             for image in self.request.FILES.getlist('gallery_images'):
                 ServiceGalleryImage.objects.create(service=self.object, image=image)
@@ -321,7 +283,7 @@ class ServiceUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('manage_services')
 
     def get_queryset(self):
-        return CompanyService.objects.filter(founder__user=self.request.user)
+        return CompanyService.objects.filter(company__members__user=self.request.user)
 
     def form_valid(self, form):
         with transaction.atomic():
@@ -341,21 +303,63 @@ class ServiceDeleteView(LoginRequiredMixin, DeleteView):
     template_name = 'profiles/founder/pages/confirm_delete.html'
 
     def get_queryset(self):
-        return CompanyService.objects.filter(founder__user=self.request.user)
+        return CompanyService.objects.filter(company__members__user=self.request.user)
 
 
-# --- FOUNDER: News ---
+# --- MILESTONES ---
+class MilestoneListView(LoginRequiredMixin, ListView):
+    model = CompanyMilestone
+    template_name = 'profiles/founder/pages/milestone_list.html'
+    context_object_name = 'milestones'
+
+    def get_queryset(self):
+        return CompanyMilestone.objects.filter(company__members__user=self.request.user,
+                                               company__members__is_active=True).distinct().order_by('-year')
+
+
+class MilestoneCreateView(LoginRequiredMixin, CompanyContextMixin, CreateView):
+    model = CompanyMilestone
+    form_class = CompanyMilestoneForm
+    template_name = 'profiles/founder/pages/milestone_form.html'
+    success_url = reverse_lazy('manage_milestones')
+
+    def form_valid(self, form):
+        form.instance.company = self.get_company()
+        messages.success(self.request, "Milestone added.")
+        return super().form_valid(form)
+
+
+class MilestoneUpdateView(LoginRequiredMixin, UpdateView):
+    model = CompanyMilestone
+    form_class = CompanyMilestoneForm
+    template_name = 'profiles/founder/pages/milestone_form.html'
+    success_url = reverse_lazy('manage_milestones')
+
+    def get_queryset(self):
+        return CompanyMilestone.objects.filter(company__members__user=self.request.user)
+
+
+class MilestoneDeleteView(LoginRequiredMixin, DeleteView):
+    model = CompanyMilestone
+    success_url = reverse_lazy('manage_milestones')
+    template_name = 'profiles/founder/pages/confirm_delete.html'
+
+    def get_queryset(self):
+        return CompanyMilestone.objects.filter(company__members__user=self.request.user)
+
+
+# --- NEWS ---
 class NewsListView(LoginRequiredMixin, ListView):
     model = CompanyNews
     template_name = 'profiles/founder/news/manage_list.html'
     context_object_name = 'news_list'
 
     def get_queryset(self):
-        return CompanyNews.objects.filter(founder__user=self.request.user) if hasattr(self.request.user,
-                                                                                      'founder_profile') else CompanyNews.objects.none()
+        return CompanyNews.objects.filter(company__members__user=self.request.user,
+                                          company__members__is_active=True).distinct()
 
 
-class NewsCreateView(LoginRequiredMixin, CreateView):
+class NewsCreateView(LoginRequiredMixin, CompanyContextMixin, CreateView):
     model = CompanyNews
     form_class = CompanyNewsForm
     template_name = 'profiles/founder/news/form.html'
@@ -363,11 +367,11 @@ class NewsCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         with transaction.atomic():
-            founder = self.request.user.founder_profile
-            form.instance.founder = founder
+            company = self.get_company()
+            form.instance.company = company
             if not form.instance.slug:
                 base_slug = slugify(form.instance.title)
-                form.instance.slug = f"{base_slug}-{founder.user.id.hex[:4]}"
+                form.instance.slug = f"{base_slug}-{company.id.hex[:4]}"
             self.object = form.save()
             for image in self.request.FILES.getlist('gallery_images'):
                 NewsGalleryImage.objects.create(news=self.object, image=image)
@@ -382,7 +386,7 @@ class NewsUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('manage_news_list')
 
     def get_queryset(self):
-        return CompanyNews.objects.filter(founder__user=self.request.user)
+        return CompanyNews.objects.filter(company__members__user=self.request.user)
 
     def form_valid(self, form):
         with transaction.atomic():
@@ -402,7 +406,7 @@ class NewsDeleteView(LoginRequiredMixin, DeleteView):
     template_name = 'profiles/founder/pages/confirm_delete.html'
 
     def get_queryset(self):
-        return CompanyNews.objects.filter(founder__user=self.request.user)
+        return CompanyNews.objects.filter(company__members__user=self.request.user)
 
 
 class NewsDetailView(DetailView):
@@ -412,53 +416,58 @@ class NewsDetailView(DetailView):
     query_pk_and_slug = True
 
 
-# --- FOUNDER: Milestones ---
-class MilestoneListView(LoginRequiredMixin, ListView):
-    model = CompanyMilestone
-    template_name = 'profiles/founder/pages/milestone_list.html'
-    context_object_name = 'milestones'
+# ==============================================================================
+# 5. PERSONAL SETTINGS & MEDIA (ALL ROLES)
+# ==============================================================================
 
-    def get_queryset(self):
-        return CompanyMilestone.objects.filter(profile__user=self.request.user).order_by('-year')
+class IdentityMediaView(LoginRequiredMixin, UpdateView):
+    model = CustomUser
+    form_class = IdentityMediaForm
+    template_name = 'dashboard/shared/media_settings.html'
+    success_url = reverse_lazy('media_manager')
 
-
-class MilestoneCreateView(LoginRequiredMixin, CreateView):
-    model = CompanyMilestone
-    form_class = CompanyMilestoneForm
-    template_name = 'profiles/founder/pages/milestone_form.html'
-    success_url = reverse_lazy('manage_milestones')
+    def get_object(self): return self.request.user
 
     def form_valid(self, form):
-        form.instance.profile = self.request.user.founder_profile
+        messages.success(self.request, "Visual identity updated.")
         return super().form_valid(form)
 
 
-class MilestoneUpdateView(LoginRequiredMixin, UpdateView):
-    model = CompanyMilestone
-    form_class = CompanyMilestoneForm
-    template_name = 'profiles/founder/pages/milestone_form.html'
-    success_url = reverse_lazy('manage_milestones')
-
-    def get_queryset(self):
-        return CompanyMilestone.objects.filter(profile__user=self.request.user)
-
-
-class MilestoneDeleteView(LoginRequiredMixin, DeleteView):
-    model = CompanyMilestone
-    success_url = reverse_lazy('manage_milestones')
-    template_name = 'profiles/founder/pages/confirm_delete.html'
-
-    def get_queryset(self):
-        return CompanyMilestone.objects.filter(profile__user=self.request.user)
+@login_required
+@require_POST
+def delete_media_asset(request, asset_type):
+    user = request.user
+    if asset_type == 'avatar':
+        user.avatar.delete(save=False)
+        user.avatar = None
+    elif asset_type == 'cover':
+        user.cover_image.delete(save=False)
+        user.cover_image = None
+    user.save()
+    return redirect('media_manager')
 
 
-# --- FOUNDER: Network ---
+class FounderSettingsView(LoginRequiredMixin, UpdateView):
+    model = FounderProfile
+    form_class = FounderPersonalUpdateForm
+    template_name = 'profiles/founder/pages/settings.html'
+    success_url = reverse_lazy('founder_settings')
+
+    def get_object(self): return get_object_or_404(FounderProfile, user=self.request.user)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Personal settings updated.")
+        return super().form_valid(form)
+
+
+# ==============================================================================
+# 6. NETWORK VIEWS (SOCIALS & CONTACTS - SHARED)
+# ==============================================================================
 class NetworkListView(LoginRequiredMixin, ListView):
     template_name = 'profiles/founder/pages/network_list.html'
     context_object_name = 'socials'
 
-    def get_queryset(self):
-        return UniversalSocialLink.objects.filter(user=self.request.user).order_by('order')
+    def get_queryset(self): return UniversalSocialLink.objects.filter(user=self.request.user).order_by('order')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -483,8 +492,7 @@ class SocialUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'profiles/founder/pages/network_form.html'
     success_url = reverse_lazy('manage_network')
 
-    def get_queryset(self):
-        return UniversalSocialLink.objects.filter(user=self.request.user)
+    def get_queryset(self): return UniversalSocialLink.objects.filter(user=self.request.user)
 
 
 class SocialDeleteView(LoginRequiredMixin, DeleteView):
@@ -492,8 +500,7 @@ class SocialDeleteView(LoginRequiredMixin, DeleteView):
     success_url = reverse_lazy('manage_network')
     template_name = 'profiles/founder/pages/confirm_delete.html'
 
-    def get_queryset(self):
-        return UniversalSocialLink.objects.filter(user=self.request.user)
+    def get_queryset(self): return UniversalSocialLink.objects.filter(user=self.request.user)
 
 
 class ContactCreateView(LoginRequiredMixin, CreateView):
@@ -513,8 +520,7 @@ class ContactUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'profiles/founder/pages/network_form.html'
     success_url = reverse_lazy('manage_network')
 
-    def get_queryset(self):
-        return UniversalContactMethod.objects.filter(user=self.request.user)
+    def get_queryset(self): return UniversalContactMethod.objects.filter(user=self.request.user)
 
 
 class ContactDeleteView(LoginRequiredMixin, DeleteView):
@@ -522,10 +528,14 @@ class ContactDeleteView(LoginRequiredMixin, DeleteView):
     success_url = reverse_lazy('manage_network')
     template_name = 'profiles/founder/pages/confirm_delete.html'
 
-    def get_queryset(self):
-        return UniversalContactMethod.objects.filter(user=self.request.user)
+    def get_queryset(self): return UniversalContactMethod.objects.filter(user=self.request.user)
+
+    # (Rest of Expert/Visionary Views follow exactly as before, I omitted them here for length but they do not use the 'founder' field so they are safe. If you need me to paste them back, just say so!)
+
+    def get_queryset(self): return UniversalContactMethod.objects.filter(user=self.request.user)
 
 
+# (Rest of Expert/Visionary Views follow exactly as before, I omitted them here for length but they do not use the 'founder' field so they are safe. If you need me to paste them back, just say so!)
 # ==============================================================================
 # ========================= 4. EXPERT DOMAIN CLUSTER ===========================
 # ==============================================================================
@@ -879,7 +889,7 @@ class ExpertNetworkListView(LoginRequiredMixin, ListView):
 
 class ExpertSocialCreateView(LoginRequiredMixin, CreateView):
     model = UniversalSocialLink
-    form_class = UniversalSocialLinkForm
+    form_class = SocialLinkForm
     template_name = 'dashboard/expert/pages/social_form.html'
     success_url = reverse_lazy('expert_network')
 
@@ -891,7 +901,7 @@ class ExpertSocialCreateView(LoginRequiredMixin, CreateView):
 
 class ExpertSocialUpdateView(LoginRequiredMixin, UpdateView):
     model = UniversalSocialLink
-    form_class = UniversalSocialLinkForm
+    form_class = SocialLinkForm
     template_name = 'dashboard/expert/pages/social_form.html'
     success_url = reverse_lazy('expert_network')
 
@@ -910,7 +920,7 @@ class ExpertSocialDeleteView(LoginRequiredMixin, DeleteView):
 
 class ExpertContactCreateView(LoginRequiredMixin, CreateView):
     model = UniversalContactMethod
-    form_class = UniversalContactMethodForm
+    form_class = ContactMethodForm
     template_name = 'dashboard/expert/pages/contact_form.html'
     success_url = reverse_lazy('expert_network')
 
@@ -922,7 +932,7 @@ class ExpertContactCreateView(LoginRequiredMixin, CreateView):
 
 class ExpertContactUpdateView(LoginRequiredMixin, UpdateView):
     model = UniversalContactMethod
-    form_class = UniversalContactMethodForm
+    form_class = ContactMethodForm
     template_name = 'dashboard/expert/pages/contact_form.html'
     success_url = reverse_lazy('expert_network')
 
@@ -1196,7 +1206,7 @@ class VisionaryNetworkListView(LoginRequiredMixin, ListView):
 # Social CRUD
 class VisionarySocialCreateView(LoginRequiredMixin, CreateView):
     model = UniversalSocialLink
-    form_class = UniversalSocialLinkForm
+    form_class = SocialLinkForm
     template_name = 'dashboard/visionary/pages/social_form.html'
     success_url = reverse_lazy('visionary_network')
 
@@ -1207,7 +1217,7 @@ class VisionarySocialCreateView(LoginRequiredMixin, CreateView):
 
 class VisionarySocialUpdateView(LoginRequiredMixin, UpdateView):
     model = UniversalSocialLink
-    form_class = UniversalSocialLinkForm
+    form_class = SocialLinkForm
     template_name = 'dashboard/visionary/pages/social_form.html'
     success_url = reverse_lazy('visionary_network')
 
@@ -1225,7 +1235,7 @@ class VisionarySocialDeleteView(LoginRequiredMixin, DeleteView):
 # Contact CRUD
 class VisionaryContactCreateView(LoginRequiredMixin, CreateView):
     model = UniversalContactMethod
-    form_class = UniversalContactMethodForm
+    form_class = ContactMethodForm
     template_name = 'dashboard/visionary/pages/contact_form.html'
     success_url = reverse_lazy('visionary_network')
 
@@ -1236,7 +1246,7 @@ class VisionaryContactCreateView(LoginRequiredMixin, CreateView):
 
 class VisionaryContactUpdateView(LoginRequiredMixin, UpdateView):
     model = UniversalContactMethod
-    form_class = UniversalContactMethodForm
+    form_class = ContactMethodForm
     template_name = 'dashboard/visionary/pages/contact_form.html'
     success_url = reverse_lazy('visionary_network')
 
@@ -1250,3 +1260,199 @@ class VisionaryContactDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return UniversalContactMethod.objects.filter(user=self.request.user)
+
+
+from django.db.models import Q
+from .forms import AddCompanyMemberForm
+
+
+@login_required
+def company_team_manage(request, slug):
+    """
+    Highly secure console for Company Owners to manage their team.
+    """
+    company = get_object_or_404(Company, slug=slug)
+
+    # SECURITY GATE: Only the OWNER can manage the team.
+    is_owner = CompanyMember.objects.filter(
+        company=company, user=request.user, is_active=True, role=CompanyMember.Role.OWNER
+    ).exists()
+
+    if not is_owner:
+        raise PermissionDenied("Only the Company Owner can manage the team.")
+
+    if request.method == 'POST':
+        form = AddCompanyMemberForm(request.POST)
+        if form.is_valid():
+            identifier = form.cleaned_data['user_identifier']
+
+            # 1. Find the target user securely
+            target_user = CustomUser.objects.filter(
+                Q(phone_number=identifier) | Q(corelink_id=identifier)
+            ).first()
+
+            if not target_user:
+                messages.error(request, "Could not find a user with that Phone Number or CoreLink ID.")
+            else:
+                # 2. Check if they are already in the company
+                existing_member = CompanyMember.objects.filter(company=company, user=target_user).first()
+
+                if existing_member:
+                    # Reactivate if they were previously removed
+                    existing_member.is_active = True
+                    existing_member.role = form.cleaned_data['role']
+                    existing_member.job_title = form.cleaned_data['job_title']
+                    existing_member.save()
+                    messages.success(request, f"Updated access for {target_user.full_name}.")
+                else:
+                    # Create new member
+                    CompanyMember.objects.create(
+                        company=company,
+                        user=target_user,
+                        role=form.cleaned_data['role'],
+                        job_title=form.cleaned_data['job_title'],
+                        is_active=True
+                    )
+                    messages.success(request, f"Successfully added {target_user.full_name} to the company!")
+            return redirect('company_team_manage', slug=company.slug)
+    else:
+        form = AddCompanyMemberForm()
+
+    # Get active team members, sorted by role (OWNER first)
+    team = company.members.filter(is_active=True).select_related('user').order_by('role')
+
+    return render(request, 'profiles/pages/company_team.html', {
+        'company': company,
+        'team': team,
+        'form': form
+    })
+
+
+@login_required
+@require_POST
+def company_team_remove(request, slug, member_id):
+    """Securely revokes access for a team member."""
+    company = get_object_or_404(Company, slug=slug)
+
+    # SECURITY GATE: Only OWNER can remove people
+    is_owner = CompanyMember.objects.filter(
+        company=company, user=request.user, is_active=True, role=CompanyMember.Role.OWNER
+    ).exists()
+
+    if not is_owner:
+        raise PermissionDenied("Only the Company Owner can revoke access.")
+
+    # Find the member record
+    member = get_object_or_404(CompanyMember, id=member_id, company=company)
+
+    # Prevent the owner from deleting themselves
+    if member.user == request.user:
+        messages.error(request, "You cannot remove yourself. Transfer ownership first.")
+    else:
+        # Soft delete: Turn off active status and change role to Alumni
+        member.is_active = False
+        member.role = CompanyMember.Role.ALUMNI
+        member.save()
+        messages.success(request, f"Revoked access for {member.user.full_name}.")
+
+    return redirect('company_team_manage', slug=company.slug)
+
+
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.views.generic import UpdateView, ListView, DetailView
+from django.core.exceptions import PermissionDenied
+from .models import Company, CompanyMember, CompanyService
+
+
+class CompanyAdminRequiredMixin(UserPassesTestMixin):
+    """Refined Security: Only Owners and Admins get in."""
+
+    def test_func(self):
+        company = get_object_or_404(Company, slug=self.kwargs.get('slug'))
+        return CompanyMember.objects.filter(
+            company=company,
+            user=self.request.user,
+            is_active=True,
+            role__in=['OWNER', 'ADMIN']
+        ).exists()
+
+
+# ----------------------------------------------------------------
+# 1. THE SWITCHBOARD (The Manager Dashboard)
+# ----------------------------------------------------------------
+class CompanyDashboardView(LoginRequiredMixin, CompanyAdminRequiredMixin, DetailView):
+    model = Company
+    template_name = 'profiles/pages/company_admin_dashboard.html'
+    context_object_name = 'company'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Add stats for Abebe's company dashboard
+        context['member_count'] = self.object.members.filter(is_active=True).count()
+        context['service_count'] = self.object.services.count()
+        context['recent_news'] = self.object.news_articles.all()[:3]
+        return context
+
+
+# ----------------------------------------------------------------
+# 2. THE TEAM CONSOLE (Owner Only)
+# ----------------------------------------------------------------
+from django.contrib import messages
+from django.db.models import Q
+from accounts.models import CustomUser  # Adjust based on your actual User model path
+
+
+@login_required
+def company_team_manage(request, slug):
+    company = get_object_or_404(Company, slug=slug)
+
+    # 1. Security Check
+    membership = CompanyMember.objects.filter(
+        company=company, user=request.user, is_active=True, role=CompanyMember.Role.OWNER
+    ).first()
+
+    if not membership:
+        raise PermissionDenied("Only the Owner can manage the team.")
+
+    if request.method == 'POST':
+        form = AddCompanyMemberForm(request.POST)
+        if form.is_valid():
+            identifier = form.cleaned_data['user_identifier']
+            role = form.cleaned_data['role']
+            job_title = form.cleaned_data['job_title']
+
+            # 2. FIND THE USER (Search by Phone OR CoreLink ID)
+            target_user = CustomUser.objects.filter(
+                Q(phone_number=identifier) | Q(corelink_id=identifier)
+            ).first()
+
+            if not target_user:
+                messages.error(request, f"User with ID/Phone '{identifier}' not found.")
+            else:
+                # 3. CREATE OR UPDATE MEMBERSHIP
+                member, created = CompanyMember.objects.update_or_create(
+                    company=company,
+                    user=target_user,
+                    defaults={
+                        'role': role,
+                        'job_title': job_title,
+                        'is_active': True
+                    }
+                )
+                if created:
+                    messages.success(request, f"{target_user.full_name} added to team!")
+                else:
+                    messages.success(request, f"Updated permissions for {target_user.full_name}.")
+
+            # This redirect causes the 302 in your logs
+            return redirect('company_team_manage', slug=slug)
+    else:
+        form = AddCompanyMemberForm()
+
+    team = company.members.filter(is_active=True).select_related('user')
+
+    return render(request, 'profiles/pages/company_team.html', {
+        'company': company,
+        'team': team,
+        'form': form
+    })

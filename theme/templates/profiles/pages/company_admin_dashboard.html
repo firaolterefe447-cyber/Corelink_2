@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block navbar %}
+<!--
+    ==============================================
+    ADMIN NAVIGATION (Role-Aware)
+    ==============================================
+-->
+<div class="fixed top-8 left-0 right-0 z-50 flex justify-center pointer-events-none px-4 pt-safe">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-slate-900/95 backdrop-blur-xl border border-slate-700 shadow-2xl rounded-full gap-1">
+
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Workspace
+        </a>
+
+        <!-- ROLE BADGE: Changes based on access level -->
+        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest
+            {% if user_membership.role == 'OWNER' %} bg-amber-500 text-slate-900
+            {% elif user_membership.role == 'ADMIN' %} bg-emerald-500 text-slate-900
+            {% else %} bg-slate-700 text-slate-300 {% endif %}
+            cursor-default shadow-md flex items-center gap-2">
+
+            {% if user_membership.role == 'OWNER' %}
+                <i data-lucide="crown" class="w-4 h-4"></i> OWNER
+            {% elif user_membership.role == 'ADMIN' %}
+                <i data-lucide="shield-check" class="w-4 h-4"></i> ADMIN
+            {% else %}
+                <i data-lucide="edit-3" class="w-4 h-4"></i> EDITOR
+            {% endif %}
+        </div>
+
+        <div class="w-px h-6 bg-slate-700 mx-1"></div>
+
+        <a href="{% url 'company_public_profile' company.slug %}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2 group">
+            Public View <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100"></i>
+        </a>
+
+    </div>
+</div>
+{% endblock navbar %}
+
+{% block content %}
+<style>
+    :root { --bg-color: #0F172A; }
+    body { background: var(--bg-color); color: #F8FAFC; font-family: 'Inter', system-ui, sans-serif; }
+    .glass-panel { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(20px); }
+    .glass-panel:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.15); }
+
+    /* Lock State for restricted items */
+    .locked-panel { opacity: 0.5; pointer-events: none; filter: grayscale(1); position: relative; }
+    .locked-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; color: #94A3B8; }
+</style>
+
+<div class="relative z-10 pt-32 pb-24 px-5 md:px-12 max-w-[90rem] mx-auto min-h-screen">
+
+    <!-- ==============================================
+         HEADER: COMPANY IDENTITY
+         ============================================== -->
+    <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-8 mb-16 border-b border-white/10 pb-12">
+        <div class="flex items-center gap-8">
+            <div class="w-24 h-24 md:w-32 md:h-32 rounded-[2rem] bg-white flex items-center justify-center overflow-hidden shadow-2xl shrink-0">
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}" class="w-full h-full object-cover">
+                {% else %}
+                    <span class="text-3xl md:text-4xl font-black text-slate-900">{{ company.name|slice:":2"|upper }}</span>
+                {% endif %}
+            </div>
+            <div>
+                <div class="flex items-center gap-3 mb-3">
+                    <h1 class="text-3xl md:text-5xl font-black tracking-tight text-white">{{ company.name }}</h1>
+                    <span class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
+                        Verified Entity
+                    </span>
+                </div>
+                <p class="text-slate-400 font-medium max-w-2xl text-lg leading-relaxed">{{ company.tagline|default:"Manage your enterprise settings, team, and public presence from this secure command center." }}</p>
+            </div>
+        </div>
+
+        <!-- SETTINGS: Only visible to OWNER and ADMIN -->
+        {% if user_membership.role == 'OWNER' or user_membership.role == 'ADMIN' %}
+        <div class="flex gap-4">
+            <a href="{% url 'company_edit_profile' company.slug %}" class="px-6 py-4 bg-white text-slate-900 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-200 transition-colors flex items-center gap-2">
+                <i data-lucide="settings" class="w-4 h-4"></i> Settings
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ==============================================
+         MANAGEMENT GRID (Main Actions)
+         ============================================== -->
+    <h2 class="text-2xl font-black text-white tracking-tight mb-8">Operations Console</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
+
+        <!-- 1. TEAM MANAGEMENT: OWNER ONLY -->
+        {% if user_membership.role == 'OWNER' %}
+            <a href="{% url 'company_team_manage' company.slug %}" class="glass-panel p-8 rounded-[2rem] flex flex-col justify-between min-h-[220px] group transition-all duration-300 hover:-translate-y-1">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-500 flex items-center justify-center mb-6 shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                    <i data-lucide="users" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-2">Team & Access</h3>
+                    <p class="text-sm text-slate-400 font-medium leading-relaxed">Manage staff roles, invite new members, and handle permissions.</p>
+                </div>
+            </a>
+        {% else %}
+            <!-- RESTRICTED VIEW FOR NON-OWNERS -->
+            <div class="glass-panel p-8 rounded-[2rem] flex flex-col justify-between min-h-[220px] locked-panel">
+                <i data-lucide="lock" class="w-8 h-8 locked-icon"></i>
+                <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center mb-6">
+                    <i data-lucide="users" class="w-7 h-7 text-slate-600"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-600 mb-2">Team & Access</h3>
+                    <p class="text-sm text-slate-600 font-medium leading-relaxed">Restricted to Company Owner.</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 2. SERVICE MANAGEMENT: EVERYONE -->
+        <a href="{% url 'manage_services' %}" class="glass-panel p-8 rounded-[2rem] flex flex-col justify-between min-h-[220px] group transition-all duration-300 hover:-translate-y-1">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500 flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform">
+                <i data-lucide="package" class="w-7 h-7 text-white"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-white mb-2">Services Catalog</h3>
+                <p class="text-sm text-slate-400 font-medium leading-relaxed">Update your offerings, pricing tiers, and service descriptions.</p>
+            </div>
+        </a>
+
+        <!-- 3. NEWS MANAGEMENT: EVERYONE -->
+        <a href="{% url 'manage_news_list' %}" class="glass-panel p-8 rounded-[2rem] flex flex-col justify-between min-h-[220px] group transition-all duration-300 hover:-translate-y-1">
+            <div class="w-14 h-14 rounded-2xl bg-rose-500 flex items-center justify-center mb-6 shadow-lg shadow-rose-500/20 group-hover:scale-110 transition-transform">
+                <i data-lucide="megaphone" class="w-7 h-7 text-white"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-white mb-2">Press & News</h3>
+                <p class="text-sm text-slate-400 font-medium leading-relaxed">Publish company updates, press releases, and announcements.</p>
+            </div>
+        </a>
+
+        <!-- 4. MILESTONES: EVERYONE -->
+        <a href="{% url 'manage_milestones' %}" class="glass-panel p-8 rounded-[2rem] flex flex-col justify-between min-h-[220px] group transition-all duration-300 hover:-translate-y-1">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500 flex items-center justify-center mb-6 shadow-lg shadow-amber-500/20 group-hover:scale-110 transition-transform">
+                <i data-lucide="flag" class="w-7 h-7 text-white"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-white mb-2">History & Growth</h3>
+                <p class="text-sm text-slate-400 font-medium leading-relaxed">Document your timeline, major achievements, and growth metrics.</p>
+            </div>
+        </a>
+    </div>
+
+    <!-- ==============================================
+         STATS & INFO
+         ============================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Recent News -->
+        <div>
+            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500 mb-6">Recent Announcements</h3>
+            <div class="space-y-4">
+                {% if recent_news %}
+                    {% for news in recent_news %}
+                    <div class="flex items-start gap-4 p-4 rounded-2xl border border-white/5 bg-white/5">
+                        <div class="shrink-0 w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold leading-tight">{{ news.title }}</h4>
+                            <span class="text-xs text-slate-500 mt-1 block">{{ news.published_date|date:"M d, Y" }}</span>
+                        </div>
+                        <a href="{% url 'manage_news_detail' news.pk %}" class="ml-auto text-slate-500 hover:text-white"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-8 border border-dashed border-white/10 rounded-2xl text-center">
+                        <p class="text-slate-500 text-sm">No recent news published.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- System Status & Permissions Info -->
+        <div>
+            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500 mb-6">Access Level: {{ user_membership.get_role_display }}</h3>
+            <div class="p-6 rounded-[1.5rem] bg-gradient-to-br from-indigo-900/40 to-slate-900 border border-indigo-500/20">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="text-emerald-400 text-xs font-bold uppercase tracking-widest">System Active</span>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                    {% if user_membership.role == 'OWNER' %}
+                        You have <strong>Full Ownership</strong> privileges. You can manage team members, edit enterprise settings, and publish content.
+                    {% elif user_membership.role == 'ADMIN' %}
+                        You have <strong>Administrator</strong> privileges. You can edit enterprise settings and publish content, but cannot remove team members.
+                    {% else %}
+                        You have <strong>Editor</strong> privileges. You can manage content (News, Services, Milestones) but cannot alter company settings or team structure.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

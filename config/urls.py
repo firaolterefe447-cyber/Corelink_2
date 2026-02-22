@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.views.generic.base import RedirectView
+
 # --- VIEW IMPORTS ---
 from core.views import index_view, telegram_webhook
 from content import views as content_views
@@ -12,33 +13,22 @@ from operations import views as ops_views
 
 # --- WORKSPACE VIEWS ---
 from workspace.views import (
-    # Dashboards & Landing Pages
-    FounderWorkspaceView,nexus_feed,create_team_proposal,
-    team_nexus,manage_team ,
-    team_detail,
-    manage_team,
-    WorkspaceDashboardView,
-    visionary_action_page,
-    expert_action_page,
-    # Update Views
+    FounderWorkspaceView, nexus_feed, create_team_proposal,
+    team_nexus, team_detail, manage_team,
+    WorkspaceDashboardView, visionary_action_page, expert_action_page,
     BusinessChallengeUpdateView, BusinessChallengeDeleteView,
     CompanyNeedUpdateView, CompanyNeedDeleteView,
-
     PreferenceApplicationUpdateView, PreferenceApplicationDeleteView,
     ConnectionRequestUpdateView, ConnectionRequestDeleteView,
-    # Forms
-    BusinessChallengeCreateView,
-    CompanyNeedCreateView,
-
-    PreferenceApplicationCreateView,
-    ConnectionRequestCreateView
+    BusinessChallengeCreateView, CompanyNeedCreateView,
+    PreferenceApplicationCreateView, ConnectionRequestCreateView
 )
 
 # --- PROFILE VIEW IMPORTS (Class-Based Only) ---
 from profiles.views import (
-    # Core Profile Views
-    public_profile_view,
-    dashboard_view,IdentityMediaView,delete_media_asset,
+    public_profile_view, company_public_profile, company_edit_profile,
+    company_team_manage, company_team_remove, dashboard_view,
+    IdentityMediaView, delete_media_asset,CompanyDashboardView,
 
     # --- FOUNDER VIEWS ---
     FounderSettingsView,
@@ -55,8 +45,7 @@ from profiles.views import (
     ExperienceListView, ExperienceCreateView, ExperienceUpdateView, ExperienceDeleteView,
     ProjectListView, ProjectCreateView, ProjectUpdateView, ProjectDeleteView,
     CredentialListView, CredentialCreateView, CredentialUpdateView, CredentialDeleteView,
-    ExpertNetworkListView,
-    ExpertSocialCreateView, ExpertSocialUpdateView, ExpertSocialDeleteView,
+    ExpertNetworkListView, ExpertSocialCreateView, ExpertSocialUpdateView, ExpertSocialDeleteView,
     ExpertContactCreateView, ExpertContactUpdateView, ExpertContactDeleteView,
     ThoughtListView, ThoughtCreateView, ThoughtUpdateView, ThoughtDeleteView,
     PreferenceListView, PreferenceCreateView, PreferenceUpdateView, PreferenceDeleteView,
@@ -67,20 +56,16 @@ from profiles.views import (
     LogListView, LogCreateView, LogUpdateView, LogDeleteView,
     BlockListView, BlockCreateView, BlockUpdateView, BlockDeleteView,
     CertListView, CertCreateView, CertUpdateView, CertDeleteView,
-    VisProjectListView, VisProjectCreateView, VisProjectUpdateView, VisProjectDeleteView,VisionaryNetworkListView,VisionarySocialCreateView,
-    VisionarySocialUpdateView,VisionarySocialDeleteView,VisionaryContactCreateView,VisionaryContactUpdateView,VisionaryContactDeleteView
-
+    VisProjectListView, VisProjectCreateView, VisProjectUpdateView, VisProjectDeleteView,
+    VisionaryNetworkListView, VisionarySocialCreateView, VisionarySocialUpdateView,
+    VisionarySocialDeleteView, VisionaryContactCreateView, VisionaryContactUpdateView,
+    VisionaryContactDeleteView
 )
 
 # --- ACCOUNTS VIEWS ---
 from accounts.views import (
-    login_view,
-    join_gate_view,
-    logout_view,
-    apply_expert_view,
-    apply_visionary_view,
-    apply_founder_view,
-    apply_contributor_view,
+    login_view, join_gate_view, logout_view, apply_expert_view,
+    apply_visionary_view, apply_founder_view, apply_contributor_view,
     application_success_view
 )
 
@@ -88,7 +73,7 @@ from accounts.views import (
 # 1. NON-TRANSLATED PATTERNS (System Tools)
 # ====================================================
 urlpatterns = [
-path('favicon.ico', RedirectView.as_view(url=staticfiles_storage.url('img/favicon.ico'))),
+    path('favicon.ico', RedirectView.as_view(url=staticfiles_storage.url('img/favicon.ico'))),
     path("reload/", include("django_browser_reload.urls")),
     path('telegram-webhook/', telegram_webhook, name='telegram_webhook'),
 ]
@@ -103,6 +88,16 @@ urlpatterns += i18n_patterns(
     # --- Public Pages ---
     path("", index_view, name="home"),
     path('p/<str:identifier>/', public_profile_view, name='public_profile'),
+
+    # Public Company View: corelink.et/p/tech-nova/
+    path('p/<slug:slug>/', company_public_profile, name='company_public_profile'),
+
+    # --- FIXED: Team Management (Using <int:member_id> instead of uuid) ---
+    path('p/<slug:slug>/team/', company_team_manage, name='company_team_manage'),
+    path('p/<slug:slug>/team/remove/<int:member_id>/', company_team_remove, name='company_team_remove'),
+path('company/<slug:slug>/manage/', CompanyDashboardView.as_view(), name='company_admin_dashboard'),
+    # Edit Company View: corelink.et/p/tech-nova/edit/
+    path('p/<slug:slug>/edit/', company_edit_profile, name='company_edit_profile'),
 
     # --- NEW ONBOARDING ---
     path('join/', join_gate_view, name='join_gate'),
@@ -119,28 +114,19 @@ urlpatterns += i18n_patterns(
     # ====================================================
     # WORKSPACE & REQUESTS (ROLE BASED)
     # ====================================================
-   # The Nexus Feed
+    path('nexus/', nexus_feed, name='nexus_feed'),
 
-
-path('teams/<uuid:team_id>/', team_detail, name='team_detail'),
-path('teams/<uuid:team_id>/manage/', manage_team, name='manage_team'),
-path('nexus/', nexus_feed, name='nexus_feed'),
-path('nexus/', nexus_feed, name='nexus_feed'),
-   # TEAM ROUTES
-path('teams/<uuid:team_id>/manage/', manage_team, name='manage_team'),
-    # 1. Changed name='create_team' to name='submit_team'
+    # TEAM ROUTES
     path('teams/create/', create_team_proposal, name='submit_team'),
-path('teams/', team_nexus, name='team_nexus'),
     path('teams/', team_nexus, name='team_nexus'),
     path('teams/<uuid:team_id>/', team_detail, name='team_detail'),
     path('teams/<uuid:team_id>/manage/', manage_team, name='manage_team'),
 
-    # 2. ADD THESE LINES (Aliases to prevent template errors)
-    # Maps 'join_team' to the detail page (where the join form is)
+    # Aliases
     path('teams/<uuid:team_id>/join/', team_detail, name='join_team'),
-    # Maps 'edit_team' and 'delete_team' to the manage page for now
     path('teams/<uuid:team_id>/edit/', manage_team, name='edit_team'),
     path('teams/<uuid:team_id>/delete/', manage_team, name='delete_team'),
+
     # --- DASHBOARDS ---
     path('workspace/founder/', FounderWorkspaceView.as_view(), name='founder_workspace'),
     path('workspace/dashboard/', WorkspaceDashboardView.as_view(), name='workspace_dashboard'),
@@ -150,8 +136,6 @@ path('teams/', team_nexus, name='team_nexus'),
     # --- CREATION FORMS ---
     path('workspace/challenge/new/', BusinessChallengeCreateView.as_view(), name='submit_challenge'),
     path('workspace/need/new/', CompanyNeedCreateView.as_view(), name='submit_need'),
-
-
     path('workspace/waitlist/apply/', PreferenceApplicationCreateView.as_view(), name='submit_preference_application'),
     path('workspace/connect/request/', ConnectionRequestCreateView.as_view(), name='submit_connection_request'),
 
@@ -160,7 +144,6 @@ path('teams/', team_nexus, name='team_nexus'),
     path('workspace/challenge/<uuid:pk>/delete/', BusinessChallengeDeleteView.as_view(), name='delete_challenge'),
     path('workspace/need/<uuid:pk>/edit/', CompanyNeedUpdateView.as_view(), name='edit_need'),
     path('workspace/need/<uuid:pk>/delete/', CompanyNeedDeleteView.as_view(), name='delete_need'),
-
     path('workspace/waitlist/<uuid:pk>/edit/', PreferenceApplicationUpdateView.as_view(), name='edit_preference'),
     path('workspace/waitlist/<uuid:pk>/delete/', PreferenceApplicationDeleteView.as_view(), name='delete_preference'),
     path('workspace/connect/<uuid:pk>/edit/', ConnectionRequestUpdateView.as_view(), name='edit_request'),
@@ -174,30 +157,20 @@ path('teams/', team_nexus, name='team_nexus'),
     # ====================================================
     # 1. FOUNDER PROFILE MANAGEMENT
     # ====================================================
-
-    # Settings & Status
     path('dashboard/founder/settings/', FounderSettingsView.as_view(), name='founder_settings'),
-
-    # Services
     path('dashboard/founder/services/', ServiceListView.as_view(), name='manage_services'),
     path('dashboard/founder/services/new/', ServiceCreateView.as_view(), name='service_create'),
     path('dashboard/founder/services/<uuid:pk>/edit/', ServiceUpdateView.as_view(), name='service_edit'),
     path('dashboard/founder/services/<uuid:pk>/delete/', ServiceDeleteView.as_view(), name='service_delete'),
-
-    # News & Press
     path('news/<slug:slug>/', NewsDetailView.as_view(), name='news_detail'),
     path('dashboard/founder/news/', NewsListView.as_view(), name='manage_news_list'),
     path('dashboard/founder/news/create/', NewsCreateView.as_view(), name='news_create'),
     path('dashboard/founder/news/<slug:slug>/edit/', NewsUpdateView.as_view(), name='news_edit'),
     path('dashboard/founder/news/<slug:slug>/delete/', NewsDeleteView.as_view(), name='news_delete'),
-
-    # Milestones (Timeline)
     path('dashboard/founder/timeline/', MilestoneListView.as_view(), name='manage_milestones'),
     path('dashboard/founder/timeline/new/', MilestoneCreateView.as_view(), name='milestone_create'),
     path('dashboard/founder/timeline/<uuid:pk>/edit/', MilestoneUpdateView.as_view(), name='milestone_edit'),
     path('dashboard/founder/timeline/<uuid:pk>/delete/', MilestoneDeleteView.as_view(), name='milestone_delete'),
-
-    # Network (Socials & Contacts)
     path('dashboard/founder/network/', NetworkListView.as_view(), name='manage_network'),
     path('dashboard/founder/network/social/new/', SocialCreateView.as_view(), name='social_create'),
     path('dashboard/founder/network/social/<uuid:pk>/edit/', SocialUpdateView.as_view(), name='social_edit'),
@@ -209,41 +182,27 @@ path('teams/', team_nexus, name='team_nexus'),
     # ====================================================
     # 2. EXPERT PROFILE MANAGEMENT
     # ====================================================
-
-    # Settings (Bio & CV)
     path('dashboard/expert/settings/', ExpertSettingsView.as_view(), name='expert_settings'),
-
-    # Headlines
     path('dashboard/expert/headlines/', HeadlineListView.as_view(), name='manage_headlines'),
     path('dashboard/expert/headlines/new/', HeadlineCreateView.as_view(), name='headline_create'),
     path('dashboard/expert/headlines/<uuid:pk>/edit/', HeadlineUpdateView.as_view(), name='headline_edit'),
     path('dashboard/expert/headlines/<uuid:pk>/delete/', HeadlineDeleteView.as_view(), name='headline_delete'),
-
-    # Skills Matrix
     path('dashboard/expert/skills/', SkillListView.as_view(), name='manage_skills'),
     path('dashboard/expert/skills/new/', SkillCreateView.as_view(), name='skill_create'),
     path('dashboard/expert/skills/<uuid:pk>/edit/', SkillUpdateView.as_view(), name='skill_edit'),
     path('dashboard/expert/skills/<uuid:pk>/delete/', SkillDeleteView.as_view(), name='skill_delete'),
-
-    # Experience
     path('dashboard/expert/experience/', ExperienceListView.as_view(), name='manage_experience'),
     path('dashboard/expert/experience/new/', ExperienceCreateView.as_view(), name='experience_create'),
     path('dashboard/expert/experience/<uuid:pk>/edit/', ExperienceUpdateView.as_view(), name='experience_edit'),
     path('dashboard/expert/experience/<uuid:pk>/delete/', ExperienceDeleteView.as_view(), name='experience_delete'),
-
-    # Portfolio Projects
     path('dashboard/expert/projects/', ProjectListView.as_view(), name='manage_projects'),
     path('dashboard/expert/projects/new/', ProjectCreateView.as_view(), name='project_create'),
     path('dashboard/expert/projects/<uuid:pk>/edit/', ProjectUpdateView.as_view(), name='project_edit'),
     path('dashboard/expert/projects/<uuid:pk>/delete/', ProjectDeleteView.as_view(), name='project_delete'),
-
-    # Credentials
     path('dashboard/expert/credentials/', CredentialListView.as_view(), name='manage_credentials'),
     path('dashboard/expert/credentials/new/', CredentialCreateView.as_view(), name='credential_create'),
     path('dashboard/expert/credentials/<uuid:pk>/edit/', CredentialUpdateView.as_view(), name='credential_edit'),
     path('dashboard/expert/credentials/<uuid:pk>/delete/', CredentialDeleteView.as_view(), name='credential_delete'),
-
-    # Network (Socials & Contacts)
     path('dashboard/expert/network/', ExpertNetworkListView.as_view(), name='expert_network'),
     path('dashboard/expert/network/social/new/', ExpertSocialCreateView.as_view(), name='expert_social_create'),
     path('dashboard/expert/network/social/<uuid:pk>/edit/', ExpertSocialUpdateView.as_view(),
@@ -255,14 +214,10 @@ path('teams/', team_nexus, name='team_nexus'),
          name='expert_contact_edit'),
     path('dashboard/expert/network/contact/<uuid:pk>/delete/', ExpertContactDeleteView.as_view(),
          name='expert_contact_delete'),
-
-    # Thoughts (Micro-Blog)
     path('dashboard/expert/thoughts/', ThoughtListView.as_view(), name='manage_thoughts'),
     path('dashboard/expert/thoughts/new/', ThoughtCreateView.as_view(), name='thought_create'),
     path('dashboard/expert/thoughts/<uuid:pk>/edit/', ThoughtUpdateView.as_view(), name='thought_edit'),
     path('dashboard/expert/thoughts/<uuid:pk>/delete/', ThoughtDeleteView.as_view(), name='thought_delete'),
-
-    # Job Preferences
     path('dashboard/expert/preferences/', PreferenceListView.as_view(), name='manage_preferences'),
     path('dashboard/expert/preferences/new/', PreferenceCreateView.as_view(), name='preference_create'),
     path('dashboard/expert/preferences/<uuid:pk>/edit/', PreferenceUpdateView.as_view(), name='preference_edit'),
@@ -271,53 +226,40 @@ path('teams/', team_nexus, name='team_nexus'),
     # ====================================================
     # 3. VISIONARY PROFILE MANAGEMENT
     # ====================================================
-
-    # Settings
     path('dashboard/visionary/settings/', VisionarySettingsView.as_view(), name='visionary_settings'),
-
-    # Learning Targets
     path('dashboard/visionary/targets/', TargetListView.as_view(), name='visionary_targets'),
     path('dashboard/visionary/targets/new/', TargetCreateView.as_view(), name='target_create'),
     path('dashboard/visionary/targets/<uuid:pk>/edit/', TargetUpdateView.as_view(), name='target_edit'),
     path('dashboard/visionary/targets/<uuid:pk>/delete/', TargetDeleteView.as_view(), name='target_delete'),
-
-    # Growth Logs
     path('dashboard/visionary/logs/', LogListView.as_view(), name='visionary_logs'),
     path('dashboard/visionary/logs/new/', LogCreateView.as_view(), name='log_create'),
     path('dashboard/visionary/logs/<uuid:pk>/edit/', LogUpdateView.as_view(), name='log_edit'),
     path('dashboard/visionary/logs/<uuid:pk>/delete/', LogDeleteView.as_view(), name='log_delete'),
-
-    # Vision Blocks
     path('dashboard/visionary/blocks/', BlockListView.as_view(), name='visionary_blocks'),
     path('dashboard/visionary/blocks/new/', BlockCreateView.as_view(), name='block_create'),
     path('dashboard/visionary/blocks/<uuid:pk>/edit/', BlockUpdateView.as_view(), name='block_edit'),
     path('dashboard/visionary/blocks/<uuid:pk>/delete/', BlockDeleteView.as_view(), name='block_delete'),
-
-    # Certifications
     path('dashboard/visionary/certs/', CertListView.as_view(), name='visionary_certs'),
     path('dashboard/visionary/certs/new/', CertCreateView.as_view(), name='cert_create'),
     path('dashboard/visionary/certs/<uuid:pk>/edit/', CertUpdateView.as_view(), name='cert_edit'),
     path('dashboard/visionary/certs/<uuid:pk>/delete/', CertDeleteView.as_view(), name='cert_delete'),
-    # 7. Network (Socials & Contacts)
     path('dashboard/visionary/network/', VisionaryNetworkListView.as_view(), name='visionary_network'),
-
     path('dashboard/visionary/network/social/new/', VisionarySocialCreateView.as_view(), name='vis_social_create'),
     path('dashboard/visionary/network/social/<uuid:pk>/edit/', VisionarySocialUpdateView.as_view(),
          name='vis_social_edit'),
     path('dashboard/visionary/network/social/<uuid:pk>/delete/', VisionarySocialDeleteView.as_view(),
          name='vis_social_delete'),
-
     path('dashboard/visionary/network/contact/new/', VisionaryContactCreateView.as_view(), name='vis_contact_create'),
     path('dashboard/visionary/network/contact/<uuid:pk>/edit/', VisionaryContactUpdateView.as_view(),
          name='vis_contact_edit'),
     path('dashboard/visionary/network/contact/<uuid:pk>/delete/', VisionaryContactDeleteView.as_view(),
          name='vis_contact_delete'),
-    # Projects (Portfolio)
     path('dashboard/visionary/projects/', VisProjectListView.as_view(), name='visionary_projects'),
     path('dashboard/visionary/projects/new/', VisProjectCreateView.as_view(), name='vis_project_create'),
     path('dashboard/visionary/projects/<uuid:pk>/edit/', VisProjectUpdateView.as_view(), name='vis_project_edit'),
     path('dashboard/visionary/projects/<uuid:pk>/delete/', VisProjectDeleteView.as_view(), name='vis_project_delete'),
-# ====================================================
+
+    # ====================================================
     # SHARED MEDIA MANAGER (All Roles)
     # ====================================================
     path('dashboard/media/', IdentityMediaView.as_view(), name='media_manager'),

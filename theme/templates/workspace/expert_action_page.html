@@ -8,7 +8,7 @@
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
-    <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
 
         {% if not is_inspector %}
             <!-- Inactive Link (Dashboard) -->
@@ -62,11 +62,11 @@
     ==============================================
 -->
 <div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
-    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-4 py-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-4 py-2.5 bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
         <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
     </button>
 
-    <a href="{% url 'logout' %}" class="pointer-events-auto p-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-all">
+    <a href="{% url 'logout' %}" class="pointer-events-auto p-2.5 bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-all">
         <i data-lucide="power" class="w-4 h-4"></i>
     </a>
 </div>
@@ -88,19 +88,36 @@
 
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* Premium Hover States for Cards */
-    .editorial-row { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08); border-color: rgba(226, 232, 240, 1); }
+    .editorial-row { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); border-color: rgba(226, 232, 240, 1); }
     .whitespace-pre-line { white-space: pre-line; }
+
+    /* Modal Animation Logic */
+    .popup-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+        transform: translateY(20px) scale(0.98);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .popup-card.active {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 </style>
 
 <!-- MAIN ONE-PAGE CONTAINER -->
-<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-7xl mx-auto min-h-screen">
+<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-[85rem] mx-auto min-h-screen">
 
     <!-- HEADER -->
     <div class="max-w-3xl mb-12 md:mb-20 pt-4">
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-6 leading-tight">Workspace</h1>
+        <h1 class="text-4xl md:text-5xl lg:text-7xl font-black text-slate-900 tracking-tighter mb-6 leading-tight">Workspace</h1>
         <p class="text-[15px] md:text-lg text-slate-500 font-medium leading-relaxed max-w-2xl">
             Manage your consultancy availability, oversee your project teams, and grow your professional network.
         </p>
@@ -114,7 +131,7 @@
         <!-- Info Column -->
         <div class="lg:col-span-4">
             <div class="sticky top-32">
-                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-[1.25rem] flex items-center justify-center mb-6">
+                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-2xl flex items-center justify-center mb-6">
                     <i data-lucide="briefcase-business" class="w-6 h-6"></i>
                 </div>
                 <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-4">My Expertise</h2>
@@ -128,21 +145,25 @@
         </div>
 
         <!-- Data Column -->
-        <div class="lg:col-span-8 space-y-5">
+        <div class="lg:col-span-8 space-y-6">
             {% if preferences %}
                 {% for item in preferences %}
                 <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-6 md:p-8 flex flex-col relative group">
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
                         <div>
                             <h3 class="font-black text-slate-900 text-xl md:text-2xl leading-tight mb-2 tracking-tight">{{ item.target_role_title }}</h3>
-                            <p class="text-sm md:text-[15px] text-slate-500 font-medium whitespace-pre-line">{{ item.get_seeking_display }}</p>
+                            <p class="text-sm md:text-[15px] text-slate-500 font-medium flex items-center gap-2">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400"></i> Seeking: {{ item.get_seeking_display }}
+                            </p>
                         </div>
                         <span class="inline-flex shrink-0 px-3 py-1.5 rounded-lg text-[10px] md:text-xs font-black uppercase tracking-widest bg-slate-50 text-slate-600 border border-slate-200/60 shadow-sm">
                             {{ item.get_status_display }}
                         </span>
                     </div>
 
-                    <p class="text-slate-600 mb-8 italic leading-relaxed text-[14px] md:text-base font-medium whitespace-pre-line">"{{ item.value_proposition }}"</p>
+                    <div class="bg-slate-50/50 rounded-xl p-5 mb-8 border border-slate-100">
+                        <p class="text-slate-600 italic leading-relaxed text-[14px] md:text-[15px] font-medium whitespace-pre-line">"{{ item.value_proposition }}"</p>
+                    </div>
 
                     <div class="flex items-center justify-between pt-5 border-t border-slate-100 mt-auto">
                         <div class="flex items-center gap-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
@@ -156,12 +177,12 @@
                 </div>
                 {% endfor %}
             {% else %}
-                <div class="h-full min-h-[300px] flex flex-col items-center justify-center text-center bg-transparent border-2 border-dashed border-slate-200 rounded-[2rem] p-12">
-                    <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-5">
+                <div class="h-full min-h-[300px] flex flex-col items-center justify-center text-center bg-white/50 border-2 border-dashed border-slate-200 rounded-[2rem] p-12 transition-all hover:bg-slate-50 hover:border-slate-300">
+                    <div class="w-16 h-16 bg-white border border-slate-200 shadow-sm rounded-full flex items-center justify-center mb-5">
                         <i data-lucide="lightbulb" class="w-6 h-6 text-slate-400"></i>
                     </div>
-                    <h3 class="text-lg font-black text-slate-900 mb-2">Offer Expertise?</h3>
-                    <p class="text-[15px] font-medium text-slate-500 max-w-sm">List your skills and availability for founders so they can easily discover you.</p>
+                    <h3 class="text-xl font-black text-slate-900 mb-2">Offer Expertise?</h3>
+                    <p class="text-[15px] font-medium text-slate-500 max-w-sm mb-6">List your skills and availability for founders so they can easily discover you.</p>
                 </div>
             {% endif %}
         </div>
@@ -175,7 +196,7 @@
         <!-- Info Column -->
         <div class="lg:col-span-4">
             <div class="sticky top-32">
-                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-[1.25rem] flex items-center justify-center mb-6">
+                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-2xl flex items-center justify-center mb-6">
                     <i data-lucide="link" class="w-6 h-6"></i>
                 </div>
                 <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-4">My Network</h2>
@@ -189,7 +210,7 @@
         </div>
 
         <!-- Data Column -->
-        <div class="lg:col-span-8 space-y-5">
+        <div class="lg:col-span-8 space-y-6">
             {% if my_requests %}
                 {% for req in my_requests %}
                 <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-6 md:p-8 flex flex-col relative group">
@@ -200,9 +221,14 @@
                         </span>
                     </div>
 
-                    <p class="text-slate-600 font-medium leading-relaxed text-[14px] md:text-base mb-8 whitespace-pre-line">
-                        {{ req.target_people_description }}
-                    </p>
+                    <div class="bg-slate-50/50 rounded-xl p-5 mb-8 border border-slate-100 flex gap-4">
+                        <div class="shrink-0 mt-0.5">
+                            <i data-lucide="users" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+                        <p class="text-slate-600 font-medium leading-relaxed text-[14px] md:text-[15px] whitespace-pre-line">
+                            {{ req.target_people_description }}
+                        </p>
+                    </div>
 
                     <div class="flex items-center justify-between pt-5 border-t border-slate-100 mt-auto">
                         <div class="flex items-center gap-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">
@@ -216,12 +242,12 @@
                 </div>
                 {% endfor %}
             {% else %}
-                <div class="h-full min-h-[300px] flex flex-col items-center justify-center text-center bg-transparent border-2 border-dashed border-slate-200 rounded-[2rem] p-12">
-                    <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-5">
+                <div class="h-full min-h-[300px] flex flex-col items-center justify-center text-center bg-white/50 border-2 border-dashed border-slate-200 rounded-[2rem] p-12 transition-all hover:bg-slate-50 hover:border-slate-300">
+                    <div class="w-16 h-16 bg-white border border-slate-200 shadow-sm rounded-full flex items-center justify-center mb-5">
                         <i data-lucide="network" class="w-6 h-6 text-slate-400"></i>
                     </div>
-                    <h3 class="text-lg font-black text-slate-900 mb-2">Expand Network</h3>
-                    <p class="text-[15px] font-medium text-slate-500 max-w-sm">Request connections to founders or industry experts to expand your network.</p>
+                    <h3 class="text-xl font-black text-slate-900 mb-2">Expand Network</h3>
+                    <p class="text-[15px] font-medium text-slate-500 max-w-sm mb-6">Request connections to founders or industry experts to expand your network.</p>
                 </div>
             {% endif %}
         </div>
@@ -235,12 +261,12 @@
         <!-- Info Column -->
         <div class="lg:col-span-4">
             <div class="sticky top-32">
-                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-[1.25rem] flex items-center justify-center mb-6">
+                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-2xl flex items-center justify-center mb-6">
                     <i data-lucide="layers" class="w-6 h-6"></i>
                 </div>
-                <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-4">My Teams and Squads</h2>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-4">My Teams and Groups</h2>
                 <p class="text-[14px] md:text-[15px] font-medium text-slate-500 leading-relaxed mb-8">
-                    Form a specialized advisory squad, join a startup as an expert, or collaborate on a specific project. This ensures you connect with the exact partners you need to succeed.
+                    Form a specialized advisory group, join a startup as an expert, or collaborate on a specific project. This ensures you connect with the exact partners you need to succeed.
                 </p>
                 <a href="{% url 'submit_team' %}" class="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-900 text-white rounded-full text-[11px] md:text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5">
                     <i data-lucide="plus" class="w-4 h-4"></i> Create Team
@@ -256,7 +282,7 @@
                     <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-6 md:p-8 flex flex-col relative group">
 
                         <div class="flex items-start justify-between mb-5">
-                            <div class="w-14 h-14 rounded-[1rem] bg-slate-900 text-white flex items-center justify-center font-black text-lg shadow-md shrink-0 border border-slate-800">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-xl shadow-md shrink-0 border border-slate-800">
                                 {{ team.name|slice:":2"|upper }}
                             </div>
                             <!-- Status -->
@@ -274,7 +300,9 @@
                         </div>
 
                         <a href="{% url 'team_detail' team.id %}" class="font-black text-slate-900 text-xl tracking-tight hover:text-slate-600 transition-colors leading-tight block mb-2">{{ team.name }}</a>
-                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4">{{ team.get_team_type_display }}</p>
+                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+                            <i data-lucide="tag" class="w-3.5 h-3.5"></i> {{ team.get_team_type_display }}
+                        </p>
 
                         <p class="text-[14.5px] font-medium text-slate-600 leading-relaxed line-clamp-3 mb-8 flex-1 whitespace-pre-line">{{ team.mission }}</p>
 
@@ -301,15 +329,42 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="h-full min-h-[300px] flex flex-col items-center justify-center text-center bg-transparent border-2 border-dashed border-slate-200 rounded-[2rem] p-12">
-                    <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-5">
+                <div class="h-full min-h-[300px] flex flex-col items-center justify-center text-center bg-white/50 border-2 border-dashed border-slate-200 rounded-[2rem] p-12 transition-all hover:bg-slate-50 hover:border-slate-300">
+                    <div class="w-16 h-16 bg-white border border-slate-200 shadow-sm rounded-full flex items-center justify-center mb-5">
                         <i data-lucide="boxes" class="w-6 h-6 text-slate-400"></i>
                     </div>
-                    <h3 class="text-lg font-black text-slate-900 mb-2">No Teams Yet</h3>
+                    <h3 class="text-xl font-black text-slate-900 mb-2">No Teams Yet</h3>
                     <p class="text-[15px] font-medium text-slate-500 max-w-sm mb-6">Create a new project group or join an existing community team.</p>
                 </div>
             {% endif %}
         </div>
+    </section>
+
+    <!-- ==============================================
+         SECTION 4: CONNECT WITH COMPANY CTA
+         ============================================== -->
+    <section class="py-12 md:py-20 border-t border-slate-200/60">
+        <button onclick="showRestrictionModal()" class="w-full relative overflow-hidden bg-slate-900 text-white rounded-[2.5rem] p-8 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 group transition-all duration-500 hover:shadow-2xl hover:shadow-slate-900/20 hover:-translate-y-1 text-left border border-slate-800">
+
+            <!-- Abstract Background Glow -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-slate-700/30 rounded-full blur-3xl pointer-events-none transition-transform duration-700 group-hover:scale-150"></div>
+
+            <div class="relative z-10 max-w-2xl">
+                <div class="w-14 h-14 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/10 mb-6 shadow-sm">
+                    <i data-lucide="building-2" class="w-6 h-6 text-white"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight mb-4 leading-tight">Connect with Companies & Businesses</h2>
+                <p class="text-[15px] md:text-base text-slate-400 font-medium leading-relaxed max-w-xl">
+                    Link your professional profile directly to top organizations. Gain visibility among industry leaders, unlock exclusive enterprise opportunities, and let verified businesses discover your potential.
+                </p>
+            </div>
+
+            <div class="relative z-10 shrink-0 self-start md:self-center mt-4 md:mt-0">
+                <div class="inline-flex items-center gap-3 px-8 py-4 bg-white text-slate-900 rounded-full text-xs font-black uppercase tracking-widest group-hover:bg-slate-50 transition-colors shadow-[0_0_40px_rgba(255,255,255,0.1)]">
+                    Connect Profile <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                </div>
+            </div>
+        </button>
     </section>
 
 </div>
@@ -359,6 +414,97 @@
 {% endif %}
 
 <!-- ==============================================
+     SECURITY / RESTRICTION MODAL (Exact Style)
+     ============================================== -->
+<div id="restriction-modal" class="fixed inset-0 z-[100] hidden">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity duration-400 opacity-0" id="restriction-backdrop" onclick="closeRestrictionModal()"></div>
+
+    <!-- Scrollable Outer Wrapper -->
+    <div class="fixed inset-0 overflow-y-auto pointer-events-none no-scrollbar">
+        <div class="min-h-full flex flex-col items-center justify-center pt-20 md:pt-28 pb-safe px-4 sm:px-6 pointer-events-auto">
+
+            <!-- THE POPUP CARD -->
+            <div id="restriction-content" class="popup-card w-full max-w-3xl relative overflow-hidden z-20 flex flex-col my-8 h-fit">
+
+                <!-- Popup Header -->
+                <div class="p-6 md:p-8 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-slate-200 shadow-sm shrink-0">
+                            <i data-lucide="shield-alert" class="w-5 h-5 text-slate-900"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">System Notice</h2>
+                            <p class="text-xs md:text-sm font-medium text-slate-500 mt-1">Profile completion required to unlock networking features.</p>
+                        </div>
+                    </div>
+
+                    <button onclick="closeRestrictionModal()" class="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-colors shadow-sm shrink-0">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Notice Content -->
+                <div class="p-6 md:p-10">
+                    <div class="space-y-8">
+                        <div>
+                            <p class="text-[14px] md:text-base text-slate-600 font-medium leading-relaxed">
+                                Your profile is currently incomplete. To unlock the ability to connect and work with professionals or founders, you must provide the community with a clear view of your potential. To find the right opportunity or your future job, we need to know who you are.
+                            </p>
+                            <p class="text-[14px] md:text-base text-slate-600 font-medium leading-relaxed mt-4">
+                                Regardless of your field, success in this space depends on your commitment to transparency and growth:
+                            </p>
+                        </div>
+
+                        <!-- Data Density Section -->
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-6 md:p-8 shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white rounded-[1rem] flex items-center justify-center border border-slate-200 shadow-sm shrink-0">
+                                    <i data-lucide="database" class="w-5 h-5 text-slate-900"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-[13px] md:text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Complete Data Density</h3>
+                                    <p class="text-[13.5px] md:text-[15px] font-medium text-slate-500 leading-relaxed">
+                                        Do not limit yourself to just a few sections. You must see each part of your dashboard and fill it with detailed data. Every field is an opportunity to showcase your background, skills, and progress.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Consistency Section -->
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-6 md:p-8 shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white rounded-[1rem] flex items-center justify-center border border-slate-200 shadow-sm shrink-0">
+                                    <i data-lucide="activity" class="w-5 h-5 text-slate-900"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-[13px] md:text-sm font-black uppercase tracking-widest text-slate-900 mb-2">Active Consistency</h3>
+                                    <p class="text-[13.5px] md:text-[15px] font-medium text-slate-500 leading-relaxed">
+                                        Maintaining an active presence is the only way to meet the right people and join a team that aligns with your goals. It demonstrates the reliability and drive needed to contribute to meaningful projects.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-[13px] md:text-sm text-slate-400 font-medium italic leading-relaxed text-center px-4 pt-4">
+                            "Building a professional identity requires more than just a placeholder; it requires a living history of your journey. This consistency transforms a simple profile into a powerful bridge for your next big career move."
+                        </p>
+                    </div>
+
+                    <!-- ACTIONS -->
+                    <div class="pt-8 mt-8 border-t border-slate-100 flex flex-col md:flex-row items-center justify-end gap-4">
+                        <button onclick="closeRestrictionModal()" class="w-full md:w-auto bg-slate-900 text-white font-black px-10 py-4 rounded-full hover:bg-slate-800 transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================
      TOASTS & SCRIPTS (EXACT SLUG SHARING)
      ============================================== -->
 <!-- Share Toast -->
@@ -369,6 +515,37 @@
 <script>
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
+    }
+
+    // Modal Operations
+    function showRestrictionModal() {
+        const modal = document.getElementById('restriction-modal');
+        const backdrop = document.getElementById('restriction-backdrop');
+        const content = document.getElementById('restriction-content');
+
+        document.body.style.overflow = 'hidden';
+        modal.classList.remove('hidden');
+
+        setTimeout(() => {
+            backdrop.classList.remove('opacity-0');
+            backdrop.classList.add('opacity-100');
+            content.classList.add('active');
+        }, 20);
+    }
+
+    function closeRestrictionModal() {
+        const modal = document.getElementById('restriction-modal');
+        const backdrop = document.getElementById('restriction-backdrop');
+        const content = document.getElementById('restriction-content');
+
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        content.classList.remove('active');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }, 400);
     }
 
     // Exact Slug Sharing Logic
