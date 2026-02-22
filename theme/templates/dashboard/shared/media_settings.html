@@ -2,24 +2,65 @@
 {% load static %}
 
 {% block navbar %}
-<!-- DESKTOP NAVIGATION -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
-    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
-        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+<!--
+    ==============================================
+    THE FLOATING ISLAND NAVIGATION (DESKTOP)
+    ==============================================
+-->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
+
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">
             DASHBOARD
         </a>
-        <a href="{% url 'expert_action_page' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
+
+        <!-- Active Link -->
+        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
+            <i data-lucide="image" class="w-4 h-4"></i> IDENTITY
+        </div>
+
+        <a href="{% url 'expert_action_page' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">
             WORKSPACE
         </a>
-        <a href="{% url 'public_profile' user.id %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-900 bg-slate-50 rounded-full transition-all">
-            PROFILE
+
+        <a href="{% url 'public_profile' user.id %}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
+            PROFILE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
         </a>
-    </nav>
+
+        <!-- Divider -->
+        <div class="w-px h-6 bg-slate-200/80 mx-1"></div>
+
+        <button onclick="copyExactProfileLink('{% url 'public_profile' user.id %}')" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 transition-all group flex items-center gap-2" title="Share Profile">
+            <i data-lucide="share-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Share</span>
+        </button>
+
+        <a href="{% url 'logout' %}" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all group flex items-center gap-2" title="Logout">
+            <span class="text-[10px] font-black uppercase tracking-widest">Logout</span>
+            <i data-lucide="power" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+        </a>
+
+    </div>
+</div>
+
+<!--
+    ==============================================
+    MOBILE TOP ACTIONS
+    ==============================================
+-->
+<div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <button onclick="copyExactProfileLink('{% url 'public_profile' user.id %}')" class="pointer-events-auto px-4 py-2.5 bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+        <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
+    </button>
+
+    <a href="{% url 'logout' %}" class="pointer-events-auto p-2.5 bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-all">
+        <i data-lucide="power" class="w-4 h-4"></i>
+    </a>
 </div>
 {% endblock navbar %}
 
 {% block content %}
-<!-- Styles specific to this page + Nexus System -->
+<!-- External Libraries for Cropping -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
@@ -29,189 +70,263 @@
         background: var(--bg-color);
         color: #0F172A;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
-    /* POPUP CARD EFFECT */
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Premium Hover States */
+    .editorial-row { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); border-color: rgba(226, 232, 240, 1); }
+
+    /* Modal Animation */
     .popup-card {
         background: #FFFFFF;
         border: 1px solid rgba(226, 232, 240, 0.8);
         border-radius: 2rem;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
-        animation: popupFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        transform: translateY(20px) scale(0.98);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes popupFadeIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    .popup-card.active { opacity: 1; transform: translateY(0) scale(1); }
 
-    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
-
-    /* Cropper Customization */
-    .cropper-view-box { outline: 3px solid #0ea5e9 !important; border-radius: 0 !important; }
-    .cropper-line { background-color: #0ea5e9 !important; }
-    .cropper-point { background-color: #0ea5e9 !important; width: 20px !important; height: 20px !important; opacity: 0.9 !important; border: 2px solid white !important; }
-    .cropper-modal { opacity: 0.95 !important; background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important; }
+    /* Sleek Cropper UI Customization */
+    .cropper-view-box { outline: 2px solid #ffffff !important; box-shadow: 0 0 0 1000px rgba(15, 23, 42, 0.7); border-radius: 0 !important; }
+    .cropper-line { background-color: transparent !important; }
+    .cropper-point { background-color: #ffffff !important; width: 12px !important; height: 12px !important; opacity: 1 !important; border-radius: 50%; }
+    .cropper-center { display: none !important; }
 </style>
 
-<!-- MAIN CONTAINER -->
-<div class="relative z-10 min-h-screen pt-28 pb-safe px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto flex justify-center">
+<!-- MAIN ONE-PAGE CONTAINER -->
+<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-[85rem] mx-auto min-h-screen">
 
-    <!-- FORM CARD -->
-    <div class="popup-card w-full max-w-5xl relative overflow-hidden z-20 flex flex-col mb-12 h-fit">
+    <!-- HEADER -->
+    <div class="max-w-3xl mb-12 md:mb-20 pt-4">
+        <h1 class="text-4xl md:text-5xl lg:text-7xl font-black text-slate-900 tracking-tighter mb-6 leading-tight">Visual Identity</h1>
+        <p class="text-[15px] md:text-lg text-slate-500 font-medium leading-relaxed max-w-2xl">
+            Manage your public appearance. High-quality, clear visuals build trust and help you stand out to founders, peers, and industry leaders in the network.
+        </p>
+    </div>
+
+    <!-- ==============================================
+         SECTION 1: AVATAR & COVER UPLOADS
+         ============================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+
+        <!-- PROFILE AVATAR CARD -->
+        <div class="editorial-row bg-white border border-slate-200/60 rounded-[2rem] p-8 md:p-12 flex flex-col items-center text-center relative">
+            <div class="w-14 h-14 bg-slate-50 border border-slate-200 shadow-sm rounded-2xl flex items-center justify-center mb-6">
+                <i data-lucide="user" class="w-6 h-6 text-slate-900"></i>
+            </div>
+
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">Profile Avatar</h2>
+            <p class="text-[13px] font-bold text-slate-400 uppercase tracking-widest mb-10">Square • 800x800px</p>
+
+            <div class="relative group mb-10 w-48 h-48 md:w-56 md:h-56">
+                <!-- Image Wrapper -->
+                <div class="w-full h-full bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] p-2 shadow-inner group-hover:border-slate-300 transition-all overflow-hidden">
+                    <img src="{{ user.get_avatar_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-[1.5rem] object-cover bg-white" alt="Avatar">
+                </div>
+
+                <!-- Status Badge -->
+                {% if user.avatar %}
+                <div class="absolute -bottom-3 -right-3 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-xl transform group-hover:scale-110 transition-transform">
+                    <i data-lucide="check" class="w-5 h-5"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="w-full max-w-xs space-y-4 mt-auto">
+                {% csrf_token %}
+                <div class="relative">
+                    <input type="file" name="avatar" id="id_avatar" accept="image/*" class="hidden" onchange="openCropper(this, 'avatar')">
+                    <label for="id_avatar" class="flex items-center justify-center gap-2 w-full py-4 md:py-4.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest rounded-full shadow-lg shadow-slate-900/20 cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>{% if user.avatar %}Update Avatar{% else %}Upload Avatar{% endif %}</span>
+                    </label>
+                </div>
+
+                {% if user.avatar %}
+                <button type="submit" formaction="{% url 'media_delete' 'avatar' %}" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-xs uppercase tracking-widest bg-rose-50 hover:bg-rose-100 rounded-full transition-all border border-rose-100 hover:border-rose-200 active:scale-95">
+                    Remove
+                </button>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- COVER IMAGE CARD -->
+        <div class="editorial-row bg-white border border-slate-200/60 rounded-[2rem] p-8 md:p-12 flex flex-col items-center text-center relative">
+            <div class="w-14 h-14 bg-slate-50 border border-slate-200 shadow-sm rounded-2xl flex items-center justify-center mb-6">
+                <i data-lucide="image" class="w-6 h-6 text-slate-900"></i>
+            </div>
+
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">Cover Image</h2>
+            <p class="text-[13px] font-bold text-slate-400 uppercase tracking-widest mb-10">Panoramic • 390x140px</p>
+
+            <div class="relative group mb-10 w-full max-w-sm">
+                <!-- Image Wrapper -->
+                <div class="w-full h-40 md:h-48 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] p-2 shadow-inner group-hover:border-slate-300 transition-all overflow-hidden">
+                    <img src="{{ user.get_cover_image_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDBweCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-[1.5rem] object-cover bg-white" alt="Cover">
+                </div>
+
+                <!-- Status Badge -->
+                {% if user.cover_image %}
+                <div class="absolute -top-4 -right-4 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-xl transform group-hover:scale-110 transition-transform z-10">
+                    <i data-lucide="check" class="w-5 h-5"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="w-full max-w-xs space-y-4 mt-auto">
+                {% csrf_token %}
+                <div class="relative">
+                    <input type="file" name="cover_image" id="id_cover" accept="image/*" class="hidden" onchange="openCropper(this, 'cover')">
+                    <label for="id_cover" class="flex items-center justify-center gap-2 w-full py-4 md:py-4.5 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-widest rounded-full shadow-lg shadow-indigo-600/20 cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i>
+                        <span>{% if user.cover_image %}Update Cover{% else %}Upload Cover{% endif %}</span>
+                    </label>
+                </div>
+
+                {% if user.cover_image %}
+                <button type="submit" formaction="{% url 'media_delete' 'cover' %}" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-xs uppercase tracking-widest bg-rose-50 hover:bg-rose-100 rounded-full transition-all border border-rose-100 hover:border-rose-200 active:scale-95">
+                    Remove
+                </button>
+                {% endif %}
+            </form>
+        </div>
+
+    </section>
+
+</div>
+
+<!-- ==============================================
+     MOBILE PROGRESSION DOCK (ELEGANT APPLE-STYLE)
+     ============================================== -->
+{% if not is_inspector %}
+<!-- Subtle Gradient Base Mask -->
+<div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
+
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
+    <div class="px-4 mb-4">
+
+        <!-- Apple-Style Floating Dock Container -->
+        <div class="pointer-events-auto bg-white/80 backdrop-blur-3xl border border-white shadow-[0_10px_40px_rgb(0,0,0,0.1)] rounded-full p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
+
+            <!-- DASH -->
+            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">DASH</span>
+            </a>
+
+            <!-- ID (Active Tab) -->
+            <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
+                <i data-lucide="image" class="w-5 h-5 mb-1.5 drop-shadow-sm"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em]">ID</span>
+                <div class="absolute -bottom-0.5 w-1 h-1 bg-slate-900 rounded-full"></div>
+            </div>
+
+            <!-- WORK -->
+            <a href="{% url 'expert_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
+                <i data-lucide="briefcase" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">WORK</span>
+            </a>
+
+            <!-- PROF -->
+            <a href="{% url 'public_profile' user.id %}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
+                <i data-lucide="user" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
+                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">PROF</span>
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ==============================================
+     PROFESSIONAL CROPPER MODAL (Native App Feel)
+     ============================================== -->
+<div id="cropper-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-0 md:p-6 opacity-0 transition-opacity duration-300">
+    <!-- Dark Glassmorphism Backdrop -->
+    <div class="absolute inset-0 bg-slate-900/90 backdrop-blur-xl transition-opacity"></div>
+
+    <!-- Modal Content -->
+    <div class="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl bg-[#0F172A] md:rounded-[2rem] shadow-2xl overflow-hidden flex flex-col border border-white/10">
 
         <!-- Header -->
-        <div class="p-6 md:p-8 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-slate-200 shadow-sm shrink-0">
-                    <i data-lucide="image" class="w-5 h-5 text-slate-900"></i>
-                </div>
-                <div>
-                    <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Visual Identity</h2>
-                    <p class="text-xs md:text-sm font-medium text-slate-500 mt-1">Manage your public profile appearance.</p>
-                </div>
+        <div class="flex justify-between items-center px-6 py-5 border-b border-white/10 bg-[#0F172A] shrink-0">
+            <div>
+                <h3 class="text-lg md:text-xl font-black text-white tracking-tight" id="cropper-title">Adjust Image</h3>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Pinch & Drag to position</p>
             </div>
-            
-            <a href="{% url 'dashboard' %}" class="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-colors shadow-sm shrink-0">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </a>
+            <button onclick="closeProCropper()" class="w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
         </div>
 
-        <!-- Body -->
-        <div class="p-8 md:p-12">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-                
-                <!-- AVATAR SECTION -->
-                <div class="flex flex-col items-center lg:items-start text-center lg:text-left">
-                    <div class="mb-6">
-                        <h3 class="text-lg font-black text-slate-900 uppercase tracking-wide">Profile Avatar</h3>
-                        <p class="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Square • 800x800px</p>
-                    </div>
+        <!-- Canvas Area -->
+        <div class="flex-1 bg-black flex items-center justify-center overflow-hidden relative">
+            <img id="cropper-image" src="" class="max-w-full max-h-full block opacity-0 transition-opacity duration-500">
 
-                    <div class="relative group mb-8 w-48 h-48">
-                        <div class="w-full h-full bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl p-2 shadow-sm overflow-hidden group-hover:border-slate-300 transition-all">
-                            <img src="{{ user.get_avatar_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-2xl object-cover bg-white" alt="Avatar">
-                        </div>
-                        {% if user.avatar %}
-                        <div class="absolute -bottom-2 -right-2 bg-emerald-500 text-white p-2.5 rounded-xl border-4 border-white shadow-lg">
-                            <i data-lucide="check" class="w-4 h-4"></i>
-                        </div>
-                        {% endif %}
-                    </div>
+            <!-- Loading overlay inside canvas -->
+            <div id="cropper-loader" class="absolute inset-0 flex items-center justify-center bg-black">
+                <i data-lucide="loader-2" class="w-8 h-8 text-white animate-spin"></i>
+            </div>
+        </div>
 
-                    <form method="post" enctype="multipart/form-data" class="w-full space-y-4 max-w-sm">
-                        {% csrf_token %}
-                        <div class="relative">
-                            <input type="file" name="avatar" id="id_avatar" accept="image/*" class="hidden" onchange="openCropper(this, 'avatar')">
-                            <label for="id_avatar" class="flex items-center justify-center gap-2 w-full py-4 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-lg cursor-pointer transition-all hover:-translate-y-0.5">
-                                <i data-lucide="upload" class="w-4 h-4"></i>
-                                <span>{% if user.avatar %}Change Avatar{% else %}Upload Avatar{% endif %}</span>
-                            </label>
-                        </div>
-                        
-                        {% if user.avatar %}
-                        <button type="submit" formaction="{% url 'media_delete' 'avatar' %}" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-xs uppercase tracking-widest bg-rose-50 hover:bg-rose-100 rounded-xl transition-all border border-rose-100 hover:border-rose-200">
-                            Remove Avatar
-                        </button>
-                        {% endif %}
-                    </form>
+        <!-- Controls -->
+        <div class="bg-[#0F172A] border-t border-white/10 p-6 md:p-8 shrink-0 pb-safe md:pb-8">
+            <div class="max-w-md mx-auto space-y-6">
+
+                <!-- Zoom/Rotate Tools -->
+                <div class="flex justify-center gap-4">
+                    <button onclick="cropper.zoom(0.1)" class="p-3.5 bg-white/5 hover:bg-white/10 text-white rounded-2xl border border-white/5 transition-colors active:scale-95"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.zoom(-0.1)" class="p-3.5 bg-white/5 hover:bg-white/10 text-white rounded-2xl border border-white/5 transition-colors active:scale-95"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.rotate(90)" class="p-3.5 bg-white/5 hover:bg-white/10 text-white rounded-2xl border border-white/5 transition-colors active:scale-95"><i data-lucide="rotate-cw" class="w-5 h-5"></i></button>
                 </div>
 
-                <!-- COVER SECTION -->
-                <div class="flex flex-col items-center lg:items-start text-center lg:text-left pt-12 lg:pt-0 lg:border-l lg:border-slate-100 lg:pl-12">
-                    <div class="mb-6 w-full">
-                        <h3 class="text-lg font-black text-slate-900 uppercase tracking-wide">Cover Image</h3>
-                        <p class="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Panoramic • 390x140px</p>
-                    </div>
-
-                    <div class="relative mb-8 w-full group">
-                        <div class="w-full h-40 rounded-3xl overflow-hidden bg-slate-50 border-2 border-dashed border-slate-200 shadow-sm group-hover:border-slate-300 transition-all p-2">
-                            <img src="{{ user.get_cover_image_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDBweCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-2xl object-cover bg-white" alt="Cover">
-                        </div>
-                        {% if user.cover_image %}
-                        <div class="absolute -top-3 -right-3 bg-emerald-500 text-white p-2.5 rounded-xl border-4 border-white shadow-lg">
-                            <i data-lucide="check" class="w-4 h-4"></i>
-                        </div>
-                        {% endif %}
-                    </div>
-
-                    <form method="post" enctype="multipart/form-data" class="w-full space-y-4 max-w-sm mx-auto lg:mx-0">
-                        {% csrf_token %}
-                        <div class="relative">
-                            <input type="file" name="cover_image" id="id_cover" accept="image/*" class="hidden" onchange="openCropper(this, 'cover')">
-                            <label for="id_cover" class="flex items-center justify-center gap-2 w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-lg shadow-indigo-200 cursor-pointer transition-all hover:-translate-y-0.5">
-                                <i data-lucide="image" class="w-4 h-4"></i>
-                                <span>{% if user.cover_image %}Change Cover{% else %}Upload Cover{% endif %}</span>
-                            </label>
-                        </div>
-
-                        {% if user.cover_image %}
-                        <button type="submit" formaction="{% url 'media_delete' 'cover' %}" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-xs uppercase tracking-widest bg-rose-50 hover:bg-rose-100 rounded-xl transition-all border border-rose-100">
-                            Remove Cover
-                        </button>
-                        {% endif %}
-                    </form>
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="closeProCropper()" class="py-4 text-xs font-black uppercase tracking-widest text-slate-300 hover:text-white bg-transparent hover:bg-white/5 rounded-full border border-transparent hover:border-white/10 transition-all">
+                        Cancel
+                    </button>
+                    <button id="save-crop-btn" class="py-4 text-xs font-black uppercase tracking-widest text-slate-900 bg-white hover:bg-slate-200 rounded-full shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95">
+                        <i data-lucide="check" class="w-4 h-4"></i> Apply Crop
+                    </button>
                 </div>
-
             </div>
         </div>
     </div>
 </div>
 
-<!-- CROPPER MODAL -->
-<div id="cropper-modal" class="fixed inset-0 z-[100] hidden bg-white/95 backdrop-blur-xl flex flex-col">
-    <!-- Header -->
-    <div class="flex justify-between items-center px-6 py-4 border-b border-slate-100 bg-white/80 shrink-0">
-        <div>
-            <h3 class="text-lg font-black text-slate-900" id="cropper-title">Adjust Image</h3>
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Drag & Zoom</p>
-        </div>
-        <button onclick="closeProCropper()" class="p-2 hover:bg-slate-100 rounded-full transition-colors">
-            <i data-lucide="x" class="w-6 h-6 text-slate-400"></i>
-        </button>
-    </div>
-
-    <!-- Canvas -->
-    <div class="flex-1 bg-slate-50 flex items-center justify-center overflow-hidden p-4">
-        <img id="cropper-image" src="" class="max-w-full max-h-full block">
-    </div>
-
-    <!-- Controls -->
-    <div class="bg-white border-t border-slate-100 p-6 pb-safe shrink-0">
-        <div class="max-w-md mx-auto space-y-6">
-            <div class="flex justify-center gap-4">
-                <button onclick="cropper.zoom(0.1)" class="p-3 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl border border-slate-200 transition-colors"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
-                <button onclick="cropper.zoom(-0.1)" class="p-3 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl border border-slate-200 transition-colors"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
-                <button onclick="cropper.reset()" class="p-3 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl border border-slate-200 transition-colors"><i data-lucide="rotate-ccw" class="w-5 h-5"></i></button>
-            </div>
-            
-            <div class="grid grid-cols-2 gap-4">
-                <button onclick="closeProCropper()" class="py-3.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 bg-transparent hover:bg-slate-50 rounded-xl border border-transparent hover:border-slate-200 transition-all">
-                    Cancel
-                </button>
-                <button id="save-crop-btn" class="py-3.5 text-xs font-black uppercase tracking-widest text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i> Apply
-                </button>
-            </div>
-        </div>
-    </div>
+<!-- ==============================================
+     TOASTS & SCRIPTS
+     ============================================== -->
+<div id="share-toast" class="fixed bottom-32 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3.5 rounded-full shadow-2xl transition-all duration-500 transform translate-y-32 opacity-0 z-[100] font-black text-xs uppercase tracking-widest flex items-center gap-3 border border-slate-700 pointer-events-none">
+    <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Link Copied
 </div>
 
-<!-- MOBILE BOTTOM NAV -->
-<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
-    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
-        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">DASH</span>
-        </a>
-        <a href="{% url 'expert_action_page' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">WORK</span>
-        </a>
-        <a href="{% url 'public_profile' user.id %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">PROF</span>
-        </a>
-    </div>
-</div>
-
-<!-- SCRIPTS -->
 <script>
     if (typeof lucide !== 'undefined') lucide.createIcons();
 
+    /* --- SHARE PROFILE LOGIC --- */
+    let shareToastTimeout;
+    function copyExactProfileLink(djangoUrlPath) {
+        const fullUrl = window.location.origin + djangoUrlPath;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            const toast = document.getElementById('share-toast');
+            clearTimeout(shareToastTimeout);
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            if (navigator.vibrate) navigator.vibrate(10);
+            shareToastTimeout = setTimeout(() => { toast.classList.add('translate-y-32', 'opacity-0'); }, 3000);
+        });
+    }
+
+    /* --- CROPPER MODAL LOGIC --- */
     let cropper = null;
     let currentMode = 'avatar';
     let currentInput = null;
@@ -226,26 +341,31 @@
         const reader = new FileReader();
 
         reader.onload = function(e) {
-            const cropperImg = document.getElementById('cropper-image');
             const cropperModal = document.getElementById('cropper-modal');
+            const cropperImg = document.getElementById('cropper-image');
             const cropperTitle = document.getElementById('cropper-title');
+            const loader = document.getElementById('cropper-loader');
 
-            if (cropperModal.parentElement !== document.body) {
-                document.body.appendChild(cropperModal);
-            }
+            // Set UI details
+            cropperTitle.innerText = mode === 'avatar' ? "Crop Profile Avatar" : "Crop Cover Image";
+            cropperModal.classList.remove('hidden');
+
+            // Fade in modal
+            setTimeout(() => { cropperModal.classList.remove('opacity-0'); }, 10);
+            document.body.style.overflow = 'hidden';
 
             cropperImg.src = e.target.result;
-            cropperModal.classList.remove('hidden');
-            cropperTitle.innerText = mode === 'avatar' ? "Crop Profile Avatar" : "Crop Cover Image";
+            cropperImg.classList.remove('opacity-100');
+            loader.classList.remove('hidden');
 
             if (cropper) {
                 cropper.destroy();
                 cropper = null;
             }
 
-            // Aspect Ratios: Avatar 1:1, Cover ~ 2.78:1 (390/140)
+            // Init Cropper after slight delay to ensure modal is rendered
             setTimeout(() => {
-                const ratio = mode === 'avatar' ? 1 : 2.78; 
+                const ratio = mode === 'avatar' ? 1 : 2.78;
                 cropper = new Cropper(cropperImg, {
                     aspectRatio: ratio,
                     viewMode: 1,
@@ -259,20 +379,31 @@
                     cropBoxResizable: true,
                     toggleDragModeOnDblclick: false,
                     background: false,
+                    ready: function () {
+                        loader.classList.add('hidden');
+                        cropperImg.classList.add('opacity-100');
+                    }
                 });
-            }, 100);
+            }, 300);
         };
         reader.readAsDataURL(file);
     }
 
     function closeProCropper() {
-        document.getElementById('cropper-modal').classList.add('hidden');
-        if (currentInput) currentInput.value = '';
-        if (cropper) {
-            cropper.destroy();
-            cropper = null;
-        }
-        currentInput = null;
+        const cropperModal = document.getElementById('cropper-modal');
+        cropperModal.classList.add('opacity-0');
+
+        setTimeout(() => {
+            cropperModal.classList.add('hidden');
+            document.body.style.overflow = '';
+
+            if (currentInput) currentInput.value = '';
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            currentInput = null;
+        }, 300);
     }
 
     document.getElementById('save-crop-btn').addEventListener('click', function() {
@@ -284,7 +415,7 @@
         lucide.createIcons();
 
         const cropOptions = {
-            width: currentMode === 'avatar' ? 800 : 800, // Reduced from original high pixel count for performance, high enough for UI
+            width: currentMode === 'avatar' ? 800 : 800,
             height: currentMode === 'avatar' ? 800 : 288,
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high'
@@ -298,15 +429,11 @@
                 return;
             }
 
-            // Construct file for upload
             const file = new File([blob], currentMode + '.jpg', { type: 'image/jpeg' });
             const formData = new FormData();
-            
-            // Determine field name based on currentInput name
+
             formData.append(currentInput.name, file);
-            
-            // We need to submit the form programmatically or via AJAX. 
-            // Since this page likely posts to the same URL:
+
             fetch(window.location.href, {
                 method: 'POST',
                 body: formData,
@@ -317,13 +444,13 @@
                 if (response.ok) {
                     window.location.reload();
                 } else {
-                    alert('Upload failed.');
+                    alert('Upload failed. Please try again.');
                     btn.disabled = false;
                     btn.innerHTML = originalContent;
                 }
             }).catch(err => {
                 console.error(err);
-                alert('Upload error.');
+                alert('An error occurred during upload.');
                 btn.disabled = false;
                 btn.innerHTML = originalContent;
             });
