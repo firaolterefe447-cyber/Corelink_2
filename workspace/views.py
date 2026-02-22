@@ -6,6 +6,7 @@ security mixins and role-based routing.
 """
 
 import logging
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.contrib import messages
@@ -16,10 +17,9 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView
 from django.db.models import Q
 from django.db.models.functions import Coalesce
+from django.core.exceptions import PermissionDenied
 
 # Local Imports
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.core.exceptions import PermissionDenied
 from .models import (
     BusinessChallenge,
     CompanyNeed,
@@ -42,15 +42,41 @@ from .forms import (
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+
+# ==============================================================================
+# SECURITY MIXINS
+# ==============================================================================
+
+class OwnerRequiredMixin(UserPassesTestMixin):
     """
-    Only allows the user who 'owns' the object to view/edit it.
+    Enterprise-Grade Security Mixin.
+    Ensures that only the owner of an object can Edit or Delete it.
+    Now securely cross-checks Company Roles!
     """
     def test_func(self):
         obj = self.get_object()
-        # This assumes your model has a field named 'user' or 'founder'
-        # Adjust 'user' to match the field name in your model (e.g., obj.founder.user)
-        return obj.user == self.request.user
+        user = self.request.user
+
+        # 1. Direct User Ownership (Preferences, Requests)
+        if hasattr(obj, 'user') and obj.user == user:
+            return True
+
+        # 2. Team Leadership Ownership (Project Teams)
+        if hasattr(obj, 'leader') and obj.leader == user:
+            return True
+
+        # 3. Company Ownership (Challenges, Needs)
+        if hasattr(obj, 'company'):
+            # Check if user is an OWNER or ADMIN of the company
+            return user.company_memberships.filter(
+                company=obj.company,
+                is_active=True,
+                role__in=['OWNER', 'ADMIN']
+            ).exists()
+
+        return False
+
+
 # ==============================================================================
 # HELPER: ROLE-BASED REDIRECTION LOGIC
 # ==============================================================================
@@ -94,8 +120,9 @@ class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
 
         if membership and membership.company:
             company = membership.company
-            context['challenges'] = company.challenges.all().order_by('-created_at')[:5]
-            context['needs'] = company.needs.all().order_by('-created_at')[:5]
+            # Fixed: order_by changed to '-created'
+            context['challenges'] = company.challenges.all().order_by('-created')[:5]
+            context['needs'] = company.needs.all().order_by('-created')[:5]
             context['company_name'] = company.name
         else:
             context['challenges'] = []
@@ -115,7 +142,8 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
-        context['my_requests'] = user.connection_applications.all().order_by('-created_at')
+        # Fixed: order_by changed to '-created'
+        context['my_requests'] = user.connection_applications.all().order_by('-created')
         return context
 
 
@@ -123,14 +151,15 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
 def visionary_action_page(request):
     """Dashboard for Visionaries (Builders/Talent)."""
     user = request.user
+    # Fixed: order_by changed to '-created'
     my_teams = Team.objects.filter(
         memberships__user=user
-    ).select_related('leader').distinct().order_by('-created_at')
+    ).select_related('leader').distinct().order_by('-created')
 
     context = {
         'page_title': 'Visionary Workspace',
-        'preferences': user.placement_preferences.all().order_by('-created_at'),
-        'my_requests': user.connection_applications.all().order_by('-created_at'),
+        'preferences': user.placement_preferences.all().order_by('-created'),
+        'my_requests': user.connection_applications.all().order_by('-created'),
         'my_teams': my_teams,
     }
     return render(request, 'workspace/visionary_action_page.html', context)
@@ -142,8 +171,9 @@ def expert_action_page(request):
     user = request.user
     context = {
         'page_title': 'Expert Workspace',
-        'preferences': user.placement_preferences.all().order_by('-created_at'),
-        'my_requests': user.connection_applications.all().order_by('-created_at'),
+        # Fixed: order_by changed to '-created'
+        'preferences': user.placement_preferences.all().order_by('-created'),
+        'my_requests': user.connection_applications.all().order_by('-created'),
         'my_teams': Team.objects.filter(memberships__user=user).distinct(),
     }
     return render(request, 'workspace/expert_action_page.html', context)
@@ -175,7 +205,8 @@ def create_team_proposal(request):
 
 def team_nexus(request):
     """Public feed of all active teams seeking members."""
-    teams = Team.objects.filter(status=Team.Status.APPROVED).order_by('-created_at')
+    # Fixed: order_by changed to '-created'
+    teams = Team.objects.filter(status=Team.Status.APPROVED).order_by('-created')
     return render(request, 'workspace/team_nexus.html', {'teams': teams})
 
 
@@ -321,29 +352,25 @@ class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
 
 
 # ==============================================================================
-# SECTION 4: MARKETPLACE ACTIONS (Talent/Expert)
+# SECTION 4: MARKETPLACE CREATE ACTIONS (Talent/Expert)
 # ==============================================================================
 
-from django.urls import reverse
-
-
-# (Keep your existing imports)
-
-class PreferenceApplicationUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = PreferenceApplication
     form_class = PreferenceApplicationForm
     template_name = 'workspace/submit_preference_application.html'
-    success_message = "Preferences updated."
+    success_message = "Preferences submitted."
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
 
     def get_success_url(self):
         return get_role_specific_dashboard(self.request.user)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['is_edit'] = True
-        return context
 
 class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """Handles the 'Network' button for Visionaries/Experts."""
     model = ConnectionRequest
     form_class = ConnectionRequestForm
     template_name = 'workspace/submit_connection_request.html'
@@ -358,42 +385,7 @@ class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, Creat
 
 
 # ==============================================================================
-# SECTION 5: SECURITY MIXIN (UPGRADED)
-# ==============================================================================
-
-class OwnerRequiredMixin(UserPassesTestMixin):
-    """
-    Enterprise-Grade Security Mixin.
-    Ensures that only the owner of an object can Edit or Delete it.
-    Now securely cross-checks Company Roles!
-    """
-
-    def test_func(self):
-        obj = self.get_object()
-        user = self.request.user
-
-        # 1. Direct User Ownership (Preferences, Requests)
-        if hasattr(obj, 'user') and obj.user == user:
-            return True
-
-        # 2. Team Leadership Ownership (Project Teams)
-        if hasattr(obj, 'leader') and obj.leader == user:
-            return True
-
-        # 3. Company Ownership (Challenges, Needs)
-        if hasattr(obj, 'company'):
-            # Check if user is an OWNER or ADMIN of the company
-            return user.company_memberships.filter(
-                company=obj.company,
-                is_active=True,
-                role__in=['OWNER', 'ADMIN']
-            ).exists()
-
-        return False
-
-
-# ==============================================================================
-# SECTION 6: UPDATE & DELETE VIEWS
+# SECTION 5: UPDATE & DELETE VIEWS
 # ==============================================================================
 
 # --- BUSINESS CHALLENGES ---
@@ -403,7 +395,8 @@ class BusinessChallengeUpdateView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     template_name = 'workspace/submit_business_challenge.html'
     success_message = "Challenge updated successfully."
 
-    def get_success_url(self): return reverse('founder_workspace')
+    def get_success_url(self):
+        return reverse('founder_workspace')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -416,7 +409,8 @@ class BusinessChallengeDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     template_name = 'workspace/confirm_delete.html'
     success_message = "Challenge deleted."
 
-    def get_success_url(self): return reverse('founder_workspace')
+    def get_success_url(self):
+        return reverse('founder_workspace')
 
 
 # --- COMPANY NEEDS ---
@@ -426,7 +420,8 @@ class CompanyNeedUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessa
     template_name = 'workspace/submit_company_need.html'
     success_message = "Job posting updated."
 
-    def get_success_url(self): return reverse('founder_workspace')
+    def get_success_url(self):
+        return reverse('founder_workspace')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -447,42 +442,33 @@ class CompanyNeedDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessa
         context['is_edit'] = True
         return context
 
+
+# --- PREFERENCE APPLICATIONS ---
+class PreferenceApplicationUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = PreferenceApplication
+    form_class = PreferenceApplicationForm
+    template_name = 'workspace/submit_preference_application.html'
+    success_message = "Preferences updated."
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_edit'] = True
+        return context
+
+
 class PreferenceApplicationDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
     model = PreferenceApplication
     template_name = 'workspace/confirm_delete.html'
     success_message = "Application withdrawn."
 
-    def get_success_url(self): return get_role_specific_dashboard(self.request.user)
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
 
 
 # --- CONNECTION REQUESTS ---
-from django.urls import reverse
-
-
-class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    """
-    Handles the 'Network' button for Visionaries/Experts.
-    """
-    model = ConnectionRequest
-    form_class = ConnectionRequestForm
-    template_name = 'workspace/submit_connection_request.html'
-    success_message = "Your connection request has been submitted."
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
-
-    def get_success_url(self):
-        user = self.request.user
-        # Redirect based on specific roles (excluding Founder)
-        if user.role == user.Role.VISIONARY:
-            return reverse('visionary_action_page')
-        elif user.role == user.Role.EXPERT:
-            return reverse('expert_action_page')
-
-        return reverse('workspace_dashboard')
-
-
 class ConnectionRequestUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = ConnectionRequest
     form_class = ConnectionRequestForm
@@ -496,21 +482,12 @@ class ConnectionRequestUpdateView(LoginRequiredMixin, SuccessMessageMixin, Updat
         context = super().get_context_data(**kwargs)
         context['is_edit'] = True
         return context
+
+
 class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, DeleteView):
     model = ConnectionRequest
     template_name = 'workspace/confirm_delete.html'
     success_message = "Request cancelled."
-
-    def get_success_url(self): return get_role_specific_dashboard(self.request.user)
-class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
-    model = PreferenceApplication
-    form_class = PreferenceApplicationForm
-    template_name = 'workspace/submit_preference_application.html'
-    success_message = "Preferences submitted."
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
 
     def get_success_url(self):
         return get_role_specific_dashboard(self.request.user)
