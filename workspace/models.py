@@ -11,60 +11,35 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-# Assuming TimeStampedModel provides 'created' and 'modified' fields
 from core.models import TimeStampedModel
 
 logger = logging.getLogger(__name__)
-
 
 # ==============================================================================
 # SECTION 1: BUSINESS & MARKETPLACE NEEDS
 # ==============================================================================
 
 class BusinessChallenge(TimeStampedModel):
-    """
-    Represents a specific business problem or challenge posted by a founding company.
-    Used within the marketplace to match companies with relevant problem-solvers.
-    """
-
     class Status(models.TextChoices):
         OPEN = 'OPEN', _('Open')
         SOLVED = 'SOLVED', _('Solved')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-
-    # Correctly points to the independent Company entity
-    company = models.ForeignKey(
-        'profiles.Company',
-        on_delete=models.CASCADE,
-        related_name='challenges'
-    )
-
+    company = models.ForeignKey('profiles.Company', on_delete=models.CASCADE, related_name='challenges')
     title = models.CharField(_("Challenge Title"), max_length=200)
     description = models.TextField(_("Challenge Description"))
-    status = models.CharField(
-        max_length=10,
-        choices=Status.choices,
-        default=Status.OPEN,
-        db_index=True
-    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN, db_index=True)
 
     class Meta:
         verbose_name = _("Business Challenge")
         verbose_name_plural = _("Business Challenges")
-        # FIXED: Replaced '-created_at' with '-created'
-        ordering = ['-created', 'title']
+        ordering = ['-created_at', 'title']  # Reverted back to created_at
 
     def __str__(self):
         return f"{self.title} | {self.company.name}"
 
 
 class CompanyNeed(TimeStampedModel):
-    """
-    Represents a specific role or resource requirement (Job/Role Posting) for a company.
-    Captures the parameters of the hiring or collaboration need.
-    """
-
     class Category(models.TextChoices):
         FULL_TIME = 'FULL_TIME', _('Full-Time Job')
         PART_TIME = 'PART_TIME', _('Part-Time Job')
@@ -79,59 +54,35 @@ class CompanyNeed(TimeStampedModel):
         HYBRID = 'HYBRID', _('Hybrid')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-
-    # Correctly points to the independent Company entity
-    company = models.ForeignKey(
-        'profiles.Company',
-        on_delete=models.CASCADE,
-        related_name='needs'
-    )
-
+    company = models.ForeignKey('profiles.Company', on_delete=models.CASCADE, related_name='needs')
     title = models.CharField(_("Position Title"), max_length=200)
     description = models.TextField(_("Role Description"))
     category = models.CharField(max_length=20, choices=Category.choices, db_index=True)
-
-    required_skills = models.CharField(
-        _("Required Skills"),
-        max_length=500,
-        help_text=_("Comma separated list (e.g. Python, Marketing, Sales)"),
-        blank=True
-    )
-
-    arrangement = models.CharField(
-        max_length=20,
-        choices=Arrangement.choices,
-        default=Arrangement.REMOTE
-    )
+    required_skills = models.CharField(_("Required Skills"), max_length=500, help_text=_("Comma separated"), blank=True)
+    arrangement = models.CharField(max_length=20, choices=Arrangement.choices, default=Arrangement.REMOTE)
     location = models.CharField(max_length=100, blank=True, null=True)
     is_active = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         verbose_name = _("Company Need")
         verbose_name_plural = _("Company Needs")
-        # FIXED: Replaced '-created_at' with '-created'
-        ordering = ['-created', 'title']
+        ordering = ['-created_at', 'title']  # Reverted back to created_at
 
     def __str__(self):
         return f"{self.title} | {self.company.name}"
 
     @property
     def skill_list(self):
-        """Dynamically parses the required_skills string into an iterable list."""
         if self.required_skills:
             return [skill.strip() for skill in self.required_skills.split(',') if skill.strip()]
         return []
 
 
 # ==============================================================================
-# SECTION 2: ROBUST TEAMS SYSTEM (Project Teams / Hackathons)
+# SECTION 2: TEAMS SYSTEM
 # ==============================================================================
 
 class Team(TimeStampedModel):
-    """
-    Represents a collaborative group within the platform.
-    Handles capacity planning, recruitment status, and lifecycle moderation.
-    """
     class TeamType(models.TextChoices):
         STARTUP = 'STARTUP', _('Startup Venture')
         BUSINESS = 'BUSINESS', _('SME / Business')
@@ -148,39 +99,19 @@ class Team(TimeStampedModel):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(_("Team Name"), max_length=150, unique=True)
-    mission = models.TextField(_("Mission Statement"), help_text=_("What is the specific goal? Be detailed."))
+    mission = models.TextField(_("Mission Statement"))
     team_type = models.CharField(max_length=20, choices=TeamType.choices, default=TeamType.PROJECT)
-
-    leader = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name='led_teams',
-        null=True, blank=True
-    )
-
-    roles_needed = models.TextField(
-        _("Roles Needed"),
-        null=True, blank=True,
-        help_text=_("Comma-separated list of roles needed")
-    )
-    telegram_link = models.URLField(
-        _("Telegram Group Link"),
-        blank=True, null=True,
-        help_text=_("Create a group and paste the link here. Only members will see this.")
-    )
+    leader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='led_teams', null=True, blank=True)
+    roles_needed = models.TextField(_("Roles Needed"), null=True, blank=True)
+    telegram_link = models.URLField(_("Telegram Group Link"), blank=True, null=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
-    is_recruiting = models.BooleanField(
-        _("Accepting Members"),
-        default=True,
-        help_text=_("Toggle this off when your team is full.")
-    )
-    admin_feedback = models.TextField(blank=True, help_text=_("Reason for rejection or feedback."))
+    is_recruiting = models.BooleanField(_("Accepting Members"), default=True)
+    admin_feedback = models.TextField(blank=True)
 
     class Meta:
         verbose_name = _("Team")
         verbose_name_plural = _("Teams")
-        # FIXED: Replaced '-created_at' with '-created'
-        ordering = ['-created', 'name']
+        ordering = ['-created_at', 'name']  # Reverted back to created_at
 
     def __str__(self):
         return f"{self.name} ({self.get_status_display()})"
@@ -199,8 +130,7 @@ class TeamMembership(TimeStampedModel):
     class Meta:
         unique_together = ('team', 'user')
         verbose_name = _("Team Membership")
-        # FIXED: Replaced '-created_at' with '-created'
-        ordering = ['-created']
+        ordering = ['-created_at']  # Reverted back to created_at
 
     def __str__(self):
         return f"{self.user} as {self.get_role_display()} in {self.team}"
@@ -215,13 +145,12 @@ class JoinRequest(TimeStampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='join_requests')
     applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='team_applications')
-    narrative = models.TextField(_("Why do you want to join?"), help_text=_("Explain your skills and motivation."))
+    narrative = models.TextField(_("Why do you want to join?"))
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
 
     class Meta:
         unique_together = ('team', 'applicant')
-        # FIXED: Replaced '-created_at' with '-created'
-        ordering = ['-created']
+        ordering = ['-created_at']  # Reverted back to created_at
 
     def __str__(self):
         return f"{self.applicant} → {self.team} ({self.get_status_display()})"
@@ -257,8 +186,7 @@ class PreferenceApplication(TimeStampedModel):
     class Meta:
         verbose_name = _("Preference Application")
         verbose_name_plural = _("Preference Applications")
-        # FIXED: Replaced '-created_at' with '-created'
-        ordering = ['-created', 'target_role_title']
+        ordering = ['-created_at', 'target_role_title']  # Reverted back to created_at
 
     def __str__(self):
         return f"{self.user} | Seeking: {self.target_role_title}"
@@ -280,19 +208,12 @@ class ConnectionRequest(TimeStampedModel):
     target_people_description = models.TextField()
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.APPLIED, db_index=True)
     admin_notes = models.TextField(blank=True)
-
-    assigned_connection = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True, blank=True,
-        related_name='assigned_introductions'
-    )
+    assigned_connection = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_introductions')
 
     class Meta:
         verbose_name = _("Connection Request")
         verbose_name_plural = _("Connection Requests")
-        # FIXED: Replaced '-created_at' with '-created'
-        ordering = ['-created', 'title']
+        ordering = ['-created_at', 'title']  # Reverted back to created_at
 
     def __str__(self):
         return f"{self.title} ({self.get_status_display()})"
