@@ -23,9 +23,6 @@ from .models import (
 )
 
 # 1. Setup Inlines for the Company
-class CompanyMemberInline(admin.TabularInline):
-    model = CompanyMember
-    extra = 1
 
 class CompanyServiceInline(admin.StackedInline):
     model = CompanyService
@@ -301,36 +298,27 @@ from unfold.admin import ModelAdmin, TabularInline
 from .models import Company, CompanyMember
 
 
+from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
+from .models import Company, CompanyMember
+
+# We use this to manage members inside the Company page
 class CompanyMemberInline(TabularInline):
     model = CompanyMember
     extra = 1
+    # Use 'user' if that's the field name in your CompanyMember model
     autocomplete_fields = ['user']
-    tab = True  # Unfold specific: puts members in a separate tab
-
 
 @admin.register(Company)
 class CompanyAdmin(ModelAdmin):
-    list_display = ("name", "sector", "location", "looking_for", "is_hiring", "created_at")
+    list_display = ("name", "sector", "location", "looking_for", "is_hiring")
     search_fields = ("name", "sector", "location")
     list_filter = ("looking_for", "is_hiring", "sector")
+    # This automatically fills the slug as you type the name in Admin
     prepopulated_fields = {"slug": ("name",)}
-    readonly_fields = ("created_at", "updated_at")
-
-    inlines = [CompanyMemberInline]
-
-    # Custom Unfold styling for the detail view
-    fieldsets = (
-        ("Basic Info", {"fields": ("name", "slug", "sector", "location", "operating_since")}),
-        ("Vision", {"fields": ("mission_stmt",)}),
-        ("Status", {"fields": ("is_hiring", "looking_for")}),
-        ("Media", {"fields": ("logo", "cover_image")}),
-        ("System Info", {"fields": ("created_at", "updated_at")}),
-    )
-
 
 @admin.register(CompanyMember)
 class CompanyMemberAdmin(ModelAdmin):
     list_display = ("user", "company", "role", "job_title", "is_active")
-    list_filter = ("role", "is_active", "company")
+    list_filter = ("role", "is_active")
     search_fields = ("user__full_name", "company__name", "job_title")
-    autocomplete_fields = ["user", "company"]
