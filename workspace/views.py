@@ -502,3 +502,15 @@ class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     success_message = "Request cancelled."
 
     def get_success_url(self): return get_role_specific_dashboard(self.request.user)
+class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    model = PreferenceApplication
+    form_class = PreferenceApplicationForm
+    template_name = 'workspace/submit_preference_application.html'
+    success_message = "Preferences submitted."
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
