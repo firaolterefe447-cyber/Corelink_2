@@ -4,36 +4,36 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (Architectural Pill)
+    DESKTOP NAVIGATION (Clean Pill)
     ==============================================
 -->
 <div class="hidden md:flex fixed top-8 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
-    <div class="pointer-events-auto flex items-center p-1.5 bg-white/90 backdrop-blur-2xl border border-slate-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.08)] rounded-full gap-1">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/95 backdrop-blur-xl border border-slate-200 shadow-sm rounded-full gap-1">
 
-        <a href="{% url 'dashboard' %}" class="px-7 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.15em] text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
+        <a href="{% url 'dashboard' %}" class="px-7 py-3 rounded-full text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors">
             DASHBOARD
         </a>
 
         <!-- Active Tab -->
-        <div class="px-7 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.15em] bg-slate-900 text-white cursor-default flex items-center gap-2">
+        <div class="px-7 py-3 rounded-full text-xs font-bold uppercase tracking-widest bg-slate-900 text-white cursor-default flex items-center gap-2 shadow-sm">
             WORKSPACE
         </div>
 
-        <a href="{% url 'nexus_feed' %}" class="px-7 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.15em] text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
+        <a href="{% url 'nexus_feed' %}" class="px-7 py-3 rounded-full text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors">
             POOL
         </a>
 
-        <a href="{% url 'team_nexus' %}" class="px-7 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.15em] text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
+        <a href="{% url 'team_nexus' %}" class="px-7 py-3 rounded-full text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors">
             TEAMS
         </a>
 
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-7 py-2.5 rounded-full text-xs font-black uppercase tracking-[0.15em] text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors flex items-center gap-1.5 group">
-            PROFILE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity"></i>
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-7 py-3 rounded-full text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
+            PROFILE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
         </a>
 
-        <div class="w-px h-5 bg-slate-200 mx-2"></div>
+        <div class="w-px h-6 bg-slate-200 mx-2"></div>
 
-        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-3 px-5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors flex items-center gap-2" title="Share Profile">
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-3 px-5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors flex items-center gap-2" title="Share Profile">
             <i data-lucide="share-2" class="w-4 h-4"></i>
         </button>
 
@@ -50,11 +50,11 @@
     ==============================================
 -->
 <div class="fixed top-6 left-0 right-0 z-50 flex justify-between px-5 md:hidden pointer-events-none pt-safe">
-    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-6 py-3.5 bg-white/95 backdrop-blur-2xl border border-slate-200 shadow-sm text-slate-900 rounded-full text-[11px] font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-transform">
+    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-5 py-3.5 bg-white border border-slate-200 shadow-sm text-slate-900 rounded-full text-[11px] font-bold uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-transform">
         <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
     </button>
 
-    <a href="{% url 'logout' %}" class="pointer-events-auto p-3.5 bg-white/95 backdrop-blur-2xl border border-slate-200 shadow-sm text-slate-900 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-transform">
+    <a href="{% url 'logout' %}" class="pointer-events-auto p-3.5 bg-white border border-slate-200 shadow-sm text-slate-900 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-transform">
         <i data-lucide="power" class="w-4 h-4"></i>
     </a>
 </div>
@@ -63,7 +63,7 @@
 {% block content %}
 <style>
     :root {
-        --bg-color: #FAFAFA; /* Pristine editorial background */
+        --bg-color: #FAFAFA;
     }
 
     body {
@@ -72,7 +72,6 @@
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        overflow-x: hidden;
     }
 
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
@@ -80,201 +79,130 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ==============================================
-       KINETIC ACTION ZONES
-       ============================================== */
-    .kinetic-btn {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1.5rem 2rem;
-        background: transparent;
-        border: 1px solid #CBD5E1;
+    /* Ultra-Clean, Substantial Cards */
+    .clean-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
         border-radius: 1.5rem;
-        color: #0F172A;
-        position: relative;
-        overflow: hidden;
-        cursor: pointer;
-        z-index: 1;
-        transition: border-color 0.4s ease;
+        transition: all 0.3s ease;
+    }
+    @media (min-width: 1024px) {
+        .clean-card {
+            border-radius: 2rem;
+        }
+    }
+    .clean-card:hover {
+        border-color: #CBD5E1;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+        transform: translateY(-2px);
     }
 
-    .kinetic-btn::after {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background-color: #0F172A;
-        transform: scaleY(0);
-        transform-origin: bottom;
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        z-index: -1;
-    }
-
-    .kinetic-btn:hover {
-        border-color: #0F172A;
-        color: #FFFFFF;
-    }
-
-    .kinetic-btn:hover::after {
-        transform: scaleY(1);
-        transform-origin: top;
-    }
-
-    .kinetic-icon {
-        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .kinetic-btn:hover .kinetic-icon {
-        transform: rotate(90deg) scale(1.1);
-    }
-
-    /* Inverse for the Company Connect Section */
-    .kinetic-btn-inverse {
-        border-color: rgba(255,255,255,0.2);
-        color: #FFFFFF;
-    }
-    .kinetic-btn-inverse::after {
-        background-color: #FFFFFF;
-    }
-    .kinetic-btn-inverse:hover {
-        color: #0F172A;
-        border-color: #FFFFFF;
-    }
-
-    /* ==============================================
-       STRUCTURAL CARDS
-       ============================================== */
-    .structural-card {
+    /* Modal Styling */
+    .modal-card {
         background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
+        border: 1px solid #E2E8F0;
         border-radius: 2rem;
-        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease, box-shadow 0.5s ease;
-    }
-    .structural-card:hover {
-        transform: translateY(-4px);
-        border-color: #0F172A;
-        box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.08);
-    }
-
-    /* Architectural Modal */
-    .popup-card {
-        background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 2.5rem;
-        box-shadow: 0 40px 80px -20px rgba(15, 23, 42, 0.15);
-        transform: translateY(30px) scale(0.96);
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.15);
+        transform: translateY(20px);
         opacity: 0;
-        transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .popup-card.active {
+    .modal-card.active {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
     }
-
-    .fade-transition { transition: opacity 0.4s ease, transform 0.4s ease; }
-    .fade-out { opacity: 0; transform: scale(0.98); pointer-events: none; position: absolute; }
-    .fade-in { opacity: 1; transform: scale(1); pointer-events: auto; position: relative; }
-
-    /* Radar/Scan Animation for the Match UI */
-    @keyframes scanLine {
-        0% { transform: translateY(-100%); opacity: 0; }
-        50% { opacity: 1; }
-        100% { transform: translateY(100%); opacity: 0; }
-    }
+    .fade-transition { transition: opacity 0.3s ease; }
+    .fade-out { opacity: 0; pointer-events: none; position: absolute; }
+    .fade-in { opacity: 1; pointer-events: auto; position: relative; }
 </style>
 
-<!-- MAIN IMMERSIVE CONTAINER -->
-<div class="relative z-10 pt-28 md:pt-40 pb-safe px-5 md:px-12 max-w-[95rem] mx-auto min-h-screen">
+<!-- MAIN CONTAINER -->
+<div class="relative z-10 pt-28 md:pt-40 pb-safe px-5 md:px-12 max-w-[90rem] mx-auto min-h-screen">
 
     <!-- ==============================================
-         HERO: MASSIVE TYPOGRAPHY & COLLABORATION
+         HERO: MONUMENTAL TYPOGRAPHY
          ============================================== -->
-    <div class="mb-24 md:mb-40 flex flex-col items-start">
-        <h1 class="text-5xl md:text-[6.5rem] lg:text-[8.5rem] font-black text-slate-900 tracking-tighter leading-[0.85] mb-10 uppercase">
-            Workspace &<br>
-            <span class="text-slate-300">Collaboration</span>
+    <div class="mb-20 md:mb-32 flex flex-col items-start w-full max-w-5xl">
+        <h1 class="text-5xl md:text-7xl lg:text-[7.5rem] font-black text-slate-900 tracking-tighter mb-6 md:mb-8 leading-[0.9]">
+            Workspace
         </h1>
 
-        <p class="text-lg md:text-2xl text-slate-600 font-medium leading-relaxed max-w-4xl mb-14 md:pl-2">
-            The central hub for managing your career trajectory. Define your exact roles, initialize strategic project teams, and pinpoint high-value professional connections.
+        <p class="text-lg md:text-2xl lg:text-3xl text-slate-500 font-medium leading-relaxed mb-12">
+            The central command for your career trajectory. Define your operational roles, initialize strategic project teams, and pinpoint high-value connections.
         </p>
 
-        <!-- THE NEW "FIND JOBS" EPIC ACTION BLOCK -->
-        <button onclick="startJobSearch()" class="group relative overflow-hidden bg-slate-900 text-white rounded-[2rem] p-8 md:p-12 w-full max-w-2xl flex items-center justify-between transition-transform duration-500 hover:scale-[1.02] hover:shadow-[0_40px_80px_-20px_rgba(15,23,42,0.3)]">
-            <!-- Animated Scan Line Background -->
-            <div class="absolute inset-0 w-full h-full bg-gradient-to-b from-transparent via-white/10 to-transparent animate-[scanLine_3s_linear_infinite] pointer-events-none"></div>
-
-            <div class="relative z-10 flex flex-col items-start text-left">
-                <span class="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-2">Discovery</span>
-                <span class="text-3xl md:text-5xl font-black tracking-tight">Find Jobs That<br>Fit You</span>
+        <!-- Premium "Find Jobs" Button -->
+        <button onclick="startJobSearch()" class="group flex items-center justify-between gap-8 bg-slate-900 text-white px-8 py-6 md:px-10 md:py-8 rounded-[1.5rem] md:rounded-[2rem] hover:bg-slate-800 transition-all shadow-lg hover:shadow-xl active:scale-95 w-full sm:w-auto">
+            <div class="flex flex-col items-start text-left">
+                <span class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-slate-400 mb-1.5">Discovery</span>
+                <span class="text-xl md:text-2xl font-black tracking-tight">Find Jobs That Fit You</span>
             </div>
-
-            <div class="relative z-10 w-16 h-16 md:w-24 md:h-24 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 transition-colors duration-500 shrink-0">
-                <i data-lucide="arrow-up-right" class="w-8 h-8 md:w-10 md:h-10 transition-transform duration-500 group-hover:scale-110"></i>
+            <div class="w-12 h-12 md:w-14 md:h-14 bg-white/10 rounded-full flex items-center justify-center group-hover:bg-white transition-colors shrink-0">
+                <i data-lucide="arrow-right" class="w-6 h-6 text-white group-hover:text-slate-900 transition-colors"></i>
             </div>
         </button>
     </div>
 
-    <div class="w-full h-px bg-slate-200/80 mb-24 md:mb-40"></div>
+    <div class="w-full h-px bg-slate-200 mb-20 md:mb-32"></div>
 
     <!-- ==============================================
          SECTION 1: CAREER PREFERENCE
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 mb-32 md:mb-48">
-        <!-- Info Column -->
-        <div class="lg:col-span-4 flex flex-col">
-            <div class="sticky top-40">
-                <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-6 uppercase">Target Roles</h2>
-                <p class="text-base md:text-lg text-slate-500 font-medium leading-relaxed mb-12">
-                    Define your exact preferences for permanent roles, internships, or contract work. This structure ensures accurate matching based on your declared operational goals.
+    <!-- Note: Switched to 5/7 split for massively better PC readability -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-40">
+        <div class="lg:col-span-5">
+            <div class="sticky top-32">
+                <div class="w-16 h-16 md:w-20 md:h-20 bg-white border border-slate-200 shadow-sm rounded-[1.25rem] flex items-center justify-center mb-6 md:mb-8">
+                    <i data-lucide="briefcase" class="w-8 h-8 md:w-10 md:h-10 text-slate-900"></i>
+                </div>
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-6">Target Roles</h2>
+                <p class="text-lg md:text-xl text-slate-500 font-medium leading-relaxed mb-10">
+                    Define your exact preferences for permanent roles, internships, or contract work. Specifying these details allows the right founders and companies to discover your availability.
                 </p>
-
-                <!-- NEW KINETIC ACTION ZONE -->
-                <a href="{% url 'submit_preference_application' %}" class="kinetic-btn w-full">
-                    <span class="text-xs md:text-sm font-black uppercase tracking-[0.2em]">Add Preference</span>
-                    <i data-lucide="plus" class="w-6 h-6 kinetic-icon"></i>
+                <a href="{% url 'submit_preference_application' %}" class="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-5 bg-white border border-slate-300 text-slate-900 rounded-2xl text-sm font-bold uppercase tracking-widest hover:bg-slate-50 transition-colors shadow-sm">
+                    <i data-lucide="plus" class="w-5 h-5"></i> Add Preference
                 </a>
             </div>
         </div>
 
-        <!-- Data Column -->
-        <div class="lg:col-span-8 space-y-8 mt-10 lg:mt-0">
+        <div class="lg:col-span-7 space-y-8 mt-8 lg:mt-0">
             {% if preferences %}
                 {% for item in preferences %}
-                <div class="structural-card p-10 md:p-14 flex flex-col relative group">
+                <div class="clean-card p-8 md:p-12 flex flex-col">
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
                         <div>
-                            <h3 class="font-black text-slate-900 text-3xl md:text-4xl leading-none mb-4 tracking-tighter">{{ item.target_role_title }}</h3>
-                            <p class="text-lg text-slate-500 font-medium flex items-center gap-3">
-                                <i data-lucide="crosshair" class="w-5 h-5 text-slate-400"></i> {{ item.get_seeking_display }}
+                            <h3 class="font-black text-slate-900 text-3xl md:text-4xl mb-4 tracking-tight">{{ item.target_role_title }}</h3>
+                            <p class="text-base md:text-lg text-slate-500 font-medium flex items-center gap-2">
+                                <i data-lucide="crosshair" class="w-5 h-5 text-slate-400"></i> Seeking: {{ item.get_seeking_display }}
                             </p>
                         </div>
-                        <span class="inline-flex shrink-0 px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.2em] border border-slate-200 text-slate-900 bg-white shadow-sm">
+                        <span class="inline-flex shrink-0 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest border border-slate-200 text-slate-600 bg-slate-50">
                             {{ item.get_status_display }}
                         </span>
                     </div>
 
-                    <div class="border-l-4 border-slate-900 pl-8 mb-12">
-                        <p class="text-slate-600 text-xl md:text-2xl font-medium leading-relaxed">"{{ item.value_proposition }}"</p>
+                    <div class="bg-slate-50 rounded-2xl p-6 md:p-8 mb-8 border border-slate-100">
+                        <p class="text-slate-700 text-lg md:text-xl leading-relaxed font-medium">"{{ item.value_proposition }}"</p>
                     </div>
 
-                    <div class="flex items-center justify-between pt-8 border-t border-slate-100 mt-auto">
-                        <div class="flex items-center gap-3 text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-100 mt-auto">
+                        <div class="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-slate-400">
                             <i data-lucide="map-pin" class="w-5 h-5"></i> {{ item.preferred_location }}
                         </div>
-                        <div class="flex items-center gap-3 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                            <a href="{% url 'edit_preference' item.id %}" class="w-14 h-14 flex items-center justify-center text-slate-400 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-900 rounded-[1.25rem] transition-colors"><i data-lucide="edit-2" class="w-5 h-5"></i></a>
-                            <a href="{% url 'delete_preference' item.id %}" class="w-14 h-14 flex items-center justify-center text-slate-400 hover:text-rose-600 bg-white border border-slate-200 hover:border-rose-600 hover:bg-rose-50 rounded-[1.25rem] transition-colors"><i data-lucide="trash-2" class="w-5 h-5"></i></a>
+                        <div class="flex items-center gap-3">
+                            <a href="{% url 'edit_preference' item.id %}" class="p-3 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"><i data-lucide="edit-2" class="w-5 h-5"></i></a>
+                            <a href="{% url 'delete_preference' item.id %}" class="p-3 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"><i data-lucide="trash-2" class="w-5 h-5"></i></a>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             {% else %}
-                <div class="border-2 border-slate-200 border-dashed rounded-[3rem] p-20 flex flex-col items-center justify-center text-center h-full min-h-[400px]">
-                    <div class="w-24 h-24 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-8">
-                        <i data-lucide="compass" class="w-10 h-10 text-slate-300"></i>
+                <div class="border-2 border-slate-200 border-dashed rounded-[2.5rem] p-12 md:p-20 flex flex-col items-center justify-center text-center bg-white/50 h-full min-h-[400px]">
+                    <div class="w-24 h-24 bg-white shadow-sm border border-slate-100 rounded-full flex items-center justify-center mb-8">
+                        <i data-lucide="briefcase" class="w-10 h-10 text-slate-300"></i>
                     </div>
-                    <p class="text-3xl font-black text-slate-900 mb-4 tracking-tighter">Open for work?</p>
-                    <p class="text-xl font-medium text-slate-500 max-w-lg leading-relaxed">Set your preferences so founders and our matching systems can discover your availability.</p>
+                    <p class="text-3xl font-black text-slate-900 mb-4 tracking-tight">No Preferences Set</p>
+                    <p class="text-lg text-slate-500 font-medium max-w-md leading-relaxed">List exactly what you're looking for so companies and founders can find you.</p>
                 </div>
             {% endif %}
         </div>
@@ -283,62 +211,57 @@
     <!-- ==============================================
          SECTION 2: CONNECTIONS
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 mb-32 md:mb-48">
-        <div class="lg:col-span-4 flex flex-col">
-            <div class="sticky top-40">
-                <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-6 uppercase">Network Req</h2>
-                <p class="text-base md:text-lg text-slate-500 font-medium leading-relaxed mb-12">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-40">
+        <div class="lg:col-span-5">
+            <div class="sticky top-32">
+                <div class="w-16 h-16 md:w-20 md:h-20 bg-white border border-slate-200 shadow-sm rounded-[1.25rem] flex items-center justify-center mb-6 md:mb-8">
+                    <i data-lucide="network" class="w-8 h-8 md:w-10 md:h-10 text-slate-900"></i>
+                </div>
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-6">Network Requests</h2>
+                <p class="text-lg md:text-xl text-slate-500 font-medium leading-relaxed mb-10">
                     Document the specific types of professionals, mentors, or industry experts you are seeking introductions to.
                 </p>
-
-                <!-- NEW KINETIC ACTION ZONE -->
-                <a href="{% url 'submit_connection_request' %}" class="kinetic-btn w-full">
-                    <span class="text-xs md:text-sm font-black uppercase tracking-[0.2em]">Request Intro</span>
-                    <i data-lucide="arrow-right" class="w-6 h-6 kinetic-icon"></i>
+                <a href="{% url 'submit_connection_request' %}" class="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-5 bg-white border border-slate-300 text-slate-900 rounded-2xl text-sm font-bold uppercase tracking-widest hover:bg-slate-50 transition-colors shadow-sm">
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i> Request Intro
                 </a>
             </div>
         </div>
 
-        <div class="lg:col-span-8 space-y-8 mt-10 lg:mt-0">
+        <div class="lg:col-span-7 space-y-8 mt-8 lg:mt-0">
             {% if my_requests %}
                 {% for req in my_requests %}
-                <div class="structural-card p-10 md:p-14 flex flex-col relative group">
+                <div class="clean-card p-8 md:p-12 flex flex-col">
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
-                        <h3 class="font-black text-slate-900 text-3xl tracking-tighter leading-tight max-w-xl">
+                        <h3 class="font-black text-slate-900 text-2xl md:text-3xl tracking-tight leading-snug">
                             {{ req.title }}
                         </h3>
-                        <span class="inline-flex shrink-0 px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.2em] border border-slate-200 text-slate-900 bg-white shadow-sm">
+                        <span class="inline-flex shrink-0 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest border border-slate-200 text-slate-600 bg-slate-50">
                             {{ req.get_status_display }}
                         </span>
                     </div>
 
-                    <div class="bg-slate-50 rounded-[2rem] p-8 mb-12 border border-slate-100 flex gap-6">
-                        <div class="shrink-0 mt-1">
-                            <i data-lucide="users" class="w-6 h-6 text-slate-400"></i>
-                        </div>
-                        <p class="text-slate-600 text-lg md:text-xl font-medium leading-relaxed">
-                            {{ req.target_people_description }}
-                        </p>
-                    </div>
+                    <p class="text-slate-600 text-lg md:text-xl font-medium leading-relaxed mb-8">
+                        {{ req.target_people_description }}
+                    </p>
 
-                    <div class="flex items-center justify-between pt-8 border-t border-slate-100 mt-auto">
-                        <div class="flex items-center gap-3 text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-100 mt-auto">
+                        <div class="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-slate-400">
                             <i data-lucide="clock" class="w-5 h-5"></i> Posted {{ req.created|date:"M d, Y" }}
                         </div>
-                        <div class="flex items-center gap-3 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                            <a href="{% url 'edit_request' req.id %}" class="w-14 h-14 flex items-center justify-center text-slate-400 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-900 rounded-[1.25rem] transition-colors"><i data-lucide="edit-2" class="w-5 h-5"></i></a>
-                            <a href="{% url 'delete_request' req.id %}" class="w-14 h-14 flex items-center justify-center text-slate-400 hover:text-rose-600 bg-white border border-slate-200 hover:border-rose-600 hover:bg-rose-50 rounded-[1.25rem] transition-colors"><i data-lucide="trash-2" class="w-5 h-5"></i></a>
+                        <div class="flex items-center gap-3">
+                            <a href="{% url 'edit_request' req.id %}" class="p-3 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"><i data-lucide="edit-2" class="w-5 h-5"></i></a>
+                            <a href="{% url 'delete_request' req.id %}" class="p-3 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"><i data-lucide="trash-2" class="w-5 h-5"></i></a>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             {% else %}
-                <div class="border-2 border-slate-200 border-dashed rounded-[3rem] p-20 flex flex-col items-center justify-center text-center h-full min-h-[400px]">
-                    <div class="w-24 h-24 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-8">
-                        <i data-lucide="link" class="w-10 h-10 text-slate-300"></i>
+                <div class="border-2 border-slate-200 border-dashed rounded-[2.5rem] p-12 md:p-20 flex flex-col items-center justify-center text-center bg-white/50 h-full min-h-[400px]">
+                    <div class="w-24 h-24 bg-white shadow-sm border border-slate-100 rounded-full flex items-center justify-center mb-8">
+                        <i data-lucide="users" class="w-10 h-10 text-slate-300"></i>
                     </div>
-                    <p class="text-3xl font-black text-slate-900 mb-4 tracking-tighter">Need an intro?</p>
-                    <p class="text-xl font-medium text-slate-500 max-w-lg leading-relaxed">Request connections to founders or industry experts to strategically expand your network.</p>
+                    <p class="text-3xl font-black text-slate-900 mb-4 tracking-tight">No Requests Yet</p>
+                    <p class="text-lg text-slate-500 font-medium max-w-md leading-relaxed">Request targeted introductions to strategically expand your network.</p>
                 </div>
             {% endif %}
         </div>
@@ -347,60 +270,60 @@
     <!-- ==============================================
          SECTION 3: TEAMS
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 mb-32 md:mb-48">
-        <div class="lg:col-span-4 flex flex-col">
-            <div class="sticky top-40">
-                <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-6 uppercase">Active Teams</h2>
-                <p class="text-base md:text-lg text-slate-500 font-medium leading-relaxed mb-12">
-                    Form a collective for a startup venture, collaborative learning, or a specific structural project. We will verify and publish it.
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-40">
+        <div class="lg:col-span-5">
+            <div class="sticky top-32">
+                <div class="w-16 h-16 md:w-20 md:h-20 bg-white border border-slate-200 shadow-sm rounded-[1.25rem] flex items-center justify-center mb-6 md:mb-8">
+                    <i data-lucide="layers" class="w-8 h-8 md:w-10 md:h-10 text-slate-900"></i>
+                </div>
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-6">Active Teams</h2>
+                <p class="text-lg md:text-xl text-slate-500 font-medium leading-relaxed mb-10">
+                    Form a collective for a startup venture, collaborative learning, or a specific structured project.
                 </p>
-
-                <!-- NEW KINETIC ACTION ZONE -->
-                <a href="{% url 'submit_team' %}" class="kinetic-btn w-full">
-                    <span class="text-xs md:text-sm font-black uppercase tracking-[0.2em]">Create Team</span>
-                    <i data-lucide="layers" class="w-6 h-6 kinetic-icon"></i>
+                <a href="{% url 'submit_team' %}" class="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-5 bg-white border border-slate-300 text-slate-900 rounded-2xl text-sm font-bold uppercase tracking-widest hover:bg-slate-50 transition-colors shadow-sm">
+                    <i data-lucide="users" class="w-5 h-5"></i> Create Team
                 </a>
             </div>
         </div>
 
-        <div class="lg:col-span-8 mt-10 lg:mt-0">
+        <div class="lg:col-span-7 mt-8 lg:mt-0">
             {% if my_teams %}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
                     {% for team in my_teams %}
-                    <div class="structural-card p-10 flex flex-col relative group">
-                        <div class="flex items-start justify-between mb-10">
-                            <div class="w-20 h-20 rounded-[1.5rem] bg-slate-900 text-white flex items-center justify-center font-black text-3xl shrink-0">
+                    <div class="clean-card p-8 md:p-10 flex flex-col">
+                        <div class="flex items-start justify-between mb-8">
+                            <div class="w-16 h-16 rounded-[1.25rem] bg-slate-100 text-slate-900 border border-slate-200 flex items-center justify-center font-black text-2xl shrink-0">
                                 {{ team.name|slice:":2"|upper }}
                             </div>
                             {% if team.status == 'APPROVED' %}
-                                <span class="px-4 py-2 border border-slate-200 bg-white text-slate-900 text-[10px] font-black uppercase tracking-[0.2em] rounded-xl shadow-sm">Active</span>
+                                <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest rounded-lg">Active</span>
                             {% elif team.status == 'PENDING' %}
-                                <span class="px-4 py-2 border border-slate-200 bg-slate-50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] rounded-xl">Pending</span>
+                                <span class="px-3 py-1.5 bg-slate-50 text-slate-500 border border-slate-200 text-[10px] font-bold uppercase tracking-widest rounded-lg">Pending</span>
                             {% endif %}
                         </div>
 
-                        <a href="{% url 'team_detail' team.id %}" class="font-black text-slate-900 text-3xl tracking-tighter hover:text-slate-500 transition-colors leading-none block mb-4">{{ team.name }}</a>
-                        <p class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] mb-8 flex items-center gap-3">
-                            <span class="w-2 h-2 rounded-full bg-slate-300"></span> {{ team.get_team_type_display }}
+                        <a href="{% url 'team_detail' team.id %}" class="font-black text-slate-900 text-2xl hover:text-slate-600 transition-colors mb-3 tracking-tight">{{ team.name }}</a>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
+                            {{ team.get_team_type_display }}
                         </p>
 
-                        <p class="text-lg font-medium text-slate-600 leading-relaxed line-clamp-3 mb-12 flex-1">{{ team.mission }}</p>
+                        <p class="text-base text-slate-600 font-medium leading-relaxed line-clamp-3 mb-8 flex-1">{{ team.mission }}</p>
 
-                        <div class="flex items-center justify-between pt-8 border-t border-slate-100 mt-auto">
-                            <div class="flex items-center gap-2 text-xs font-black text-slate-500 uppercase tracking-[0.2em]">
+                        <div class="flex items-center justify-between pt-6 border-t border-slate-100 mt-auto">
+                            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
                                 {% if team.leader == user %}
-                                    <i data-lucide="crown" class="w-5 h-5 text-slate-900"></i> Leader
+                                    <i data-lucide="crown" class="w-4 h-4 text-slate-900"></i> Leader
                                 {% else %}
-                                    <i data-lucide="user" class="w-5 h-5"></i> Member
+                                    <i data-lucide="user" class="w-4 h-4"></i> Member
                                 {% endif %}
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 mx-3"></span>
+                                <span class="text-slate-300 mx-1">•</span>
                                 <span>{{ team.memberships.count }} MBR</span>
                             </div>
 
                             {% if team.leader == user %}
-                            <div class="flex items-center gap-3 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                                <a href="{% url 'edit_team' team.id %}" class="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-900 rounded-[1rem] transition-colors"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
-                                <a href="{% url 'delete_team' team.id %}" class="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-rose-600 bg-white border border-slate-200 hover:border-rose-600 hover:bg-rose-50 rounded-[1rem] transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+                            <div class="flex items-center gap-2">
+                                <a href="{% url 'edit_team' team.id %}" class="p-2.5 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
+                                <a href="{% url 'delete_team' team.id %}" class="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
                             </div>
                             {% endif %}
                         </div>
@@ -408,42 +331,36 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="border-2 border-slate-200 border-dashed rounded-[3rem] p-20 flex flex-col items-center justify-center text-center h-full min-h-[400px]">
-                    <div class="w-24 h-24 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-8">
+                <div class="border-2 border-slate-200 border-dashed rounded-[2.5rem] p-12 md:p-20 flex flex-col items-center justify-center text-center bg-white/50 h-full min-h-[400px]">
+                    <div class="w-24 h-24 bg-white shadow-sm border border-slate-100 rounded-full flex items-center justify-center mb-8">
                         <i data-lucide="boxes" class="w-10 h-10 text-slate-300"></i>
                     </div>
-                    <p class="text-3xl font-black text-slate-900 mb-4 tracking-tighter">No Teams Yet</p>
-                    <p class="text-xl font-medium text-slate-500 max-w-lg leading-relaxed">Initialize a new project group or join an existing structural team.</p>
+                    <p class="text-3xl font-black text-slate-900 mb-4 tracking-tight">No Teams Yet</p>
+                    <p class="text-lg text-slate-500 font-medium max-w-md leading-relaxed">Create a group or join an existing community team to collaborate.</p>
                 </div>
             {% endif %}
         </div>
     </section>
 
     <!-- ==============================================
-         SECTION 4: COMPANY CONNECT
+         SECTION 4: COMPANY CONNECT (Massive Block)
          ============================================== -->
-    <section class="mb-24 md:mb-32">
-        <div class="w-full bg-slate-900 text-white rounded-[3rem] p-12 md:p-20 lg:p-24 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-16 relative overflow-hidden">
-
-            <!-- Architectural Background Grid -->
-            <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#fff 2px, transparent 2px); background-size: 40px 40px;"></div>
-
-            <div class="relative z-10 max-w-4xl">
-                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black tracking-tighter mb-8 leading-[1.05] text-white uppercase">
-                    Connect Your Profile<br>
-                    <span class="text-slate-400">With Company And Business</span>
+    <section class="mb-20 md:mb-32">
+        <div class="w-full bg-slate-900 text-white rounded-[2rem] md:rounded-[3rem] p-10 md:p-16 lg:p-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-12">
+            <div class="max-w-3xl">
+                <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-8">
+                    <i data-lucide="building-2" class="w-8 h-8 text-white"></i>
+                </div>
+                <h2 class="text-3xl md:text-5xl lg:text-6xl font-black mb-6 text-white tracking-tighter leading-tight">
+                    Connect With Company & Business
                 </h2>
-                <p class="text-xl md:text-2xl text-slate-400 font-medium leading-relaxed max-w-3xl">
-                    Link your professional profile directly to top organizations. Gain visibility among industry leaders, unlock exclusive structural roles, and let verified businesses discover your potential.
+                <p class="text-lg md:text-xl lg:text-2xl text-slate-400 leading-relaxed font-medium">
+                    Link your professional profile directly to top organizations. Gain visibility and let verified businesses discover your potential.
                 </p>
             </div>
-
-            <div class="relative z-10 w-full lg:w-[400px] shrink-0">
-                <button onclick="showRestrictionModal()" class="kinetic-btn kinetic-btn-inverse w-full">
-                    <span class="text-xs md:text-sm font-black uppercase tracking-[0.2em]">Connect Profile</span>
-                    <i data-lucide="building-2" class="w-6 h-6 kinetic-icon"></i>
-                </button>
-            </div>
+            <button onclick="showRestrictionModal()" class="shrink-0 w-full lg:w-auto bg-white text-slate-900 px-10 py-6 rounded-[1.5rem] text-sm font-bold uppercase tracking-widest hover:bg-slate-100 transition-colors flex items-center justify-center gap-3">
+                Connect Profile <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
         </div>
     </section>
 
@@ -453,32 +370,31 @@
      MOBILE PROGRESSION DOCK
      ============================================== -->
 {% if not is_inspector %}
-<div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
+<div class="md:hidden fixed bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/90 to-transparent z-40 pointer-events-none"></div>
 
 <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
     <div class="px-5 mb-4">
-        <div class="pointer-events-auto bg-white/90 backdrop-blur-2xl border border-slate-200 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.1)] rounded-[1.5rem] p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
+        <div class="pointer-events-auto bg-white border border-slate-200 shadow-lg rounded-2xl p-2 flex items-center justify-between w-full max-w-sm mx-auto">
 
-            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-colors active:scale-95 group">
-                <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1.5"></i>
-                <span class="text-[9px] font-black uppercase tracking-widest">DASH</span>
+            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-colors">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1"></i>
+                <span class="text-[9px] font-bold uppercase tracking-widest">DASH</span>
             </a>
 
             <!-- Active -->
-            <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
-                <i data-lucide="briefcase" class="w-5 h-5 mb-1.5"></i>
-                <span class="text-[9px] font-black uppercase tracking-widest">WORK</span>
-                <div class="absolute -bottom-1 w-1 h-1 bg-slate-900 rounded-full"></div>
+            <div class="flex-1 flex flex-col items-center justify-center py-2 text-slate-900 cursor-default">
+                <i data-lucide="briefcase" class="w-5 h-5 mb-1 text-slate-900"></i>
+                <span class="text-[9px] font-bold uppercase tracking-widest text-slate-900">WORK</span>
             </div>
 
-            <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-colors active:scale-95 group">
-                <i data-lucide="users" class="w-5 h-5 mb-1.5"></i>
-                <span class="text-[9px] font-black uppercase tracking-widest">POOL</span>
+            <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-colors">
+                <i data-lucide="users" class="w-5 h-5 mb-1"></i>
+                <span class="text-[9px] font-bold uppercase tracking-widest">POOL</span>
             </a>
 
-            <a href="{{ user.get_absolute_url }}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-colors active:scale-95 group">
-                <i data-lucide="user" class="w-5 h-5 mb-1.5"></i>
-                <span class="text-[9px] font-black uppercase tracking-widest">PROF</span>
+            <a href="{{ user.get_absolute_url }}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-colors">
+                <i data-lucide="user" class="w-5 h-5 mb-1"></i>
+                <span class="text-[9px] font-bold uppercase tracking-widest">PROF</span>
             </a>
         </div>
     </div>
@@ -486,59 +402,45 @@
 {% endif %}
 
 <!-- ==============================================
-     FIND JOBS THAT FIT YOU - MODAL
+     FIND JOBS THAT FIT YOU - PROFILE AUDIT MODAL
      ============================================== -->
 <div id="job-search-modal" class="fixed inset-0 z-[110] hidden">
-    <!-- Blurry Backdrop -->
-    <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-2xl transition-opacity duration-500 opacity-0" id="js-backdrop" onclick="closeJobSearchModal()"></div>
+    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-300 opacity-0" id="js-backdrop" onclick="closeJobSearchModal()"></div>
 
-    <div class="fixed inset-0 overflow-y-auto pointer-events-none no-scrollbar flex items-center justify-center px-5">
-        <div id="js-content" class="popup-card w-full max-w-2xl relative overflow-hidden z-20 flex flex-col pointer-events-auto">
+    <div class="fixed inset-0 overflow-y-auto pointer-events-none no-scrollbar flex items-center justify-center px-4">
+        <div id="js-content" class="modal-card w-full max-w-xl relative pointer-events-auto">
 
             <!-- LOADING STATE -->
-            <div id="js-loading" class="fade-transition fade-in flex flex-col items-center justify-center py-32 px-10 text-center">
-
-                <div class="relative w-32 h-32 flex items-center justify-center mb-12">
-                    <div class="absolute inset-0 border-[3px] border-slate-200 border-dashed rounded-full animate-[spin_8s_linear_infinite]"></div>
-                    <div class="w-16 h-16 bg-slate-900 rounded-xl flex items-center justify-center animate-pulse">
-                        <div class="w-4 h-4 bg-white rounded-full"></div>
-                    </div>
-                </div>
-
-                <h3 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter mb-6" id="js-load-text">Analyzing Profile Density...</h3>
-                <p class="text-lg font-medium text-slate-500 max-w-md mx-auto">Cross-referencing your structural nodes with active business requirements.</p>
-
-                <!-- Progress Line -->
-                <div class="w-full max-w-[300px] h-1.5 bg-slate-100 mt-12 overflow-hidden rounded-full">
-                    <div class="h-full bg-slate-900 w-0 animate-[fillBar_3s_ease-in-out_forwards]"></div>
-                </div>
-                <style>@keyframes fillBar { 0% {width: 0%;} 100% {width: 100%;} }</style>
+            <div id="js-loading" class="fade-transition fade-in flex flex-col items-center justify-center py-24 px-8 text-center">
+                <i data-lucide="search" class="w-12 h-12 text-slate-900 animate-pulse mb-8"></i>
+                <h3 class="text-2xl md:text-3xl font-black text-slate-900 mb-4 tracking-tight" id="js-load-text">Reviewing profile history...</h3>
+                <p class="text-base md:text-lg text-slate-500 font-medium">Evaluating your data, connections, and progress journals.</p>
             </div>
 
-            <!-- RESULT STATE (Data Insufficient) -->
-            <div id="js-result" class="fade-transition fade-out flex flex-col items-start py-16 px-10 md:px-16">
-                <div class="w-24 h-24 bg-white border border-slate-200 rounded-[1.5rem] flex items-center justify-center mb-10 shadow-sm">
-                    <i data-lucide="search-x" class="w-10 h-10 text-slate-900"></i>
+            <!-- RESULT STATE (Profile Not Recognized) -->
+            <div id="js-result" class="fade-transition fade-out flex flex-col items-start py-12 px-8 md:px-12">
+                <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-8">
+                    <i data-lucide="user-x" class="w-8 h-8 text-slate-900"></i>
                 </div>
-                <h3 class="text-4xl md:text-5xl font-black text-slate-900 mb-6 tracking-tighter uppercase">Data Insufficient</h3>
-                <p class="text-lg text-slate-500 font-medium leading-relaxed mb-12 max-w-xl">
-                    No immediate structural matches found. Your profile currently lacks the necessary data density for our system to accurately map high-value opportunities.
+                <h3 class="text-3xl font-black text-slate-900 mb-4 tracking-tight">Profile Not Recognized</h3>
+                <p class="text-base md:text-lg text-slate-600 font-medium leading-relaxed mb-8">
+                    We looked at your profile, but it currently lacks the detailed data and active progress journals required to match you with founders or companies. To find the right fit, we need to know your story.
                 </p>
 
-                <div class="bg-slate-50 border border-slate-200 rounded-[1.5rem] p-8 mb-12 w-full flex items-start gap-6">
-                    <i data-lucide="terminal-square" class="w-6 h-6 text-slate-900 shrink-0 mt-1"></i>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 md:p-8 mb-10 w-full flex items-start gap-4">
+                    <i data-lucide="edit-3" class="w-6 h-6 text-slate-900 shrink-0 mt-0.5"></i>
                     <div>
-                        <h4 class="text-xs font-black uppercase tracking-[0.2em] text-slate-900 mb-3">Required Action</h4>
-                        <p class="text-base text-slate-600 font-medium leading-relaxed">Input your specific technical skills, populate your dashboard with historical progress, and define exact targets to unlock the matching protocol.</p>
+                        <h4 class="text-xs font-bold uppercase tracking-widest text-slate-900 mb-2">Required Action</h4>
+                        <p class="text-sm md:text-base text-slate-600 font-medium leading-relaxed">Start logging your daily progress, list your specific skills, and populate your dashboard so our community can clearly see your potential.</p>
                     </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-6 w-full mt-auto border-t border-slate-100 pt-10">
-                    <button onclick="closeJobSearchModal()" class="px-10 py-5 bg-white border border-slate-200 text-slate-900 rounded-[1.25rem] font-black text-xs uppercase tracking-[0.2em] hover:bg-slate-50 hover:border-slate-900 transition-colors w-full sm:w-auto text-center">
+                <div class="flex flex-col sm:flex-row gap-4 w-full justify-end border-t border-slate-100 pt-8">
+                    <button onclick="closeJobSearchModal()" class="px-8 py-4 text-sm font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors w-full sm:w-auto">
                         Cancel
                     </button>
-                    <a href="{% url 'dashboard' %}" class="px-10 py-5 bg-slate-900 text-white rounded-[1.25rem] font-black text-xs uppercase tracking-[0.2em] hover:bg-slate-800 transition-colors shadow-xl w-full sm:w-auto flex items-center justify-center gap-3">
-                        Enhance Profile <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    <a href="{% url 'dashboard' %}" class="px-8 py-4 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition-colors w-full sm:w-auto text-center">
+                        Update Dashboard
                     </a>
                 </div>
             </div>
@@ -551,68 +453,51 @@
      SECURITY / RESTRICTION MODAL
      ============================================== -->
 <div id="restriction-modal" class="fixed inset-0 z-[100] hidden">
-    <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-2xl transition-opacity duration-400 opacity-0" id="restriction-backdrop" onclick="closeRestrictionModal()"></div>
+    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-300 opacity-0" id="restriction-backdrop" onclick="closeRestrictionModal()"></div>
 
-    <div class="fixed inset-0 overflow-y-auto pointer-events-none no-scrollbar">
-        <div class="min-h-full flex flex-col items-center justify-center pt-20 md:pt-28 pb-safe px-5 pointer-events-auto">
+    <div class="fixed inset-0 overflow-y-auto pointer-events-none no-scrollbar flex items-center justify-center px-4">
+        <div id="restriction-content" class="modal-card w-full max-w-xl relative pointer-events-auto">
 
-            <div id="restriction-content" class="popup-card w-full max-w-3xl relative overflow-hidden z-20 flex flex-col my-8 h-fit">
+            <div class="p-8 md:p-10 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-black tracking-tight text-slate-900">System Notice</h2>
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-500 mt-2">Profile completion required.</p>
+                </div>
+                <button onclick="closeRestrictionModal()" class="p-3 text-slate-400 hover:text-slate-900 rounded-xl hover:bg-slate-50 transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
 
-                <div class="p-10 md:p-14 border-b border-slate-100 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-6 shrink-0">
-                    <div class="flex items-center gap-6">
-                        <div class="w-20 h-20 bg-slate-50 rounded-[1.5rem] flex items-center justify-center border border-slate-200 shrink-0">
-                            <i data-lucide="shield-alert" class="w-8 h-8 text-slate-900"></i>
+            <div class="p-8 md:p-10">
+                <p class="text-base md:text-lg text-slate-600 font-medium leading-relaxed mb-10">
+                    Your profile is currently incomplete. To unlock the ability to connect and work with top organizations or founders, you must provide the network with a clear view of your capabilities.
+                </p>
+
+                <div class="space-y-8 mb-10">
+                    <div class="flex items-start gap-5">
+                        <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center shrink-0 border border-slate-200">
+                            <i data-lucide="database" class="w-5 h-5 text-slate-900"></i>
                         </div>
                         <div>
-                            <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter mb-2 uppercase">System Notice</h2>
-                            <p class="text-sm font-black text-slate-400 uppercase tracking-[0.2em]">Profile completion required.</p>
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-900">Data Density Required</h3>
+                            <p class="text-base text-slate-500 font-medium leading-relaxed mt-2">Populate every section of your dashboard with detailed history, valid connections, and explicit technical capabilities.</p>
                         </div>
                     </div>
-                    <button onclick="closeRestrictionModal()" class="w-14 h-14 flex items-center justify-center bg-white border border-slate-200 text-slate-400 hover:text-slate-900 hover:border-slate-900 rounded-[1.25rem] transition-colors shrink-0">
-                        <i data-lucide="x" class="w-6 h-6"></i>
-                    </button>
+                    <div class="flex items-start gap-5">
+                        <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center shrink-0 border border-slate-200">
+                            <i data-lucide="activity" class="w-5 h-5 text-slate-900"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-900">Active Consistency</h3>
+                            <p class="text-base text-slate-500 font-medium leading-relaxed mt-2">Maintaining a verified, active presence is required to interface with companies and businesses.</p>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="p-10 md:p-16">
-                    <div class="space-y-10">
-                        <p class="text-lg md:text-xl text-slate-600 font-medium leading-relaxed">
-                            Your profile is currently incomplete. To unlock the ability to connect and work with top organizations or founders, you must provide the network with a clear, structural view of your capabilities.
-                        </p>
-
-                        <div class="bg-white border border-slate-200 rounded-[2rem] p-10 transition-colors hover:border-slate-900">
-                            <div class="flex flex-col md:flex-row md:items-start gap-8">
-                                <div class="w-16 h-16 bg-slate-50 rounded-[1.25rem] flex items-center justify-center border border-slate-200 shrink-0">
-                                    <i data-lucide="database" class="w-7 h-7 text-slate-900"></i>
-                                </div>
-                                <div>
-                                    <h3 class="text-sm font-black uppercase tracking-[0.2em] text-slate-900 mb-4">Data Density Required</h3>
-                                    <p class="text-lg font-medium text-slate-500 leading-relaxed">
-                                        Do not limit yourself to basic placeholders. Populate every section of your dashboard with detailed history, valid connections, and explicit technical capabilities.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 rounded-[2rem] p-10 transition-colors hover:border-slate-900">
-                            <div class="flex flex-col md:flex-row md:items-start gap-8">
-                                <div class="w-16 h-16 bg-slate-50 rounded-[1.25rem] flex items-center justify-center border border-slate-200 shrink-0">
-                                    <i data-lucide="activity" class="w-7 h-7 text-slate-900"></i>
-                                </div>
-                                <div>
-                                    <h3 class="text-sm font-black uppercase tracking-[0.2em] text-slate-900 mb-4">Active Consistency</h3>
-                                    <p class="text-lg font-medium text-slate-500 leading-relaxed">
-                                        Maintaining a verified, active presence is the only operational method to interface with companies and businesses that align with your structural goals.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-12 mt-12 border-t border-slate-100 flex justify-end">
-                        <button onclick="closeRestrictionModal()" class="w-full md:w-auto bg-slate-900 text-white px-12 py-6 rounded-[1.5rem] text-[11px] font-black uppercase tracking-[0.2em] hover:bg-slate-800 transition-colors shadow-xl flex items-center justify-center gap-4">
-                            <i data-lucide="arrow-left" class="w-5 h-5"></i> Acknowledge
-                        </button>
-                    </div>
+                <div class="flex justify-end pt-8 border-t border-slate-100">
+                    <button onclick="closeRestrictionModal()" class="w-full sm:w-auto bg-slate-900 text-white px-10 py-4 rounded-xl text-sm font-bold uppercase tracking-widest hover:bg-slate-800 transition-colors">
+                        Acknowledge
+                    </button>
                 </div>
             </div>
         </div>
@@ -622,7 +507,7 @@
 <!-- ==============================================
      TOASTS & SCRIPTS
      ============================================== -->
-<div id="share-toast" class="fixed bottom-32 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-10 py-5 rounded-[1.25rem] shadow-2xl transition-all duration-400 transform translate-y-32 opacity-0 z-[100] font-black text-xs uppercase tracking-[0.2em] flex items-center gap-4 border border-slate-700 pointer-events-none">
+<div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-4 rounded-xl shadow-lg transition-all duration-300 transform translate-y-20 opacity-0 z-[100] text-xs font-bold uppercase tracking-widest flex items-center gap-3 pointer-events-none">
     <i data-lucide="check" class="w-5 h-5 text-white"></i> Link Copied
 </div>
 
@@ -632,7 +517,7 @@
     }
 
     // ==========================================
-    // SMART JOB SEARCH MODAL LOGIC
+    // SMART JOB SEARCH (PROFILE AUDIT) LOGIC
     // ==========================================
     function startJobSearch() {
         const modal = document.getElementById('job-search-modal');
@@ -642,28 +527,24 @@
         const resultState = document.getElementById('js-result');
         const loadText = document.getElementById('js-load-text');
 
-        // Reset states
         loadingState.classList.remove('fade-out');
         loadingState.classList.add('fade-in');
         resultState.classList.remove('fade-in');
         resultState.classList.add('fade-out');
-        loadText.innerText = "Analyzing Profile Density...";
+        loadText.innerText = "Reviewing profile history...";
 
         document.body.style.overflow = 'hidden';
         modal.classList.remove('hidden');
 
-        // Animate modal in
         setTimeout(() => {
             backdrop.classList.remove('opacity-0');
             backdrop.classList.add('opacity-100');
             content.classList.add('active');
-        }, 20);
+        }, 10);
 
-        // Sequence text updates for a high-tech effect
-        setTimeout(() => { loadText.innerText = "Cross-referencing Network..."; }, 1200);
-        setTimeout(() => { loadText.innerText = "Evaluating Targets..."; }, 2200);
+        setTimeout(() => { loadText.innerText = "Checking progress journals..."; }, 1200);
+        setTimeout(() => { loadText.innerText = "Searching for matches..."; }, 2400);
 
-        // Transition to result
         setTimeout(() => {
             loadingState.classList.remove('fade-in');
             loadingState.classList.add('fade-out');
@@ -671,9 +552,9 @@
             setTimeout(() => {
                 resultState.classList.remove('fade-out');
                 resultState.classList.add('fade-in');
-            }, 400);
+            }, 300);
 
-        }, 3200);
+        }, 3600);
     }
 
     function closeJobSearchModal() {
@@ -688,7 +569,7 @@
         setTimeout(() => {
             modal.classList.add('hidden');
             document.body.style.overflow = '';
-        }, 500);
+        }, 300);
     }
 
     // ==========================================
@@ -706,7 +587,7 @@
             backdrop.classList.remove('opacity-0');
             backdrop.classList.add('opacity-100');
             content.classList.add('active');
-        }, 20);
+        }, 10);
     }
 
     function closeRestrictionModal() {
@@ -721,7 +602,7 @@
         setTimeout(() => {
             modal.classList.add('hidden');
             document.body.style.overflow = '';
-        }, 500);
+        }, 300);
     }
 
     // ==========================================
@@ -735,11 +616,11 @@
             const toast = document.getElementById('share-toast');
             clearTimeout(shareToastTimeout);
 
-            toast.classList.remove('translate-y-32', 'opacity-0');
+            toast.classList.remove('translate-y-20', 'opacity-0');
             if (navigator.vibrate) navigator.vibrate(10);
 
             shareToastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-32', 'opacity-0');
+                toast.classList.add('translate-y-20', 'opacity-0');
             }, 3000);
         });
     }
