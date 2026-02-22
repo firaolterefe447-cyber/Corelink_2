@@ -6,12 +6,16 @@ team management, and marketplace supply systems.
 
 import logging
 import uuid
+
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
+# Assuming TimeStampedModel provides 'created' and 'modified' fields
 from core.models import TimeStampedModel
 
 logger = logging.getLogger(__name__)
+
 
 # ==============================================================================
 # SECTION 1: BUSINESS & MARKETPLACE NEEDS
@@ -29,7 +33,7 @@ class BusinessChallenge(TimeStampedModel):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
-    # [CRITICAL FIX]: Now correctly points to the independent Company entity!
+    # Correctly points to the independent Company entity
     company = models.ForeignKey(
         'profiles.Company',
         on_delete=models.CASCADE,
@@ -48,7 +52,8 @@ class BusinessChallenge(TimeStampedModel):
     class Meta:
         verbose_name = _("Business Challenge")
         verbose_name_plural = _("Business Challenges")
-        ordering = ['-created_at', 'title']
+        # FIXED: Replaced '-created_at' with '-created'
+        ordering = ['-created', 'title']
 
     def __str__(self):
         return f"{self.title} | {self.company.name}"
@@ -75,7 +80,7 @@ class CompanyNeed(TimeStampedModel):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
-    # [CRITICAL FIX]: Now correctly points to the independent Company entity!
+    # Correctly points to the independent Company entity
     company = models.ForeignKey(
         'profiles.Company',
         on_delete=models.CASCADE,
@@ -104,7 +109,8 @@ class CompanyNeed(TimeStampedModel):
     class Meta:
         verbose_name = _("Company Need")
         verbose_name_plural = _("Company Needs")
-        ordering = ['-created_at', 'title']
+        # FIXED: Replaced '-created_at' with '-created'
+        ordering = ['-created', 'title']
 
     def __str__(self):
         return f"{self.title} | {self.company.name}"
@@ -127,22 +133,22 @@ class Team(TimeStampedModel):
     Handles capacity planning, recruitment status, and lifecycle moderation.
     """
     class TeamType(models.TextChoices):
-        STARTUP = 'STARTUP', 'Startup Venture'
-        BUSINESS = 'BUSINESS', 'SME / Business'
-        PROJECT = 'PROJECT', 'Specific Project'
-        HACKATHON = 'HACK', 'Hackathon Team'
-        LEARNING = 'LEARNING', 'Learning Group'
-        NON_PROFIT = 'NON_PROFIT', 'Social Impact'
+        STARTUP = 'STARTUP', _('Startup Venture')
+        BUSINESS = 'BUSINESS', _('SME / Business')
+        PROJECT = 'PROJECT', _('Specific Project')
+        HACKATHON = 'HACK', _('Hackathon Team')
+        LEARNING = 'LEARNING', _('Learning Group')
+        NON_PROFIT = 'NON_PROFIT', _('Social Impact')
 
     class Status(models.TextChoices):
-        PENDING = 'PENDING', '⏳ Pending Admin Review'
-        APPROVED = 'APPROVED', '✅ Active (Public)'
-        REJECTED = 'REJECTED', '❌ Rejected'
-        ARCHIVED = 'ARCHIVED', '📦 Archived'
+        PENDING = 'PENDING', _('⏳ Pending Admin Review')
+        APPROVED = 'APPROVED', _('✅ Active (Public)')
+        REJECTED = 'REJECTED', _('❌ Rejected')
+        ARCHIVED = 'ARCHIVED', _('📦 Archived')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField("Team Name", max_length=150, unique=True)
-    mission = models.TextField("Mission Statement", help_text="What is the specific goal? Be detailed.")
+    name = models.CharField(_("Team Name"), max_length=150, unique=True)
+    mission = models.TextField(_("Mission Statement"), help_text=_("What is the specific goal? Be detailed."))
     team_type = models.CharField(max_length=20, choices=TeamType.choices, default=TeamType.PROJECT)
 
     leader = models.ForeignKey(
@@ -152,16 +158,29 @@ class Team(TimeStampedModel):
         null=True, blank=True
     )
 
-    roles_needed = models.TextField("Roles Needed", null=True, blank=True, help_text="Comma-separated list of roles needed")
-    telegram_link = models.URLField("Telegram Group Link", blank=True, null=True, help_text="Create a group and paste the link here. Only members will see this.")
+    roles_needed = models.TextField(
+        _("Roles Needed"),
+        null=True, blank=True,
+        help_text=_("Comma-separated list of roles needed")
+    )
+    telegram_link = models.URLField(
+        _("Telegram Group Link"),
+        blank=True, null=True,
+        help_text=_("Create a group and paste the link here. Only members will see this.")
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
-    is_recruiting = models.BooleanField("Accepting Members", default=True, help_text="Toggle this off when your team is full.")
-    admin_feedback = models.TextField(blank=True, help_text="Reason for rejection or feedback.")
+    is_recruiting = models.BooleanField(
+        _("Accepting Members"),
+        default=True,
+        help_text=_("Toggle this off when your team is full.")
+    )
+    admin_feedback = models.TextField(blank=True, help_text=_("Reason for rejection or feedback."))
 
     class Meta:
-        verbose_name = "Team"
-        verbose_name_plural = "Teams"
-        ordering = ['-created_at', 'name']
+        verbose_name = _("Team")
+        verbose_name_plural = _("Teams")
+        # FIXED: Replaced '-created_at' with '-created'
+        ordering = ['-created', 'name']
 
     def __str__(self):
         return f"{self.name} ({self.get_status_display()})"
@@ -169,8 +188,8 @@ class Team(TimeStampedModel):
 
 class TeamMembership(TimeStampedModel):
     class Role(models.TextChoices):
-        LEADER = 'LEADER', '👑 Leader'
-        MEMBER = 'MEMBER', '🛠️ Member'
+        LEADER = 'LEADER', _('👑 Leader')
+        MEMBER = 'MEMBER', _('🛠️ Member')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='memberships')
@@ -179,8 +198,9 @@ class TeamMembership(TimeStampedModel):
 
     class Meta:
         unique_together = ('team', 'user')
-        verbose_name = "Team Membership"
-        ordering = ['-created_at']
+        verbose_name = _("Team Membership")
+        # FIXED: Replaced '-created_at' with '-created'
+        ordering = ['-created']
 
     def __str__(self):
         return f"{self.user} as {self.get_role_display()} in {self.team}"
@@ -188,19 +208,20 @@ class TeamMembership(TimeStampedModel):
 
 class JoinRequest(TimeStampedModel):
     class Status(models.TextChoices):
-        PENDING = 'PENDING', '⏳ Pending Leader Review'
-        APPROVED = 'APPROVED', '✅ Accepted'
-        REJECTED = 'REJECTED', '❌ Declined'
+        PENDING = 'PENDING', _('⏳ Pending Leader Review')
+        APPROVED = 'APPROVED', _('✅ Accepted')
+        REJECTED = 'REJECTED', _('❌ Declined')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='join_requests')
     applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='team_applications')
-    narrative = models.TextField("Why do you want to join?", help_text="Explain your skills and motivation.")
+    narrative = models.TextField(_("Why do you want to join?"), help_text=_("Explain your skills and motivation."))
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
 
     class Meta:
         unique_together = ('team', 'applicant')
-        ordering = ['-created_at']
+        # FIXED: Replaced '-created_at' with '-created'
+        ordering = ['-created']
 
     def __str__(self):
         return f"{self.applicant} → {self.team} ({self.get_status_display()})"
@@ -236,7 +257,8 @@ class PreferenceApplication(TimeStampedModel):
     class Meta:
         verbose_name = _("Preference Application")
         verbose_name_plural = _("Preference Applications")
-        ordering = ['-created_at', 'target_role_title']
+        # FIXED: Replaced '-created_at' with '-created'
+        ordering = ['-created', 'target_role_title']
 
     def __str__(self):
         return f"{self.user} | Seeking: {self.target_role_title}"
@@ -269,7 +291,8 @@ class ConnectionRequest(TimeStampedModel):
     class Meta:
         verbose_name = _("Connection Request")
         verbose_name_plural = _("Connection Requests")
-        ordering = ['-created_at', 'title']
+        # FIXED: Replaced '-created_at' with '-created'
+        ordering = ['-created', 'title']
 
     def __str__(self):
         return f"{self.title} ({self.get_status_display()})"
