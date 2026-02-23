@@ -21,7 +21,10 @@ from django.core.exceptions import PermissionDenied
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.views.decorators.http import require_POST
 from django.db.models import Q
-
+from django.shortcuts import render, get_object_or_404
+from django.http import JsonResponse
+from django.contrib.auth.decorators import login_required
+from .models import Company
 # Unified Models Imports
 from accounts.models import CustomUser, UniversalSocialLink, UniversalContactMethod
 from profiles.models import (
@@ -297,6 +300,40 @@ def company_edit_profile(request, slug):
     return render(request, 'profiles/pages/company_edit.html', {'form': form, 'company': company})
 
 
+@login_required
+def company_media_manage(request, slug):
+    # Ensure user has access to this specific company (Security Check)
+    company = get_object_or_404(Company, slug=slug, members__user=request.user)
+
+    if request.method == 'POST':
+        # Check if the user is uploading a Logo
+        if 'logo' in request.FILES:
+            company.logo = request.FILES['logo']
+            company.save()
+            return JsonResponse({'status': 'success', 'message': 'Logo updated successfully.'})
+
+        # Check if the user is uploading a Cover Image
+        elif 'cover_image' in request.FILES:
+            company.cover_image = request.FILES['cover_image']
+            company.save()
+            return JsonResponse({'status': 'success', 'message': 'Cover updated successfully.'})
+
+        # Handle Image Removal
+        elif request.POST.get('action') == 'remove_logo':
+            company.logo.delete(save=True)
+            return JsonResponse({'status': 'success', 'message': 'Logo removed.'})
+
+        elif request.POST.get('action') == 'remove_cover':
+            company.cover_image.delete(save=True)
+            return JsonResponse({'status': 'success', 'message': 'Cover removed.'})
+
+        return JsonResponse({'status': 'error', 'message': 'Invalid request.'}, status=400)
+
+    # Render Template
+    context = {
+        'company': company
+    }
+    return render(request, 'profiles/pages/company_media.html', context)
 class FounderSettingsView(LoginRequiredMixin, UpdateView):
     """Handles personal profile settings specific to Founders."""
     model = FounderProfile

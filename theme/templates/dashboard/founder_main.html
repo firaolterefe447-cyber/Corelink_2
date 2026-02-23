@@ -3,18 +3,16 @@
 
 {% block navbar %}
 {% with target_company=company|default:user.company_memberships.first.company %}
-<!--
-    ==============================================
-    DESKTOP NAVIGATION (MINIMAL & FOCUSED)
-    ==============================================
--->
+<!-- ==============================================
+     DESKTOP NAVIGATION (MINIMAL & FOCUSED)
+     ============================================== -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-500">
     <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full gap-1">
 
         <!-- 1. Dashboard (ACTIVE) -->
-        <div class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2.5 mx-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
-            Dashboard
+        <div class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2 mx-1">
+            <i data-lucide="command" class="w-3.5 h-3.5"></i>
+            Command Center
         </div>
 
         <!-- 2. Workspace -->
@@ -38,19 +36,17 @@
     </div>
 </div>
 
-<!--
-    ==============================================
-    MOBILE TOP ACTIONS
-    ==============================================
--->
+<!-- ==============================================
+     MOBILE TOP ACTIONS
+     ============================================== -->
 <div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
     <div class="pointer-events-auto w-12 h-12 bg-white/90 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] text-slate-900 rounded-full flex items-center justify-center">
-        <i data-lucide="home" class="w-5 h-5"></i>
+        <i data-lucide="command" class="w-5 h-5"></i>
     </div>
 
     <div class="pointer-events-auto px-5 py-2.5 bg-white/90 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-full flex items-center gap-2.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span class="text-[11px] font-black text-slate-900 uppercase tracking-widest">Dashboard</span>
+        <i data-lucide="command" class="w-3.5 h-3.5"></i>
+        <span class="text-[11px] font-black text-slate-900 uppercase tracking-widest">Command Center</span>
     </div>
 </div>
 {% endwith %}
@@ -65,62 +61,44 @@
         --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.03);
         --card-shadow-hover: 0 20px 40px -12px rgba(15, 23, 42, 0.08);
     }
-
-    body {
-        background: var(--bg-color);
-        color: #0F172A;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-    }
+    body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    /* Card Hover Effect */
-    .dashboard-card {
-        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: var(--card-shadow);
-    }
-    .dashboard-card:hover {
-        transform: translateY(-4px);
-        box-shadow: var(--card-shadow-hover);
-        border-color: rgba(203, 213, 225, 0.8);
-    }
+    .dashboard-card { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--card-shadow); }
+    .dashboard-card:hover { transform: translateY(-6px); box-shadow: var(--card-shadow-hover); border-color: rgba(203, 213, 225, 1); }
 
-    /* Page Load Animation */
-    .animate-fade-up {
-        animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    @keyframes fadeUp {
-        0% { opacity: 0; transform: translateY(20px); }
-        100% { opacity: 1; transform: translateY(0); }
-    }
+    .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+
     .delay-100 { animation-delay: 100ms; }
     .delay-200 { animation-delay: 200ms; }
+
+    /* Image Edit Overlays */
+    .image-overlay { transition: all 0.3s ease; backdrop-filter: blur(4px); }
 </style>
 
-<!-- MAIN WRAPPER -->
 <div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 lg:px-12 max-w-[80rem] mx-auto min-h-screen">
 
     <!-- ==============================================
-         COMPANY HEADER
+         COMPANY HEADER & QUICK STATS
          ============================================== -->
     <div class="mb-12 relative bg-white border border-slate-200/60 rounded-[2.5rem] p-4 shadow-sm animate-fade-up">
 
-        <!-- Cover Image -->
-        <div class="relative h-48 md:h-64 w-full bg-slate-100 rounded-[2rem] overflow-hidden group">
+        <!-- COVER IMAGE (Hover to Edit) -->
+        <div class="relative h-48 md:h-64 w-full bg-slate-900 rounded-[2rem] overflow-hidden group">
             {% if target_company.cover_image %}
-                <img src="{{ target_company.cover_image.url }}" class="w-full h-full object-cover">
+                <img src="{{ target_company.cover_image.url }}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700">
             {% else %}
-                <div class="absolute inset-0 bg-slate-200"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950"></div>
             {% endif %}
-            <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none transition-opacity duration-500 group-hover:opacity-0"></div>
 
-            <a href="{% url 'company_edit_profile' target_company.slug %}" class="absolute top-5 right-5 bg-white/90 backdrop-blur-md text-slate-900 px-6 py-3 rounded-full text-[11px] font-black uppercase tracking-widest transition-all shadow-sm border border-slate-200 hover:bg-white hover:scale-105 active:scale-95 flex items-center gap-2">
-                <i data-lucide="image" class="w-4 h-4"></i> Change Cover
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+
+            <!-- Integrated Visuals Link -->
+            <a href="{% url 'company_media_manage' target_company.slug %}" class="absolute top-5 right-5 bg-white/90 backdrop-blur-md text-slate-900 px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all shadow-sm border border-slate-200 hover:bg-white hover:scale-105 active:scale-95 flex items-center gap-2 z-20 group-hover:opacity-100 md:opacity-0">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Edit Banner
             </a>
         </div>
 
@@ -128,84 +106,93 @@
         <div class="px-6 md:px-12 pb-6 relative z-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
 
             <div class="flex flex-col md:flex-row items-start md:items-end gap-6 w-full">
-                <!-- Company Logo -->
-                <div class="w-28 h-28 md:w-36 md:h-36 bg-white rounded-[1.5rem] p-2.5 shadow-lg border border-slate-100 flex-shrink-0 -mt-14 md:-mt-20 relative z-20 transition-transform duration-500 hover:-translate-y-1">
-                    <div class="w-full h-full bg-slate-50 rounded-xl flex items-center justify-center overflow-hidden border border-slate-100/50">
+
+                <!-- COMPANY LOGO (Hover to Edit) -->
+                <div class="w-28 h-28 md:w-36 md:h-36 bg-white rounded-full p-2 shadow-xl border border-slate-100 flex-shrink-0 -mt-14 md:-mt-20 relative z-30 group cursor-pointer transition-transform duration-500 hover:-translate-y-2">
+                    <a href="{% url 'company_media_manage' target_company.slug %}" class="block w-full h-full bg-slate-50 rounded-full relative overflow-hidden border border-slate-100/50">
                         {% if target_company.logo %}
-                            <img src="{{ target_company.logo.url }}" class="w-full h-full object-contain p-2">
+                            <img src="{{ target_company.logo.url }}" class="w-full h-full object-cover">
                         {% else %}
-                            <span class="font-black text-5xl text-slate-300">{{ target_company.name|first }}</span>
+                            <div class="w-full h-full flex items-center justify-center font-serif text-5xl text-slate-300 rounded-full">{{ target_company.name|first|default:"E" }}</div>
                         {% endif %}
-                    </div>
+
+                        <!-- Hover Overlay -->
+                        <div class="absolute inset-0 bg-black/40 image-overlay opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white gap-1 rounded-full">
+                            <i data-lucide="camera" class="w-6 h-6"></i>
+                            <span class="text-[9px] font-black uppercase tracking-widest">Edit Logo</span>
+                        </div>
+                    </a>
                 </div>
 
                 <!-- Company Info -->
                 <div class="flex-1 pb-2">
                     <div class="flex flex-wrap items-center gap-3 mb-2">
-                        <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-none">
+                        <h1 class="text-3xl md:text-5xl font-serif text-slate-900 tracking-tight leading-none">
                             {{ target_company.name }}
                         </h1>
-                        {% if target_company.is_verified %}
-                            <div class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg text-[10px] font-black uppercase tracking-widest" title="Verified Company">
-                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Verified
+                        {% if target_company.is_active %}
+                            <div class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg text-[10px] font-black uppercase tracking-widest">
+                                <i data-lucide="activity" class="w-3.5 h-3.5"></i> Active
                             </div>
                         {% endif %}
                     </div>
-                    <div class="flex items-center gap-3 text-[14px] font-medium text-slate-500">
-                        <span class="flex items-center gap-1.5"><i data-lucide="briefcase" class="w-4 h-4 text-slate-400"></i> {{ target_company.sector|default:"Industry not set" }}</span>
-                        <span class="w-1 h-1 bg-slate-300 rounded-full"></span>
-                        <span class="flex items-center gap-1.5 text-emerald-600"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active</span>
+                    <div class="flex items-center gap-3 text-[13px] font-black uppercase tracking-widest text-slate-400">
+                        <span>{{ target_company.sector|default:"Industry not set" }}</span>
+                        {% if target_company.location %}
+                        <span class="w-1.5 h-1.5 bg-slate-300 rounded-full"></span>
+                        <span>{{ target_company.location }}</span>
+                        {% endif %}
                     </div>
                 </div>
 
-                <!-- Quick Buttons -->
+                <!-- Quick Action Buttons -->
                 <div class="flex items-center gap-3 w-full md:w-auto mt-4 md:mt-0 pb-2">
-                    <a href="{% url 'company_edit_profile' target_company.slug %}" class="flex-1 md:flex-none flex justify-center items-center gap-2 text-xs font-black bg-slate-900 text-white px-7 py-3.5 rounded-xl hover:bg-slate-800 transition-all uppercase tracking-widest shadow-lg shadow-slate-900/10 border border-slate-800 active:scale-95">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i> Edit Profile
+                    <a href="{% url 'company_edit_profile' target_company.slug %}" class="flex-1 md:flex-none flex justify-center items-center gap-2 text-[11px] font-black bg-slate-900 text-white px-6 py-3.5 rounded-xl hover:bg-slate-800 transition-all uppercase tracking-widest shadow-lg shadow-slate-900/20 active:scale-95">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i> Edit Profile
                     </a>
-                    <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="flex-1 md:flex-none flex justify-center items-center gap-2 text-xs font-black bg-white text-slate-700 border border-slate-200 px-7 py-3.5 rounded-xl hover:bg-slate-50 transition-all uppercase tracking-widest shadow-sm active:scale-95">
-                        <i data-lucide="share" class="w-4 h-4 text-slate-400"></i> Share Page
+                    <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="flex-1 md:flex-none flex justify-center items-center gap-2 text-[11px] font-black bg-white text-slate-700 border border-slate-200 px-6 py-3.5 rounded-xl hover:bg-slate-50 transition-all uppercase tracking-widest shadow-sm active:scale-95">
+                        <i data-lucide="share" class="w-4 h-4"></i> Share
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Description -->
+        <!-- Corporate Mission Statement -->
         <div class="px-6 md:px-12 pb-10">
             <p class="text-slate-600 text-[15.5px] leading-relaxed max-w-4xl font-medium whitespace-pre-line">
-                {{ target_company.description|default:"No company description provided yet. Add a short summary about your business, what you do, and your main goals to help people understand your company better." }}
+                {{ target_company.mission_stmt|default:"Your corporate mission statement is currently empty. Add a compelling summary of your vision, mission, and operational focus to engage profile visitors." }}
             </p>
         </div>
 
-        <!-- Stats Bar -->
+        <!-- Dynamic Stats Bar -->
         <div class="border-t border-slate-100 bg-slate-50/50 rounded-b-[2.25rem] px-6 md:px-12 py-6 grid grid-cols-3 gap-4 md:gap-8 divide-x divide-slate-200/60">
             <div class="flex flex-col justify-center">
                 <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Team Members</span>
-                <span class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{{ member_count|default:"0" }}</span>
+                <span class="text-3xl font-serif text-slate-900 tracking-tight">{{ target_company.members.count|default:"0" }}</span>
             </div>
             <div class="flex flex-col justify-center pl-4 md:pl-10">
-                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Products Listed</span>
-                <span class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{{ service_count|default:"0" }}</span>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Value Catalog</span>
+                <span class="text-3xl font-serif text-slate-900 tracking-tight">{{ target_company.services.count|default:"0" }}</span>
             </div>
             <div class="flex flex-col justify-center pl-4 md:pl-10">
-                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">News Articles</span>
-                <span class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">{{ target_company.news_articles.count|default:"0" }}</span>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Journal Articles</span>
+                <span class="text-3xl font-serif text-slate-900 tracking-tight">{{ target_company.news_articles.count|default:"0" }}</span>
             </div>
         </div>
     </div>
 
     <!-- ==============================================
-         SECTION 1: COMPANY MANAGEMENT
+         SECTION 1: CORE OPERATIONS
          ============================================== -->
     <section class="py-12 border-t border-slate-200/60 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 animate-fade-up delay-100">
         <div class="lg:col-span-4">
             <div class="sticky top-32">
                 <div class="w-14 h-14 bg-white border border-slate-200 shadow-sm text-slate-900 rounded-[1rem] flex items-center justify-center mb-6">
-                    <i data-lucide="layout-grid" class="w-6 h-6"></i>
+                    <i data-lucide="briefcase" class="w-6 h-6"></i>
                 </div>
-                <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-4">Company Management</h2>
+                <h2 class="font-serif text-4xl md:text-5xl text-slate-900 tracking-tight mb-4">Core Operations</h2>
                 <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed mb-6">
-                    Manage the main details of your business. Add team members, organize your products, and update your social media links.
+                    Configure your internal structure. Manage personnel access, map out your value propositions, and define your communication networks.
                 </p>
             </div>
         </div>
@@ -220,40 +207,40 @@
                             <i data-lucide="users" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <h3 class="font-black text-slate-900 text-xl mb-2">Team & Roles</h3>
+                    <h3 class="font-serif text-2xl text-slate-900 mb-2">Personnel & Roles</h3>
                     <p class="text-[14px] font-medium text-slate-500 leading-relaxed mb-8 flex-1">
-                        Invite co-founders, add employees, and manage who has access to edit this dashboard.
+                        Govern platform access. Invite directors, staff, and define their administrative capabilities.
                     </p>
                     <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-900 border-t border-slate-100 pt-4 w-full">
-                        Manage Team <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
+                        Manage Roster <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
                     </div>
                 </a>
 
-                <!-- 2. PRODUCTS & SERVICES -->
+                <!-- 2. VALUE PROPOSITION -->
                 <a href="{% url 'manage_services' %}" class="dashboard-card bg-white border border-slate-200/60 rounded-[1.5rem] p-7 md:p-8 flex flex-col h-full group">
                     <div class="flex justify-between items-start mb-6">
                         <div class="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center text-slate-900 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-400">
-                            <i data-lucide="package" class="w-5 h-5"></i>
+                            <i data-lucide="layers" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <h3 class="font-black text-slate-900 text-xl mb-2">Products & Services</h3>
+                    <h3 class="font-serif text-2xl text-slate-900 mb-2">Value Proposition</h3>
                     <p class="text-[14px] font-medium text-slate-500 leading-relaxed mb-8 flex-1">
-                        List the main products, solutions, or services your business offers to customers.
+                        Catalog your products, solutions, and services to visually represent your market offering.
                     </p>
                     <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-900 border-t border-slate-100 pt-4 w-full">
-                        Manage Products <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
+                        Edit Catalog <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
                     </div>
                 </a>
 
-                <!-- 3. SOCIAL LINKS & NETWORK -->
+                <!-- 3. LOCATION & NETWORK -->
                 <a href="{% url 'manage_network' %}" class="dashboard-card sm:col-span-2 bg-slate-900 border border-slate-800 rounded-[1.5rem] p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 group shadow-lg">
                     <div>
                         <div class="w-12 h-12 bg-white/10 border border-white/10 rounded-xl flex items-center justify-center text-white mb-5 transition-transform duration-500 group-hover:scale-110">
-                            <i data-lucide="link" class="w-5 h-5"></i>
+                            <i data-lucide="globe" class="w-5 h-5"></i>
                         </div>
-                        <h3 class="font-black text-white text-2xl mb-2">Links & Social Media</h3>
+                        <h3 class="font-serif text-3xl text-white mb-2">Location & Network</h3>
                         <p class="text-[14px] font-medium text-slate-400 leading-relaxed max-w-md">
-                            Add your official website, social media profiles, and contact information so people can easily find you.
+                            Establish your communication channels. Configure physical locations, direct contacts, and external routing.
                         </p>
                     </div>
                     <div class="w-14 h-14 bg-white/10 border border-white/20 rounded-full flex items-center justify-center text-white shrink-0 group-hover:bg-white group-hover:text-slate-900 transition-colors duration-400">
@@ -266,7 +253,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 2: PUBLIC UPDATES
+         SECTION 2: PUBLIC RELATIONS
          ============================================== -->
     <section class="py-12 md:py-16 border-t border-slate-200/60 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 animate-fade-up delay-200">
         <div class="lg:col-span-4">
@@ -274,9 +261,9 @@
                 <div class="w-14 h-14 bg-white border border-slate-200 shadow-sm text-slate-900 rounded-[1rem] flex items-center justify-center mb-6">
                     <i data-lucide="newspaper" class="w-6 h-6"></i>
                 </div>
-                <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-4">Public Updates</h2>
+                <h2 class="font-serif text-4xl md:text-5xl text-slate-900 tracking-tight mb-4">Public Relations</h2>
                 <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed mb-6">
-                    Keep your network updated. Sharing your company’s progress and news helps build trust with future clients and employees.
+                    Control the narrative. Broadcast institutional updates, structure your corporate history, and maintain transparency.
                 </p>
             </div>
         </div>
@@ -284,47 +271,47 @@
         <div class="lg:col-span-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
-                <!-- 4. PRESS & NEWS -->
+                <!-- 4. JOURNAL & PRESS -->
                 <a href="{% url 'manage_news_list' %}" class="dashboard-card bg-white border border-slate-200/60 rounded-[1.5rem] p-7 md:p-8 flex flex-col h-full group">
                     <div class="flex items-center gap-4 mb-6">
                         <div class="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center text-slate-900 group-hover:bg-rose-500 group-hover:text-white transition-colors duration-400 shadow-sm">
                             <i data-lucide="megaphone" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <h3 class="font-black text-slate-900 text-xl mb-2">Press & News</h3>
+                    <h3 class="font-serif text-2xl text-slate-900 mb-2">Journal & Press</h3>
                     <p class="text-[14px] font-medium text-slate-500 leading-relaxed mb-8 flex-1">
-                        Publish company news, announce funding rounds, and share press releases with the public.
+                        Publish official statements, announce strategic moves, and distribute press material.
                     </p>
                     <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-900 border-t border-slate-100 pt-4 w-full">
-                        Manage News <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
+                        Publish Article <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
                     </div>
                 </a>
 
-                <!-- 5. COMPANY TIMELINE -->
+                <!-- 5. CORPORATE HISTORY -->
                 <a href="{% url 'manage_milestones' %}" class="dashboard-card bg-white border border-slate-200/60 rounded-[1.5rem] p-7 md:p-8 flex flex-col h-full group">
                     <div class="flex items-center gap-4 mb-6">
                         <div class="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center text-slate-900 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-400 shadow-sm">
-                            <i data-lucide="flag" class="w-5 h-5"></i>
+                            <i data-lucide="history" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <h3 class="font-black text-slate-900 text-xl mb-2">Company Timeline</h3>
+                    <h3 class="font-serif text-2xl text-slate-900 mb-2">Corporate History</h3>
                     <p class="text-[14px] font-medium text-slate-500 leading-relaxed mb-8 flex-1">
-                        Add major achievements, big product launches, and important moments to your company history.
+                        Chronicle your institutional milestones, funding rounds, and critical launch dates.
                     </p>
                     <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-900 border-t border-slate-100 pt-4 w-full">
-                        Manage Timeline <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
+                        Add Milestone <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ease-out"></i>
                     </div>
                 </a>
 
-                <!-- 6. CONTACT SUPPORT -->
+                <!-- 6. PLATFORM SUPPORT -->
                 <a href="{% url 'company_message_admin' %}" class="dashboard-card sm:col-span-2 bg-[#FAFAFA] border border-slate-200/80 rounded-[1.5rem] p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 group shadow-sm relative overflow-hidden">
                     <div class="relative z-10">
                         <div class="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-900 mb-5 transition-transform duration-500 group-hover:scale-110 shadow-sm">
-                            <i data-lucide="message-square" class="w-5 h-5"></i>
+                            <i data-lucide="life-buoy" class="w-5 h-5"></i>
                         </div>
-                        <h3 class="font-black text-slate-900 text-2xl mb-2">Contact Support</h3>
+                        <h3 class="font-serif text-3xl text-slate-900 mb-2">Platform Support</h3>
                         <p class="text-[14px] font-medium text-slate-500 leading-relaxed max-w-lg">
-                            Need help? Send a direct message to our support team for account verification, technical issues, or general questions.
+                            Require administrative assistance? Open a direct channel with CoreLink Support for verification or technical queries.
                         </p>
                     </div>
                     <div class="w-14 h-14 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-900 shrink-0 group-hover:bg-slate-900 group-hover:text-white transition-colors duration-400 relative z-10 shadow-sm">
@@ -345,13 +332,12 @@
 
 <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
     <div class="px-4 mb-4">
-        <!-- Strictly Dashboard, Workspace, Public Site -->
         <div class="pointer-events-auto bg-slate-900 border border-slate-800 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] rounded-[2rem] p-2 flex items-center justify-between w-full max-w-sm mx-auto backdrop-blur-2xl">
 
-            <!-- Dashboard (Active) -->
+            <!-- Command Center (Active) -->
             <div class="flex-1 flex flex-col items-center justify-center py-2.5 relative text-white cursor-default bg-white/10 rounded-xl border border-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
-                <i data-lucide="home" class="w-5 h-5 mb-1.5"></i>
-                <span class="text-[9px] font-black uppercase tracking-widest">Dash</span>
+                <i data-lucide="command" class="w-5 h-5 mb-1.5"></i>
+                <span class="text-[9px] font-black uppercase tracking-widest">Command</span>
             </div>
 
             <!-- Workspace -->

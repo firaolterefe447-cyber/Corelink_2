@@ -21,7 +21,7 @@ from django.views.generic import TemplateView, CreateView, ListView, DetailView,
 from django.db.models import Q
 from django.db.models.functions import Coalesce
 from django.core.exceptions import PermissionDenied
-
+from django.views.generic import ListView, UpdateView, DeleteView
 # Unified Local Models
 from .models import (
     BusinessChallenge, CompanyNeed, Team, TeamMembership,
@@ -288,7 +288,74 @@ class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
 
     def get_success_url(self):
         return reverse('founder_workspace')
+class BusinessChallengeListView(LoginRequiredMixin, ListView):
+    model = BusinessChallenge
+    template_name = 'workspace/business_challenge_list.html'
+    context_object_name = 'challenges'
 
+    def get_queryset(self):
+        allowed_companies = self.request.user.company_memberships.filter(is_active=True).values_list('company', flat=True)
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+class BusinessChallengeUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = BusinessChallenge
+    form_class = BusinessChallengeForm
+    template_name = 'workspace/business_challenge_update.html'
+    success_message = "Business challenge updated successfully."
+    success_url = reverse_lazy('business_challenge_list')
+
+    def get_queryset(self):
+        allowed_companies = self.request.user.company_memberships.filter(is_active=True).values_list('company', flat=True)
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+class BusinessChallengeDeleteView(LoginRequiredMixin, DeleteView):
+    model = BusinessChallenge
+    template_name = 'workspace/business_challenge_confirm_delete.html'
+    success_url = reverse_lazy('business_challenge_list')
+
+    def get_queryset(self):
+        allowed_companies = self.request.user.company_memberships.filter(is_active=True).values_list('company', flat=True)
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Challenge deleted permanently.")
+        return super().form_valid(form)
+
+# ==========================================
+# COMPANY NEEDS (HIRING/PROJECTS)
+# ==========================================
+class CompanyNeedListView(LoginRequiredMixin, ListView):
+    model = CompanyNeed
+    template_name = 'workspace/company_need_list.html'
+    context_object_name = 'needs'
+
+    def get_queryset(self):
+        allowed_companies = self.request.user.company_memberships.filter(is_active=True).values_list('company', flat=True)
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+class CompanyNeedUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    model = CompanyNeed
+    form_class = CompanyNeedForm
+    template_name = 'workspace/company_need_update.html'
+    success_message = "Company need updated successfully."
+    success_url = reverse_lazy('company_need_list')
+
+    def get_queryset(self):
+        allowed_companies = self.request.user.company_memberships.filter(is_active=True).values_list('company', flat=True)
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+class CompanyNeedDeleteView(LoginRequiredMixin, DeleteView):
+    model = CompanyNeed
+    template_name = 'workspace/company_need_confirm_delete.html'
+    success_url = reverse_lazy('company_need_list')
+
+    def get_queryset(self):
+        allowed_companies = self.request.user.company_memberships.filter(is_active=True).values_list('company', flat=True)
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Company need deleted permanently.")
+        return super().form_valid(form)
 
 class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     """Captures placement or operational preferences from network members."""
@@ -320,6 +387,21 @@ class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, Creat
         return get_role_specific_dashboard(self.request.user)
 
 
+class CompanyMessageListView(LoginRequiredMixin, ListView):
+    """Secure view to list all transmissions sent by the founder to the admin team."""
+    model = CompanyMessageToAdmin
+    template_name = 'workspace/company_message_list.html'
+    context_object_name = 'support_messages'  # Renamed to avoid clashing with Django's messaging framework
+
+    def get_queryset(self):
+        """SECURITY: Fetch messages only for companies where the user is an active Owner/Admin."""
+        allowed_companies = self.request.user.company_memberships.filter(
+            role__in=['OWNER', 'ADMIN'],
+            is_active=True
+        ).values_list('company', flat=True)
+
+        # Returns the newest messages first
+        return super().get_queryset().filter(company__in=allowed_companies).order_by('-created_at')
 class CompanyMessageCreateView(LoginRequiredMixin, CreateView):
     """Secure channel for company leadership to transmit messages directly to platform administration."""
     model = CompanyMessageToAdmin
@@ -347,6 +429,45 @@ class CompanyMessageCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
+class CompanyMessageUpdateView(LoginRequiredMixin, UpdateView):
+    """Secure view to edit an existing transmission to the admin team."""
+    model = CompanyMessageToAdmin
+    form_class = CompanyMessageForm
+    template_name = 'workspace/company_message_update.html'
+    success_url = reverse_lazy('founder_workspace')
+
+    def get_queryset(self):
+        """SECURITY: Only allow editing if the user is an active Owner/Admin of the company that sent it."""
+        allowed_companies = self.request.user.company_memberships.filter(
+            role__in=['OWNER', 'ADMIN'],
+            is_active=True
+        ).values_list('company', flat=True)
+
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Your message has been successfully updated.")
+        return super().form_valid(form)
+
+
+class CompanyMessageDeleteView(LoginRequiredMixin, DeleteView):
+    """Secure view to recall/delete a transmission to the admin team."""
+    model = CompanyMessageToAdmin
+    template_name = 'workspace/company_message_confirm_delete.html'
+    success_url = reverse_lazy('founder_workspace')
+
+    def get_queryset(self):
+        """SECURITY: Only allow deleting if the user is an active Owner/Admin of the company that sent it."""
+        allowed_companies = self.request.user.company_memberships.filter(
+            role__in=['OWNER', 'ADMIN'],
+            is_active=True
+        ).values_list('company', flat=True)
+
+        return super().get_queryset().filter(company__in=allowed_companies)
+
+    def form_valid(self, form):
+        messages.success(self.request, "The message has been securely recalled and deleted.")
+        return super().form_valid(form)
 # ==============================================================================================================
 # █████████████████████████████  6. WORKSPACE ACTIONS (MODIFICATION & DELETION)  ███████████████████████████████
 # ==============================================================================================================

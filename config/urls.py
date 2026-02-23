@@ -39,7 +39,9 @@ from workspace.views import (
     FounderWorkspaceView, WorkspaceDashboardView,
     visionary_action_page, expert_action_page,
     nexus_feed, create_team_proposal, team_nexus, team_detail, manage_team,
-    CompanyMessageCreateView,
+    CompanyMessageCreateView,CompanyMessageListView,CompanyMessageUpdateView, CompanyMessageDeleteView,
+    BusinessChallengeListView,BusinessChallengeUpdateView,BusinessChallengeDeleteView,CompanyNeedListView,
+    CompanyNeedUpdateView,CompanyNeedDeleteView,
     BusinessChallengeCreateView, BusinessChallengeUpdateView, BusinessChallengeDeleteView,
     CompanyNeedCreateView, CompanyNeedUpdateView, CompanyNeedDeleteView,
     PreferenceApplicationCreateView, PreferenceApplicationUpdateView, PreferenceApplicationDeleteView,
@@ -55,7 +57,7 @@ from profiles.views import (
     IdentityMediaView, delete_media_asset, CompanyDashboardView,
 
     # Founder/Enterprise CMS
-    FounderSettingsView,
+    FounderSettingsView,company_media_manage,
     MilestoneListView, MilestoneCreateView, MilestoneUpdateView, MilestoneDeleteView,
     ServiceListView, ServiceCreateView, ServiceUpdateView, ServiceDeleteView,
     NewsListView, NewsCreateView, NewsUpdateView, NewsDeleteView, NewsDetailView,
@@ -152,7 +154,7 @@ urlpatterns += i18n_patterns(
     path('workspace/message-admin/', CompanyMessageCreateView.as_view(), name='company_message_admin'),
     path('company/<slug:slug>/manage/', CompanyDashboardView.as_view(), name='company_admin_dashboard'),
     path('p/<slug:slug>/edit/', company_edit_profile, name='company_edit_profile'),
-
+    path('company/<slug:slug>/visuals/', company_media_manage, name='company_media_manage'),
     # Secure Team Access Management
     path('p/<slug:slug>/team/', company_team_manage, name='company_team_manage'),
     path('p/<slug:slug>/team/remove/<int:member_id>/', company_team_remove, name='company_team_remove'),
@@ -177,12 +179,22 @@ urlpatterns += i18n_patterns(
     path('workspace/challenge/new/', BusinessChallengeCreateView.as_view(), name='submit_challenge'),
     path('workspace/challenge/<uuid:pk>/edit/', BusinessChallengeUpdateView.as_view(), name='edit_challenge'),
     path('workspace/challenge/<uuid:pk>/delete/', BusinessChallengeDeleteView.as_view(), name='delete_challenge'),
-
+    path('support/messages/', CompanyMessageListView.as_view(), name='company_message_list'),
+    path('support/message/<uuid:pk>/edit/', CompanyMessageUpdateView.as_view(), name='company_message_edit'),
+    path('support/message/<uuid:pk>/delete/', CompanyMessageDeleteView.as_view(), name='company_message_delete'),
     # Company Hiring / Needs
     path('workspace/need/new/', CompanyNeedCreateView.as_view(), name='submit_need'),
     path('workspace/need/<uuid:pk>/edit/', CompanyNeedUpdateView.as_view(), name='edit_need'),
     path('workspace/need/<uuid:pk>/delete/', CompanyNeedDeleteView.as_view(), name='delete_need'),
+   # Challenges
+    path('challenges/', BusinessChallengeListView.as_view(), name='business_challenge_list'),
+    path('challenges/<uuid:pk>/edit/', BusinessChallengeUpdateView.as_view(), name='business_challenge_edit'),
+    path('challenges/<uuid:pk>/delete/', BusinessChallengeDeleteView.as_view(), name='business_challenge_delete'),
 
+    # Needs
+    path('needs/', CompanyNeedListView.as_view(), name='company_need_list'),
+    path('needs/<uuid:pk>/edit/', CompanyNeedUpdateView.as_view(), name='company_need_edit'),
+    path('needs/<uuid:pk>/delete/', CompanyNeedDeleteView.as_view(), name='company_need_delete'),
     # Placement Waitlist / Preferences
     path('workspace/waitlist/apply/', PreferenceApplicationCreateView.as_view(), name='submit_preference_application'),
     path('workspace/waitlist/<uuid:pk>/edit/', PreferenceApplicationUpdateView.as_view(), name='edit_preference'),

@@ -62,15 +62,15 @@
 
     <div class="noise-bg"></div>
 
+    <!-- NAVIGATION -->
     <nav class="fixed top-0 w-full z-50 transition-all duration-700 pt-6 px-4 md:px-8" :class="scrolled ? 'translate-y-0' : 'translate-y-2'">
         <div class="max-w-7xl mx-auto flex items-center justify-between transition-all duration-500"
              :class="scrolled ? 'bg-white/80 backdrop-blur-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-white rounded-full py-2.5 px-3 md:px-5' : 'bg-transparent py-4 px-2'">
 
-            <!-- Logo/Brand Anchor -->
             <a href="#" class="flex items-center gap-3 z-50 group">
                 {% if company.logo %}
                     <div class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center overflow-hidden border border-slate-100 group-hover:scale-105 transition-transform duration-500 p-1">
-                        <img src="{{ company.logo.url }}" alt="Logo" class="w-full h-full object-contain">
+                        <img src="{{ company.logo.url }}" alt="{{ company.name }} Logo" class="w-full h-full object-contain">
                     </div>
                 {% else %}
                     <div class="w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center font-serif text-xl group-hover:bg-slate-700 transition-colors shadow-md">
@@ -82,14 +82,13 @@
                 </span>
             </a>
 
-            <!-- Desktop Links -->
+            <!-- Dynamic Desktop Links -->
             <div class="hidden md:flex items-center gap-8 text-[11px] font-black uppercase tracking-[0.15em]">
-                {% if services %}<a href="#services" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Services</a>{% endif %}
-                {% if milestones %}<a href="#timeline" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Timeline</a>{% endif %}
-                {% if news_list %}<a href="#newsroom" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Newsroom</a>{% endif %}
+                {% if company.services.all %}<a href="#services" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Services</a>{% endif %}
+                {% if company.milestones.all %}<a href="#timeline" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Timeline</a>{% endif %}
+                {% if company.news_articles.all %}<a href="#newsroom" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Journal</a>{% endif %}
             </div>
 
-            <!-- CTA -->
             <div class="hidden md:block z-50">
                 <a href="#contact" class="px-6 py-3 rounded-full text-[11px] font-black uppercase tracking-[0.15em] transition-all shadow-lg hover:scale-105"
                    :class="scrolled ? 'bg-slate-900 text-white hover:bg-slate-800' : 'bg-white text-slate-900 hover:bg-slate-50'">
@@ -103,17 +102,17 @@
             </button>
         </div>
 
-        <!-- Mobile Fullscreen Dropdown -->
+        <!-- Mobile Menu -->
         <div x-show="mobileMenu" x-transition.opacity.duration.500ms class="fixed inset-0 bg-white/95 backdrop-blur-3xl z-40 flex flex-col justify-center items-center gap-8 md:hidden" x-cloak>
-            {% if services %}<a href="#services" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Services</a>{% endif %}
-            {% if milestones %}<a href="#timeline" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Timeline</a>{% endif %}
-            {% if news_list %}<a href="#newsroom" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Newsroom</a>{% endif %}
+            {% if company.services.all %}<a href="#services" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Services</a>{% endif %}
+            {% if company.milestones.all %}<a href="#timeline" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Timeline</a>{% endif %}
+            {% if company.news_articles.all %}<a href="#newsroom" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Journal</a>{% endif %}
             <a href="#contact" @click="mobileMenu = false" class="mt-8 px-10 py-4 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-2xl">Contact Us</a>
         </div>
     </nav>
 
-    <header class="relative w-full h-[100vh] min-h-[700px] flex flex-col justify-end pb-24 px-4 md:px-12 parallax-wrapper">
-        <!-- Background Layer -->
+    <!-- HERO SECTION -->
+    <header class="relative w-full h-[100vh] min-h-[700px] flex flex-col justify-end pb-16 px-4 md:px-12 parallax-wrapper">
         {% if company.cover_image %}
             <img src="{{ company.cover_image.url }}" alt="Hero Background" class="parallax-img">
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent z-0"></div>
@@ -122,41 +121,51 @@
             <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 z-0"></div>
         {% endif %}
 
-        <!-- Content -->
         <div class="relative z-10 max-w-7xl mx-auto w-full reveal-up">
-            <div class="flex items-center gap-4 mb-8">
-                <div class="h-px w-12 bg-white/40"></div>
-                <span class="text-white/80 text-[10px] font-black uppercase tracking-[0.2em]">
-                    {{ company.sector|default:"Industry Leader" }} &mdash; Est. {{ company.operating_since|default:"2024" }}
-                </span>
-            </div>
-
-            <h1 class="font-serif text-6xl md:text-8xl lg:text-[11rem] text-white leading-[0.85] tracking-tight drop-shadow-2xl mb-8">
+            <h1 class="font-serif text-6xl md:text-8xl lg:text-[11rem] text-white leading-[0.85] tracking-tight drop-shadow-2xl mb-12">
                 {{ company.name|default:"Enterprise" }}
             </h1>
 
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
-                <!-- Dynamically fetches the active Owner/Admin's name from the junction table -->
-                <p class="text-white/70 text-lg md:text-2xl font-light max-w-2xl leading-relaxed">
-                    Directed by <span class="text-white font-medium">{{ team_members.first.user.full_name }}</span><br>
-                    <span class="text-sm tracking-widest uppercase opacity-70 mt-2 block">{{ team_members.first.job_title|default:"Founder & CEO" }}</span>
-                </p>
+            <!-- Elegantly Relocated Meta Data / Founder Info -->
+            <div class="border-t border-white/20 pt-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
 
-                <a href="#vision" class="w-16 h-16 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white hover:text-slate-900 transition-all duration-500 backdrop-blur-md hover:scale-110">
-                    <i data-lucide="arrow-down" class="w-6 h-6"></i>
+                <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-12">
+                    {% if company.members.all %}
+                        {% with lead=company.members.first %}
+                        <p class="text-white/70 text-lg md:text-xl font-light leading-relaxed">
+                            Directed by <span class="text-white font-medium">{{ lead.user.full_name }}</span>
+                            <span class="text-[10px] tracking-widest uppercase opacity-70 ml-2 border border-white/20 rounded-full px-3 py-1">{{ lead.job_title|default:"Founder & CEO" }}</span>
+                        </p>
+                        {% endwith %}
+                    {% endif %}
+
+                    {% if company.sector or company.operating_since %}
+                    <div class="hidden md:block w-px h-8 bg-white/20"></div>
+                    <p class="text-[11px] font-black uppercase tracking-[0.2em] text-white/70 flex items-center gap-3">
+                        {{ company.sector|default:"Industry Leader" }}
+                        {% if company.operating_since %}
+                        <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+                        Est. {{ company.operating_since }}
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <a href="#vision" class="w-14 h-14 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white hover:text-slate-900 transition-all duration-500 backdrop-blur-md hover:scale-110 self-start md:self-auto">
+                    <i data-lucide="arrow-down" class="w-5 h-5"></i>
                 </a>
             </div>
         </div>
     </header>
 
-    <div class="relative z-20 bg-slate-50 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-12 overflow-hidden shadow-[0_-20px_60px_rgba(0,0,0,0.15)]">
+    <div class="relative z-20 bg-slate-50 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 overflow-hidden shadow-[0_-20px_60px_rgba(0,0,0,0.15)]">
 
-        <!-- MISSION -->
+        <!-- MISSION / VISION -->
         {% if company.mission_stmt %}
         <section id="vision" class="bg-slate-950 text-white py-32 md:py-48 px-6 md:px-12 relative overflow-hidden">
             <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-slate-800 rounded-full blur-[120px] opacity-50 pointer-events-none"></div>
             <div class="max-w-6xl mx-auto text-center reveal-up relative z-10">
-                <i data-lucide="quote" class="w-12 h-12 text-slate-700 mx-auto mb-10"></i>
+                <i data-lucide="quote" class="w-10 h-10 text-slate-700 mx-auto mb-10"></i>
                 <h2 class="font-serif text-3xl md:text-5xl lg:text-7xl leading-tight text-balance text-white italic">
                     "{{ company.mission_stmt }}"
                 </h2>
@@ -165,20 +174,20 @@
         </section>
         {% endif %}
 
-        <!-- SERVICES -->
-        {% if services %}
-        <section id="services" class="py-24 md:py-40 px-4 md:px-8 max-w-7xl mx-auto">
+        <!-- SERVICES & PRODUCT CATALOG -->
+        {% if company.services.all %}
+        <section id="services" class="py-24 md:py-40 px-4 md:px-8 max-w-7xl mx-auto border-b border-slate-200/50">
             <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-20 reveal-up">
                 <div>
-                    <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 block flex items-center gap-3">
-                        <div class="w-2 h-2 rounded-full bg-slate-900"></div> Services
+                    <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-slate-900"></div> Value Proposition
                     </span>
                     <h3 class="font-serif text-5xl md:text-7xl text-slate-900 tracking-tight leading-none">What we do.</h3>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                {% for service in services %}
+                {% for service in company.services.all %}
                 <div class="premium-card bg-white rounded-[2rem] p-8 md:p-10 border border-slate-200/60 shadow-sm flex flex-col h-full reveal-up" style="transition-delay: {{ forloop.counter0|add:1 }}50ms">
                     <div class="w-14 h-14 rounded-[1.25rem] bg-slate-50 border border-slate-100 flex items-center justify-center mb-8 text-slate-400">
                         <i data-lucide="layers" class="w-6 h-6"></i>
@@ -186,11 +195,12 @@
                     <h4 class="font-serif text-3xl text-slate-900 mb-4">{{ service.name }}</h4>
                     <p class="text-slate-500 font-medium leading-relaxed text-sm flex-grow mb-10">{{ service.description|linebreaksbr }}</p>
 
+                    <!-- Service Mini-Gallery -->
                     {% if service.gallery.all %}
                     <div class="flex gap-3 overflow-x-auto hide-scroll pb-2 mt-auto border-t border-slate-100 pt-6">
                         {% for img in service.gallery.all|slice:":3" %}
                         <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-100 relative group cursor-pointer">
-                            <img src="{{ img.image.url }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <img src="{{ img.image.url }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="{{ img.caption }}">
                         </div>
                         {% endfor %}
                     </div>
@@ -201,13 +211,13 @@
         </section>
         {% endif %}
 
-        <!-- TIMELINE -->
-        {% if milestones %}
-        <section id="timeline" class="py-24 md:py-40 bg-white border-y border-slate-200/50">
+        <!-- MILESTONES / TIMELINE -->
+        {% if company.milestones.all %}
+        <section id="timeline" class="py-24 md:py-40 bg-white">
             <div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 relative">
                 <div class="lg:col-span-5 reveal-up">
                     <div class="sticky top-40">
-                        <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 block flex items-center gap-3">
+                        <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-3">
                             <div class="w-2 h-2 rounded-full bg-slate-900"></div> Timeline
                         </span>
                         <h3 class="font-serif text-5xl md:text-7xl text-slate-900 tracking-tight mb-6 leading-none">Our History</h3>
@@ -217,7 +227,7 @@
                 <div class="lg:col-span-7 relative pt-10 lg:pt-0">
                     <div class="absolute left-[15px] md:left-[23px] top-0 bottom-0 w-px bg-slate-200"></div>
                     <div class="space-y-24">
-                        {% for m in milestones %}
+                        {% for m in company.milestones.all %}
                         <div class="relative pl-16 md:pl-24 reveal-up">
                             <div class="absolute left-0 top-3 w-8 h-8 bg-white border-[6px] border-slate-100 rounded-full shadow-sm z-10 flex items-center justify-center">
                                 <div class="w-2 h-2 bg-slate-900 rounded-full"></div>
@@ -235,12 +245,12 @@
         </section>
         {% endif %}
 
-        <!-- NEWSROOM -->
-        {% if news_list %}
-        <section id="newsroom" class="py-24 md:py-40 px-4 md:px-8 max-w-7xl mx-auto">
+        <!-- COMPANY NEWS & PRESS -->
+        {% if company.news_articles.all %}
+        <section id="newsroom" class="py-24 md:py-40 px-4 md:px-8 max-w-7xl mx-auto border-t border-slate-200/50">
             <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-20 reveal-up">
                 <div>
-                    <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 block flex items-center gap-3">
+                    <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-3">
                         <div class="w-2 h-2 rounded-full bg-slate-900"></div> Newsroom
                     </span>
                     <h3 class="font-serif text-5xl md:text-7xl text-slate-900 tracking-tight leading-none">Journal</h3>
@@ -248,7 +258,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                {% for article in news_list %}
+                {% for article in company.news_articles.all %}
                 <article class="group cursor-pointer reveal-up relative flex flex-col h-full" style="transition-delay: {{ forloop.counter0 }}50ms">
                     <a href="{% url 'news_detail' article.slug %}" class="absolute inset-0 z-20">
                         <span class="sr-only">Read {{ article.title }}</span>
@@ -276,8 +286,9 @@
         </section>
         {% endif %}
 
-        <!-- FOOTER -->
+        <!-- FOOTER & CONTACT -->
         <footer id="contact" class="bg-slate-950 text-white rounded-t-[2.5rem] md:rounded-t-[4rem] mt-12 pt-24 md:pt-32 pb-12 px-6 md:px-12 relative overflow-hidden">
+            <!-- Background Typography Watermark -->
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center opacity-5 pointer-events-none select-none overflow-hidden mix-blend-overlay">
                 <span class="font-serif font-bold text-[18vw] whitespace-nowrap leading-none tracking-tighter">{{ company.name|default:"ENTERPRISE" }}</span>
             </div>
@@ -286,65 +297,68 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 border-b border-white/10 pb-20 md:pb-32">
                     <div class="reveal-up">
                         <h2 class="font-serif text-6xl md:text-8xl lg:text-[7rem] mb-10 leading-[0.9] tracking-tight">Let's talk.</h2>
-                        <a href="mailto:{{ team_members.first.user.email }}" class="inline-flex items-center gap-6 text-xl md:text-3xl font-light hover:text-slate-300 transition-colors group relative z-10">
-                            {{ team_members.first.user.email }}
-                            <div class="w-14 h-14 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 transition-all duration-500">
-                                <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
-                            </div>
-                        </a>
+                        {% if company.members.all %}
+                            <a href="mailto:{{ company.members.first.user.email }}" class="inline-flex items-center gap-6 text-xl md:text-3xl font-light hover:text-slate-300 transition-colors group relative z-10">
+                                {{ company.members.first.user.email }}
+                                <div class="w-14 h-14 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 transition-all duration-500">
+                                    <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
+                                </div>
+                            </a>
+                        {% endif %}
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-12 pt-4 reveal-up" style="transition-delay: 200ms">
+
+                        <!-- Location & Direct Contacts -->
                         <div>
                             <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-8 flex items-center gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div> Operations
+                                <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div> Location & Contact
                             </h4>
                             <ul class="space-y-5 text-sm font-medium text-slate-300 relative z-10">
                                 {% if company.location %}
                                 <li class="flex items-start gap-4">
-                                    <i data-lucide="map-pin" class="w-5 h-5 text-slate-600"></i>
+                                    <i data-lucide="map-pin" class="w-5 h-5 text-slate-600 shrink-0"></i>
                                     <span class="leading-relaxed">{{ company.location }}</span>
                                 </li>
                                 {% endif %}
-                                {% for contact in contacts %}
+
+                                {% for contact in company.contacts.all %}
                                 <li class="flex items-center gap-4">
-                                    <i data-lucide="{% if contact.category == 'PHONE' %}phone{% elif contact.category == 'EMAIL' %}mail{% else %}message-circle{% endif %}" class="w-5 h-5 text-slate-600"></i>
-                                    <span>{{ contact.value }}</span>
+                                    <i data-lucide="corner-down-right" class="w-5 h-5 text-slate-600 shrink-0"></i>
+                                    <div class="flex flex-col">
+                                        <span class="text-[10px] text-slate-500 uppercase tracking-wider">{{ contact.label }}</span>
+                                        <span>{{ contact.value }}</span>
+                                    </div>
                                 </li>
                                 {% endfor %}
                             </ul>
                         </div>
 
+                        <!-- Social Networks -->
                         <div>
                             <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-8 flex items-center gap-3">
                                 <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div> Network
                             </h4>
                             <ul class="space-y-5 text-sm font-medium text-slate-300 relative z-10">
-                                {% for social in socials %}
+                                {% for social in company.socials.all %}
                                 <li>
                                     <a href="{{ social.url }}" target="_blank" class="hover:text-white transition-colors flex items-center gap-3 group">
-                                        {{ social.platform_name }}
+                                        {{ social.platform }}
                                         <i data-lucide="arrow-up-right" class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0 text-slate-500 group-hover:text-white"></i>
                                     </a>
                                 </li>
                                 {% empty %}
-                                <li>No external networks configured.</li>
+                                <li class="text-slate-500 italic">No external networks configured.</li>
                                 {% endfor %}
                             </ul>
                         </div>
                     </div>
                 </div>
 
+                <!-- Footer Copyright Info -->
                 <div class="pt-8 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] font-black uppercase tracking-widest text-slate-600 relative z-10">
                     <p>&copy; {% now "Y" %} {{ company.name|default:"Enterprise" }}. All Rights Reserved.</p>
                     <div class="flex items-center gap-6">
-                        <span class="flex items-center gap-2 text-slate-400">
-                            <span class="relative flex h-2 w-2">
-                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                            </span>
-                            System Live
-                        </span>
                         <a href="https://corelink.et" target="_blank" class="hover:text-white transition-colors">Powered by CoreLink</a>
                     </div>
                 </div>
@@ -352,6 +366,7 @@
         </footer>
     </div>
 
+    <!-- Scripts -->
     <script>
         lucide.createIcons();
         document.addEventListener("DOMContentLoaded", () => {

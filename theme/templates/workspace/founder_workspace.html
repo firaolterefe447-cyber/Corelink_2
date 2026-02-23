@@ -11,7 +11,7 @@
     <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full gap-1">
 
         <!-- Back to Dashboard ONLY -->
-        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-2 group" title="Back to Dashboard">
+        <a href="{% url 'workspace_dashboard' %}" class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-2 group" title="Back to Dashboard">
             <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform ease-out"></i> Back to Dashboard
         </a>
 
@@ -20,7 +20,7 @@
         <!-- Active Context -->
         <div class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2.5 mx-1">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]"></span>
-            Workspace
+            Founder Workspace
         </div>
 
     </div>
@@ -32,7 +32,7 @@
     ==============================================
 -->
 <div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
-    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-12 h-12 bg-white/90 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] text-slate-600 hover:text-slate-900 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-300">
+    <a href="{% url 'workspace_dashboard' %}" class="pointer-events-auto w-12 h-12 bg-white/90 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] text-slate-600 hover:text-slate-900 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-300">
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
     </a>
 
@@ -123,9 +123,14 @@
                 <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed mb-8">
                     Keep track of the problems holding you back. Posting your challenges allows the network to offer direct help and guidance.
                 </p>
-                <a href="{% url 'submit_challenge' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 active:scale-95">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Add Challenge
-                </a>
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-3">
+                    <a href="{% url 'business_challenge_create' %}" class="inline-flex justify-center items-center gap-2 px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Challenge
+                    </a>
+                    <a href="{% url 'business_challenge_list' %}" class="inline-flex justify-center items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm active:scale-95">
+                        <i data-lucide="list" class="w-4 h-4"></i> View All
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -144,13 +149,15 @@
 
                     <div class="mt-auto pt-5 border-t border-slate-100 flex items-center justify-between">
                         <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-slate-400">
-                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Added {{ item.created|date:"M d, Y" }}
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Added {{ item.created_at|date:"M d, Y" }}
                         </div>
                         <div class="flex gap-2">
-                            <a href="{% url 'edit_challenge' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm">
+                            <!-- Update Button -->
+                            <a href="{% url 'business_challenge_update' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm">
                                 <i data-lucide="edit-2" class="w-4 h-4"></i>
                             </a>
-                            <a href="{% url 'delete_challenge' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-rose-600 hover:bg-white hover:border-rose-200 flex items-center justify-center transition-all shadow-sm">
+                            <!-- Delete Button -->
+                            <a href="{% url 'business_challenge_delete' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-rose-600 hover:bg-white hover:border-rose-200 flex items-center justify-center transition-all shadow-sm">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </a>
                         </div>
@@ -163,7 +170,7 @@
                     <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-[1rem] flex items-center justify-center mb-5"><i data-lucide="inbox" class="w-6 h-6 text-slate-400"></i></div>
                     <p class="text-xl font-black text-slate-900 mb-2">No Challenges Posted</p>
                     <p class="text-[14.5px] font-medium text-slate-500 max-w-sm mb-8">You haven't added any current problems or blockers yet. Add one to get help.</p>
-                    <a href="{% url 'submit_challenge' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Add Challenge</a>
+                    <a href="{% url 'business_challenge_create' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Add Challenge</a>
                 </div>
             {% endif %}
         </div>
@@ -182,9 +189,12 @@
                 <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed mb-8">
                     Define the exact skills and roles you need to hire. Post job requirements to connect directly with professionals looking for work.
                 </p>
-                <div class="flex gap-3">
-                    <a href="{% url 'submit_need' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 active:scale-95">
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-3">
+                    <a href="{% url 'company_need_create' %}" class="inline-flex justify-center items-center gap-2 px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 active:scale-95">
                         <i data-lucide="plus" class="w-4 h-4"></i> Add Job Role
+                    </a>
+                    <a href="{% url 'company_need_list' %}" class="inline-flex justify-center items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm active:scale-95">
+                        <i data-lucide="list" class="w-4 h-4"></i> View All Openings
                     </a>
                 </div>
             </div>
@@ -212,10 +222,12 @@
                             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> {{ item.location|default:"Remote Role" }}
                         </div>
                         <div class="flex gap-2">
-                            <a href="{% url 'edit_need' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm">
+                            <!-- Update Button -->
+                            <a href="{% url 'company_need_update' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm">
                                 <i data-lucide="edit-2" class="w-4 h-4"></i>
                             </a>
-                            <a href="{% url 'delete_need' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-rose-600 hover:bg-white hover:border-rose-200 flex items-center justify-center transition-all shadow-sm">
+                            <!-- Delete Button -->
+                            <a href="{% url 'company_need_delete' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-rose-600 hover:bg-white hover:border-rose-200 flex items-center justify-center transition-all shadow-sm">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </a>
                         </div>
@@ -228,7 +240,7 @@
                     <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-[1rem] flex items-center justify-center mb-5"><i data-lucide="briefcase" class="w-6 h-6 text-slate-400"></i></div>
                     <p class="text-xl font-black text-slate-900 mb-2">No Open Roles</p>
                     <p class="text-[14.5px] font-medium text-slate-500 max-w-sm mb-8">You haven't posted any hiring needs. Add a job role to find talent.</p>
-                    <a href="{% url 'submit_need' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Add Job Role</a>
+                    <a href="{% url 'company_need_create' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Add Job Role</a>
                 </div>
             {% endif %}
         </div>
@@ -248,7 +260,7 @@
                     Organize your work into specific projects or teams. This helps keep everything structured and easy to manage.
                 </p>
                 <div class="flex gap-3">
-                    <a href="{% url 'submit_team' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 active:scale-95">
+                    <a href="{% url 'create_team_proposal' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 active:scale-95">
                         <i data-lucide="plus" class="w-4 h-4"></i> Create Team
                     </a>
                 </div>
@@ -264,7 +276,7 @@
                             {{ team.name|slice:":2"|upper }}
                         </div>
                         <div>
-                            <a href="{% url 'join_team' team.id %}" class="font-black text-slate-900 text-xl md:text-2xl hover:text-slate-500 transition-colors">{{ team.name }}</a>
+                            <a href="{% url 'team_detail' team.id %}" class="font-black text-slate-900 text-xl md:text-2xl hover:text-slate-500 transition-colors">{{ team.name }}</a>
                             <p class="text-[10px] text-blue-600 font-black uppercase tracking-widest mt-1.5">{{ team.get_type_display }}</p>
                         </div>
                     </div>
@@ -276,11 +288,9 @@
                             Active Project
                         </div>
                         <div class="flex gap-2">
-                            <a href="{% url 'edit_team' team.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm">
-                                <i data-lucide="edit-2" class="w-4 h-4"></i>
-                            </a>
-                            <a href="{% url 'delete_team' team.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-rose-600 hover:bg-white hover:border-rose-200 flex items-center justify-center transition-all shadow-sm">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <!-- Team Management links usually map to manage_team based on views.py -->
+                            <a href="{% url 'manage_team' team.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
                             </a>
                         </div>
                     </div>
@@ -292,14 +302,14 @@
                     <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-[1rem] flex items-center justify-center mb-5"><i data-lucide="folder-plus" class="w-6 h-6 text-slate-400"></i></div>
                     <p class="text-xl font-black text-slate-900 mb-2">No Teams Created</p>
                     <p class="text-[14.5px] font-medium text-slate-500 max-w-sm mb-8">You haven't started any projects or teams yet. Create one to organize your goals.</p>
-                    <a href="{% url 'submit_team' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Create Team</a>
+                    <a href="{% url 'create_team_proposal' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Create Team</a>
                 </div>
             {% endif %}
         </div>
     </section>
 
     <!-- ==============================================
-         SECTION 4: ADMIN SUPPORT & SECURITY
+         SECTION 4: ADMIN SUPPORT & SECURITY (NEW MESSAGING LOGIC)
          ============================================== -->
     <section class="py-12 md:py-16 border-t border-slate-200/60 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 animate-fade-up delay-400">
         <div class="lg:col-span-4">
@@ -309,31 +319,40 @@
                 </div>
                 <h2 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-4">Admin Support</h2>
                 <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed mb-8">
-                    A direct, secure line to platform administrators. Use this for account verification, urgent technical issues, or sensitive business inquiries.
+                    A direct, secure line to platform administrators. Send messages, check responses, or update your inquiries directly.
                 </p>
             </div>
         </div>
 
         <div class="lg:col-span-8">
-            <div class="dashboard-card bg-slate-900 border border-slate-800 rounded-[1.5rem] p-8 md:p-10 flex flex-col md:flex-row items-center gap-8 text-center md:text-left relative overflow-hidden group">
+            <div class="dashboard-card bg-slate-900 border border-slate-800 rounded-[1.5rem] p-8 md:p-10 relative overflow-hidden group">
 
                 <!-- Decorative Glow -->
                 <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
 
-                <div class="relative z-10 flex-1">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-widest mb-4">
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-widest mb-6">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        System Online
+                        Secure Channel Online
                     </div>
-                    <h3 class="text-2xl font-black text-white tracking-tight mb-2">Message the Admins</h3>
-                    <p class="text-slate-400 font-medium leading-relaxed">
-                        Need assistance? Send a priority message to the operations team. We typically respond within 24 hours.
+
+                    <h3 class="text-2xl font-black text-white tracking-tight mb-3">Support Transmissions</h3>
+                    <p class="text-slate-400 font-medium leading-relaxed max-w-xl mb-8">
+                        Need assistance? Open a new priority channel to the operations team or check the status of your previously sent messages. We typically respond within 24 hours.
                     </p>
+
+                    <div class="flex flex-wrap items-center gap-4">
+                        <!-- Create View Link -->
+                        <a href="{% url 'company_message_create' %}" class="flex-shrink-0 px-8 py-4 bg-white text-slate-900 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-100 hover:scale-105 active:scale-95 transition-all shadow-xl flex items-center gap-2">
+                            New Transmission <i data-lucide="send" class="w-4 h-4"></i>
+                        </a>
+                        <!-- List View Link -->
+                        <a href="{% url 'company_message_list' %}" class="flex-shrink-0 px-8 py-4 bg-slate-800 text-white border border-slate-700 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-700 hover:scale-105 active:scale-95 transition-all shadow-xl flex items-center gap-2">
+                            View History <i data-lucide="history" class="w-4 h-4"></i>
+                        </a>
+                    </div>
                 </div>
 
-                <a href="{% url 'company_message_admin' %}" class="relative z-10 flex-shrink-0 px-8 py-4 bg-white text-slate-900 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-100 hover:scale-105 transition-all shadow-xl flex items-center gap-2">
-                    Open Channel <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </a>
             </div>
         </div>
     </section>
@@ -350,7 +369,7 @@
     <div class="px-4 mb-4">
         <div class="pointer-events-auto bg-slate-900 border border-slate-800 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] rounded-[2rem] p-2 flex items-center justify-between w-full max-w-sm mx-auto backdrop-blur-2xl">
 
-            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2.5 text-slate-400 hover:text-white transition-colors active:scale-95 rounded-xl hover:bg-white/5">
+            <a href="{% url 'workspace_dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2.5 text-slate-400 hover:text-white transition-colors active:scale-95 rounded-xl hover:bg-white/5">
                 <i data-lucide="layout-grid" class="w-5 h-5 mb-1.5"></i>
                 <span class="text-[9px] font-black uppercase tracking-widest">Dash</span>
             </a>
