@@ -198,10 +198,11 @@ TAILWIND_APP_NAME = 'theme'
 NPM_BIN_PATH = None if IS_HAHU else r"C:\Program Files\nodejs\npm.cmd"
 
 UNFOLD = {
-    #"DASHBOARD_CALLBACK": "core.dashboard.dashboard_callback",
+    "DASHBOARD_CALLBACK": "core.dashboard.dashboard_callback",
     "SITE_TITLE": "CoreLink Nexus",
     "SITE_HEADER": "CORE.LINK",
     "SITE_URL": "/",
+
     # COLORS configuration
     "COLORS": {
         "primary": {
