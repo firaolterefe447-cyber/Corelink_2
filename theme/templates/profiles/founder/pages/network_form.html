@@ -2,89 +2,133 @@
 {% load static %}
 
 {% block navbar %}
-<!-- DESKTOP FLOATING NAVIGATION (Context: Editor) -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
-    <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
-        <a href="{% url 'manage_network' %}" class="px-4 py-2.5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 transition-all flex items-center gap-2 group">
-            <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i>
-            <span class="text-xs font-black uppercase tracking-widest">BACK</span>
+<!-- DESKTOP NAVIGATION (Exactly Two Items) -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-500">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full gap-1">
+
+        <a href="{% url 'manage_network' %}" class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md hover:bg-slate-800 flex items-center gap-2 mx-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back
         </a>
-        <div class="w-px h-6 bg-slate-200/80 mx-1"></div>
-        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
-            <i data-lucide="edit-3" class="w-4 h-4"></i> EDITOR
+
+        <div class="w-px h-5 bg-slate-200/80 mx-2"></div>
+
+        <div class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 cursor-default flex items-center gap-2 group">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Form Editor
         </div>
+
     </div>
 </div>
 
 <!-- MOBILE TOP NAV -->
-<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
-    <a href="{% url 'manage_network' %}" class="pointer-events-auto px-4 py-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i> BACK
+<div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <a href="{% url 'manage_network' %}" class="pointer-events-auto w-12 h-12 bg-white/90 backdrop-blur-2xl border border-slate-200/60 shadow-sm text-slate-900 rounded-full flex items-center justify-center">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
     </a>
 </div>
 {% endblock navbar %}
 
 {% block content %}
 <style>
-    :root { --bg-color: #FAFAFA; }
-    body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    :root {
+        --bg-color: #FAFAFA;
+        --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.03);
+    }
+    body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+
+    .font-serif { font-family: 'Instrument Serif', serif; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    .editorial-row { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-    .editorial-row:hover { box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08); border-color: rgba(226, 232, 240, 1); }
 
-    /* Magic Inputs */
-    .magic-input-wrapper input, .magic-input-wrapper select {
-        width: 100%; background: transparent; border: none; border-bottom: 2px solid #e2e8f0;
-        padding: 1rem 0; font-size: 1.25rem; font-weight: 800; color: #0f172a; outline: none; transition: all 0.3s;
+    .editorial-card { box-shadow: var(--card-shadow); border: 1px solid rgba(226, 232, 240, 0.6); }
+
+    .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+
+    /* Magic Premium Inputs */
+    .magic-input-wrapper input,
+    .magic-input-wrapper select,
+    .magic-input-wrapper textarea {
+        width: 100%;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid #E2E8F0;
+        padding: 0.75rem 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #0F172A;
+        outline: none;
+        transition: all 0.3s ease;
+        border-radius: 0;
     }
-    .magic-input-wrapper input:focus, .magic-input-wrapper select:focus {
-        border-color: #0f172a; padding-left: 0.5rem;
+    .magic-input-wrapper input:focus,
+    .magic-input-wrapper select:focus,
+    .magic-input-wrapper textarea:focus {
+        border-color: #0F172A;
+    }
+    .magic-input-wrapper label {
+        display: block;
+        font-size: 0.65rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: #94A3B8;
+        margin-bottom: 0.25rem;
     }
 </style>
 
-<div class="pt-24 md:pt-36 pb-safe px-4 md:px-8 max-w-3xl mx-auto min-h-screen">
-    <form method="post">
+<!-- Ambient Background Blurs -->
+<div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+    <div class="absolute top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-slate-200/50 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-[-10%] right-[-5%] w-[30rem] h-[30rem] bg-blue-100/40 rounded-full blur-3xl"></div>
+</div>
+
+<div class="pt-28 md:pt-36 pb-safe px-4 md:px-8 max-w-3xl mx-auto min-h-screen relative z-10">
+    <form method="post" enctype="multipart/form-data" class="animate-fade-up">
         {% csrf_token %}
 
-        <div class="mb-12">
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-5 shadow-sm">
-                Connectivity Data
+        <div class="mb-10 md:mb-12">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-[10px] font-black uppercase tracking-widest text-emerald-700 mb-5 shadow-sm">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i> Form Entry
             </div>
-            <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter mb-4">
+            <h1 class="font-serif text-5xl md:text-6xl text-slate-900 tracking-tight mb-3 leading-none">
                 {% if object %}Edit Link{% else %}Add Link{% endif %}
             </h1>
+            <p class="text-slate-500 text-[15px] font-medium leading-relaxed">
+                Provide accurate connection details. This data is written securely to the database.
+            </p>
         </div>
 
-        <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-8 md:p-10 relative">
+        <div class="editorial-card bg-white/80 backdrop-blur-xl rounded-[2rem] p-8 md:p-12 relative">
             <div class="space-y-8">
 
                 {% if form.errors %}
-                <div class="p-4 bg-rose-50 text-rose-600 rounded-xl text-xs font-black uppercase tracking-widest border border-rose-100 flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-4 h-4"></i> Validation Error
+                <div class="p-5 bg-rose-50 text-rose-600 rounded-2xl text-[11px] font-black uppercase tracking-widest border border-rose-100 flex items-center gap-3 shadow-sm">
+                    <i data-lucide="alert-circle" class="w-5 h-5"></i> Please correct the errors below.
                 </div>
                 {% endif %}
 
                 {% for field in form %}
                 <div class="magic-input-wrapper">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ field.label }}</label>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
                     {% if field.help_text %}
-                        <p class="text-[10px] text-slate-400 mt-2">{{ field.help_text }}</p>
+                        <p class="text-[11px] font-medium text-slate-400 mt-2">{{ field.help_text }}</p>
                     {% endif %}
                     {% if field.errors %}
-                        <p class="text-xs text-rose-500 mt-1 font-bold">{{ field.errors.0 }}</p>
+                        <p class="text-[11px] font-bold text-rose-500 mt-2 uppercase tracking-wide">{{ field.errors.0 }}</p>
                     {% endif %}
                 </div>
                 {% endfor %}
 
             </div>
 
-            <div class="flex items-center justify-end gap-4 mt-12 pt-6 border-t border-slate-100">
-                <a href="{% url 'manage_network' %}" class="px-6 py-3 rounded-full text-slate-500 font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-colors">
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-4 mt-12 pt-8 border-t border-slate-100">
+                <a href="{% url 'manage_network' %}" class="w-full sm:w-auto px-8 py-4 rounded-xl text-slate-500 font-black text-[11px] uppercase tracking-[0.15em] hover:bg-slate-50 transition-colors text-center">
                     Cancel
                 </a>
-                <button type="submit" class="px-8 py-3 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md flex items-center gap-2">
+                <button type="submit" class="w-full sm:w-auto px-10 py-4 bg-slate-900 text-white rounded-xl text-[11px] font-black uppercase tracking-[0.15em] hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/20 active:scale-95 flex items-center justify-center gap-2">
                     <i data-lucide="check" class="w-4 h-4"></i> Save Connection
                 </button>
             </div>
@@ -94,12 +138,14 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        lucide.createIcons();
-        const inputs = document.querySelectorAll('input[type="text"], input[type="url"], input[type="email"], select');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        // Enhance placeholders dynamically if missing
+        const inputs = document.querySelectorAll('input[type="text"], input[type="url"], input[type="email"], select, textarea');
         inputs.forEach(input => {
             if(!input.placeholder) {
                 if(input.type === 'url') input.placeholder = "https://...";
-                if(input.name.includes('value')) input.placeholder = "Enter data...";
+                if(input.name.includes('value')) input.placeholder = "Enter accurate data...";
             }
         });
     });

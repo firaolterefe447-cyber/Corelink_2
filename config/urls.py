@@ -157,7 +157,7 @@ urlpatterns += i18n_patterns(
     path('company/<slug:slug>/visuals/', company_media_manage, name='company_media_manage'),
     # Secure Team Access Management
     path('p/<slug:slug>/team/', company_team_manage, name='company_team_manage'),
-    path('p/<slug:slug>/team/remove/<int:member_id>/', company_team_remove, name='company_team_remove'),
+    path('p/<slug:slug>/team/remove/<uuid:member_id>/', company_team_remove, name='company_team_remove'),
 
     # --------------------------------------------------------------------------
     # 🤝 TEAM & SQUAD OPERATIONS (NEXUS)

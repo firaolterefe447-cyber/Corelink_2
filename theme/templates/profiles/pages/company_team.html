@@ -75,7 +75,6 @@
 
     /*
        AUTO-STYLE FOR DJANGO FORMS
-       Makes the {{ field }} render beautifully without touching Python logic
     */
     form input[type="text"],
     form input[type="email"],
@@ -145,17 +144,25 @@
                     {% for member in team %}
                     <div class="p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group transition-colors hover:bg-slate-50/50">
 
-                        <!-- User Info -->
+                        <!-- User Info & Avatar -->
                         <div class="flex items-center gap-5">
-                            <div class="w-14 h-14 rounded-[1rem] overflow-hidden bg-slate-100 border border-slate-200 shadow-sm shrink-0">
-                                {% if member.user.get_avatar_url %}
-                                    <img src="{{ member.user.get_avatar_url }}" class="w-full h-full object-cover">
-                                {% else %}
-                                    <div class="w-full h-full flex items-center justify-center font-black text-slate-400 text-lg">
-                                        {{ member.user.full_name|first|default:"U" }}
-                                    </div>
+
+                            <!-- BULLETPROOF AVATAR FALLBACK -->
+                            <div class="w-14 h-14 rounded-[1rem] overflow-hidden bg-slate-100 border border-slate-200 shadow-sm shrink-0 relative flex items-center justify-center">
+
+                                <!-- 1. The Fallback Initial (Sits at the very back) -->
+                                <span class="absolute z-0 font-black text-slate-400 text-xl uppercase">
+                                    {{ member.user.first_name|first|default:member.user.full_name|first|default:"U"|upper }}
+                                </span>
+
+                                <!-- 2. The Image (Covers the initial if successful, instantly hides if broken) -->
+                                {% if member.user.avatar %}
+                                    <img src="{{ member.user.avatar.url }}" class="w-full h-full object-cover relative z-10 bg-white" onerror="this.style.display='none'">
+                                {% elif member.user.get_avatar_url %}
+                                    <img src="{{ member.user.get_avatar_url }}" class="w-full h-full object-cover relative z-10 bg-white" onerror="this.style.display='none'">
                                 {% endif %}
                             </div>
+
                             <div>
                                 <h3 class="text-lg font-black text-slate-900 flex flex-wrap items-center gap-3 leading-tight mb-1">
                                     {{ member.user.full_name }}
@@ -171,17 +178,23 @@
                             </div>
                         </div>
 
-                        <!-- Action: Remove User -->
-                        {% if member.role != 'OWNER' %}
-                        <form action="{% url 'company_team_remove' company.slug member.id %}" method="POST" onsubmit="return confirm('Are you sure you want to remove this person from the team? They will lose access immediately.');" class="shrink-0">
-                            {% csrf_token %}
-                            <button type="submit" class="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 shadow-sm text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 rounded-full transition-all" title="Remove User">
-                                <i data-lucide="user-minus" class="w-4 h-4"></i>
-                            </button>
-                        </form>
-                        {% else %}
-                        <div class="w-10 h-10 shrink-0 hidden sm:block"></div>
-                        {% endif %}
+                        <!-- Actions: Profile & Remove -->
+                        <div class="flex items-center gap-2 shrink-0 mt-3 sm:mt-0">
+                            <!-- View Public Profile Button -->
+                            <a href="{% url 'public_profile' member.user.corelink_id %}" target="_blank" class="px-4 py-2 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 text-slate-600 hover:text-slate-900 rounded-full text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5" title="View Public Profile">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Profile
+                            </a>
+
+                            <!-- Remove User Button -->
+                            {% if member.role != 'OWNER' %}
+                            <form action="{% url 'company_team_remove' company.slug member.id %}" method="POST" onsubmit="return confirm('Are you sure you want to remove this person from the team? They will lose access immediately.');" class="shrink-0 m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 shadow-sm text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 rounded-full transition-all" title="Remove User">
+                                    <i data-lucide="user-minus" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
 
                     </div>
                     {% empty %}
@@ -206,7 +219,7 @@
 
                 <h2 class="text-xl font-black text-slate-900 mb-2 tracking-tight">Add Team Member</h2>
                 <p class="text-[14px] text-slate-500 mb-8 font-medium leading-relaxed">
-                    Search for an existing user on the platform to grant them access to this company dashboard.
+                    Search for an existing user by their Phone Number or CoreLink ID to grant them access to this dashboard.
                 </p>
 
                 <form method="POST" class="space-y-6">

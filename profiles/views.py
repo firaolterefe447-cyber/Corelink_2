@@ -1370,10 +1370,11 @@ class CompanyDashboardView(LoginRequiredMixin, CompanyAdminRequiredMixin, Detail
 
 
 @login_required
+@login_required
 def company_team_manage(request, slug):
     """
     Highly secure console for Company Owners to manage their team.
-    [NOTE: This is Version 1 of this logic block from the original code - preserved per mandate]
+    Allows adding or updating Admins/Members effortlessly using their Phone Number.
     """
     company = get_object_or_404(Company, slug=slug)
 
@@ -1388,36 +1389,48 @@ def company_team_manage(request, slug):
     if request.method == 'POST':
         form = AddCompanyMemberForm(request.POST)
         if form.is_valid():
-            identifier = form.cleaned_data['user_identifier']
+            # 1. Get input and remove any spaces the user might have typed
+            raw_identifier = form.cleaned_data['user_identifier'].strip().replace(" ", "")
+            role = form.cleaned_data['role']
+            job_title = form.cleaned_data['job_title']
 
-            # 1. Find the target user securely
+            # 2. SMART PHONE NUMBER MATCHING (Handles Ethiopian formats seamlessly)
+            # This covers: '0911...', '+251911...', and '251911...'
+            search_variations = [raw_identifier]
+
+            if raw_identifier.startswith('0'):
+                search_variations.append(f"+251{raw_identifier[1:]}")  # Converts 09... to +2519...
+            elif raw_identifier.startswith('+251'):
+                search_variations.append(f"0{raw_identifier[4:]}")  # Converts +2519... to 09...
+            elif raw_identifier.startswith('251'):
+                search_variations.append(f"+{raw_identifier}")  # Converts 2519... to +2519...
+                search_variations.append(f"0{raw_identifier[3:]}")  # Converts 2519... to 09...
+
+            # 3. Find the target user securely by ANY phone variation or CoreLink ID
             target_user = CustomUser.objects.filter(
-                Q(phone_number=identifier) | Q(corelink_id=identifier)
+                Q(corelink_id=raw_identifier) | Q(phone_number__in=search_variations)
             ).first()
 
             if not target_user:
-                messages.error(request, "Could not find a user with that Phone Number or CoreLink ID.")
+                messages.error(request,
+                               f"Could not find a registered user with Phone Number or ID: '{raw_identifier}'.")
             else:
-                # 2. Check if they are already in the company
-                existing_member = CompanyMember.objects.filter(company=company, user=target_user).first()
+                # 4. CREATE or UPDATE the team member instantly
+                member, created = CompanyMember.objects.update_or_create(
+                    company=company,
+                    user=target_user,
+                    defaults={
+                        'role': role,
+                        'job_title': job_title,
+                        'is_active': True
+                    }
+                )
 
-                if existing_member:
-                    # Reactivate if they were previously removed
-                    existing_member.is_active = True
-                    existing_member.role = form.cleaned_data['role']
-                    existing_member.job_title = form.cleaned_data['job_title']
-                    existing_member.save()
-                    messages.success(request, f"Updated access for {target_user.full_name}.")
+                if created:
+                    messages.success(request, f"Successfully added {target_user.full_name} to the team!")
                 else:
-                    # Create new member
-                    CompanyMember.objects.create(
-                        company=company,
-                        user=target_user,
-                        role=form.cleaned_data['role'],
-                        job_title=form.cleaned_data['job_title'],
-                        is_active=True
-                    )
-                    messages.success(request, f"Successfully added {target_user.full_name} to the company!")
+                    messages.success(request, f"Successfully updated permissions for {target_user.full_name}.")
+
             return redirect('company_team_manage', slug=company.slug)
     else:
         form = AddCompanyMemberForm()
@@ -1430,12 +1443,10 @@ def company_team_manage(request, slug):
         'team': team,
         'form': form
     })
-
-
 @login_required
 @require_POST
 def company_team_remove(request, slug, member_id):
-    """Securely revokes access for a team member."""
+    """Securely revokes access for a team member using UUID."""
     company = get_object_or_404(Company, slug=slug)
 
     # SECURITY GATE: Only OWNER can remove people
@@ -1446,82 +1457,20 @@ def company_team_remove(request, slug, member_id):
     if not is_owner:
         raise PermissionDenied("Only the Company Owner can revoke access.")
 
-    # Find the member record
+    # Find the member record using the UUID
     member = get_object_or_404(CompanyMember, id=member_id, company=company)
 
     # Prevent the owner from deleting themselves
     if member.user == request.user:
         messages.error(request, "You cannot remove yourself. Transfer ownership first.")
     else:
-        # Soft delete: Turn off active status and change role to Alumni
+        # Soft delete: Turn off active status
         member.is_active = False
         member.role = CompanyMember.Role.ALUMNI
         member.save()
         messages.success(request, f"Revoked access for {member.user.full_name}.")
 
     return redirect('company_team_manage', slug=company.slug)
-
-
-@login_required
-def company_team_manage(request, slug):
-    """
-    2. THE TEAM CONSOLE (Owner Only)
-    [NOTE: This is Version 2 of this logic block from the original code - preserved strictly per non-interference mandate]
-    """
-    company = get_object_or_404(Company, slug=slug)
-
-    # 1. Security Check
-    membership = CompanyMember.objects.filter(
-        company=company, user=request.user, is_active=True, role=CompanyMember.Role.OWNER
-    ).first()
-
-    if not membership:
-        raise PermissionDenied("Only the Owner can manage the team.")
-
-    if request.method == 'POST':
-        form = AddCompanyMemberForm(request.POST)
-        if form.is_valid():
-            identifier = form.cleaned_data['user_identifier']
-            role = form.cleaned_data['role']
-            job_title = form.cleaned_data['job_title']
-
-            # 2. FIND THE USER (Search by Phone OR CoreLink ID)
-            target_user = CustomUser.objects.filter(
-                Q(phone_number=identifier) | Q(corelink_id=identifier)
-            ).first()
-
-            if not target_user:
-                messages.error(request, f"User with ID/Phone '{identifier}' not found.")
-            else:
-                # 3. CREATE OR UPDATE MEMBERSHIP
-                member, created = CompanyMember.objects.update_or_create(
-                    company=company,
-                    user=target_user,
-                    defaults={
-                        'role': role,
-                        'job_title': job_title,
-                        'is_active': True
-                    }
-                )
-                if created:
-                    messages.success(request, f"{target_user.full_name} added to team!")
-                else:
-                    messages.success(request, f"Updated permissions for {target_user.full_name}.")
-
-            # This redirect causes the 302 in your logs
-            return redirect('company_team_manage', slug=slug)
-    else:
-        form = AddCompanyMemberForm()
-
-    team = company.members.filter(is_active=True).select_related('user')
-
-    return render(request, 'profiles/pages/company_team.html', {
-        'company': company,
-        'team': team,
-        'form': form
-    })
-
-
 # ==============================================================================================================
 # ███████████████████████████████████  8. THE SHARED UTILITIES  ████████████████████████████████████████████████
 # ==============================================================================================================
