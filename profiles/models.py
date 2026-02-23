@@ -659,6 +659,9 @@ class CompanyContactMethod(TimeStampedModel):
 class CompanyMember(TimeStampedModel):
     """Junction table connecting Users to Companies with strict RBAC capabilities."""
 
+    # 🚨 REQUIRED FOR UUID MIGRATION FIX 🚨
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
     class Role(models.TextChoices):
         OWNER = 'OWNER', _('Owner / Primary Contact')
         ADMIN = 'ADMIN', _('Administrator')
