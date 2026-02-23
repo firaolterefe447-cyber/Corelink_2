@@ -115,10 +115,14 @@ urlpatterns += i18n_patterns(
     path("", index_view, name="home"),
 
     # [SEQUENCING FIX]: Place explicit slug routes BEFORE the catch-all <str:identifier>
-    path('p/<slug:slug>/', company_public_profile, name='company_public_profile'),
+    # --- Section 3 in your i18n_patterns ---
 
-    # Catch-all Universal Profile Router (Users & Backup Companies)
+    # 1. THE GATEWAY (This handles EVERYTHING: Companies, Experts, Visionaries)
+    # We name it 'public_profile' because your view's redirect depends on this name.
     path('p/<str:identifier>/', public_profile_view, name='public_profile'),
+
+    # 2. THE EXPLICIT COMPANY VIEW (Keep as a named backup for internal links)
+    path('p/company/<slug:slug>/', company_public_profile, name='company_public_profile'),
 
     # --------------------------------------------------------------------------
     # 🚪 AUTHENTICATION & ONBOARDING GATES
