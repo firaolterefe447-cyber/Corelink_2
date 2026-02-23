@@ -4,7 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from .models import (
     BusinessChallenge,
-    CompanyNeed,
+    CompanyNeed, CompanyMessageToAdmin,
     Team,
     TeamMembership,
     PreferenceApplication,
@@ -103,3 +103,21 @@ class JoinRequestForm(TailwindFormMixin, forms.ModelForm):
         widgets = {
             'narrative': forms.Textarea(attrs={'rows': 3, 'placeholder': 'I have 3 years of React experience and I love this mission because...'}),
         }
+
+
+
+class CompanyMessageForm(forms.ModelForm):
+    class Meta:
+        model = CompanyMessageToAdmin
+        fields = ['title', 'description']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['title'].widget.attrs.update({
+            'placeholder': 'e.g., Scaling Operations to Europe',
+            'class': 'w-full bg-transparent border-b-2 border-slate-200 py-3 text-2xl font-black text-slate-900 outline-none focus:border-slate-900 transition-colors'
+        })
+        self.fields['description'].widget.attrs.update({
+            'placeholder': 'Brain-dump your current friction points, vision, or urgent needs here...',
+            'class': 'w-full bg-slate-50 border border-slate-200 rounded-2xl p-6 text-lg font-medium outline-none focus:bg-white focus:border-slate-900 transition-all min-h-[400px] resize-none'
+        })

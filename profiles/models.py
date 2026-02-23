@@ -630,6 +630,32 @@ class Company(TimeStampedModel):
         return self.name
 
 
+class CompanySocialLink(TimeStampedModel):
+    # Add this line
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    company = models.ForeignKey('profiles.Company', on_delete=models.CASCADE, related_name='socials')
+    platform = models.CharField(max_length=50)
+    url = models.URLField()
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order']
+        verbose_name = "Company Social Link"
+
+
+class CompanyContactMethod(TimeStampedModel):
+    # Add this line
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    company = models.ForeignKey('profiles.Company', on_delete=models.CASCADE, related_name='contacts')
+    label = models.CharField(max_length=100)
+    value = models.CharField(max_length=255)
+
+    class Meta:
+        verbose_name = "Company Contact"
+
+
 class CompanyMember(TimeStampedModel):
     """Junction table connecting Users to Companies with strict RBAC capabilities."""
 
@@ -652,8 +678,6 @@ class CompanyMember(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.user.full_name} - {self.job_title} @ {self.company.name}"
-
-
 class CompanyService(models.Model):
     """B2B Product and Services Catalog."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

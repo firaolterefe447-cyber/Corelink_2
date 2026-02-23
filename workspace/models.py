@@ -217,3 +217,36 @@ class ConnectionRequest(TimeStampedModel):
 
     def __str__(self):
         return f"{self.title} ({self.get_status_display()})"
+
+
+class CompanyMessageToAdmin(TimeStampedModel):
+    class Status(models.TextChoices):
+        SUBMITTED = 'SUBMITTED', _('Submitted (Pending)')
+        REVIEWING = 'REVIEWING', _('Admin Reviewing')
+        ACTIONING = 'ACTIONING', _('Action in Progress')
+        RESOLVED = 'RESOLVED', _('Resolved')
+        CLOSED = 'CLOSED', _('Closed')
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    # Relationships
+    company = models.ForeignKey('profiles.Company', on_delete=models.CASCADE, related_name='admin_messages')
+    founder = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='admin_messages')
+
+    # Content
+    title = models.CharField(max_length=150)
+    description = models.TextField(help_text="The long-form essay of your needs, vision, or challenges.")
+
+    # Admin Tracking
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.SUBMITTED, db_index=True)
+    admin_notes = models.TextField(blank=True)
+    assigned_admin = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                       related_name='assigned_company_messages')
+
+    class Meta:
+        verbose_name = _("Message to Admin")
+        verbose_name_plural = _("Messages to Admin")
+        ordering = ['-created_at', 'title']
+
+    def __str__(self):
+        return f"{self.title} - {self.company.name} ({self.get_status_display()})"

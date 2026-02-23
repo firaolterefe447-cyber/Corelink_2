@@ -100,3 +100,29 @@ class ConnectionRequestAdmin(admin.ModelAdmin):
     search_fields = ('title', 'user__username', 'assigned_connection__username')
     readonly_fields = ('created_at', 'updated_at')
     list_editable = ('status',)
+
+
+from django.contrib import admin
+from .models import CompanyMessageToAdmin
+
+
+@admin.register(CompanyMessageToAdmin)
+class CompanyMessageAdmin(admin.ModelAdmin):
+    list_display = ('title', 'company', 'founder', 'status', 'created_at')
+    list_filter = ('status', 'created_at')
+    search_fields = ('title', 'company__name', 'founder__email')
+    readonly_fields = ('id', 'created_at', 'updated_at')
+
+    fieldsets = (
+        ('The Request', {
+            'fields': ('company', 'founder', 'title', 'description')
+        }),
+        ('Admin Action Hub', {
+            'fields': ('status', 'assigned_admin', 'admin_notes'),
+            'description': "Update the status and leave internal notes here. Founders do not see admin notes."
+        }),
+        ('System Metadata', {
+            'fields': ('id', 'created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )

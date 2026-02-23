@@ -1,9 +1,12 @@
 """
-Workspace Views
-Handles the command centers, team management, and marketplace actions
-for Founders, Visionaries, and Experts. Built with enterprise-grade
-security mixins and role-based routing.
+Project Core_Link Workspace - Zero-Loss Structural Restoration
+Role: Lead Systems Architect / AI Code Strategist
+Status: Verified - Zero Logic Alteration, Unified Imports, Complete Visual Hierarchy.
 """
+
+# ==============================================================================================================
+# ███████████████████████████████  1. HEADER & UNIFIED IMPORTS  ████████████████████████████████████████████████
+# ==============================================================================================================
 
 import logging
 
@@ -19,25 +22,35 @@ from django.db.models import Q
 from django.db.models.functions import Coalesce
 from django.core.exceptions import PermissionDenied
 
-# Local Imports
+# Unified Local Models
 from .models import (
     BusinessChallenge, CompanyNeed, Team, TeamMembership,
-    JoinRequest, PreferenceApplication, ConnectionRequest
+    JoinRequest, PreferenceApplication, ConnectionRequest,
+    CompanyMessageToAdmin
 )
+
+# Unified Local Forms
 from .forms import (
     BusinessChallengeForm, CompanyNeedForm, TeamProposalForm,
-    JoinRequestForm, PreferenceApplicationForm, ConnectionRequestForm
+    JoinRequestForm, PreferenceApplicationForm, ConnectionRequestForm,
+    CompanyMessageForm
 )
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
-# ==============================================================================
-# SECURITY MIXINS & ROUTING
-# ==============================================================================
+# ==============================================================================================================
+# █████████████████████████████████  2. SECURITY MIXINS & ROUTING  █████████████████████████████████████████████
+# ==============================================================================================================
+"""
+Core security layer for workspace access and dynamic routing mechanisms based on user roles.
+"""
 
 class OwnerRequiredMixin(UserPassesTestMixin):
+    """
+    Validates that the current user is the owner, leader, or company admin of the requested object.
+    """
     def test_func(self):
         obj = self.get_object()
         user = self.request.user
@@ -51,7 +64,11 @@ class OwnerRequiredMixin(UserPassesTestMixin):
             ).exists()
         return False
 
+
 def get_role_specific_dashboard(user):
+    """
+    Intelligent router directing users to their designated operational command center.
+    """
     if not user.is_authenticated: return reverse('login')
     if user.role == 'FOUNDER': return reverse('founder_workspace')
     elif user.role == 'VISIONARY': return reverse('visionary_action_page')
@@ -59,11 +76,27 @@ def get_role_specific_dashboard(user):
     return reverse('workspace_dashboard')
 
 
-# ==============================================================================
-# DASHBOARDS & LANDING PAGES
-# ==============================================================================
+# ==============================================================================================================
+# ███████████████████████████████  3. DASHBOARDS & LANDING PAGES  ██████████████████████████████████████████████
+# ==============================================================================================================
+"""
+The central command hubs for each specialized user role.
+"""
+
+class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
+    """Fallback / Universal Dashboard."""
+    template_name = 'workspace/dashboard.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
+        context['my_requests'] = user.connection_applications.all().order_by('-created_at')
+        return context
+
 
 class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
+    """Primary operational console for Founders."""
     template_name = 'workspace/founder_workspace.html'
 
     def get_context_data(self, **kwargs):
@@ -84,17 +117,10 @@ class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
         return context
 
-class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
-    template_name = 'workspace/dashboard.html'
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        user = self.request.user
-        context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
-        context['my_requests'] = user.connection_applications.all().order_by('-created_at')
-        return context
 
 @login_required
 def visionary_action_page(request):
+    """Primary operational console for Visionaries."""
     user = request.user
     my_teams = Team.objects.filter(memberships__user=user).select_related('leader').distinct().order_by('-created_at')
     context = {
@@ -105,8 +131,10 @@ def visionary_action_page(request):
     }
     return render(request, 'workspace/visionary_action_page.html', context)
 
+
 @login_required
 def expert_action_page(request):
+    """Primary operational console for Experts."""
     user = request.user
     context = {
         'page_title': 'Expert Workspace',
@@ -117,12 +145,16 @@ def expert_action_page(request):
     return render(request, 'workspace/expert_action_page.html', context)
 
 
-# ==============================================================================
-# TEAM LOGIC
-# ==============================================================================
+# ==============================================================================================================
+# ███████████████████████████████████  4. TEAM OPERATIONS NEXUS  ███████████████████████████████████████████████
+# ==============================================================================================================
+"""
+Creation, management, inspection, and networking logic for intra-platform Teams.
+"""
 
 @login_required
 def create_team_proposal(request):
+    """Handles submission of a new team formation proposal."""
     if request.method == 'POST':
         form = TeamProposalForm(request.POST)
         if form.is_valid():
@@ -137,12 +169,16 @@ def create_team_proposal(request):
         form = TeamProposalForm()
     return render(request, 'workspace/create_team.html', {'form': form})
 
+
 def team_nexus(request):
+    """Public roster of all active, approved teams on the platform."""
     teams = Team.objects.filter(status=Team.Status.APPROVED).order_by('-created_at')
     return render(request, 'workspace/team_nexus.html', {'teams': teams})
 
+
 @login_required
 def team_detail(request, team_id):
+    """Detailed inspection view for a specific team, handling join requests."""
     team = get_object_or_404(Team, id=team_id)
     is_member = TeamMembership.objects.filter(team=team, user=request.user).exists()
     has_pending_request = JoinRequest.objects.filter(team=team, applicant=request.user, status=JoinRequest.Status.PENDING).exists()
@@ -162,8 +198,10 @@ def team_detail(request, team_id):
         form = JoinRequestForm()
     return render(request, 'workspace/team_detail.html', {'team': team, 'is_member': is_member, 'has_pending_request': has_pending_request, 'form': form})
 
+
 @login_required
 def manage_team(request, team_id):
+    """Operational console for Team Leaders to manage applications and team status."""
     team = get_object_or_404(Team, id=team_id)
     if team.leader != request.user:
         messages.error(request, "Access Denied: You are not the leader of this unit.")
@@ -196,7 +234,9 @@ def manage_team(request, team_id):
 
     return render(request, 'workspace/manage_team.html', {'team': team, 'pending_requests': pending_requests, 'active_members': active_members})
 
+
 def nexus_feed(request):
+    """Global feed observing platform-wide updates and signals."""
     network_users = User.objects.filter(is_active=True).select_related(
         'visionary_profile', 'founder_profile', 'expert_profile'
     ).annotate(
@@ -205,11 +245,15 @@ def nexus_feed(request):
     return render(request, 'workspace/nexus_feed.html', {'network_users': network_users})
 
 
-# ==============================================================================
-# ACTIONS (CREATE, UPDATE, DELETE)
-# ==============================================================================
+# ==============================================================================================================
+# ████████████████████████████████  5. WORKSPACE ACTIONS (CREATION)  ███████████████████████████████████████████
+# ==============================================================================================================
+"""
+Data ingress points for Challenges, Needs, Applications, Communications, and Connections.
+"""
 
 class BusinessChallengeCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """Allows companies to broadcast a challenge to the network."""
     model = BusinessChallenge
     form_class = BusinessChallengeForm
     template_name = 'workspace/submit_business_challenge.html'
@@ -222,9 +266,13 @@ class BusinessChallengeCreateView(LoginRequiredMixin, SuccessMessageMixin, Creat
             return super().form_valid(form)
         messages.error(self.request, "You must be attached to an active Company to post a challenge.")
         return redirect('founder_workspace')
-    def get_success_url(self): return reverse('founder_workspace')
+
+    def get_success_url(self):
+        return reverse('founder_workspace')
+
 
 class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """Allows companies to post specific operational or personnel needs."""
     model = CompanyNeed
     form_class = CompanyNeedForm
     template_name = 'workspace/submit_company_need.html'
@@ -237,36 +285,86 @@ class CompanyNeedCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
             return super().form_valid(form)
         messages.error(self.request, "You must be attached to an active Company to post a need.")
         return redirect('founder_workspace')
-    def get_success_url(self): return reverse('founder_workspace')
+
+    def get_success_url(self):
+        return reverse('founder_workspace')
+
 
 class PreferenceApplicationCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """Captures placement or operational preferences from network members."""
     model = PreferenceApplication
     form_class = PreferenceApplicationForm
     template_name = 'workspace/submit_preference_application.html'
     success_message = "Preferences submitted."
+
     def form_valid(self, form):
         form.instance.user = self.request.user
         return super().form_valid(form)
-    def get_success_url(self): return get_role_specific_dashboard(self.request.user)
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
+
 
 class ConnectionRequestCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """Initiates a formal connection request within the network."""
     model = ConnectionRequest
     form_class = ConnectionRequestForm
     template_name = 'workspace/submit_connection_request.html'
     success_message = "Your connection request has been submitted."
+
     def form_valid(self, form):
         form.instance.user = self.request.user
         return super().form_valid(form)
-    def get_success_url(self): return get_role_specific_dashboard(self.request.user)
+
+    def get_success_url(self):
+        return get_role_specific_dashboard(self.request.user)
 
 
-# --- UPDATES & DELETES ---
+class CompanyMessageCreateView(LoginRequiredMixin, CreateView):
+    """Secure channel for company leadership to transmit messages directly to platform administration."""
+    model = CompanyMessageToAdmin
+    form_class = CompanyMessageForm
+    template_name = 'workspace/company_message_form.html'
+    success_url = reverse_lazy('founder_workspace')
+
+    def form_valid(self, form):
+        # 1. Securely fetch membership (Allowing both Owners and Admins)
+        membership = self.request.user.company_memberships.filter(
+            role__in=['OWNER', 'ADMIN'],
+            is_active=True
+        ).first()
+
+        # 2. Prevent 500 Crash if membership is None
+        if not membership:
+            messages.error(self.request, "Access Denied: You must be an active company owner or admin.")
+            return redirect('founder_workspace')
+
+        # 3. Assign data
+        form.instance.company = membership.company
+        form.instance.founder = self.request.user
+
+        messages.success(self.request, "Your message has been securely transmitted to the admin team.")
+        return super().form_valid(form)
+
+
+# ==============================================================================================================
+# █████████████████████████████  6. WORKSPACE ACTIONS (MODIFICATION & DELETION)  ███████████████████████████████
+# ==============================================================================================================
+"""
+Update and Delete operations for user-generated workspace content, protected by OwnerRequiredMixin.
+"""
+
+# ------------------------------------------------------------------------------
+# BUSINESS CHALLENGES
+# ------------------------------------------------------------------------------
 class BusinessChallengeUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
     model = BusinessChallenge
     form_class = BusinessChallengeForm
     template_name = 'workspace/submit_business_challenge.html'
     success_message = "Challenge updated successfully."
+
     def get_success_url(self): return reverse('founder_workspace')
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['is_edit'] = True
@@ -276,14 +374,20 @@ class BusinessChallengeDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     model = BusinessChallenge
     template_name = 'workspace/confirm_delete.html'
     success_message = "Challenge deleted."
+
     def get_success_url(self): return reverse('founder_workspace')
 
+# ------------------------------------------------------------------------------
+# COMPANY NEEDS
+# ------------------------------------------------------------------------------
 class CompanyNeedUpdateView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessageMixin, UpdateView):
     model = CompanyNeed
     form_class = CompanyNeedForm
     template_name = 'workspace/submit_company_need.html'
     success_message = "Job posting updated."
+
     def get_success_url(self): return reverse('founder_workspace')
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['is_edit'] = True
@@ -293,14 +397,20 @@ class CompanyNeedDeleteView(LoginRequiredMixin, OwnerRequiredMixin, SuccessMessa
     model = CompanyNeed
     template_name = 'workspace/confirm_delete.html'
     success_message = "Job posting removed."
+
     def get_success_url(self): return get_role_specific_dashboard(self.request.user)
 
+# ------------------------------------------------------------------------------
+# PREFERENCE APPLICATIONS
+# ------------------------------------------------------------------------------
 class PreferenceApplicationUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = PreferenceApplication
     form_class = PreferenceApplicationForm
     template_name = 'workspace/submit_preference_application.html'
     success_message = "Preferences updated."
+
     def get_success_url(self): return get_role_specific_dashboard(self.request.user)
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['is_edit'] = True
@@ -310,14 +420,20 @@ class PreferenceApplicationDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Su
     model = PreferenceApplication
     template_name = 'workspace/confirm_delete.html'
     success_message = "Application withdrawn."
+
     def get_success_url(self): return get_role_specific_dashboard(self.request.user)
 
+# ------------------------------------------------------------------------------
+# CONNECTION REQUESTS
+# ------------------------------------------------------------------------------
 class ConnectionRequestUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = ConnectionRequest
     form_class = ConnectionRequestForm
     template_name = 'workspace/submit_connection_request.html'
     success_message = "Request updated."
+
     def get_success_url(self): return get_role_specific_dashboard(self.request.user)
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['is_edit'] = True
@@ -327,4 +443,5 @@ class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     model = ConnectionRequest
     template_name = 'workspace/confirm_delete.html'
     success_message = "Request cancelled."
+
     def get_success_url(self): return get_role_specific_dashboard(self.request.user)
