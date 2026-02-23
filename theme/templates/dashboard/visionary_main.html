@@ -287,17 +287,25 @@
                     {{ user.full_name }}
                 </h1>
 
-                <div class="flex flex-wrap items-center gap-3 md:gap-4 mb-10">
-                    <span class="flex items-center gap-2 text-slate-950 bg-white border border-slate-200 px-4 py-2.5 md:px-6 md:py-3 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest shadow-sm">
-                        <div class="w-2 h-2 rounded-full bg-slate-950 animate-pulse"></div>
-                        {{ profile.current_title|default:"Defining My Path" }}
-                    </span>
-                    <span class="flex items-center gap-2 text-slate-600 bg-transparent border border-slate-200 px-4 py-2.5 md:px-5 md:py-3 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5 opacity-50"></i> {{ profile.location|default:"Global" }}
-                    </span>
-                    <span class="flex items-center gap-2 text-slate-600 bg-transparent border border-slate-200 px-4 py-2.5 md:px-5 md:py-3 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest hidden sm:flex">
-                        <i data-lucide="building-2" class="w-3.5 h-3.5 opacity-50"></i> {{ profile.institution|default:"Independent" }}
-                    </span>
+                <!-- BADGES & QUICK JUMP MENU NAVIGATION -->
+                <div class="flex items-center justify-between w-full mb-10 gap-4">
+                    <div class="flex flex-wrap items-center gap-3 md:gap-4">
+                        <span class="flex items-center gap-2 text-slate-950 bg-white border border-slate-200 px-4 py-2.5 md:px-6 md:py-3 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest shadow-sm">
+                            <div class="w-2 h-2 rounded-full bg-slate-950 animate-pulse"></div>
+                            {{ profile.current_title|default:"Defining My Path" }}
+                        </span>
+                        <span class="flex items-center gap-2 text-slate-600 bg-transparent border border-slate-200 px-4 py-2.5 md:px-5 md:py-3 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 opacity-50"></i> {{ profile.location|default:"Global" }}
+                        </span>
+                        <span class="flex items-center gap-2 text-slate-600 bg-transparent border border-slate-200 px-4 py-2.5 md:px-5 md:py-3 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest hidden sm:flex">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 opacity-50"></i> {{ profile.institution|default:"Independent" }}
+                        </span>
+                    </div>
+
+                    <!-- AMAZING QUICK NAVIGATION TRIGGER (Mobile Only) -->
+                    <button onclick="toggleMobileNavDrawer()" class="md:hidden shrink-0 w-11 h-11 bg-slate-950 text-white rounded-[1rem] flex items-center justify-center shadow-[0_10px_20px_-5px_rgba(2,6,23,0.3)] hover:scale-105 active:scale-95 transition-all z-20">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </button>
                 </div>
 
                 <!-- Deep Bio Block -->
@@ -319,7 +327,7 @@
     <!-- ==============================================
          SECTION 1: THE VISION
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
+    <section id="nav-vision" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <div class="flex items-center gap-4 mb-6 lg:mb-8">
@@ -362,9 +370,9 @@
     </section>
 
     <!-- ==============================================
-         SECTION 2: CURRENT FOCUS (Fixed Typography)
+         SECTION 2: CURRENT FOCUS
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
+    <section id="nav-focus" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <div class="flex items-center gap-4 mb-6 lg:mb-8">
@@ -406,8 +414,6 @@
         <div class="lg:col-span-8">
             <!-- Display State -->
             <div id="status-display-state" class="structural-card p-8 md:p-12 lg:p-16 flex flex-col h-full bg-white relative">
-
-                <!-- FIX: Adjusted typography to handle long paragraphs cleanly -->
                 <div class="mb-12 relative z-10 pt-2 text-slate-700">
                     <span class="text-xl md:text-2xl lg:text-[1.75rem] font-medium leading-[1.6] whitespace-pre-line text-slate-800 block">
                         "{{ profile.right_now|default:"Defining my current professional focus and immediate bandwidth..." }}"
@@ -445,7 +451,6 @@
                     <div class="space-y-10">
                         <div>
                             <label class="text-[10px] md:text-xs font-bold text-slate-500 mb-4 block uppercase tracking-widest">What are you focusing on right now?</label>
-                            <!-- FIX: Adjusted textarea typography to match display side -->
                             <textarea name="right_now" rows="6" class="w-full bg-transparent border-none text-xl md:text-2xl font-medium text-slate-800 leading-[1.6] focus:ring-0 p-0 resize-none placeholder-slate-300" placeholder="Type your current focus...">{{ profile.right_now|default_if_none:'' }}</textarea>
                         </div>
 
@@ -486,9 +491,9 @@
     </section>
 
     <!-- ==============================================
-         SECTION 3: PROGRESS LOG (Clean Timeline)
+         SECTION 3: PROGRESS LOG
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
+    <section id="nav-log" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <div class="flex items-center gap-4 mb-6 lg:mb-8">
@@ -537,9 +542,9 @@
     </section>
 
     <!-- ==============================================
-         SECTION 4: PROJECTS (Architectural Grid)
+         SECTION 4: PROJECTS
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
+    <section id="nav-projects" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <div class="flex items-center gap-4 mb-6 lg:mb-8">
@@ -597,7 +602,7 @@
     <!-- ==============================================
          SECTION 5: SKILLS
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
+    <section id="nav-skills" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <div class="flex items-center gap-4 mb-6 lg:mb-8">
@@ -643,7 +648,7 @@
     <!-- ==============================================
          SECTION 6: CREDENTIALS
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
+    <section id="nav-certs" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-32">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <div class="flex items-center gap-4 mb-6 lg:mb-8">
@@ -693,7 +698,7 @@
     <!-- ==============================================
          SECTION 7: CONNECT
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-12 md:mb-20">
+    <section id="nav-connect" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-12 md:mb-20">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <div class="flex items-center gap-4 mb-6 lg:mb-8">
@@ -749,6 +754,61 @@
 </div>
 
 <!-- ==============================================
+     MOBILE QUICK NAVIGATION DRAWER (NEW)
+     ============================================== -->
+<div id="mobile-nav-backdrop" onclick="toggleMobileNavDrawer()" class="md:hidden fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
+
+<div id="mobile-nav-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 rounded-t-[2rem] shadow-[0_-20px_40px_-10px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col max-h-[85vh]">
+    <!-- Drag Handle Area -->
+    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileNavDrawer()">
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full"></div>
+    </div>
+
+    <!-- Header -->
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between">
+        <h3 class="font-extrabold text-[1.1rem] text-slate-950 tracking-tight">Quick Jump</h3>
+        <button onclick="toggleMobileNavDrawer()" class="w-8 h-8 flex items-center justify-center bg-slate-50 text-slate-500 rounded-full active:scale-90 transition-transform">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- Drawer Links -->
+    <div class="px-4 pb-8 overflow-y-auto custom-scroll space-y-1">
+        <button onclick="jumpToSection('nav-vision')" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors text-left group">
+            <div class="w-10 h-10 rounded-[0.8rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 shadow-sm group-hover:text-slate-950 transition-colors"><i data-lucide="eye" class="w-5 h-5"></i></div>
+            <span class="font-bold text-[13px] text-slate-700 group-hover:text-slate-950 uppercase tracking-widest">My Vision</span>
+        </button>
+        <button onclick="jumpToSection('nav-focus')" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors text-left group">
+            <div class="w-10 h-10 rounded-[0.8rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 shadow-sm group-hover:text-slate-950 transition-colors"><i data-lucide="target" class="w-5 h-5"></i></div>
+            <span class="font-bold text-[13px] text-slate-700 group-hover:text-slate-950 uppercase tracking-widest">Current Focus</span>
+        </button>
+        <button onclick="jumpToSection('nav-log')" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors text-left group">
+            <div class="w-10 h-10 rounded-[0.8rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 shadow-sm group-hover:text-slate-950 transition-colors"><i data-lucide="edit-3" class="w-5 h-5"></i></div>
+            <span class="font-bold text-[13px] text-slate-700 group-hover:text-slate-950 uppercase tracking-widest">Progress Log</span>
+        </button>
+        <button onclick="jumpToSection('nav-projects')" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors text-left group">
+            <div class="w-10 h-10 rounded-[0.8rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 shadow-sm group-hover:text-slate-950 transition-colors"><i data-lucide="layout" class="w-5 h-5"></i></div>
+            <span class="font-bold text-[13px] text-slate-700 group-hover:text-slate-950 uppercase tracking-widest">Projects</span>
+        </button>
+        <button onclick="jumpToSection('nav-skills')" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors text-left group">
+            <div class="w-10 h-10 rounded-[0.8rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 shadow-sm group-hover:text-slate-950 transition-colors"><i data-lucide="crosshair" class="w-5 h-5"></i></div>
+            <span class="font-bold text-[13px] text-slate-700 group-hover:text-slate-950 uppercase tracking-widest">Skills</span>
+        </button>
+        <button onclick="jumpToSection('nav-certs')" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors text-left group">
+            <div class="w-10 h-10 rounded-[0.8rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 shadow-sm group-hover:text-slate-950 transition-colors"><i data-lucide="award" class="w-5 h-5"></i></div>
+            <span class="font-bold text-[13px] text-slate-700 group-hover:text-slate-950 uppercase tracking-widest">Certifications</span>
+        </button>
+        <button onclick="jumpToSection('nav-connect')" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors text-left group">
+            <div class="w-10 h-10 rounded-[0.8rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 shadow-sm group-hover:text-slate-950 transition-colors"><i data-lucide="link-2" class="w-5 h-5"></i></div>
+            <span class="font-bold text-[13px] text-slate-700 group-hover:text-slate-950 uppercase tracking-widest">Connect</span>
+        </button>
+    </div>
+    <!-- Spacing to keep content above the mobile bottom nav bar -->
+    <div class="h-6"></div>
+</div>
+
+
+<!-- ==============================================
      LINKEDIN-STYLE MOBILE BOTTOM NAVIGATION
      ============================================== -->
 {% if not is_inspector %}
@@ -801,6 +861,40 @@
 <script>
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
+    }
+
+    // Quick Navigation Drawer Logic
+    function toggleMobileNavDrawer() {
+        const backdrop = document.getElementById('mobile-nav-backdrop');
+        const drawer = document.getElementById('mobile-nav-drawer');
+        const isClosed = drawer.classList.contains('translate-y-full');
+
+        if (isClosed) {
+            // Open the Drawer
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.classList.remove('translate-y-full');
+            document.body.style.overflow = 'hidden'; // Stop background scrolling
+        } else {
+            // Close the Drawer
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-y-full');
+            document.body.style.overflow = ''; // Restore background scrolling
+        }
+    }
+
+    function jumpToSection(sectionId) {
+        toggleMobileNavDrawer(); // Automatically close drawer on click
+        setTimeout(() => {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                // Offset calculation for the sticky header / floating elements
+                const yOffset = -80;
+                const y = section.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({top: y, behavior: 'smooth'});
+            }
+        }, 300); // Slight delay allowing drawer to begin slide-out
     }
 
     // Toggle logic for the Current Focus Explanation
