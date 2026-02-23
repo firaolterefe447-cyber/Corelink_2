@@ -2,60 +2,85 @@
 {% load static %}
 
 {% block navbar %}
-<!-- DESKTOP FLOATING NAVIGATION -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
-    <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
-        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">COMMAND</a>
-        <a href="{% url 'founder_workspace' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">WORKSPACE</a>
+{% with target_company=company|default:user.company_memberships.first.company %}
+<!-- DESKTOP NAVIGATION (MINIMAL) -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-500">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full gap-1">
 
-        <!-- Active Link -->
-        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4"></i> SERVICES
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-2 group" title="Back to Dashboard">
+            <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform ease-out"></i> Dashboard
+        </a>
+
+        <div class="w-px h-5 bg-slate-200/80 mx-2"></div>
+
+        <div class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2.5 mx-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+            Products & Services
         </div>
 
-        <a href="{% url 'manage_news_list' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">NEWSROOM</a>
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
-            SEE SITE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
+        <div class="w-px h-5 bg-slate-200/80 mx-2"></div>
+
+        {% if target_company.slug %}
+        <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-blue-600 hover:text-blue-700 hover:bg-blue-50/50 flex items-center gap-2 group">
+            Public Site <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
         </a>
+        {% else %}
+        <span class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest text-slate-400 cursor-not-allowed">
+            Public Site
+        </span>
+        {% endif %}
+
     </div>
 </div>
 
-<!-- MOBILE TOP NAV -->
-<div class="fixed top-4 left-0 right-0 z-50 flex justify-end px-4 md:hidden pointer-events-none pt-safe">
-    <a href="{% url 'service_create' %}" class="pointer-events-auto px-4 py-2.5 bg-slate-900 text-white shadow-xl rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
-        <i data-lucide="plus" class="w-4 h-4"></i> NEW
+<!-- MOBILE TOP ACTIONS -->
+<div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-12 h-12 bg-white/90 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] text-slate-600 hover:text-slate-900 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-300">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </a>
+    <a href="{% url 'service_create' %}" class="pointer-events-auto px-5 py-2.5 bg-slate-900 text-white shadow-xl rounded-full text-[11px] font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+        <i data-lucide="plus" class="w-4 h-4"></i> Add
     </a>
 </div>
+{% endwith %}
 {% endblock navbar %}
 
 {% block content %}
 <style>
-    :root { --bg-color: #FAFAFA; }
+    :root {
+        --bg-color: #FAFAFA;
+        --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.03);
+        --card-shadow-hover: 0 20px 40px -12px rgba(15, 23, 42, 0.08);
+    }
     body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    .editorial-row { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08); border-color: rgba(226, 232, 240, 1); }
+
+    .dashboard-card { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--card-shadow); }
+    .dashboard-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); border-color: rgba(203, 213, 225, 0.8); }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+    .delay-100 { animation-delay: 100ms; }
 </style>
 
-<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-7xl mx-auto min-h-screen">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 lg:px-12 max-w-[80rem] mx-auto min-h-screen">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 animate-fade-up">
 
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
-
-        <!-- Sticky Sidebar Header -->
+        <!-- Sidebar Header -->
         <div class="lg:col-span-4">
             <div class="sticky top-32">
-                <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-slate-900 rounded-[1.25rem] flex items-center justify-center mb-6">
-                    <i data-lucide="layers" class="w-6 h-6"></i>
+                <div class="w-14 h-14 bg-white border border-slate-200 shadow-sm text-slate-900 rounded-[1rem] flex items-center justify-center mb-6">
+                    <i data-lucide="package" class="w-6 h-6"></i>
                 </div>
-                <h1 class="text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 tracking-tighter mb-4 leading-tight">Service Catalog</h1>
-                <p class="text-[14px] md:text-[15px] font-medium text-slate-500 leading-relaxed mb-8">
-                    Manage your commercial portfolio. These services form the primary value proposition displayed on your public profile.
+                <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-4">Products & Services</h1>
+                <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed mb-8">
+                    Manage the main products, solutions, or services your business offers to customers.
                 </p>
                 <div class="hidden md:flex gap-3">
-                    <a href="{% url 'service_create' %}" class="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5">
+                    <a href="{% url 'service_create' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg active:scale-95">
                         <i data-lucide="plus" class="w-4 h-4"></i> Add Service
                     </a>
                 </div>
@@ -63,35 +88,33 @@
         </div>
 
         <!-- Service List -->
-        <div class="lg:col-span-8 space-y-6">
+        <div class="lg:col-span-8 space-y-6 delay-100 animate-fade-up">
             {% for service in services %}
-            <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-6 md:p-8 flex flex-col group relative overflow-hidden">
-
+            <div class="dashboard-card bg-white border border-slate-200/60 rounded-[1.5rem] p-7 md:p-8 flex flex-col group relative overflow-hidden">
                 <div class="flex flex-col md:flex-row gap-8">
                     <div class="flex-grow space-y-4">
                         <div class="flex justify-between items-start">
-                            <h3 class="text-xl md:text-2xl font-black text-slate-900 group-hover:text-slate-600 transition-colors tracking-tight">
+                            <h3 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight pr-4">
                                 {{ service.name }}
                             </h3>
                             {% if service.is_active %}
-                                <span class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100">Active</span>
+                                <span class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-100 flex-shrink-0">Active</span>
                             {% else %}
-                                <span class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-slate-50 text-slate-500 border border-slate-200">Draft</span>
+                                <span class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-slate-50 text-slate-500 border border-slate-200 flex-shrink-0">Draft</span>
                             {% endif %}
                         </div>
-
-                        <p class="text-[14px] font-medium text-slate-500 leading-relaxed">
+                        <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed">
                             {{ service.description|linebreaksbr }}
                         </p>
                     </div>
 
                     <!-- Actions Desktop -->
                     <div class="hidden md:flex flex-col gap-2 shrink-0">
-                        <a href="{% url 'service_edit' service.id %}" class="w-12 h-12 rounded-full bg-slate-50 border border-slate-100 text-slate-400 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 flex items-center justify-center transition-all">
-                            <i data-lucide="pencil" class="w-5 h-5"></i>
+                        <a href="{% url 'service_edit' service.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm">
+                            <i data-lucide="edit-2" class="w-4 h-4"></i>
                         </a>
-                        <a href="{% url 'service_delete' service.id %}" class="w-12 h-12 rounded-full bg-slate-50 border border-slate-100 text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-100 flex items-center justify-center transition-all">
-                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        <a href="{% url 'service_delete' service.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-rose-600 hover:bg-white hover:border-rose-200 flex items-center justify-center transition-all shadow-sm">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </a>
                     </div>
                 </div>
@@ -101,7 +124,7 @@
                 <div class="mt-6 pt-6 border-t border-slate-100">
                     <div class="flex gap-3 overflow-x-auto pb-2 hide-scrollbar snap-x">
                         {% for img in service.gallery.all %}
-                        <div class="snap-start shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50 relative group/img">
+                        <div class="snap-start shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50 relative group/img">
                             <img src="{{ img.image.url }}" class="w-full h-full object-cover">
                         </div>
                         {% endfor %}
@@ -110,45 +133,48 @@
                 {% endif %}
 
                 <!-- Mobile Actions -->
-                <div class="flex md:hidden gap-2 mt-6 pt-6 border-t border-slate-100">
-                    <a href="{% url 'service_edit' service.id %}" class="flex-1 py-3 bg-slate-50 text-slate-700 text-center rounded-xl text-[11px] font-black uppercase tracking-widest border border-slate-200">Edit</a>
-                    <a href="{% url 'service_delete' service.id %}" class="px-5 py-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+                <div class="flex md:hidden gap-2 mt-6 pt-5 border-t border-slate-100">
+                    <a href="{% url 'service_edit' service.id %}" class="flex-1 py-3 bg-slate-50 text-slate-700 text-center rounded-xl text-[11px] font-black uppercase tracking-widest border border-slate-200 shadow-sm">Edit</a>
+                    <a href="{% url 'service_delete' service.id %}" class="px-5 py-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 flex items-center justify-center shadow-sm"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
                 </div>
-
             </div>
             {% empty %}
-            <!-- Native Empty State -->
-            <div class="border-2 border-dashed border-slate-200 rounded-[2rem] p-12 md:p-16 flex flex-col items-center justify-center text-center">
-                <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-full flex items-center justify-center mb-5"><i data-lucide="layers" class="w-6 h-6 text-slate-400"></i></div>
-                <p class="text-xl font-black text-slate-900 mb-2">No Services Found</p>
-                <p class="text-[15px] font-medium text-slate-500 max-w-md mb-8">Define your first professional service to begin building your public portfolio and generating leads.</p>
-                <a href="{% url 'service_create' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md">Add Service</a>
+            <!-- Empty State -->
+            <div class="border-2 border-dashed border-slate-200/80 bg-slate-50/50 rounded-[2rem] p-12 flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-[1rem] flex items-center justify-center mb-5"><i data-lucide="package" class="w-6 h-6 text-slate-400"></i></div>
+                <p class="text-xl font-black text-slate-900 mb-2">No Services Added</p>
+                <p class="text-[14.5px] font-medium text-slate-500 max-w-sm mb-8">Add your first product or service so customers know what you offer.</p>
+                <a href="{% url 'service_create' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Add Service</a>
             </div>
             {% endfor %}
         </div>
     </section>
 </div>
 
-<!-- MOBILE PROGRESSION DOCK -->
-<div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
+<!-- MOBILE BOTTOM BAR (MINIMAL) -->
+{% with target_company=company|default:user.company_memberships.first.company %}
+{% if not is_inspector %}
+<div class="md:hidden fixed bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-white via-white/95 to-transparent z-40 pointer-events-none"></div>
 <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
     <div class="px-4 mb-4">
-        <div class="pointer-events-auto bg-white/80 backdrop-blur-3xl border border-white shadow-[0_10px_40px_rgb(0,0,0,0.1)] rounded-full p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
-            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="layout-grid" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">DASH</span></a>
-            <a href="{% url 'founder_workspace' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="briefcase" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">WORK</span></a>
+        <div class="pointer-events-auto bg-slate-900 border border-slate-800 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] rounded-[2rem] p-2 flex items-center justify-between w-full max-w-sm mx-auto backdrop-blur-2xl">
+            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2.5 text-slate-400 hover:text-white transition-colors active:scale-95 rounded-xl hover:bg-white/5"><i data-lucide="home" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-widest">Dash</span></a>
 
-            <!-- Active State -->
-            <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
-                <i data-lucide="layers" class="w-5 h-5 mb-1.5 drop-shadow-sm"></i>
-                <span class="text-[9px] font-black uppercase tracking-[0.1em]">SVCS</span>
-                <div class="absolute -bottom-0.5 w-1 h-1 bg-slate-900 rounded-full"></div>
+            <div class="flex-1 flex flex-col items-center justify-center py-2.5 relative text-white cursor-default bg-white/10 rounded-xl border border-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+                <i data-lucide="package" class="w-5 h-5 mb-1.5"></i>
+                <span class="text-[9px] font-black uppercase tracking-widest">Products</span>
             </div>
 
-            <a href="{% url 'manage_news_list' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="newspaper" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">NEWS</span></a>
-            <a href="{{ user.get_absolute_url }}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="arrow-up-right" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">SITE</span></a>
+            {% if target_company.slug %}
+            <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2.5 text-blue-400 hover:text-blue-300 transition-colors active:scale-95 rounded-xl hover:bg-blue-400/10"><i data-lucide="arrow-up-right" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-widest">Public</span></a>
+            {% else %}
+            <div class="flex-1 flex flex-col items-center justify-center py-2.5 text-slate-600 rounded-xl"><i data-lucide="arrow-up-right" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-widest">Public</span></div>
+            {% endif %}
         </div>
     </div>
 </div>
+{% endif %}
+{% endwith %}
 
 <script>lucide.createIcons();</script>
 {% endblock %}

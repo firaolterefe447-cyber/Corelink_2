@@ -2,131 +2,155 @@
 {% load static %}
 
 {% block navbar %}
-<!-- DESKTOP FLOATING NAVIGATION -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
-    <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
-        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">COMMAND</a>
+{% with target_company=company|default:user.company_memberships.first.company %}
+<!-- DESKTOP NAVIGATION (MINIMAL) -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-500">
+    <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full gap-1">
 
-        <!-- Active Link -->
-        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
-            <i data-lucide="briefcase" class="w-4 h-4"></i> WORKSPACE
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-2 group" title="Back to Dashboard">
+            <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform ease-out"></i> Dashboard
+        </a>
+
+        <div class="w-px h-5 bg-slate-200/80 mx-2"></div>
+
+        <div class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2.5 mx-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+            Company Timeline
         </div>
 
-        <a href="{% url 'manage_services' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">SERVICES</a>
-        <a href="{% url 'manage_news_list' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">NEWSROOM</a>
+        <div class="w-px h-5 bg-slate-200/80 mx-2"></div>
 
-        <div class="w-px h-6 bg-slate-200/80 mx-1"></div>
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
-            SEE SITE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
+        {% if target_company.slug %}
+        <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-blue-600 hover:text-blue-700 hover:bg-blue-50/50 flex items-center gap-2 group">
+            Public Site <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
         </a>
+        {% else %}
+        <span class="px-6 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest text-slate-400 cursor-not-allowed">
+            Public Site
+        </span>
+        {% endif %}
+
     </div>
 </div>
 
-<!-- MOBILE TOP NAV -->
-<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
-    <a href="{% url 'founder_workspace' %}" class="pointer-events-auto px-4 py-2.5 bg-white/80 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i> BACK
+<!-- MOBILE TOP ACTIONS -->
+<div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-12 h-12 bg-white/90 backdrop-blur-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] text-slate-600 hover:text-slate-900 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-300">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
     </a>
-    <a href="{% url 'milestone_create' %}" class="pointer-events-auto px-4 py-2.5 bg-slate-900 text-white shadow-xl rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
-        <i data-lucide="plus" class="w-4 h-4"></i> ADD
+    <a href="{% url 'milestone_create' %}" class="pointer-events-auto px-5 py-2.5 bg-slate-900 text-white shadow-xl rounded-full text-[11px] font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+        <i data-lucide="plus" class="w-4 h-4"></i> Add
     </a>
 </div>
+{% endwith %}
 {% endblock navbar %}
 
 {% block content %}
 <style>
-    :root { --bg-color: #FAFAFA; }
+    :root {
+        --bg-color: #FAFAFA;
+        --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.03);
+        --card-shadow-hover: 0 20px 40px -12px rgba(15, 23, 42, 0.08);
+    }
     body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    .editorial-row { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08); border-color: rgba(226, 232, 240, 1); }
+
+    .dashboard-card { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: var(--card-shadow); }
+    .dashboard-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); border-color: rgba(203, 213, 225, 0.8); }
+
+    .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+    .delay-100 { animation-delay: 100ms; }
 </style>
 
-<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-5xl mx-auto min-h-screen">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 lg:px-12 max-w-[80rem] mx-auto min-h-screen">
 
     <!-- HEADER -->
-    <div class="mb-12 md:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div class="mb-12 animate-fade-up flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-5 shadow-sm">
-                Company History
+            <div class="w-14 h-14 bg-white border border-slate-200 shadow-sm text-slate-900 rounded-[1rem] flex items-center justify-center mb-6">
+                <i data-lucide="flag" class="w-6 h-6"></i>
             </div>
-            <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-4 leading-tight">Timeline</h1>
-            <p class="text-slate-500 text-lg md:text-xl font-medium max-w-2xl leading-relaxed">
-                Document your proven track record and historical achievements.
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight mb-4 leading-tight">Company Timeline</h1>
+            <p class="text-[15.5px] font-medium text-slate-500 max-w-2xl leading-relaxed">
+                Add major achievements, big product launches, and important moments to your company history.
             </p>
         </div>
 
         <div class="hidden md:flex items-center gap-3">
-             <a href="{% url 'milestone_create' %}" class="px-8 py-4 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5 flex items-center gap-2">
+             <a href="{% url 'milestone_create' %}" class="px-7 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg active:scale-95 flex items-center gap-2">
                 <i data-lucide="plus" class="w-4 h-4"></i> Add Event
              </a>
         </div>
     </div>
 
     <!-- TIMELINE LIST -->
-    <div class="relative border-l-4 border-slate-200/60 ml-4 md:ml-8 space-y-12 pb-12">
+    <div class="relative border-l-2 border-slate-200/80 ml-6 md:ml-10 space-y-10 pb-12 animate-fade-up delay-100">
         {% for item in milestones %}
-        <div class="relative pl-8 md:pl-12 group">
+        <div class="relative pl-10 md:pl-14 group">
 
-            <!-- Premium Dot -->
-            <div class="absolute -left-[14px] top-6 w-6 h-6 rounded-full bg-white border-4 border-slate-200 group-hover:border-slate-900 transition-all duration-300 shadow-sm z-10"></div>
+            <!-- Timeline Dot -->
+            <div class="absolute -left-[13px] top-8 w-6 h-6 rounded-full bg-white border-[5px] border-slate-200 group-hover:border-slate-900 transition-colors duration-300 shadow-sm z-10"></div>
 
-            <div class="editorial-row bg-white border border-slate-200/60 rounded-[1.5rem] p-6 md:p-8">
-                <div class="flex flex-col md:flex-row justify-between items-start mb-6">
+            <div class="dashboard-card bg-white border border-slate-200/60 rounded-[1.5rem] p-7 md:p-8">
+                <div class="flex flex-col md:flex-row justify-between items-start mb-4">
                     <span class="text-3xl md:text-4xl font-black text-slate-200 group-hover:text-slate-400 transition-colors tracking-tighter mb-2 md:mb-0">{{ item.year }}</span>
 
                     <!-- Actions Desktop -->
                     <div class="hidden md:flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <a href="{% url 'milestone_edit' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-400 hover:text-slate-900 flex items-center justify-center transition-all"><i data-lucide="pencil" class="w-4 h-4"></i></a>
-                        <a href="{% url 'milestone_delete' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-100 flex items-center justify-center transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+                        <a href="{% url 'milestone_edit' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-slate-900 hover:bg-white hover:border-slate-300 flex items-center justify-center transition-all shadow-sm"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
+                        <a href="{% url 'milestone_delete' item.id %}" class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 hover:text-rose-600 hover:bg-white hover:border-rose-200 flex items-center justify-center transition-all shadow-sm"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
                     </div>
                 </div>
 
-                <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-3">{{ item.title }}</h3>
-                <p class="text-[14px] font-medium text-slate-500 leading-relaxed max-w-3xl">{{ item.description }}</p>
+                <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-3 tracking-tight">{{ item.title }}</h3>
+                <p class="text-[14.5px] font-medium text-slate-500 leading-relaxed max-w-3xl">{{ item.description }}</p>
 
                 <!-- Actions Mobile -->
-                <div class="flex md:hidden gap-2 mt-6 pt-6 border-t border-slate-100">
-                    <a href="{% url 'milestone_edit' item.id %}" class="flex-1 py-3 bg-slate-50 text-slate-700 text-center rounded-xl text-[11px] font-black uppercase tracking-widest border border-slate-200">Edit</a>
-                    <a href="{% url 'milestone_delete' item.id %}" class="px-5 py-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+                <div class="flex md:hidden gap-2 mt-6 pt-5 border-t border-slate-100">
+                    <a href="{% url 'milestone_edit' item.id %}" class="flex-1 py-3 bg-slate-50 text-slate-700 text-center rounded-xl text-[11px] font-black uppercase tracking-widest border border-slate-200 shadow-sm">Edit</a>
+                    <a href="{% url 'milestone_delete' item.id %}" class="px-5 py-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 flex items-center justify-center shadow-sm"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
                 </div>
             </div>
         </div>
         {% empty %}
         <div class="pl-8 md:pl-12">
-            <div class="border-2 border-dashed border-slate-200 rounded-[1.5rem] p-12 text-center flex flex-col items-center">
-                <div class="w-14 h-14 bg-white border border-slate-100 rounded-full flex items-center justify-center mb-4 shadow-sm text-slate-400">
-                    <i data-lucide="history" class="w-6 h-6"></i>
-                </div>
+            <div class="border-2 border-dashed border-slate-200/80 bg-slate-50/50 rounded-[2rem] p-12 text-center flex flex-col items-center">
+                <div class="w-16 h-16 bg-white border border-slate-100 shadow-sm rounded-[1rem] flex items-center justify-center mb-5"><i data-lucide="history" class="w-6 h-6 text-slate-400"></i></div>
                 <h3 class="text-xl font-black text-slate-900 mb-2">Timeline Empty</h3>
-                <p class="text-[15px] font-medium text-slate-500 mb-6">Begin building your public history.</p>
-                <a href="{% url 'milestone_create' %}" class="px-6 py-3 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-md">Add Event</a>
+                <p class="text-[14.5px] font-medium text-slate-500 mb-8">Begin building your company's history by adding your first event.</p>
+                <a href="{% url 'milestone_create' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Add Event</a>
             </div>
         </div>
         {% endfor %}
     </div>
 </div>
 
-<!-- MOBILE PROGRESSION DOCK -->
-<div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
+<!-- MOBILE BOTTOM BAR (MINIMAL) -->
+{% with target_company=company|default:user.company_memberships.first.company %}
+{% if not is_inspector %}
+<div class="md:hidden fixed bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-white via-white/95 to-transparent z-40 pointer-events-none"></div>
 <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
     <div class="px-4 mb-4">
-        <div class="pointer-events-auto bg-white/80 backdrop-blur-3xl border border-white shadow-[0_10px_40px_rgb(0,0,0,0.1)] rounded-full p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
-            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="layout-grid" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">DASH</span></a>
+        <div class="pointer-events-auto bg-slate-900 border border-slate-800 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] rounded-[2rem] p-2 flex items-center justify-between w-full max-w-sm mx-auto backdrop-blur-2xl">
+            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2.5 text-slate-400 hover:text-white transition-colors active:scale-95 rounded-xl hover:bg-white/5"><i data-lucide="home" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-widest">Dash</span></a>
 
-            <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
-                <i data-lucide="briefcase" class="w-5 h-5 mb-1.5 drop-shadow-sm"></i>
-                <span class="text-[9px] font-black uppercase tracking-[0.1em]">WORK</span>
-                <div class="absolute -bottom-0.5 w-1 h-1 bg-slate-900 rounded-full"></div>
+            <div class="flex-1 flex flex-col items-center justify-center py-2.5 relative text-white cursor-default bg-white/10 rounded-xl border border-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+                <i data-lucide="flag" class="w-5 h-5 mb-1.5"></i>
+                <span class="text-[9px] font-black uppercase tracking-widest">Timeline</span>
             </div>
 
-            <a href="{% url 'manage_services' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="layers" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">SVCS</span></a>
-            <a href="{% url 'manage_news_list' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="newspaper" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">NEWS</span></a>
-            <a href="{% url 'founder_settings' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95"><i data-lucide="settings-2" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-[0.1em]">SET</span></a>
+            {% if target_company.slug %}
+            <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2.5 text-blue-400 hover:text-blue-300 transition-colors active:scale-95 rounded-xl hover:bg-blue-400/10"><i data-lucide="arrow-up-right" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-widest">Public</span></a>
+            {% else %}
+            <div class="flex-1 flex flex-col items-center justify-center py-2.5 text-slate-600 rounded-xl"><i data-lucide="arrow-up-right" class="w-5 h-5 mb-1.5"></i><span class="text-[9px] font-black uppercase tracking-widest">Public</span></div>
+            {% endif %}
         </div>
     </div>
 </div>
+{% endif %}
+{% endwith %}
 
 <script>lucide.createIcons();</script>
 {% endblock %}
