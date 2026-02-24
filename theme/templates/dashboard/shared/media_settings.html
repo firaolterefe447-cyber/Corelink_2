@@ -4,43 +4,62 @@
 {% block navbar %}
 <!--
     ==============================================
-    THE FLOATING ISLAND NAVIGATION (DESKTOP)
+    DESKTOP NAVIGATION (The Global Floor)
+    Maintains exact 5-item symmetry across the app
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
-    <div class="pointer-events-auto flex items-center p-1.5 bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full gap-1">
 
-        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">
-            DASHBOARD
+    {% if not is_inspector %}
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-sm rounded-full transition-all duration-300 gap-1">
+
+        <!-- 1. Dashboard -->
+        <a href="{% url 'dashboard' %}" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> DASHBOARD
         </a>
 
-        <!-- Active Link -->
-        <div class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-slate-900 text-white shadow-md cursor-default flex items-center gap-2">
-            <i data-lucide="image" class="w-4 h-4"></i> IDENTITY
+        <!-- 2. My Workspace -->
+        <a href="{% url 'visionary_action_page' %}" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> WORKSPACE
+        </a>
+
+        <!-- 3. The Pool -->
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> THE POOL
+        </a>
+
+        <!-- 4. Jobs (Coming Soon) -->
+        <div class="relative px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-400 cursor-default flex items-center gap-1.5 select-none">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-50"></i> JOBS
+            <span class="absolute top-0 right-0 lg:-right-1 bg-gray-100 text-gray-500 border border-gray-200 shadow-sm text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none tracking-wider z-10">SOON</span>
         </div>
 
-        <a href="{% url 'expert_action_page' %}" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50">
-            WORKSPACE
+        <!-- 5. Profile -->
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5 group">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> PROFILE <i data-lucide="arrow-up-right" class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity"></i>
         </a>
 
-        <a href="{% url 'public_profile' user.id %}" target="_blank" class="px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 bg-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 flex items-center gap-1.5 group">
-            PROFILE <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity"></i>
-        </a>
+        <div class="w-px h-5 bg-gray-300 mx-2"></div>
 
-        <!-- Divider -->
-        <div class="w-px h-6 bg-slate-200/80 mx-1"></div>
-
-        <button onclick="copyExactProfileLink('{% url 'public_profile' user.id %}')" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100/50 transition-all group flex items-center gap-2" title="Share Profile">
-            <i data-lucide="share-2" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
-            <span class="text-[10px] font-black uppercase tracking-widest">Share</span>
+        <!-- Fixed Copy Link -->
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 px-3 rounded-full text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-2" title="Share Profile">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
         </button>
 
-        <a href="{% url 'logout' %}" class="p-2.5 px-4 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all group flex items-center gap-2" title="Logout">
-            <span class="text-[10px] font-black uppercase tracking-widest">Logout</span>
-            <i data-lucide="power" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+        <a href="{% url 'logout' %}" class="p-2.5 px-3 rounded-full text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-2" title="Logout">
+            <i data-lucide="power" class="w-4 h-4"></i>
         </a>
 
     </div>
+    {% else %}
+    <!-- Inspector Nav -->
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-sm rounded-full transition-all duration-300 gap-1">
+        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> POOL BROWSER
+        </a>
+    </div>
+    {% endif %}
+
 </div>
 
 <!--
@@ -48,12 +67,12 @@
     MOBILE TOP ACTIONS
     ==============================================
 -->
-<div class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
-    <button onclick="copyExactProfileLink('{% url 'public_profile' user.id %}')" class="pointer-events-auto px-4 py-2.5 bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-slate-900 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all">
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-5 py-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-2 active:scale-95 transition-all">
         <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
     </button>
 
-    <a href="{% url 'logout' %}" class="pointer-events-auto p-2.5 bg-white/85 backdrop-blur-2xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.08)] text-slate-600 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-all">
+    <a href="{% url 'logout' %}" class="pointer-events-auto p-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-rose-600 hover:bg-rose-50 rounded-full flex items-center justify-center active:scale-95 transition-all">
         <i data-lucide="power" class="w-4 h-4"></i>
     </a>
 </div>
@@ -64,14 +83,31 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
+<!-- TYPOGRAPHY -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-    :root { --bg-color: #FAFAFA; }
+    :root {
+        --font-heading: 'Plus Jakarta Sans', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --bg-color: #F9FAFB;
+        --surface: #FFFFFF;
+        --primary: #0A66C2;
+        --border-color: #E5E7EB;
+    }
+
     body {
         background: var(--bg-color);
-        color: #0F172A;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #111827;
+        font-family: var(--font-body);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, h5, h6, .nav-heading {
+        font-family: var(--font-heading);
     }
 
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
@@ -79,122 +115,175 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Premium Hover States */
-    .editorial-row { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-    .editorial-row:hover { transform: translateY(-4px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); border-color: rgba(226, 232, 240, 1); }
-
-    /* Modal Animation */
-    .popup-card {
-        background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 2rem;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
-        transform: translateY(20px) scale(0.98);
-        opacity: 0;
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Clean Card Hover States */
+    .clean-card {
+        background: var(--surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.25rem;
+        transition: all 0.3s ease;
     }
-    .popup-card.active { opacity: 1; transform: translateY(0) scale(1); }
+    .clean-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        border-color: #D1D5DB;
+    }
 
-    /* Sleek Cropper UI Customization */
-    .cropper-view-box { outline: 2px solid #ffffff !important; box-shadow: 0 0 0 1000px rgba(15, 23, 42, 0.7); border-radius: 0 !important; }
+    /* Primary Action Buttons */
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.5rem;
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        font-weight: 600;
+        background-color: var(--primary);
+        color: #FFFFFF;
+        border: 1px solid transparent;
+        transition: background-color 0.2s ease;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+    }
+    .btn-primary:hover { background-color: #004182; }
+
+    .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.5rem;
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        font-weight: 600;
+        background-color: #FEF2F2;
+        color: #DC2626;
+        border: 1px solid #FECACA;
+        transition: all 0.2s ease;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+    }
+    .btn-danger:hover { background-color: #FEE2E2; border-color: #FCA5A5; }
+
+    /* Sleek Cropper UI Customization (Kept Dark for Photo Editing Contrast) */
+    .cropper-view-box { outline: 2px solid #ffffff !important; box-shadow: 0 0 0 1000px rgba(17, 24, 39, 0.85); border-radius: 0 !important; }
     .cropper-line { background-color: transparent !important; }
     .cropper-point { background-color: #ffffff !important; width: 12px !important; height: 12px !important; opacity: 1 !important; border-radius: 50%; }
     .cropper-center { display: none !important; }
+
+    /* Mobile Nav Text */
+    .mobile-nav-item {
+        -webkit-tap-highlight-color: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 20%;
+        height: 100%;
+        text-decoration: none;
+    }
+    .mobile-nav-text {
+        font-family: var(--font-body);
+        font-size: 10px;
+        font-weight: 500;
+        white-space: nowrap;
+        margin-top: 4px;
+    }
 </style>
 
 <!-- MAIN ONE-PAGE CONTAINER -->
-<div class="relative z-10 pt-24 md:pt-36 pb-safe px-4 md:px-8 lg:px-12 max-w-[85rem] mx-auto min-h-screen">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 lg:px-12 max-w-[80rem] mx-auto min-h-screen">
 
     <!-- HEADER -->
-    <div class="max-w-3xl mb-12 md:mb-20 pt-4">
-        <h1 class="text-4xl md:text-5xl lg:text-7xl font-black text-slate-900 tracking-tighter mb-6 leading-tight">Visual Identity</h1>
-        <p class="text-[15px] md:text-lg text-slate-500 font-medium leading-relaxed max-w-2xl">
-            Manage your public appearance. High-quality, clear visuals build trust and help you stand out to founders, peers, and industry leaders in the network.
+    <div class="max-w-3xl mb-10 md:mb-16">
+        <h1 class="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 tracking-tight mb-4 leading-tight nav-heading">Visual Identity</h1>
+        <p class="text-sm md:text-lg text-gray-500 font-medium leading-relaxed max-w-2xl">
+            Manage your public appearance. High-quality, clear visuals build trust and help you stand out to founders, peers, and industry leaders across the network.
         </p>
     </div>
 
     <!-- ==============================================
          SECTION 1: AVATAR & COVER UPLOADS
          ============================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
 
         <!-- PROFILE AVATAR CARD -->
-        <div class="editorial-row bg-white border border-slate-200/60 rounded-[2rem] p-8 md:p-12 flex flex-col items-center text-center relative">
-            <div class="w-14 h-14 bg-slate-50 border border-slate-200 shadow-sm rounded-2xl flex items-center justify-center mb-6">
-                <i data-lucide="user" class="w-6 h-6 text-slate-900"></i>
+        <div class="clean-card p-6 md:p-10 flex flex-col items-center text-center relative group/card">
+            <div class="w-12 h-12 bg-blue-50 border border-blue-100 rounded-lg flex items-center justify-center mb-5">
+                <i data-lucide="user" class="w-6 h-6 text-blue-600"></i>
             </div>
 
-            <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">Profile Avatar</h2>
-            <p class="text-[13px] font-bold text-slate-400 uppercase tracking-widest mb-10">Square • 800x800px</p>
+            <h2 class="text-xl font-bold text-gray-900 tracking-tight mb-1 nav-heading">Profile Avatar</h2>
+            <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-8">Square • 800x800px</p>
 
-            <div class="relative group mb-10 w-48 h-48 md:w-56 md:h-56">
+            <div class="relative group mb-8 w-40 h-40 md:w-48 md:h-48">
                 <!-- Image Wrapper -->
-                <div class="w-full h-full bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] p-2 shadow-inner group-hover:border-slate-300 transition-all overflow-hidden">
-                    <img src="{{ user.get_avatar_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-[1.5rem] object-cover bg-white" alt="Avatar">
+                <div class="w-full h-full bg-gray-50 border-2 border-dashed border-gray-300 rounded-full p-1.5 transition-colors group-hover:border-blue-400 overflow-hidden">
+                    <img src="{{ user.get_avatar_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-full object-cover bg-white" alt="Avatar">
                 </div>
 
                 <!-- Status Badge -->
                 {% if user.avatar %}
-                <div class="absolute -bottom-3 -right-3 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-xl transform group-hover:scale-110 transition-transform">
-                    <i data-lucide="check" class="w-5 h-5"></i>
+                <div class="absolute bottom-1 right-1 bg-green-500 text-white p-2 rounded-full border-4 border-white shadow-sm">
+                    <i data-lucide="check" class="w-4 h-4"></i>
                 </div>
                 {% endif %}
             </div>
 
-            <form method="post" enctype="multipart/form-data" class="w-full max-w-xs space-y-4 mt-auto">
+            <form method="post" enctype="multipart/form-data" class="w-full max-w-[200px] space-y-3 mt-auto">
                 {% csrf_token %}
                 <div class="relative">
                     <input type="file" name="avatar" id="id_avatar" accept="image/*" class="hidden" onchange="openCropper(this, 'avatar')">
-                    <label for="id_avatar" class="flex items-center justify-center gap-2 w-full py-4 md:py-4.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest rounded-full shadow-lg shadow-slate-900/20 cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95">
+                    <label for="id_avatar" class="btn-primary w-full shadow-sm">
                         <i data-lucide="upload" class="w-4 h-4"></i>
-                        <span>{% if user.avatar %}Update Avatar{% else %}Upload Avatar{% endif %}</span>
+                        <span>{% if user.avatar %}Update Image{% else %}Upload Image{% endif %}</span>
                     </label>
                 </div>
 
                 {% if user.avatar %}
-                <button type="submit" formaction="{% url 'media_delete' 'avatar' %}" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-xs uppercase tracking-widest bg-rose-50 hover:bg-rose-100 rounded-full transition-all border border-rose-100 hover:border-rose-200 active:scale-95">
-                    Remove
+                <button type="submit" formaction="{% url 'media_delete' 'avatar' %}" class="btn-danger w-full">
+                    Remove Image
                 </button>
                 {% endif %}
             </form>
         </div>
 
         <!-- COVER IMAGE CARD -->
-        <div class="editorial-row bg-white border border-slate-200/60 rounded-[2rem] p-8 md:p-12 flex flex-col items-center text-center relative">
-            <div class="w-14 h-14 bg-slate-50 border border-slate-200 shadow-sm rounded-2xl flex items-center justify-center mb-6">
-                <i data-lucide="image" class="w-6 h-6 text-slate-900"></i>
+        <div class="clean-card p-6 md:p-10 flex flex-col items-center text-center relative group/card">
+            <div class="w-12 h-12 bg-blue-50 border border-blue-100 rounded-lg flex items-center justify-center mb-5">
+                <i data-lucide="image" class="w-6 h-6 text-blue-600"></i>
             </div>
 
-            <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">Cover Image</h2>
-            <p class="text-[13px] font-bold text-slate-400 uppercase tracking-widest mb-10">Panoramic • 390x140px</p>
+            <h2 class="text-xl font-bold text-gray-900 tracking-tight mb-1 nav-heading">Cover Banner</h2>
+            <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-8">Panoramic • 1200x400px</p>
 
-            <div class="relative group mb-10 w-full max-w-sm">
+            <div class="relative group mb-8 w-full max-w-xs">
                 <!-- Image Wrapper -->
-                <div class="w-full h-40 md:h-48 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] p-2 shadow-inner group-hover:border-slate-300 transition-all overflow-hidden">
-                    <img src="{{ user.get_cover_image_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDBweCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-[1.5rem] object-cover bg-white" alt="Cover">
+                <div class="w-full h-32 md:h-36 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-1.5 transition-colors group-hover:border-blue-400 overflow-hidden">
+                    <img src="{{ user.get_cover_image_url|default:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDBweCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjRjNGNEY3Ii8+PC9zdmc+' }}" class="w-full h-full rounded-lg object-cover bg-white" alt="Cover">
                 </div>
 
                 <!-- Status Badge -->
                 {% if user.cover_image %}
-                <div class="absolute -top-4 -right-4 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-xl transform group-hover:scale-110 transition-transform z-10">
-                    <i data-lucide="check" class="w-5 h-5"></i>
+                <div class="absolute -top-3 -right-3 bg-green-500 text-white p-2 rounded-full border-4 border-white shadow-sm z-10">
+                    <i data-lucide="check" class="w-4 h-4"></i>
                 </div>
                 {% endif %}
             </div>
 
-            <form method="post" enctype="multipart/form-data" class="w-full max-w-xs space-y-4 mt-auto">
+            <form method="post" enctype="multipart/form-data" class="w-full max-w-[200px] space-y-3 mt-auto">
                 {% csrf_token %}
                 <div class="relative">
                     <input type="file" name="cover_image" id="id_cover" accept="image/*" class="hidden" onchange="openCropper(this, 'cover')">
-                    <label for="id_cover" class="flex items-center justify-center gap-2 w-full py-4 md:py-4.5 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-widest rounded-full shadow-lg shadow-indigo-600/20 cursor-pointer transition-all hover:-translate-y-0.5 active:scale-95">
+                    <label for="id_cover" class="btn-primary w-full shadow-sm">
                         <i data-lucide="image-plus" class="w-4 h-4"></i>
-                        <span>{% if user.cover_image %}Update Cover{% else %}Upload Cover{% endif %}</span>
+                        <span>{% if user.cover_image %}Update Banner{% else %}Upload Banner{% endif %}</span>
                     </label>
                 </div>
 
                 {% if user.cover_image %}
-                <button type="submit" formaction="{% url 'media_delete' 'cover' %}" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-xs uppercase tracking-widest bg-rose-50 hover:bg-rose-100 rounded-full transition-all border border-rose-100 hover:border-rose-200 active:scale-95">
-                    Remove
+                <button type="submit" formaction="{% url 'media_delete' 'cover' %}" class="btn-danger w-full">
+                    Remove Banner
                 </button>
                 {% endif %}
             </form>
@@ -205,71 +294,72 @@
 </div>
 
 <!-- ==============================================
-     MOBILE PROGRESSION DOCK (ELEGANT APPLE-STYLE)
+     LINKEDIN-STYLE MOBILE BOTTOM NAVIGATION
+     Maintains the "Global Floor" perfectly
      ============================================== -->
 {% if not is_inspector %}
-<!-- Subtle Gradient Base Mask -->
-<div class="md:hidden fixed bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-40 pointer-events-none"></div>
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
 
-<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 pointer-events-none" style="padding-bottom: env(safe-area-inset-bottom, 20px);">
-    <div class="px-4 mb-4">
+    <!-- 1. Dashboard -->
+    <a href="{% url 'dashboard' %}" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Dashboard</span>
+    </a>
 
-        <!-- Apple-Style Floating Dock Container -->
-        <div class="pointer-events-auto bg-white/80 backdrop-blur-3xl border border-white shadow-[0_10px_40px_rgb(0,0,0,0.1)] rounded-full p-2 flex items-center justify-between w-full max-w-sm mx-auto relative">
+    <!-- 2. Workspace -->
+    <a href="{% url 'visionary_action_page' %}" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="layers" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Workspace</span>
+    </a>
 
-            <!-- DASH -->
-            <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
-                <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
-                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">DASH</span>
-            </a>
+    <!-- 3. Network / Pool -->
+    <a href="{% url 'nexus_feed' %}" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="users" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Network</span>
+    </a>
 
-            <!-- ID (Active Tab) -->
-            <div class="flex-1 flex flex-col items-center justify-center py-2 relative text-slate-900 cursor-default">
-                <i data-lucide="image" class="w-5 h-5 mb-1.5 drop-shadow-sm"></i>
-                <span class="text-[9px] font-black uppercase tracking-[0.1em]">ID</span>
-                <div class="absolute -bottom-0.5 w-1 h-1 bg-slate-900 rounded-full"></div>
-            </div>
-
-            <!-- WORK -->
-            <a href="{% url 'expert_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
-                <i data-lucide="briefcase" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
-                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">WORK</span>
-            </a>
-
-            <!-- PROF -->
-            <a href="{% url 'public_profile' user.id %}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-900 transition-all active:scale-95 group">
-                <i data-lucide="user" class="w-5 h-5 mb-1.5 group-hover:-translate-y-0.5 transition-transform duration-300"></i>
-                <span class="text-[9px] font-black uppercase tracking-[0.1em] transition-colors">PROF</span>
-            </a>
-
+    <!-- 4. Jobs (Coming Soon Badge) -->
+    <div class="mobile-nav-item text-gray-400 relative">
+        <div class="relative">
+            <i data-lucide="briefcase" class="w-6 h-6"></i>
+            <span class="absolute -top-1 -right-2 bg-gray-100 text-gray-500 border border-gray-200 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none z-10 scale-90">SOON</span>
         </div>
+        <span class="mobile-nav-text">Jobs</span>
     </div>
-</div>
+
+    <!-- 5. Profile -->
+    <a href="{{ user.get_absolute_url }}" target="_blank" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="user-circle" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Profile</span>
+    </a>
+
+</nav>
 {% endif %}
 
+
 <!-- ==============================================
-     PROFESSIONAL CROPPER MODAL (Native App Feel)
+     PROFESSIONAL CROPPER MODAL (Dark Mode for contrast)
      ============================================== -->
-<div id="cropper-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-0 md:p-6 opacity-0 transition-opacity duration-300">
-    <!-- Dark Glassmorphism Backdrop -->
-    <div class="absolute inset-0 bg-slate-900/90 backdrop-blur-xl transition-opacity"></div>
+<div id="cropper-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-0 md:p-6 opacity-0 transition-opacity duration-300">
+    <!-- Dark Backdrop -->
+    <div class="absolute inset-0 bg-gray-900/95 backdrop-blur-sm transition-opacity"></div>
 
     <!-- Modal Content -->
-    <div class="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl bg-[#0F172A] md:rounded-[2rem] shadow-2xl overflow-hidden flex flex-col border border-white/10">
+    <div class="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-3xl bg-gray-900 md:rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-gray-800">
 
         <!-- Header -->
-        <div class="flex justify-between items-center px-6 py-5 border-b border-white/10 bg-[#0F172A] shrink-0">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-800 bg-gray-900 shrink-0">
             <div>
-                <h3 class="text-lg md:text-xl font-black text-white tracking-tight" id="cropper-title">Adjust Image</h3>
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Pinch & Drag to position</p>
+                <h3 class="text-lg font-bold text-white tracking-tight nav-heading" id="cropper-title">Adjust Image</h3>
+                <p class="text-[11px] font-medium text-gray-400 mt-0.5">Drag to reposition, pinch to zoom.</p>
             </div>
-            <button onclick="closeProCropper()" class="w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors text-slate-400 hover:text-white">
+            <button onclick="closeProCropper()" class="w-8 h-8 flex items-center justify-center bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors text-gray-300 hover:text-white">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
 
         <!-- Canvas Area -->
-        <div class="flex-1 bg-black flex items-center justify-center overflow-hidden relative">
+        <div class="flex-1 bg-black flex items-center justify-center overflow-hidden relative min-h-[300px]">
             <img id="cropper-image" src="" class="max-w-full max-h-full block opacity-0 transition-opacity duration-500">
 
             <!-- Loading overlay inside canvas -->
@@ -279,22 +369,22 @@
         </div>
 
         <!-- Controls -->
-        <div class="bg-[#0F172A] border-t border-white/10 p-6 md:p-8 shrink-0 pb-safe md:pb-8">
-            <div class="max-w-md mx-auto space-y-6">
+        <div class="bg-gray-900 border-t border-gray-800 p-5 md:p-6 shrink-0 pb-safe md:pb-6">
+            <div class="max-w-md mx-auto space-y-5">
 
                 <!-- Zoom/Rotate Tools -->
-                <div class="flex justify-center gap-4">
-                    <button onclick="cropper.zoom(0.1)" class="p-3.5 bg-white/5 hover:bg-white/10 text-white rounded-2xl border border-white/5 transition-colors active:scale-95"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
-                    <button onclick="cropper.zoom(-0.1)" class="p-3.5 bg-white/5 hover:bg-white/10 text-white rounded-2xl border border-white/5 transition-colors active:scale-95"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
-                    <button onclick="cropper.rotate(90)" class="p-3.5 bg-white/5 hover:bg-white/10 text-white rounded-2xl border border-white/5 transition-colors active:scale-95"><i data-lucide="rotate-cw" class="w-5 h-5"></i></button>
+                <div class="flex justify-center gap-3">
+                    <button onclick="cropper.zoom(0.1)" class="p-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg border border-gray-700 transition-colors"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.zoom(-0.1)" class="p-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg border border-gray-700 transition-colors"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.rotate(90)" class="p-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg border border-gray-700 transition-colors"><i data-lucide="rotate-cw" class="w-5 h-5"></i></button>
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="grid grid-cols-2 gap-4">
-                    <button onclick="closeProCropper()" class="py-4 text-xs font-black uppercase tracking-widest text-slate-300 hover:text-white bg-transparent hover:bg-white/5 rounded-full border border-transparent hover:border-white/10 transition-all">
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="closeProCropper()" class="py-3 text-sm font-semibold text-gray-300 bg-gray-800 hover:bg-gray-700 rounded-lg border border-gray-700 transition-colors">
                         Cancel
                     </button>
-                    <button id="save-crop-btn" class="py-4 text-xs font-black uppercase tracking-widest text-slate-900 bg-white hover:bg-slate-200 rounded-full shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95">
+                    <button id="save-crop-btn" class="py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-md transition-colors flex items-center justify-center gap-2">
                         <i data-lucide="check" class="w-4 h-4"></i> Apply Crop
                     </button>
                 </div>
@@ -306,8 +396,8 @@
 <!-- ==============================================
      TOASTS & SCRIPTS
      ============================================== -->
-<div id="share-toast" class="fixed bottom-32 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3.5 rounded-full shadow-2xl transition-all duration-500 transform translate-y-32 opacity-0 z-[100] font-black text-xs uppercase tracking-widest flex items-center gap-3 border border-slate-700 pointer-events-none">
-    <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Link Copied
+<div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-lg transition-all duration-300 transform translate-y-20 opacity-0 z-[100] text-xs font-semibold uppercase tracking-wider flex items-center gap-2 border border-gray-700 pointer-events-none">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-green-400"></i> Link Copied
 </div>
 
 <script>
@@ -320,9 +410,9 @@
         navigator.clipboard.writeText(fullUrl).then(() => {
             const toast = document.getElementById('share-toast');
             clearTimeout(shareToastTimeout);
-            toast.classList.remove('translate-y-32', 'opacity-0');
+            toast.classList.remove('translate-y-20', 'opacity-0');
             if (navigator.vibrate) navigator.vibrate(10);
-            shareToastTimeout = setTimeout(() => { toast.classList.add('translate-y-32', 'opacity-0'); }, 3000);
+            shareToastTimeout = setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
         });
     }
 
@@ -347,7 +437,7 @@
             const loader = document.getElementById('cropper-loader');
 
             // Set UI details
-            cropperTitle.innerText = mode === 'avatar' ? "Crop Profile Avatar" : "Crop Cover Image";
+            cropperTitle.innerText = mode === 'avatar' ? "Crop Profile Avatar" : "Crop Cover Banner";
             cropperModal.classList.remove('hidden');
 
             // Fade in modal
@@ -365,7 +455,7 @@
 
             // Init Cropper after slight delay to ensure modal is rendered
             setTimeout(() => {
-                const ratio = mode === 'avatar' ? 1 : 2.78;
+                const ratio = mode === 'avatar' ? 1 : 3; // Standardized cover ratio to 3:1 for cleaner look
                 cropper = new Cropper(cropperImg, {
                     aspectRatio: ratio,
                     viewMode: 1,
@@ -415,8 +505,8 @@
         lucide.createIcons();
 
         const cropOptions = {
-            width: currentMode === 'avatar' ? 800 : 800,
-            height: currentMode === 'avatar' ? 800 : 288,
+            width: currentMode === 'avatar' ? 800 : 1200,
+            height: currentMode === 'avatar' ? 800 : 400,
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high'
         };

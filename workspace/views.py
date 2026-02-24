@@ -83,6 +83,15 @@ def get_role_specific_dashboard(user):
 The central command hubs for each specialized user role.
 """
 
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from django.views.generic import TemplateView
+
+
+
+from opportunities.models import JobPost
+
 class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
     """Fallback / Universal Dashboard."""
     template_name = 'workspace/dashboard.html'
@@ -92,6 +101,10 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
         user = self.request.user
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
         context['my_requests'] = user.connection_applications.all().order_by('-created_at')
+
+        # Added my_opportunities
+        context['my_opportunities'] = JobPost.objects.filter(posted_by=user).order_by('-created_at')
+
         return context
 
 
@@ -115,6 +128,10 @@ class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
             context['company_name'] = "My Enterprise"
 
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
+
+        # Added my_opportunities
+        context['my_opportunities'] = JobPost.objects.filter(posted_by=user).order_by('-created_at')
+
         return context
 
 
@@ -123,11 +140,15 @@ def visionary_action_page(request):
     """Primary operational console for Visionaries."""
     user = request.user
     my_teams = Team.objects.filter(memberships__user=user).select_related('leader').distinct().order_by('-created_at')
+
     context = {
         'page_title': 'Visionary Workspace',
         'preferences': user.placement_preferences.all().order_by('-created_at'),
         'my_requests': user.connection_applications.all().order_by('-created_at'),
         'my_teams': my_teams,
+
+        # Added my_opportunities
+        'my_opportunities': JobPost.objects.filter(posted_by=user).order_by('-created_at'),
     }
     return render(request, 'workspace/visionary_action_page.html', context)
 
@@ -136,15 +157,17 @@ def visionary_action_page(request):
 def expert_action_page(request):
     """Primary operational console for Experts."""
     user = request.user
+
     context = {
         'page_title': 'Expert Workspace',
         'preferences': user.placement_preferences.all().order_by('-created_at'),
         'my_requests': user.connection_applications.all().order_by('-created_at'),
         'my_teams': Team.objects.filter(memberships__user=user).distinct(),
+
+        # Added my_opportunities
+        'my_opportunities': JobPost.objects.filter(posted_by=user).order_by('-created_at'),
     }
     return render(request, 'workspace/expert_action_page.html', context)
-
-
 # ==============================================================================================================
 # ███████████████████████████████████  4. TEAM OPERATIONS NEXUS  ███████████████████████████████████████████████
 # ==============================================================================================================

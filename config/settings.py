@@ -72,6 +72,8 @@ INSTALLED_APPS = [
     "operations",
     "content",
      "network",
+     'watson',
+     'opportunities'
 
 ]
 

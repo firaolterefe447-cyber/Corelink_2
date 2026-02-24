@@ -1,0 +1,32 @@
+{% extends 'base.html' %} <!-- Change to your base -->
+
+{% block content %}
+<div class="min-h-screen pt-32 pb-20 px-4 flex items-center justify-center bg-slate-50">
+    <div class="max-w-md w-full bg-white border border-slate-200 rounded-[2rem] shadow-xl p-8 md:p-10 text-center">
+        
+        <div class="w-16 h-16 bg-rose-50 border border-rose-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i data-lucide="alert-triangle" class="w-8 h-8 text-rose-600"></i>
+        </div>
+        
+        <h2 class="text-2xl font-black text-slate-950 mb-3 tracking-tight">Delete Opportunity?</h2>
+        <p class="text-slate-500 font-medium mb-8">
+            Are you sure you want to delete <strong class="text-slate-800">"{{ object.title }}"</strong>? This action cannot be undone, and all linked applicant pitches will be removed.
+        </p>
+
+        <form method="POST" class="flex flex-col gap-3">
+            {% csrf_token %}
+            <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold uppercase tracking-widest transition-colors shadow-sm">
+                Yes, Delete Permanently
+            </button>
+            <a href="javascript:history.back()" class="w-full py-3.5 px-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold uppercase tracking-widest transition-colors">
+                Cancel
+            </a>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+</script>
+{% endblock %}

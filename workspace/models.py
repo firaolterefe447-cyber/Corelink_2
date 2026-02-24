@@ -3,7 +3,6 @@ Core Application Models
 This module defines the primary data structures for the platform's business logic,
 team management, and marketplace supply systems.
 """
-
 import logging
 import uuid
 
@@ -14,11 +13,6 @@ from django.utils.translation import gettext_lazy as _
 from core.models import TimeStampedModel
 
 logger = logging.getLogger(__name__)
-
-# ==============================================================================
-# SECTION 1: BUSINESS & MARKETPLACE NEEDS
-# ==============================================================================
-
 class BusinessChallenge(TimeStampedModel):
     class Status(models.TextChoices):
         OPEN = 'OPEN', _('Open')
@@ -76,6 +70,7 @@ class CompanyNeed(TimeStampedModel):
         if self.required_skills:
             return [skill.strip() for skill in self.required_skills.split(',') if skill.strip()]
         return []
+
 
 
 # ==============================================================================

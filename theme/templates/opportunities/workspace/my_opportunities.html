@@ -1,0 +1,353 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block navbar %}
+<!--
+    ==============================================
+    DESKTOP NAVIGATION (Professional & Clean)
+    Maintains exact 5-item symmetry across the app
+    ==============================================
+-->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
+
+    {% if not is_inspector %}
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-sm rounded-full transition-all duration-300 gap-1">
+
+        <!-- 1. Dashboard -->
+        <a href="{% url 'dashboard' %}" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> DASHBOARD
+        </a>
+
+        <!-- 2. My Workspace -->
+        <a href="{% url 'visionary_action_page' %}" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> WORKSPACE
+        </a>
+
+        <!-- 3. The Pool -->
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> THE POOL
+        </a>
+
+        <!-- 4. Jobs (ACTIVE) -->
+        <div class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-blue-600 text-white cursor-default flex items-center gap-2 shadow-sm">
+            <i data-lucide="briefcase" class="w-4 h-4"></i> <span class="hidden lg:inline">JOBS</span>
+        </div>
+
+        <!-- 5. Profile -->
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-1.5 group">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> PROFILE <i data-lucide="arrow-up-right" class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+        </a>
+
+        <div class="w-px h-5 bg-gray-300 mx-2"></div>
+
+        <!-- Fixed Copy Link -->
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 px-3 rounded-full text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-colors flex items-center gap-2" title="Share Profile">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+
+        <a href="{% url 'logout' %}" class="p-2.5 px-3 rounded-full text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-2" title="Logout">
+            <i data-lucide="power" class="w-4 h-4"></i>
+        </a>
+
+    </div>
+    {% else %}
+    <!-- Inspector Back Button -->
+    <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="pointer-events-auto bg-white py-2.5 px-6 rounded-full shadow-sm border border-gray-200 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> POOL BROWSER
+    </a>
+    {% endif %}
+
+</div>
+
+<!--
+    ==============================================
+    MOBILE TOP ACTIONS
+    ==============================================
+-->
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe">
+    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-5 py-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-2 active:scale-95 transition-transform">
+        <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
+    </button>
+
+    {% if is_inspector %}
+    <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="pointer-events-auto p-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-blue-600 rounded-full flex items-center justify-center active:scale-95 transition-transform">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+    </a>
+    {% else %}
+    <a href="{% url 'logout' %}" class="pointer-events-auto p-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-rose-600 hover:bg-rose-50 rounded-full flex items-center justify-center active:scale-95 transition-transform">
+        <i data-lucide="power" class="w-4 h-4"></i>
+    </a>
+    {% endif %}
+</div>
+{% endblock navbar %}
+
+{% block content %}
+<!-- TYPOGRAPHY: Plus Jakarta Sans & Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --font-heading: 'Plus Jakarta Sans', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --bg-color: #F9FAFB;
+        --surface: #FFFFFF;
+
+        --text-dark: #111827;
+        --text-muted: #4B5563;
+        --primary: #0A66C2;
+        --primary-hover: #004182;
+        --border-color: #E5E7EB;
+    }
+
+    body {
+        background-color: var(--bg-color);
+        color: var(--text-dark);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, h5, h6, .nav-heading {
+        font-family: var(--font-heading);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+
+    /* Mobile Nav Text */
+    .mobile-nav-item {
+        -webkit-tap-highlight-color: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 20%;
+        height: 100%;
+        text-decoration: none;
+    }
+    .mobile-nav-text {
+        font-family: var(--font-body);
+        font-size: 10px;
+        font-weight: 500;
+        white-space: nowrap;
+        margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        border-radius: 0.5rem;
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        font-weight: 600;
+        background-color: #FFFFFF;
+        border: 1px solid var(--border-color);
+        color: var(--text-dark);
+        transition: all 0.2s ease;
+        padding: 0.5rem 1rem;
+    }
+    .btn-outline:hover:not(:disabled) {
+        border-color: #9CA3AF;
+        background-color: #F3F4F6;
+    }
+</style>
+
+<!-- PAGE CONTAINER -->
+<div class="min-h-screen bg-gray-50 pb-safe pt-20 md:pt-28">
+
+    <div class="max-w-[80rem] mx-auto px-4 md:px-8">
+
+        <!-- DASHBOARD HEADER -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 nav-heading mb-2">
+                    My Opportunities
+                </h2>
+                <p class="text-gray-500 text-sm md:text-base font-medium">
+                    Manage your posted missions, challenges, and collaborations.
+                </p>
+            </div>
+
+            <div class="shrink-0">
+                <a href="{% url 'opportunities:create' %}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm transition-all shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Launch New Opportunity
+                </a>
+            </div>
+        </div>
+
+        <!-- OPPORTUNITIES LIST (TABLE CARD) -->
+        <div class="bg-white border border-gray-200 shadow-sm rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Mission / Title</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Type</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Pipeline (Applicants)</th>
+                            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for job in my_opportunities %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+
+                            <!-- TITLE & DATE -->
+                            <td class="px-6 py-5 align-middle whitespace-nowrap">
+                                <h6 class="text-base font-bold text-gray-900 mb-1">{{ job.title }}</h6>
+                                <p class="text-xs font-medium text-gray-500">Posted {{ job.created_at|date:"M d, Y" }}</p>
+                            </td>
+
+                            <!-- JOB TYPE -->
+                            <td class="px-6 py-5 align-middle whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 border border-gray-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
+                                    {{ job.get_job_type_display }}
+                                </span>
+                            </td>
+
+                            <!-- ADMIN STATUS -->
+                            <td class="px-6 py-5 align-middle whitespace-nowrap">
+                                {% if job.status == 'ACTIVE' %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 border border-green-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Live & Active
+                                    </span>
+                                {% elif job.status == 'PENDING' %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> Pending Admin Review
+                                    </span>
+                                {% elif job.status == 'REJECTED' %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
+                                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Rejected
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-800 border border-gray-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
+                                        {{ job.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- PIPELINE STATS -->
+                            <td class="px-6 py-5 align-middle whitespace-nowrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg font-extrabold text-gray-900">{{ job.applications_count }}</span>
+                                    <span class="text-sm font-medium text-gray-500">Linked Profiles</span>
+                                </div>
+                            </td>
+
+                            <!-- ACTIONS (EDIT, DELETE, VIEW, PIPELINE) -->
+                            <td class="px-6 py-5 align-middle text-right whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1.5">
+
+                                    <!-- Edit Button -->
+                                    <a href="{% url 'opportunities:edit' job.id %}" class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-blue-200" title="Edit Opportunity">
+                                        <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                    </a>
+
+                                    <!-- Delete Button -->
+                                    <a href="{% url 'opportunities:delete' job.id %}" class="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors border border-transparent hover:border-rose-200" title="Delete Opportunity">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </a>
+
+                                    <div class="w-px h-5 bg-gray-200 mx-1"></div> <!-- Subtle Divider -->
+
+                                    <!-- View Public Page -->
+                                    {% if job.status == 'ACTIVE' %}
+                                        <a href="{% url 'opportunities:detail' job.id %}" target="_blank" class="p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors" title="View Public Post">
+                                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                                        </a>
+                                    {% endif %}
+
+                                    <!-- Open Pipeline Button -->
+                                    <a href="{% url 'opportunities:applicant_board' job.id %}" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white rounded-lg text-sm font-bold transition-colors shadow-sm ml-1">
+                                        <i data-lucide="rocket" class="w-4 h-4"></i> Pipeline
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <!-- EMPTY STATE -->
+                        <tr>
+                            <td colspan="5" class="px-6 py-16 text-center">
+                                <div class="flex flex-col items-center justify-center">
+                                    <div class="w-16 h-16 bg-blue-50 border border-blue-100 rounded-full flex items-center justify-center mb-5 text-blue-600">
+                                        <i data-lucide="briefcase" class="w-8 h-8"></i>
+                                    </div>
+                                    <h4 class="text-xl font-bold text-gray-900 mb-2 nav-heading">No opportunities launched yet.</h4>
+                                    <p class="text-gray-500 text-sm max-w-sm mb-6">Post a job, challenge, or find a study partner to start growing your network and building your team.</p>
+                                    <a href="{% url 'opportunities:create' %}" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 rounded-xl font-bold text-sm transition-colors shadow-sm">
+                                        Launch an Opportunity
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================
+     LINKEDIN-STYLE MOBILE BOTTOM NAVIGATION
+     Maintains the "Global Floor" perfectly
+     ============================================== -->
+{% if not is_inspector %}
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+
+    <!-- 1. Dashboard -->
+    <a href="{% url 'dashboard' %}" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Dashboard</span>
+    </a>
+
+    <!-- 2. My Workspace -->
+    <a href="{% url 'visionary_action_page' %}" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="layers" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Workspace</span>
+    </a>
+
+    <!-- 3. The Pool -->
+    <a href="{% url 'nexus_feed' %}" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="users" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Network</span>
+    </a>
+
+    <!-- 4. Jobs (ACTIVE) -->
+    <a href="#" class="mobile-nav-item text-blue-600 relative">
+        <div class="absolute top-0 w-8 h-[3px] bg-blue-600 rounded-b-full"></div>
+        <i data-lucide="briefcase" class="w-6 h-6 fill-blue-600/10"></i>
+        <span class="mobile-nav-text">Jobs</span>
+    </a>
+
+    <!-- 5. Profile -->
+    <a href="{{ user.get_absolute_url }}" target="_blank" class="mobile-nav-item text-gray-500 hover:text-blue-600 transition-colors">
+        <i data-lucide="user-circle" class="w-6 h-6"></i>
+        <span class="mobile-nav-text">Profile</span>
+    </a>
+
+</nav>
+{% endif %}
+
+<!-- SCRIPTS -->
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    // Copy Profile Link
+    function copyExactProfileLink(djangoUrlPath) {
+        const fullUrl = window.location.origin + djangoUrlPath;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            alert("Profile Link Copied!");
+        });
+    }
+</script>
+{% endblock content %}
