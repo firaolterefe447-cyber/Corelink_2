@@ -92,6 +92,25 @@ from django.views.generic import TemplateView
 
 from opportunities.models import JobPost
 
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.views.generic import TemplateView
+from django.shortcuts import render
+
+# Import your models
+from opportunities.models import JobPost, JobApplication
+from .models import Team  # Adjust based on your actual app structure
+
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.views.generic import TemplateView
+from django.shortcuts import render
+
+# Import your models
+from opportunities.models import JobPost, JobApplication
+from .models import Team  # Adjust based on your actual app structure
+
+
 class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
     """Fallback / Universal Dashboard."""
     template_name = 'workspace/dashboard.html'
@@ -99,11 +118,17 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
+
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
         context['my_requests'] = user.connection_applications.all().order_by('-created_at')
 
-        # Added my_opportunities
+        # 1. Jobs they posted
         context['my_opportunities'] = JobPost.objects.filter(posted_by=user).order_by('-created_at')
+
+        # 2. Jobs they applied to (The Tracker)
+        context['my_applications'] = JobApplication.objects.filter(applicant=user).select_related(
+            'job', 'job__company', 'job__posted_by'
+        ).order_by('-created_at')
 
         return context
 
@@ -129,8 +154,13 @@ class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
 
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
 
-        # Added my_opportunities
+        # 1. Jobs they posted
         context['my_opportunities'] = JobPost.objects.filter(posted_by=user).order_by('-created_at')
+
+        # 2. Jobs they applied to (The Tracker)
+        context['my_applications'] = JobApplication.objects.filter(applicant=user).select_related(
+            'job', 'job__company', 'job__posted_by'
+        ).order_by('-created_at')
 
         return context
 
@@ -147,8 +177,13 @@ def visionary_action_page(request):
         'my_requests': user.connection_applications.all().order_by('-created_at'),
         'my_teams': my_teams,
 
-        # Added my_opportunities
+        # 1. Jobs they posted
         'my_opportunities': JobPost.objects.filter(posted_by=user).order_by('-created_at'),
+
+        # 2. Jobs they applied to (The Tracker)
+        'my_applications': JobApplication.objects.filter(applicant=user).select_related(
+            'job', 'job__company', 'job__posted_by'
+        ).order_by('-created_at'),
     }
     return render(request, 'workspace/visionary_action_page.html', context)
 
@@ -164,8 +199,13 @@ def expert_action_page(request):
         'my_requests': user.connection_applications.all().order_by('-created_at'),
         'my_teams': Team.objects.filter(memberships__user=user).distinct(),
 
-        # Added my_opportunities
+        # 1. Jobs they posted
         'my_opportunities': JobPost.objects.filter(posted_by=user).order_by('-created_at'),
+
+        # 2. Jobs they applied to (The Tracker)
+        'my_applications': JobApplication.objects.filter(applicant=user).select_related(
+            'job', 'job__company', 'job__posted_by'
+        ).order_by('-created_at'),
     }
     return render(request, 'workspace/expert_action_page.html', context)
 # ==============================================================================================================

@@ -1,52 +1,330 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
+
+{% block navbar %}
+<!--
+    ==============================================
+    DESKTOP NAVIGATION (Professional & Clean)
+    ==============================================
+-->
+<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
+
+    {% if not is_inspector %}
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
+
+        <!-- 1. Dashboard (Active & Clickable) -->
+        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm hover:bg-[#004182] transition-colors flex items-center gap-2">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
+        </a>
+
+        <!-- 2. Workspace -->
+        <a href="{% url 'visionary_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+        </a>
+
+        <!-- 3. Network (The Pool) -->
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
+        </a>
+
+        <!-- 4. Jobs -->
+        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
+        </a>
+
+        <!-- 5. Profile -->
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2 group">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Profile" %} <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+        </a>
+
+        <div class="w-px h-5 bg-gray-300 mx-1"></div>
+
+        <!-- ==============================================
+             UNIVERSAL LANGUAGE SWITCHER (DESKTOP)
+             ============================================== -->
+        <div class="relative group">
+            <button class="p-2.5 px-3 rounded-full text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-1.5" title="{% trans 'Change Language' %}">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+                <span class="text-[12px] font-bold uppercase tracking-wider hidden lg:block text-gray-500 group-hover:text-[#0A66C2]">EN</span>
+            </button>
+
+            <!-- Hover Dropdown Area -->
+            <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
+                <div class="bg-white border border-gray-200 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
+                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-200 transform rotate-45"></div>
+                    <a href="?lang=en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#0A66C2] bg-blue-50 transition-colors">
+                        English <i data-lucide="check" class="w-4 h-4"></i>
+                    </a>
+                    <a href="?lang=am" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        አማርኛ <span class="text-[10px] font-bold text-gray-400">AM</span>
+                    </a>
+                    <a href="?lang=om" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        Afaan Oromoo <span class="text-[10px] font-bold text-gray-400">OM</span>
+                    </a>
+                    <a href="?lang=ti" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        ትግርኛ <span class="text-[10px] font-bold text-gray-400">TI</span>
+                    </a>
+                    <a href="?lang=so" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        Af Somali <span class="text-[10px] font-bold text-gray-400">SO</span>
+                    </a>
+                    <a href="?lang=aa" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        Qafár af <span class="text-[10px] font-bold text-gray-400">AA</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-px h-5 bg-gray-300 mx-1"></div>
+
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 rounded-full text-gray-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2" title="{% trans 'Share Profile' %}">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+
+        <a href="{% url 'logout' %}" class="p-2.5 rounded-full text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all flex items-center gap-2" title="{% trans 'Logout' %}">
+            <i data-lucide="power" class="w-4 h-4"></i>
+        </a>
+
+    </div>
+    {% else %}
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
+        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> {% trans "Pool Browser" %}
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<!--
+    ==============================================
+    MOBILE TOP ACTIONS
+    ==============================================
+-->
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe gap-2">
+    <!-- Mobile Language Switcher Button -->
+    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-4 py-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:bg-gray-50 rounded-full text-[13px] font-bold flex items-center gap-2 transition-colors">
+        <i data-lucide="globe" class="w-4 h-4 text-[#0A66C2]"></i> EN
+    </button>
+
+    <!-- Grouped Actions -->
+    <div class="flex items-center gap-2">
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+
+        <a href="{% url 'logout' %}" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-rose-600 hover:bg-rose-50 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="power" class="w-4 h-4"></i>
+        </a>
+    </div>
+</div>
+{% endblock navbar %}
 
 {% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-    :root { --bg-color: #FAFAFA; }
-    body { background: var(--bg-color); color: #0F172A; font-family: 'Inter', sans-serif; }
-    
-    .popup-card {
-        background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 2rem;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
-        animation: popupFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    :root {
+        --font-heading: 'Plus Jakarta Sans', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --bg-color: #F3F2EF;
+        --surface: #FFFFFF;
+        --text-dark: rgba(0, 0, 0, 0.9);
+        --text-muted: rgba(0, 0, 0, 0.6);
+        --primary: #0A66C2;
+        --border-hard: #CDD2D7;
     }
-    @keyframes popupFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+    body {
+        font-family: var(--font-body);
+        background: var(--bg-color);
+        color: var(--text-dark);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.015em; }
+
+    /* Modal Form Card */
+    .structural-modal {
+        background: var(--surface);
+        border: 1px solid var(--border-hard);
+        border-radius: 0.75rem;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.015), 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        transform: translateY(15px);
+        opacity: 0;
+        animation: popupFadeIn 0.4s ease-out forwards;
+        overflow: hidden;
+    }
+    @keyframes popupFadeIn { to { opacity: 1; transform: translateY(0); } }
+
+    /* Button styles */
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        font-family: var(--font-body);
+        font-size: 1rem;
+        font-weight: 600;
+        background-color: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--text-muted);
+        transition: all 0.2s ease;
+        padding: 0.5rem 1.25rem;
+    }
+    .btn-secondary:hover { color: var(--text-dark); border-color: var(--text-dark); background-color: rgba(0,0,0,0.04); }
+
+    .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        font-family: var(--font-body);
+        font-size: 1rem;
+        font-weight: 600;
+        background-color: #E11D48; /* Rose 600 */
+        color: #FFFFFF;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        padding: 0.5rem 1.25rem;
+    }
+    .btn-danger:hover { background-color: #BE123C; } /* Rose 700 */
+
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+    .custom-scroll::-webkit-scrollbar { display: none; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
 
-<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="popup-card w-full max-w-md relative overflow-hidden">
-        
-        <div class="p-8 text-center">
-            <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-rose-100">
+<!-- MAIN CONTAINER -->
+<div class="relative z-10 min-h-screen flex justify-center items-center pt-24 md:pt-32 pb-safe px-4 sm:px-6 lg:px-8">
+
+    <div class="structural-modal w-full max-w-md relative z-20 flex flex-col mb-12 h-fit">
+
+        <div class="p-8 text-center bg-white">
+            <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-6 border border-rose-100">
                 <i data-lucide="alert-triangle" class="w-8 h-8"></i>
             </div>
-            
-            <h2 class="text-xl font-black text-slate-900 mb-2">Confirm Deletion</h2>
-            <p class="text-slate-500 font-medium text-sm leading-relaxed mb-6">
-                Are you sure you want to delete <br><span class="text-slate-900 font-bold">"{{ object }}"</span>?
+
+            <h2 class="text-xl font-bold text-gray-900 mb-2 nav-heading">{% trans "Confirm Deletion" %}</h2>
+            <p class="text-gray-600 font-medium text-[14px] leading-relaxed mb-6">
+                {% trans "Are you sure you want to delete" %} <br><span class="text-gray-900 font-bold">"{{ object }}"</span>?
             </p>
-            
-            <p class="text-xs font-black text-rose-500 uppercase tracking-widest bg-rose-50 inline-block px-3 py-1.5 rounded-lg border border-rose-100 mb-8">
-                This action cannot be undone
+
+            <p class="text-[11px] font-bold text-rose-500 uppercase tracking-wider bg-rose-50 inline-block px-3 py-1.5 rounded-md border border-rose-100 mb-8">
+                {% trans "This action cannot be undone" %}
             </p>
 
             <form method="post" class="flex flex-col sm:flex-row gap-3">
                 {% csrf_token %}
-                <a href="javascript:history.back()" class="flex-1 py-3.5 bg-white border border-slate-200 text-slate-600 font-black text-xs uppercase tracking-widest rounded-xl hover:bg-slate-50 transition-colors text-center">
-                    Cancel
+                <a href="javascript:history.back()" class="btn-secondary flex-1 text-center">
+                    {% trans "Cancel" %}
                 </a>
-                <button type="submit" class="flex-1 py-3.5 bg-rose-600 text-white font-black text-xs uppercase tracking-widest rounded-xl hover:bg-rose-700 transition-colors shadow-lg shadow-rose-600/20">
-                    Delete
+                <button type="submit" class="btn-danger flex-1 text-center">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> {% trans "Delete" %}
                 </button>
             </form>
         </div>
     </div>
 </div>
 
+<!-- ==============================================
+     MOBILE UNIVERSAL LANGUAGE DRAWER
+     ============================================== -->
+<div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
+
+<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
+    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()">
+        <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
+    </div>
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-200">
+        <h3 class="font-bold text-[18px] text-gray-900 flex items-center gap-2">
+            <i data-lucide="globe" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Select Language" %}
+        </h3>
+        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-600 rounded-full active:scale-95 transition-transform">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    <div class="px-4 py-4 overflow-y-auto custom-scroll space-y-2">
+        <a href="?lang=en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-[#0A66C2] bg-blue-50 border border-blue-100 transition-colors"><span class="font-bold text-[15px]">English</span><i data-lucide="check-circle-2" class="w-5 h-5"></i></a>
+        <a href="?lang=am" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors"><span class="font-semibold text-[15px] text-gray-800">አማርኛ</span><span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">AM</span></a>
+        <a href="?lang=om" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors"><span class="font-semibold text-[15px] text-gray-800">Afaan Oromoo</span><span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">OM</span></a>
+        <a href="?lang=ti" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors"><span class="font-semibold text-[15px] text-gray-800">ትግርኛ</span><span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">TI</span></a>
+        <a href="?lang=so" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors"><span class="font-semibold text-[15px] text-gray-800">Af Somali</span><span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">SO</span></a>
+        <a href="?lang=aa" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors"><span class="font-semibold text-[15px] text-gray-800">Qafár af</span><span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">AA</span></a>
+    </div>
+    <div class="h-6"></div>
+</div>
+
+<!-- ==============================================
+     MOBILE BOTTOM NAVIGATION
+     ============================================== -->
+{% if not is_inspector %}
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+    <!-- ACTIVE (Dashboard context) -->
+    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
+        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
+        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
+    </a>
+
+    <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="layers" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+    </a>
+    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="users" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
+    </a>
+    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="briefcase" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
+    </a>
+    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="user-circle" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
+    </a>
+</nav>
+{% endif %}
+
+<!-- TOAST & SCRIPTS -->
+<div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-md shadow-lg transition-all duration-300 transform translate-y-20 opacity-0 z-[100] font-medium text-[14px] flex items-center gap-2 pointer-events-none">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-green-400"></i> {% trans "Link Copied to Clipboard" %}
+</div>
+
 <script>
-    if (typeof lucide !== 'undefined') lucide.createIcons();
+    if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+
+    function toggleMobileLangDrawer() {
+        const backdrop = document.getElementById('mobile-lang-backdrop');
+        const drawer = document.getElementById('mobile-lang-drawer');
+        const isClosed = drawer.classList.contains('translate-y-full');
+
+        if (isClosed) {
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.classList.remove('translate-y-full');
+            document.body.style.overflow = 'hidden';
+        } else {
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-y-full');
+            document.body.style.overflow = '';
+        }
+    }
+
+    let shareToastTimeout;
+    function copyExactProfileLink(djangoUrlPath) {
+        const fullUrl = window.location.origin + djangoUrlPath;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            const toast = document.getElementById('share-toast');
+            clearTimeout(shareToastTimeout);
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (navigator.vibrate) navigator.vibrate(10);
+            shareToastTimeout = setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
+        });
+    }
 </script>
 {% endblock %}
