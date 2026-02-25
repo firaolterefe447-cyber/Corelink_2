@@ -1,4 +1,4 @@
-
+--- START OF FILE text/plain ---
 {% extends 'base.html' %}
 {% load static %}
 
@@ -138,38 +138,38 @@
     /* Utilities */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .mobile-cover-img { object-position: center 30% !important; filter: grayscale(10%); }
 </style>
 
 <!-- =========================================================================
      PART 1: MOBILE VIEW (EDITORIAL LUXE PORTFOLIO)
 ========================================================================== -->
 <div class="lg:hidden w-full bg-[#FAFAFA] pb-24">
-    <!-- HERO HEADER (Stark & Cinematic) -->
-    <div class="relative w-full h-[45vh] min-h-[400px] bg-zinc-950 overflow-hidden">
+    <!-- HERO HEADER (Clear, Vibrant, Unhidden) -->
+    <div class="relative w-full h-[35vh] min-h-[280px] bg-zinc-100 overflow-hidden">
         <img src="{{ user.get_cover_image_url }}?v={% now 'U' %}"
-             class="absolute inset-0 z-10 w-full h-full object-cover mobile-cover-img opacity-60 mix-blend-luminosity"
+             class="absolute inset-0 z-10 w-full h-full object-cover"
              alt="Cover">
-        <!-- Stark Fade -->
-        <div class="absolute inset-x-0 bottom-0 z-30 h-40 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent"></div>
+        <!-- Stark Fade into background color (no dark overlay on the image) -->
+        <div class="absolute inset-x-0 bottom-0 z-30 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/70 to-transparent"></div>
     </div>
 
     <!-- MAIN CONTENT -->
-    <div class="px-5 relative z-40 -mt-24">
+    <div class="px-5 relative z-40">
         <!-- IDENTITY CARD (Flush Editorial Style) -->
         <div class="text-center mb-10">
-            <div class="relative inline-block mb-6">
-                <div class="h-32 w-32 rounded-full p-1 bg-[#FAFAFA] border border-zinc-200 shadow-sm mx-auto relative">
-                    <div class="w-full h-full rounded-full overflow-hidden bg-zinc-100">
+            <!-- Premium Square Avatar (Overlapping cover perfectly) -->
+            <div class="relative inline-block mb-5 -mt-20">
+                <div class="h-36 w-36 rounded-[1.5rem] p-1.5 bg-[#FAFAFA] border border-zinc-200 shadow-md mx-auto relative z-40">
+                    <div class="w-full h-full rounded-[1.1rem] overflow-hidden bg-zinc-100">
                         {% if user.avatar %}
                             <img src="{{ user.avatar.url }}" class="h-full w-full object-cover">
                         {% else %}
-                            <div class="w-full h-full flex items-center justify-center text-zinc-400 text-4xl font-serif-pc">{{ user.full_name|slice:":1" }}</div>
+                            <div class="w-full h-full flex items-center justify-center text-zinc-400 text-5xl font-serif-pc">{{ user.full_name|slice:":1" }}</div>
                         {% endif %}
                     </div>
                     {% if user.is_verified or profile.admin_rating >= 3 %}
-                    <div class="absolute bottom-1 right-1 bg-zinc-900 text-white p-1.5 rounded-full border-2 border-[#FAFAFA] flex items-center justify-center" title="Verified Profile">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <div class="absolute -bottom-2 -right-2 bg-zinc-900 text-white p-2 rounded-xl border-[3px] border-[#FAFAFA] flex items-center justify-center shadow-sm" title="Verified Profile">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
                     </div>
                     {% endif %}
                 </div>
@@ -241,7 +241,6 @@
             <!-- 1. ABOUT ME -->
             {% if profile.bio_narrative %}
             <div id="about-mobile" class="scroll-mt-36">
-                <span class="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3">01 // The Narrative</span>
                 <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-6">About Me</h2>
                 <div class="text-[15px] text-zinc-700 leading-loose text-justify whitespace-pre-line">{{ profile.bio_narrative }}</div>
             </div>
@@ -250,7 +249,6 @@
             <!-- 2. MY VISION -->
             {% if profile.vision_blocks.exists %}
             <div id="vision-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                 <span class="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3">02 // The Future</span>
                  <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">My Vision</h2>
                  <div class="space-y-8">
                      {% for block in profile.vision_blocks.all %}
@@ -266,7 +264,6 @@
             <!-- 3. CORE SKILLS -->
             {% if profile.learning_targets.exists %}
             <div id="skills-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <span class="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3">03 // Expertise</span>
                 <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Core Skills</h2>
                 <div class="space-y-8">
                     {% for target in profile.learning_targets.all %}
@@ -287,38 +284,59 @@
             </div>
             {% endif %}
 
-            <!-- 4. SELECTED WORKS (Clean Story Flow + Snap Gallery) -->
+            <!-- 4. SELECTED WORKS (Smart Logic: 0, 1, or Many Images) -->
             {% if profile.projects.exists %}
             <div id="works-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <span class="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3">04 // Portfolio</span>
                 <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Selected Works</h2>
                 <div class="space-y-12">
                     {% for project in profile.projects.all %}
                     <div class="group">
 
-                        <!-- Beautiful Horizontal Snap Gallery -->
-                        {% if project.gallery.exists %}
-                        <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-3 mb-5 -mx-5 px-5 pb-2">
-                            {% for img in project.gallery.all %}
-                            <div class="shrink-0 w-[85%] sm:w-[70%] aspect-[4/3] rounded-xl overflow-hidden snap-center relative bg-zinc-100 shadow-sm border border-zinc-200">
-                                <img src="{{ img.file.url }}" class="absolute inset-0 w-full h-full object-cover">
-                                {% if img.caption %}
-                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] p-3 pt-6 truncate font-medium">
-                                    {{ img.caption }}
+                        {% if project.gallery.count == 0 %}
+                            <!-- No Images: Structural Content Block -->
+                            <div class="w-full bg-zinc-50 border border-zinc-200 rounded-2xl p-6 mb-5">
+                                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-zinc-200 shadow-sm mb-4">
+                                    <i data-lucide="layout" class="w-5 h-5 text-zinc-400"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-zinc-900">{{ project.name }}</h3>
+                            </div>
+                        {% elif project.gallery.count == 1 %}
+                            <!-- Single Image: Stunning Cover -->
+                            <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden mb-6 relative bg-zinc-100 shadow-sm border border-zinc-200">
+                                <img src="{{ project.gallery.first.file.url }}" class="absolute inset-0 w-full h-full object-cover">
+                                {% if project.gallery.first.caption %}
+                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] p-4 pt-8 truncate font-medium">
+                                    {{ project.gallery.first.caption }}
                                 </div>
                                 {% endif %}
                             </div>
-                            {% endfor %}
-                        </div>
+                        {% else %}
+                            <!-- Multiple Images: Beautiful Horizontal Snap Gallery -->
+                            <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-3 mb-5 -mx-5 px-5 pb-2">
+                                {% for img in project.gallery.all %}
+                                <div class="shrink-0 w-[85%] sm:w-[70%] aspect-[4/3] rounded-2xl overflow-hidden snap-center relative bg-zinc-100 shadow-sm border border-zinc-200">
+                                    <img src="{{ img.file.url }}" class="absolute inset-0 w-full h-full object-cover">
+                                    {% if img.caption %}
+                                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] p-4 pt-8 truncate font-medium">
+                                        {{ img.caption }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
                         {% endif %}
 
                         <!-- Story Flow Content (No generic labels) -->
                         <div>
+                            {% if project.gallery.count > 0 %}
                             <h3 class="text-xl font-bold text-zinc-900 mb-4">{{ project.name }}</h3>
+                            {% endif %}
+
                             <div class="text-[15px] text-zinc-700 leading-relaxed space-y-4 mb-5 text-justify">
                                 {% if project.problem %}<p>{{ project.problem }}</p>{% endif %}
                                 {% if project.solution %}<p>{{ project.solution }}</p>{% endif %}
                             </div>
+
                             {% if project.link %}
                             <a href="{{ project.link }}" target="_blank" class="inline-flex items-center gap-2 text-[10px] font-bold text-zinc-900 uppercase tracking-[0.15em] border-b-2 border-zinc-900 pb-1 hover:text-zinc-500 hover:border-zinc-500 transition-colors">
                                 View Full Project <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
@@ -334,7 +352,6 @@
             <!-- 5. CERTIFICATIONS -->
             {% if profile.certifications.exists %}
             <div id="certs-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <span class="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3">05 // Verification</span>
                 <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">My Credentials</h2>
                 <div class="space-y-6">
                     {% for cert in profile.certifications.all %}
@@ -371,7 +388,6 @@
             <!-- 6. MY JOURNEY (Growth Logs) -->
             {% if profile.growth_logs.exists %}
             <div id="journey-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <span class="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3">06 // Daily Progress</span>
                 <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">My Journey</h2>
                 <div class="space-y-10 border-l-[2px] border-zinc-200 ml-2 pl-6">
                     {% for log in profile.growth_logs.all %}
@@ -403,7 +419,6 @@
 
             <!-- 7. CONTACT & CONNECT -->
             <div id="contact-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <span class="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3">07 // Network</span>
                 <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Contact & Connect</h2>
 
                 {% if request.user.is_authenticated %}
@@ -454,10 +469,8 @@
 
             <!-- Mobile Footer -->
             <div class="text-center pt-12 pb-8 border-t border-zinc-200">
-                <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest leading-loose">
-                    Official Identity &copy; {% now "Y" %}<br>
-                    <span class="text-zinc-900">{{ user.full_name }}</span><br>
-                    {% if user.corelink_id %}<span class="text-[8px]">{{ user.corelink_id }}</span>{% endif %}
+                <p class="text-[11px] font-bold text-zinc-500 tracking-wide">
+                    CoreLink Profile for <span class="text-zinc-900 font-extrabold">{{ user.full_name }}</span>
                 </p>
             </div>
         </div>
@@ -476,9 +489,9 @@
             <!-- LEFT COLUMN: IDENTITY SCROLL -->
             <aside class="lg:col-span-5 xl:col-span-4 scroll-panel pr-2" id="left-panel-scroll">
                 <div class="flex flex-col gap-8 pb-24 pt-4">
-                    <!-- Profile Card -->
-                    <div class="group relative bg-white border border-gray-100 p-2 rounded-[2rem] shadow-2xl shadow-gray-200/50 flex-shrink-0">
-                        <div class="relative w-full aspect-[4/5] rounded-[1.5rem] overflow-hidden bg-gray-100">
+                    <!-- Profile Card (Premium Square) -->
+                    <div class="group relative bg-white border border-gray-100 p-2.5 rounded-[1.5rem] shadow-xl shadow-gray-200/40 flex-shrink-0">
+                        <div class="relative w-full aspect-square rounded-[1rem] overflow-hidden bg-gray-100">
                             {% if user.avatar %}
                             <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover">
                             {% else %}
@@ -488,7 +501,7 @@
                             {% endif %}
                         </div>
                         {% if user.is_verified or profile.admin_rating >= 3 %}
-                        <div class="absolute -bottom-2 -right-2 bg-black text-white p-2 rounded-full border-4 border-white shadow-lg flex items-center justify-center z-20" title="Verified Profile">
+                        <div class="absolute -bottom-3 -right-3 bg-black text-white p-2.5 rounded-xl border-[4px] border-white shadow-lg flex items-center justify-center z-20" title="Verified Profile">
                             <i data-lucide="shield-check" class="w-5 h-5"></i>
                         </div>
                         {% endif %}
@@ -543,7 +556,7 @@
                         {% endif %}
 
                         <!-- Socials & Contact -->
-                        <div class="space-y-6 pt-6 border-t border-gray-200">
+                        <div class="space-y-6 pt-6 border-t border-gray-100">
                             {% if social_links %}
                             <div>
                                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">Online Presence</span>
@@ -609,7 +622,6 @@
                     <!-- 1. ABOUT ME -->
                     {% if profile.bio_narrative %}
                     <div id="about-pc" class="relative scroll-mt-24">
-                        <span class="absolute -left-12 top-0 text-9xl font-serif-pc text-gray-200/50 -z-10 select-none hidden xl:block">01</span>
                         <h2 class="text-3xl font-serif-pc font-bold text-black mb-8">About Me</h2>
                         <div class="prose prose-lg prose-gray max-w-none">
                             <p class="text-[17px] leading-loose text-gray-700 font-medium whitespace-pre-line text-justify">
@@ -622,7 +634,6 @@
                     <!-- 2. MY VISION -->
                     {% if profile.vision_blocks.exists %}
                     <div id="vision-pc" class="relative scroll-mt-24">
-                        <span class="absolute -left-12 top-0 text-9xl font-serif-pc text-gray-200/50 -z-10 select-none hidden xl:block">02</span>
                         <div class="flex items-end justify-between mb-10">
                             <div>
                                 <h2 class="text-3xl font-serif-pc font-bold text-black">My Vision</h2>
@@ -646,7 +657,6 @@
                     <!-- 3. CORE SKILLS -->
                     {% if profile.learning_targets.exists %}
                     <div id="skills-pc" class="relative scroll-mt-24">
-                        <span class="absolute -left-12 top-0 text-9xl font-serif-pc text-gray-200/50 -z-10 select-none hidden xl:block">03</span>
                         <h2 class="text-3xl font-serif-pc font-bold text-black mb-10">Core Skills</h2>
 
                         <div class="flex flex-col gap-6">
@@ -668,35 +678,54 @@
                     </div>
                     {% endif %}
 
-                    <!-- 4. SELECTED WORKS (Clean Story Flow + Gallery Grid) -->
+                    <!-- 4. SELECTED WORKS (Smart Logic: 0, 1, or Many Images) -->
                     {% if profile.projects.exists %}
                     <div id="works-pc" class="relative scroll-mt-24">
-                        <span class="absolute -left-12 top-0 text-9xl font-serif-pc text-gray-200/50 -z-10 select-none hidden xl:block">04</span>
                         <h2 class="text-3xl font-serif-pc font-bold text-black mb-10">Selected Works</h2>
 
                         <div class="grid gap-16">
                             {% for project in profile.projects.all %}
                             <div class="group">
 
-                                <!-- Beautiful PC Gallery Horizontal Scroll -->
-                                {% if project.gallery.exists %}
-                                <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-4 mb-8 pb-4">
-                                    {% for img in project.gallery.all %}
-                                    <div class="shrink-0 w-4/5 md:w-[65%] aspect-[16/10] rounded-2xl overflow-hidden snap-center relative bg-gray-100 border border-gray-200">
-                                        <img src="{{ img.file.url }}" class="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
-                                        {% if img.caption %}
-                                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-xs p-4 pt-8 truncate opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                            {{ img.caption }}
+                                {% if project.gallery.count == 0 %}
+                                    <!-- No Image Structural Banner -->
+                                    <div class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-8 mb-6 flex items-center gap-5">
+                                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center border border-gray-200 shadow-sm shrink-0">
+                                            <i data-lucide="layout" class="w-5 h-5 text-gray-400"></i>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-gray-900 m-0">{{ project.name }}</h3>
+                                    </div>
+                                {% elif project.gallery.count == 1 %}
+                                    <!-- Stunning Single Cover Image -->
+                                    <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden mb-8 relative bg-gray-100 border border-gray-200 shadow-sm">
+                                        <img src="{{ project.gallery.first.file.url }}" class="absolute inset-0 w-full h-full object-cover">
+                                        {% if project.gallery.first.caption %}
+                                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-xs p-5 pt-10 truncate">
+                                            {{ project.gallery.first.caption }}
                                         </div>
                                         {% endif %}
                                     </div>
-                                    {% endfor %}
-                                </div>
+                                {% else %}
+                                    <!-- Beautiful PC Gallery Horizontal Scroll -->
+                                    <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-4 mb-8 pb-4">
+                                        {% for img in project.gallery.all %}
+                                        <div class="shrink-0 w-4/5 md:w-[65%] aspect-[16/10] rounded-2xl overflow-hidden snap-center relative bg-gray-100 border border-gray-200 shadow-sm">
+                                            <img src="{{ img.file.url }}" class="absolute inset-0 w-full h-full object-cover transition-all duration-700">
+                                            {% if img.caption %}
+                                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-xs p-4 pt-8 truncate opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                {{ img.caption }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
                                 {% endif %}
 
                                 <!-- Story Flow -->
                                 <div>
+                                    {% if project.gallery.count > 0 %}
                                     <h3 class="text-[22px] font-bold text-gray-900 mb-5 group-hover:text-black transition-colors">{{ project.name }}</h3>
+                                    {% endif %}
 
                                     <div class="text-gray-700 text-[15px] leading-loose mb-6 text-justify">
                                         {% if project.problem %}<p class="mb-4">{{ project.problem }}</p>{% endif %}
@@ -718,7 +747,6 @@
                     <!-- 5. CREDENTIALS -->
                     {% if profile.certifications.exists %}
                     <div id="certs-pc" class="relative scroll-mt-24">
-                        <span class="absolute -left-12 top-0 text-9xl font-serif-pc text-gray-200/50 -z-10 select-none hidden xl:block">05</span>
                         <h4 class="text-3xl font-serif-pc font-bold text-black mb-10">My Credentials</h4>
 
                         <div class="grid gap-6">
@@ -758,7 +786,6 @@
                     <!-- 6. MY JOURNEY -->
                     {% if profile.growth_logs.exists %}
                     <div id="journey-pc" class="relative scroll-mt-24">
-                        <span class="absolute -left-12 top-0 text-9xl font-serif-pc text-gray-200/50 -z-10 select-none hidden xl:block">06</span>
                         <h2 class="text-3xl font-serif-pc font-bold text-black mb-10">My Journey</h2>
 
                         <div class="relative border-l-[3px] border-gray-200 ml-4 space-y-14">
@@ -796,8 +823,8 @@
                     {% endif %}
 
                     <!-- FOOTER -->
-                    <footer class="mt-24 border-t border-gray-200 pt-12 text-center md:text-left text-gray-400 text-sm">
-                        <p class="font-medium tracking-wide">Official CoreLink Identity &copy; {% now "Y" %}. All rights reserved.</p>
+                    <footer class="mt-24 border-t border-gray-200 pt-12 text-center md:text-left text-gray-500 text-sm">
+                        <p class="font-medium tracking-wide">CoreLink Profile for <span class="font-extrabold text-gray-900">{{ user.full_name }}</span></p>
                     </footer>
 
                 </div>
