@@ -1,368 +1,288 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block navbar %}
+{% with target_company=company|default:user.company_memberships.first.company %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (The Global Floor)
+    DESKTOP NAVIGATION (Professional & Clean)
     ==============================================
 -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-500">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/95 backdrop-blur-2xl border border-slate-200/80 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.12)] rounded-full hover:scale-[1.01] transition-all duration-500 gap-1">
+<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
 
         <!-- 1. Dashboard -->
-        <a href="{% url 'dashboard' %}" class="px-3 lg:px-5 py-2.5 rounded-full text-[10px] lg:text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-950 hover:bg-slate-50 transition-all duration-300 flex items-center gap-1.5">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-50"></i> DASHBOARD
+        <a href="{% url 'dashboard' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Dashboard" %}
         </a>
 
-        <!-- 2. Workspace (ACTIVE) -->
-        <div class="px-4 lg:px-5 py-2.5 rounded-full text-[10px] lg:text-xs font-bold uppercase tracking-widest bg-slate-950 text-white cursor-default flex items-center gap-2 shadow-sm">
-            <i data-lucide="layers" class="w-4 h-4"></i> <span class="hidden lg:inline">WORKSPACE</span>
+        <!-- 2. My Workspace (Active) -->
+        <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Workspace" %}</span>
         </div>
 
         <!-- 3. The Pool -->
-        <a href="{% url 'nexus_feed' %}" class="px-3 lg:px-5 py-2.5 rounded-full text-[10px] lg:text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-950 hover:bg-slate-50 transition-all duration-300 flex items-center gap-1.5">
-            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-50"></i> THE POOL
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
 
-        <!-- 4. Jobs (Gravity Engine active!) -->
-        <a href="{% url 'opportunities:feed' %}" class="px-3 lg:px-5 py-2.5 rounded-full text-[10px] lg:text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-950 hover:bg-slate-50 transition-all duration-300 flex items-center gap-1.5">
-            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-50"></i> JOBS
+        <!-- 4. Jobs -->
+        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
         </a>
 
-        <!-- 5. Profile -->
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-3 lg:px-5 py-2.5 rounded-full text-[10px] lg:text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-950 hover:bg-slate-50 transition-all duration-300 flex items-center gap-1.5 group">
-            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-50"></i> PROFILE <i data-lucide="arrow-up-right" class="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity"></i>
+        <!-- 5. Public Site -->
+        {% if target_company.slug %}
+        <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2 group">
+            <i data-lucide="globe" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Public Site" %} <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
         </a>
+        {% else %}
+        <span class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-300 cursor-not-allowed flex items-center gap-2">
+            <i data-lucide="globe" class="w-4 h-4 hidden lg:block opacity-50"></i> {% trans "Public Site" %}
+        </span>
+        {% endif %}
 
-        <div class="w-px h-5 bg-slate-200 mx-1 lg:mx-2"></div>
+        <div class="w-px h-5 bg-gray-300 mx-1"></div>
 
         <!-- Fixed Copy Link -->
-        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 lg:p-3 px-3 lg:px-4 rounded-full text-slate-500 hover:text-slate-950 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2" title="Share Profile">
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 rounded-full text-gray-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2" title="{% trans 'Share Profile' %}">
             <i data-lucide="share-2" class="w-4 h-4"></i>
         </button>
 
-        <a href="{% url 'logout' %}" class="p-2.5 lg:p-3 px-3 lg:px-4 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all duration-300 flex items-center gap-2" title="Logout">
+        <a href="{% url 'logout' %}" class="p-2.5 rounded-full text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all flex items-center gap-2" title="{% trans 'Logout' %}">
             <i data-lucide="power" class="w-4 h-4"></i>
         </a>
 
     </div>
 </div>
 
-<!--
-    ==============================================
-    MOBILE TOP ACTIONS
-    ==============================================
--->
-<div class="fixed top-6 left-0 right-0 z-50 flex justify-between px-5 md:hidden pointer-events-none pt-safe">
-    <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-6 py-3 bg-white/95 backdrop-blur-2xl border border-slate-200 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.12)] text-slate-950 rounded-full text-[11px] font-bold uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-transform">
-        <i data-lucide="share-2" class="w-4 h-4"></i> SHARE
+<!-- MOBILE TOP ACTIONS -->
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe gap-2">
+    <button onclick="toggleMobileNavDrawer()" class="pointer-events-auto px-4 py-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:bg-gray-50 rounded-full text-[13px] font-bold flex items-center gap-2 transition-colors">
+        <i data-lucide="menu" class="w-4 h-4 text-[#0A66C2]"></i> {% trans "Menu" %}
     </button>
 
-    <a href="{% url 'logout' %}" class="pointer-events-auto p-3 bg-white/95 backdrop-blur-2xl border border-slate-200 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.12)] text-slate-950 hover:text-rose-600 rounded-full flex items-center justify-center active:scale-95 transition-transform">
-        <i data-lucide="power" class="w-4 h-4"></i>
-    </a>
+    <div class="flex items-center gap-2">
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+        <a href="{% url 'logout' %}" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-rose-600 hover:bg-rose-50 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="power" class="w-4 h-4"></i>
+        </a>
+    </div>
 </div>
+{% endwith %}
 {% endblock navbar %}
 
 {% block content %}
-<!-- TYPOGRAPHY: Plus Jakarta Sans -->
+<!-- TYPOGRAPHY -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
     :root {
-        --font-main: 'Plus Jakarta Sans', sans-serif;
-        --bg-color: #FAFAFA;
+        --font-heading: 'Plus Jakarta Sans', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --bg-color: #F3F2EF;
         --surface: #FFFFFF;
-        --text-dark: #020617;
-        --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    html {
-        scroll-behavior: smooth;
-        scroll-padding-top: 140px;
+        --text-dark: rgba(0, 0, 0, 0.9);
+        --text-muted: rgba(0, 0, 0, 0.6);
+        --primary: #0A66C2;
+        --primary-hover: #004182;
+        --border-hard: #CDD2D7;
+        --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
     }
 
     body {
-        font-family: var(--font-main);
+        font-family: var(--font-body);
         background: var(--bg-color);
         color: var(--text-dark);
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
-        background-size: 32px 32px;
     }
 
-    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 7rem); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); letter-spacing: -0.015em; }
 
-    /* Structural Cards */
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .custom-scroll::-webkit-scrollbar { display: none; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Standard Cards */
     .structural-card {
         background: var(--surface);
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 1.5rem;
-        transition: all 0.4s var(--ease-smooth);
+        border: 1px solid var(--border-hard);
+        border-radius: 0.75rem;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.015);
+        overflow: hidden;
+        transition: all 0.2s ease;
     }
-    .structural-card:hover {
-        border-color: #CBD5E1;
-        box-shadow: 0 20px 40px -15px rgba(2, 6, 23, 0.06);
-        transform: translateY(-4px);
-    }
+    .structural-card:hover { border-color: #0A66C2; }
 
-    /* Sub-Nav Styling */
-    .sub-nav-pill {
-        white-space: nowrap;
-        padding: 0.6rem 1.25rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        transition: all 0.3s var(--ease-smooth);
-        border: 1px solid transparent;
-    }
-    .sub-nav-pill.active {
-        background: var(--text-dark);
-        color: #fff;
-    }
-    .sub-nav-pill.inactive {
-        background: var(--surface);
-        color: #64748b;
-        border-color: #E2E8F0;
-    }
-    .sub-nav-pill.inactive:hover {
-        color: var(--text-dark);
-        border-color: #CBD5E1;
-        background: #F8FAFC;
-    }
-
-    /* GIANT COMPANY MOBILE NAV TRICKS */
-    .mobile-nav-item {
-        -webkit-tap-highlight-color: transparent;
-        display: flex;
-        flex-direction: column;
+    /* Buttons */
+    .btn-primary {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 20%;
-        height: 100%;
-        text-decoration: none;
-    }
-    .mobile-nav-text {
-        font-family: var(--font-main);
-        font-size: 10px;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        font-family: var(--font-body);
+        font-size: 1rem;
         font-weight: 600;
-        letter-spacing: -0.02em;
-        white-space: nowrap;
-        margin-top: 3px;
-    }
-
-    /* Action Buttons */
-    .btn-architectural {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        background-color: var(--text-dark);
+        background-color: var(--primary);
         color: #FFFFFF;
-        box-shadow: 0 10px 20px -5px rgba(2, 6, 23, 0.2);
-        transition: all 0.3s var(--ease-smooth);
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        padding: 0.5rem 1.25rem;
     }
-    .btn-architectural:hover {
-        box-shadow: 0 15px 25px -5px rgba(2, 6, 23, 0.3);
-        transform: translateY(-2px);
-    }
-    .btn-architectural:active { transform: scale(0.96) translateY(0); }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
 
-    .btn-architectural-light {
+    .btn-secondary {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
         border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        background-color: var(--surface);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        font-weight: 600;
+        background-color: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--text-muted);
+        transition: all 0.2s ease;
+        padding: 0.5rem 1.25rem;
+    }
+    .btn-secondary:hover {
         color: var(--text-dark);
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        transition: all 0.3s var(--ease-smooth);
-    }
-    .btn-architectural-light:hover {
         border-color: var(--text-dark);
-        background-color: #F8FAFC;
-        transform: translateY(-2px);
+        background-color: rgba(0,0,0,0.04);
     }
-    .btn-architectural-light:active { transform: scale(0.96) translateY(0); }
+    .btn-secondary:active { transform: scale(0.98); }
 </style>
 
-<!-- MAIN WORKSPACE CONTAINER -->
-<div class="relative z-10 pt-28 md:pt-40 pb-safe px-5 md:px-12 max-w-[90rem] mx-auto min-h-screen">
+<div class="relative z-10 pt-20 md:pt-28 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen">
 
     <!-- ==============================================
-         HEADER: WORKSPACE OVERVIEW
+         WORKSPACE HERO
          ============================================== -->
-    <div id="overview" class="mb-12 md:mb-20 flex flex-col items-start w-full max-w-5xl">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold uppercase tracking-widest text-slate-600 mb-6 shadow-sm">
-            <span class="w-2 h-2 rounded-full bg-slate-950"></span> Founder Mode
-        </div>
+    <div class="structural-card mb-12 md:mb-16 p-8 md:p-10 relative overflow-hidden bg-white hover:border-[#CDD2D7]">
+        <!-- Decorative Background Element -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#EBF4FD] to-white rounded-bl-full -mr-10 -mt-10 opacity-70 pointer-events-none"></div>
 
-        <h1 class="text-5xl md:text-7xl lg:text-[7.5rem] font-black text-slate-950 tracking-tighter leading-[0.9] mb-6 md:mb-8">
-            {{ company_name|default:"Enterprise" }}<br>Workspace
-        </h1>
-
-        <p class="text-lg md:text-2xl lg:text-3xl text-slate-500 font-medium leading-relaxed mb-12 max-w-4xl">
-            Manage your active ventures, broadcast your hiring needs, and track technical challenges through your unified talent pipeline.
-        </p>
-
-        <!-- Command Center Bridge -->
-        <a href="{% url 'company_admin_dashboard' slug=user.company_memberships.first.company.slug %}" class="group flex items-center justify-between gap-8 bg-slate-950 text-white px-8 py-6 md:px-10 md:py-8 rounded-[1.5rem] md:rounded-[2rem] hover:bg-slate-800 transition-all shadow-[0_10px_40px_-10px_rgba(2,6,23,0.3)] hover:shadow-[0_20px_40px_-10px_rgba(2,6,23,0.4)] active:scale-95 w-full sm:w-auto">
-            <div class="flex flex-col items-start text-left">
-                <span class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-slate-400 mb-1.5 flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Admin Privileges</span>
-                <span class="text-xl md:text-2xl font-black tracking-tight">Open Command Center</span>
+        <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-[#0A66C2] rounded text-[11px] font-bold tracking-wider mb-4 border border-blue-100">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i> {% trans "Founder Mode" %}
             </div>
-            <div class="w-12 h-12 md:w-14 md:h-14 bg-white/10 rounded-full flex items-center justify-center group-hover:bg-white transition-colors shrink-0">
-                <i data-lucide="arrow-right" class="w-6 h-6 text-white group-hover:text-slate-950 transition-colors"></i>
-            </div>
-        </a>
-    </div>
 
-    <!-- ==============================================
-         LOCAL CONTEXT SUB-NAVIGATION
-         ============================================== -->
-    <div class="sticky top-[72px] md:top-[88px] z-40 bg-[var(--bg-color)]/95 backdrop-blur-xl border-b border-slate-200/60 pb-4 pt-4 mb-16 md:mb-24 -mx-5 px-5 md:mx-0 md:px-0">
-        <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1 mask-linear-fade">
-            <a href="#overview" class="sub-nav-pill active flex items-center gap-2">
-                <i data-lucide="layout-grid" class="w-4 h-4"></i> Overview
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-3">
+                {{ company_name|default:"Enterprise" }} Workspace
+            </h1>
+            <p class="text-[15px] md:text-[16px] text-gray-600 max-w-2xl leading-relaxed mb-8">
+                {% trans "Manage your active ventures, broadcast your hiring needs, and track technical challenges through your unified talent pipeline." %}
+            </p>
+
+            {% if user.company_memberships.first.company.slug %}
+            <a href="{% url 'company_admin_dashboard' slug=user.company_memberships.first.company.slug %}" class="btn-primary w-full sm:w-auto shadow-sm">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> {% trans "Open Command Center" %}
             </a>
-            <!-- NEW OPPORTUNITIES PILL -->
-            <a href="#opportunities" class="sub-nav-pill inactive flex items-center gap-2">
-                <i data-lucide="megaphone" class="w-4 h-4"></i> Postings & Pipeline
-            </a>
-            <a href="#projects" class="sub-nav-pill inactive flex items-center gap-2">
-                <i data-lucide="folder-git-2" class="w-4 h-4"></i> Teams & Projects
-            </a>
-            <a href="#support" class="sub-nav-pill inactive flex items-center gap-2">
-                <i data-lucide="life-buoy" class="w-4 h-4"></i> Support
-            </a>
+            {% endif %}
         </div>
     </div>
 
     <!-- ==============================================
-         NEW SECTION: THE GRAVITY ENGINE (Opportunities & Pipeline)
+         SECTION 1: RECRUITING PIPELINE
          ============================================== -->
-    <section id="opportunities" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-40 scroll-mt-32">
+    <section id="opportunities" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16 relative">
         <div class="lg:col-span-4">
-            <div class="sticky top-40">
-                <div class="w-16 h-16 md:w-20 md:h-20 bg-white border border-slate-200 shadow-sm rounded-[1.25rem] flex items-center justify-center mb-6 md:mb-8">
-                    <i data-lucide="megaphone" class="w-8 h-8 md:w-10 md:h-10 text-slate-950"></i>
-                </div>
-                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-950 tracking-tighter mb-6">Postings</h2>
-                <p class="text-lg md:text-xl text-slate-500 font-medium leading-relaxed mb-10">
-                    Launch roles, internships, or business challenges to the network. Track applicants and pitches natively via the pipeline.
+            <div class="lg:sticky lg:top-32">
+                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Postings & Pipeline" %}</h2>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
+                    {% trans "Launch roles, internships, or business challenges to the network. Track applicants and pitches natively via the pipeline." %}
                 </p>
-                <div class="flex gap-3">
-                    <a href="{% url 'opportunities:create' %}" class="btn-architectural w-full py-3.5 px-6 md:py-4 md:px-8">
-                        <i data-lucide="rocket" class="w-4 h-4"></i> Launch Opportunity
+                <div class="flex gap-2">
+                    <a href="{% url 'opportunities:create' %}" class="btn-primary w-full lg:w-auto">
+                        <i data-lucide="rocket" class="w-4 h-4"></i> {% trans "Launch Opportunity" %}
                     </a>
                 </div>
             </div>
         </div>
 
-        <div class="lg:col-span-8 space-y-6">
+        <div class="lg:col-span-8 space-y-5">
             {% if my_opportunities %}
                 {% for job in my_opportunities %}
-                <div class="structural-card p-8 md:p-10 flex flex-col group">
-                    <div class="flex justify-between items-start mb-6 gap-4">
-                        <h3 class="font-extrabold text-slate-950 text-2xl md:text-3xl tracking-tight leading-tight group-hover:text-slate-700 transition-colors">
-                            {{ job.title }}
-                        </h3>
-
-                        <!-- Status Badge Logic -->
-                        <span class="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest
-                            {% if job.status == 'ACTIVE' %}bg-emerald-50 text-emerald-700 border border-emerald-100
-                            {% elif job.status == 'PENDING' %}bg-amber-50 text-amber-700 border border-amber-100
-                            {% elif job.status == 'REJECTED' %}bg-rose-50 text-rose-700 border border-rose-100
-                            {% else %}bg-slate-50 text-slate-500 border border-slate-200{% endif %}">
-                            {{ job.get_status_display }}
-                        </span>
-                    </div>
-
-                    <div class="flex flex-wrap gap-2 md:gap-3 mb-6">
-                        <span class="px-4 py-2 bg-slate-950 text-white text-[10px] md:text-xs font-bold uppercase tracking-widest rounded-full shadow-sm flex items-center gap-2">
-                            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> {{ job.get_job_type_display }}
-                        </span>
-                        <span class="px-4 py-2 bg-white text-slate-950 text-[10px] md:text-xs font-bold uppercase tracking-widest rounded-full border border-slate-200/80 shadow-sm flex items-center gap-2">
-                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> {{ job.location|default:"Remote" }}
-                        </span>
-                    </div>
-
-                    <!-- Pipeline Stats Box -->
-                    <div class="bg-slate-50/80 p-5 md:p-6 rounded-[1.25rem] border border-slate-100 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center border border-slate-200 text-slate-950 font-black text-xl shadow-sm">
-                                {{ job.applications_count }}
-                            </div>
-                            <div>
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Live Pipeline</p>
-                                <p class="text-base font-bold text-slate-950">Profiles Linked</p>
+                <div class="structural-card p-6 flex flex-col group">
+                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="font-bold text-gray-900 text-[18px] group-hover:text-[#0A66C2] transition-colors leading-tight mb-1">
+                                {{ job.title }}
+                            </h3>
+                            <div class="flex flex-wrap items-center gap-3 text-[13px] font-medium text-gray-500">
+                                <span class="flex items-center gap-1"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i> {{ job.get_job_type_display }}</span>
+                                <span>•</span>
+                                <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> {{ job.location|default:"Remote" }}</span>
                             </div>
                         </div>
 
-                        <a href="{% url 'opportunities:applicant_board' job.id %}" class="btn-architectural-light whitespace-nowrap px-6 py-2.5">
-                            Open Pipeline &rarr;
+                        <!-- Status Badge -->
+                        <div class="shrink-0 px-2.5 py-1 rounded text-[11px] font-bold tracking-wider
+                            {% if job.status == 'ACTIVE' %}bg-green-50 text-green-700 border border-green-100
+                            {% elif job.status == 'PENDING' %}bg-yellow-50 text-yellow-700 border border-yellow-100
+                            {% elif job.status == 'REJECTED' %}bg-red-50 text-red-700 border border-red-100
+                            {% else %}bg-gray-100 text-gray-600 border border-gray-200{% endif %}">
+                            {{ job.get_status_display }}
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Stats -->
+                    <div class="bg-[#F8FAFC] p-4 rounded-lg border border-[#DCE6F1] mb-5 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white rounded border border-[#CDD2D7] flex items-center justify-center text-[#0A66C2] font-bold text-[16px]">
+                                {{ job.applications_count }}
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-bold text-gray-900">{% trans "Active Candidates" %}</span>
+                                <span class="text-[12px] text-gray-500">{% trans "Profiles Linked to Pipeline" %}</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'opportunities:applicant_board' job.id %}" class="btn-secondary text-[13px] !px-4 !py-1.5">
+                            {% trans "View Board" %}
                         </a>
                     </div>
 
-                    <div class="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                            <i data-lucide="clock" class="w-4 h-4"></i> Launched {{ job.created_at|date:"M d, Y" }}
-                        </div>
-                        <div class="flex gap-2">
-                            {% if job.status == 'ACTIVE' %}
-                            <a href="{% url 'opportunities:detail' job.id %}" target="_blank" class="p-3 text-slate-400 hover:text-slate-950 hover:bg-slate-50 rounded-xl transition-colors shadow-sm border border-transparent hover:border-slate-200" title="View Public Post">
-                                <i data-lucide="external-link" class="w-4 h-4 md:w-5 md:h-5"></i>
-                            </a>
-                            {% endif %}
-                        </div>
+                    <div class="flex items-center justify-between text-[12px] text-gray-500">
+                        <span>{% trans "Launched" %} {{ job.created_at|date:"M d, Y" }}</span>
+                        {% if job.status == 'ACTIVE' %}
+                        <a href="{% url 'opportunities:detail' job.id %}" target="_blank" class="text-[#0A66C2] hover:underline font-semibold flex items-center gap-1">
+                            {% trans "View Public Post" %} <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                        {% endif %}
                     </div>
                 </div>
                 {% endfor %}
             {% else %}
-                <div class="border-2 border-dashed border-slate-200/80 bg-white/50 rounded-[2rem] p-12 md:p-20 flex flex-col items-center justify-center text-center shadow-sm">
-                    <div class="w-20 h-20 bg-slate-50 border border-slate-100 rounded-full flex items-center justify-center mb-6"><i data-lucide="megaphone-off" class="w-8 h-8 text-slate-300"></i></div>
-                    <p class="text-2xl font-extrabold text-slate-950 mb-3 tracking-tight">No Opportunities Launched</p>
-                    <p class="text-base md:text-lg font-medium text-slate-500 max-w-md mb-8">Consolidate your hiring and problem-solving here. Launch a Job or Business Challenge.</p>
+                <div class="structural-card p-10 flex flex-col items-center justify-center text-center hover:border-[#CDD2D7]">
+                    <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-4 border border-gray-100"><i data-lucide="megaphone-off" class="w-6 h-6 text-gray-400"></i></div>
+                    <p class="text-[18px] font-bold text-gray-900 mb-1">{% trans "No Opportunities Launched" %}</p>
+                    <p class="text-[14px] text-gray-500 max-w-sm">{% trans "Consolidate your hiring and problem-solving here. Launch a Job or Business Challenge." %}</p>
                 </div>
             {% endif %}
         </div>
     </section>
 
     <!-- ==============================================
-         SECTION 3: TEAMS & PROJECTS (Unchanged)
+         SECTION 2: TEAMS & PROJECTS
          ============================================== -->
-    <section id="projects" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-24 md:mb-40 scroll-mt-32">
+    <section id="projects" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16 relative">
         <div class="lg:col-span-4">
-            <div class="sticky top-40">
-                <div class="w-16 h-16 md:w-20 md:h-20 bg-white border border-slate-200 shadow-sm rounded-[1.25rem] flex items-center justify-center mb-6 md:mb-8">
-                    <i data-lucide="folder-git-2" class="w-8 h-8 md:w-10 md:h-10 text-slate-950"></i>
-                </div>
-                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-950 tracking-tighter mb-6">Projects & Teams</h2>
-                <p class="text-lg md:text-xl text-slate-500 font-medium leading-relaxed mb-10">
-                    Organize your work into specific projects or sub-teams. This helps keep everything structured and easy to manage.
+            <div class="lg:sticky lg:top-32">
+                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Projects & Teams" %}</h2>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
+                    {% trans "Organize your work into specific projects or sub-teams. Keep operations structured and easy to manage." %}
                 </p>
-                <div class="flex gap-3">
-                    <a href="{% url 'submit_team' %}" class="btn-architectural flex-1 lg:flex-none py-3.5 px-6 md:py-4 md:px-8">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Create Team
+                <div class="flex gap-2">
+                    <a href="{% url 'submit_team' %}" class="btn-secondary w-full lg:w-auto">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Create Team" %}
                     </a>
                 </div>
             </div>
@@ -370,71 +290,68 @@
 
         <div class="lg:col-span-8">
             {% if my_teams %}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {% for team in my_teams %}
-                    <div class="structural-card p-6 md:p-8 flex flex-col group">
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="w-16 h-16 rounded-[1.25rem] bg-slate-50 text-slate-950 flex items-center justify-center font-black text-2xl border border-slate-200 shadow-sm group-hover:bg-slate-950 group-hover:text-white transition-colors duration-400">
+                    <div class="structural-card p-6 flex flex-col group h-full">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-blue-50 text-[#0A66C2] rounded-lg border border-blue-100 flex items-center justify-center font-bold text-[18px] group-hover:bg-[#0A66C2] group-hover:text-white transition-colors">
                                 {{ team.name|slice:":2"|upper }}
                             </div>
-                            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">{{ team.get_type_display }}</p>
+                            <span class="text-[11px] font-bold text-gray-500 bg-gray-50 px-2 py-1 rounded border border-gray-100 uppercase tracking-wider">
+                                {{ team.get_type_display }}
+                            </span>
                         </div>
 
-                        <a href="{% url 'team_detail' team.id %}" class="font-extrabold text-slate-950 text-2xl md:text-3xl hover:text-slate-500 transition-colors tracking-tight mb-4">{{ team.name }}</a>
+                        <h3 class="font-bold text-gray-900 text-[18px] mb-2 group-hover:text-[#0A66C2] transition-colors leading-tight">
+                            <a href="{% url 'team_detail' team.id %}">{{ team.name }}</a>
+                        </h3>
+                        <p class="text-[14px] text-gray-600 leading-relaxed line-clamp-2 mb-6 flex-1">
+                            {{ team.mission }}
+                        </p>
 
-                        <p class="text-sm md:text-base font-medium text-slate-600 leading-relaxed mb-8 flex-1 line-clamp-3">{{ team.mission }}</p>
-
-                        <div class="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between">
-                            <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                                Active Project
-                            </div>
-                            <div class="flex gap-2">
-                                <a href="{% url 'manage_team' team.id %}" class="p-3 text-slate-400 hover:text-slate-950 hover:bg-slate-50 rounded-xl transition-colors shadow-sm border border-transparent hover:border-slate-200">
-                                    <i data-lucide="settings" class="w-4 h-4 md:w-5 md:h-5"></i>
-                                </a>
-                            </div>
+                        <div class="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
+                            <span class="text-[12px] font-semibold text-gray-500">{% trans "Active Project" %}</span>
+                            <a href="{% url 'manage_team' team.id %}" class="text-gray-400 hover:text-[#0A66C2] transition-colors p-1" title="{% trans 'Manage Team' %}">
+                                <i data-lucide="settings" class="w-5 h-5"></i>
+                            </a>
                         </div>
                     </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="border-2 border-dashed border-slate-200/80 bg-white/50 rounded-[2rem] p-12 md:p-20 flex flex-col items-center justify-center text-center shadow-sm">
-                    <div class="w-20 h-20 bg-slate-50 border border-slate-100 rounded-full flex items-center justify-center mb-6"><i data-lucide="layers" class="w-8 h-8 text-slate-300"></i></div>
-                    <p class="text-2xl font-extrabold text-slate-950 mb-3 tracking-tight">No Teams Created</p>
-                    <p class="text-base md:text-lg font-medium text-slate-500 max-w-md mb-8">You haven't started any projects or teams yet. Create one to organize your goals.</p>
+                <div class="structural-card p-10 flex flex-col items-center justify-center text-center hover:border-[#CDD2D7]">
+                    <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-4 border border-gray-100"><i data-lucide="folder-git-2" class="w-6 h-6 text-gray-400"></i></div>
+                    <p class="text-[18px] font-bold text-gray-900 mb-1">{% trans "No Teams Created" %}</p>
+                    <p class="text-[14px] text-gray-500 max-w-sm">{% trans "You haven't started any projects or teams yet. Create one to organize your goals." %}</p>
                 </div>
             {% endif %}
         </div>
     </section>
 
     <!-- ==============================================
-         SECTION 4: ADMIN SUPPORT & SECURITY (Unchanged)
+         SECTION 3: SUPPORT & SECURITY
          ============================================== -->
-    <section id="support" class="mb-12 md:mb-20 scroll-mt-32">
-        <div class="w-full bg-slate-950 text-white rounded-[2rem] md:rounded-[3rem] p-10 md:p-16 lg:p-20 relative overflow-hidden group shadow-[0_20px_40px_-10px_rgba(2,6,23,0.3)]">
-            <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5 pointer-events-none"></div>
-            <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-slate-800/50 rounded-full blur-[100px] -mr-40 -mt-40 pointer-events-none group-hover:bg-slate-800 transition-colors duration-1000"></div>
+    <section id="support" class="mb-12">
+        <div class="structural-card bg-gradient-to-r from-[#0A66C2] to-[#004182] p-8 md:p-12 relative overflow-hidden border-none text-white">
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
 
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-12">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mb-8">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Secure Channel Online
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+                <div class="max-w-xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-[11px] font-bold tracking-wider mb-4 border border-white/20 uppercase">
+                        <span class="w-2 h-2 rounded-full bg-green-400"></span> {% trans "Secure Channel Online" %}
                     </div>
-                    <h2 class="text-3xl md:text-5xl lg:text-6xl font-black mb-6 text-white tracking-tighter leading-tight">
-                        Platform Support
-                    </h2>
-                    <p class="text-lg md:text-xl text-slate-400 leading-relaxed font-medium">
-                        Need assistance? Open a direct, secure line to CoreLink administrators. Send messages, check responses, or update your operational inquiries directly.
+                    <h2 class="text-2xl md:text-3xl font-bold mb-3">{% trans "Platform Support" %}</h2>
+                    <p class="text-[15px] text-blue-100 leading-relaxed font-medium">
+                        {% trans "Need assistance? Open a direct line to CoreLink administrators. Send messages, check responses, or update your operational inquiries securely." %}
                     </p>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-4 shrink-0 w-full lg:w-auto">
-                    <a href="{% url 'company_message_admin' %}" class="w-full sm:w-auto bg-white text-slate-950 px-8 py-5 rounded-[1.25rem] text-[11px] md:text-xs font-bold uppercase tracking-widest hover:bg-slate-100 transition-all flex items-center justify-center gap-3 active:scale-95 shadow-lg">
-                        New Transmission <i data-lucide="send" class="w-4 h-4"></i>
+                <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+                    <a href="{% url 'company_message_admin' %}" class="bg-white text-[#0A66C2] px-6 py-2.5 rounded-full text-[14px] font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 shadow-sm">
+                        {% trans "New Message" %} <i data-lucide="send" class="w-4 h-4"></i>
                     </a>
-                    <a href="{% url 'company_message_list' %}" class="w-full sm:w-auto bg-slate-800 text-white border border-slate-700 px-8 py-5 rounded-[1.25rem] text-[11px] md:text-xs font-bold uppercase tracking-widest hover:bg-slate-700 transition-all flex items-center justify-center gap-3 active:scale-95 shadow-sm">
-                        View History <i data-lucide="history" class="w-4 h-4"></i>
+                    <a href="{% url 'company_message_list' %}" class="bg-white/10 text-white border border-white/20 px-6 py-2.5 rounded-full text-[14px] font-bold hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
+                        {% trans "View History" %} <i data-lucide="history" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>
@@ -443,36 +360,63 @@
 
 </div>
 
+<!-- MOBILE NAV DRAWER (Section Jumper) -->
+<div id="mobile-nav-backdrop" onclick="toggleMobileNavDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
+<div id="mobile-nav-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
+    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileNavDrawer()"><div class="w-12 h-1.5 bg-gray-300 rounded-full"></div></div>
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-200">
+        <h3 class="font-bold text-[18px] text-gray-900">{% trans "Workspace Menu" %}</h3>
+        <button onclick="toggleMobileNavDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-600 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="px-2 py-2 overflow-y-auto custom-scroll">
+        <button onclick="jumpToSection('opportunities')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Postings & Pipeline" %}</span>
+        </button>
+        <button onclick="jumpToSection('projects')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Projects & Teams" %}</span>
+        </button>
+        <button onclick="jumpToSection('support')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Platform Support" %}</span>
+        </button>
+    </div>
+    <div class="h-6"></div>
+</div>
+
 <!-- ==============================================
-     LINKEDIN-STYLE MOBILE BOTTOM NAVIGATION
+     MOBILE BOTTOM NAVIGATION (Workspace Active)
      ============================================== -->
 {% if not is_inspector %}
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex justify-between items-center w-full h-[65px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
 
-    <a href="{% url 'dashboard' %}" class="mobile-nav-item text-slate-500 hover:text-slate-950 transition-colors">
+    <!-- Dashboard -->
+    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
         <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
-        <span class="mobile-nav-text">Dashboard</span>
+        <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
     </a>
 
-    <a href="#" class="mobile-nav-item text-slate-950 relative">
-        <div class="absolute top-0 w-8 h-[3px] bg-slate-950 rounded-b-full"></div>
-        <i data-lucide="layers" class="w-6 h-6 fill-slate-900/10"></i>
-        <span class="mobile-nav-text">Workspace</span>
+    <!-- Workspace (Active) -->
+    <a href="#" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
+        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
+        <i data-lucide="layers" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
     </a>
 
-    <a href="{% url 'nexus_feed' %}" class="mobile-nav-item text-slate-500 hover:text-slate-950 transition-colors">
+    <!-- The Pool -->
+    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
         <i data-lucide="users" class="w-6 h-6"></i>
-        <span class="mobile-nav-text">The Pool</span>
+        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
     </a>
 
-    <a href="{% url 'opportunities:feed' %}" class="mobile-nav-item text-slate-500 hover:text-slate-950 transition-colors relative">
+    <!-- Jobs -->
+    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
         <i data-lucide="briefcase" class="w-6 h-6"></i>
-        <span class="mobile-nav-text">Jobs</span>
+        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
     </a>
 
-    <a href="{{ user.get_absolute_url }}" target="_blank" class="mobile-nav-item text-slate-500 hover:text-slate-950 transition-colors">
+    <!-- Profile -->
+    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
         <i data-lucide="user-circle" class="w-6 h-6"></i>
-        <span class="mobile-nav-text">Profile</span>
+        <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
     </a>
 
 </nav>
@@ -481,8 +425,8 @@
 <!-- ==============================================
      TOASTS & SCRIPTS
      ============================================== -->
-<div id="share-toast" class="fixed bottom-32 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-950 text-white px-6 py-3 md:px-8 md:py-4 rounded-full shadow-[0_10px_40px_-10px_rgba(2,6,23,0.5)] transition-all duration-400 transform translate-y-32 opacity-0 z-[100] font-bold text-[10px] md:text-[11px] uppercase tracking-widest flex items-center gap-3 pointer-events-none border border-slate-800">
-    <i data-lucide="check" class="w-4 h-4 text-white"></i> Link Copied
+<div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-md shadow-lg transition-all duration-300 transform translate-y-20 opacity-0 z-[100] font-medium text-[14px] flex items-center gap-2 pointer-events-none">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-green-400"></i> {% trans "Link Copied to Clipboard" %}
 </div>
 
 <script>
@@ -490,31 +434,34 @@
         lucide.createIcons();
     }
 
-    // Contextual Sub-Navigation Scroll Logic
-    document.addEventListener('DOMContentLoaded', () => {
-        const sections = document.querySelectorAll('section[id], div[id="overview"]');
-        const navLinks = document.querySelectorAll('.sub-nav-pill');
+    function toggleMobileNavDrawer() {
+        const backdrop = document.getElementById('mobile-nav-backdrop');
+        const drawer = document.getElementById('mobile-nav-drawer');
+        const isClosed = drawer.classList.contains('translate-y-full');
+        if (isClosed) {
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.classList.remove('translate-y-full');
+            document.body.style.overflow = 'hidden';
+        } else {
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-y-full');
+            document.body.style.overflow = '';
+        }
+    }
 
-        window.addEventListener('scroll', () => {
-            let current = '';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                if (scrollY >= sectionTop - 150) {
-                    current = section.getAttribute('id');
-                }
-            });
-
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                link.classList.add('inactive');
-                if (link.getAttribute('href').includes(current)) {
-                    link.classList.remove('inactive');
-                    link.classList.add('active');
-                    link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-                }
-            });
-        });
-    });
+    function jumpToSection(sectionId) {
+        toggleMobileNavDrawer();
+        setTimeout(() => {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                const yOffset = -90;
+                const y = section.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({top: y, behavior: 'smooth'});
+            }
+        }, 300);
+    }
 
     let shareToastTimeout;
     function copyExactProfileLink(djangoUrlPath) {
@@ -522,12 +469,12 @@
         navigator.clipboard.writeText(fullUrl).then(() => {
             const toast = document.getElementById('share-toast');
             clearTimeout(shareToastTimeout);
-            toast.classList.remove('translate-y-32', 'opacity-0');
+            toast.classList.remove('translate-y-20', 'opacity-0');
             if (navigator.vibrate) navigator.vibrate(10);
             shareToastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-32', 'opacity-0');
+                toast.classList.add('translate-y-20', 'opacity-0');
             }, 3000);
         });
     }
 </script>
-{% endblock %}
+{% endblock content %}

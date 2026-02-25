@@ -10,6 +10,7 @@ urlpatterns = [
     path('workspace/', views.WorkspaceOpportunityListView.as_view(), name='workspace_list'),
     path('workspace/create/', views.OpportunityCreateView.as_view(), name='create'),
     # --- 1. WORKSPACE (Posting & Managing) ---
+path('workspace/application/<uuid:application_id>/inspect/', views.inspect_applicant_profile, name='inspect_profile'),
     path('workspace/', views.WorkspaceOpportunityListView.as_view(), name='workspace_list'),
     path('workspace/create/', views.OpportunityCreateView.as_view(), name='create'),
 path('workspace/job/<uuid:pk>/edit/', views.OpportunityUpdateView.as_view(), name='edit'),

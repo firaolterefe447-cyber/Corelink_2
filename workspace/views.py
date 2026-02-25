@@ -111,6 +111,19 @@ from opportunities.models import JobPost, JobApplication
 from .models import Team  # Adjust based on your actual app structure
 
 
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import TemplateView
+
+# 👉 Make sure these match your actual app names!
+from opportunities.models import JobPost, JobApplication
+from .models import Team
+# from users.models import ... (import your other models if needed)
+
+# ==========================================
+# 1. UNIVERSAL DASHBOARD VIEW
+# ==========================================
 class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
     """Fallback / Universal Dashboard."""
     template_name = 'workspace/dashboard.html'
@@ -122,17 +135,22 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
         context['my_requests'] = user.connection_applications.all().order_by('-created_at')
 
-        # 1. Jobs they posted
-        context['my_opportunities'] = JobPost.objects.filter(posted_by=user).order_by('-created_at')
+        # 🔥 FIX: Added select_related for company and posted_by so the template doesn't skip them
+        context['my_opportunities'] = JobPost.objects.filter(
+            posted_by=user
+        ).select_related('company', 'posted_by').order_by('-created_at')
 
-        # 2. Jobs they applied to (The Tracker)
-        context['my_applications'] = JobApplication.objects.filter(applicant=user).select_related(
-            'job', 'job__company', 'job__posted_by'
-        ).order_by('-created_at')
+        # 🔥 FIX: Added select_related for the application tracker
+        context['my_applications'] = JobApplication.objects.filter(
+            applicant=user
+        ).select_related('job', 'job__company', 'job__posted_by').order_by('-created_at')
 
         return context
 
 
+# ==========================================
+# 2. FOUNDER WORKSPACE VIEW
+# ==========================================
 class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
     """Primary operational console for Founders."""
     template_name = 'workspace/founder_workspace.html'
@@ -154,17 +172,22 @@ class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
 
         context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
 
-        # 1. Jobs they posted
-        context['my_opportunities'] = JobPost.objects.filter(posted_by=user).order_by('-created_at')
+        # 🔥 FIX: Fetching opportunities with Company data to prevent UI blanking
+        context['my_opportunities'] = JobPost.objects.filter(
+            posted_by=user
+        ).select_related('company', 'posted_by').order_by('-created_at')
 
-        # 2. Jobs they applied to (The Tracker)
-        context['my_applications'] = JobApplication.objects.filter(applicant=user).select_related(
-            'job', 'job__company', 'job__posted_by'
-        ).order_by('-created_at')
+        # 🔥 FIX: Tracking applications
+        context['my_applications'] = JobApplication.objects.filter(
+            applicant=user
+        ).select_related('job', 'job__company', 'job__posted_by').order_by('-created_at')
 
         return context
 
 
+# ==========================================
+# 3. VISIONARY ACTION PAGE
+# ==========================================
 @login_required
 def visionary_action_page(request):
     """Primary operational console for Visionaries."""
@@ -177,17 +200,22 @@ def visionary_action_page(request):
         'my_requests': user.connection_applications.all().order_by('-created_at'),
         'my_teams': my_teams,
 
-        # 1. Jobs they posted
-        'my_opportunities': JobPost.objects.filter(posted_by=user).order_by('-created_at'),
+        # 🔥 FIX: Added select_related here too
+        'my_opportunities': JobPost.objects.filter(
+            posted_by=user
+        ).select_related('company', 'posted_by').order_by('-created_at'),
 
-        # 2. Jobs they applied to (The Tracker)
-        'my_applications': JobApplication.objects.filter(applicant=user).select_related(
-            'job', 'job__company', 'job__posted_by'
-        ).order_by('-created_at'),
+        # 🔥 FIX: Complete job and company relations for the tracker
+        'my_applications': JobApplication.objects.filter(
+            applicant=user
+        ).select_related('job', 'job__company', 'job__posted_by').order_by('-created_at'),
     }
     return render(request, 'workspace/visionary_action_page.html', context)
 
 
+# ==========================================
+# 4. EXPERT ACTION PAGE
+# ==========================================
 @login_required
 def expert_action_page(request):
     """Primary operational console for Experts."""
@@ -199,13 +227,15 @@ def expert_action_page(request):
         'my_requests': user.connection_applications.all().order_by('-created_at'),
         'my_teams': Team.objects.filter(memberships__user=user).distinct(),
 
-        # 1. Jobs they posted
-        'my_opportunities': JobPost.objects.filter(posted_by=user).order_by('-created_at'),
+        # 🔥 FIX: Opportunities fetched safely
+        'my_opportunities': JobPost.objects.filter(
+            posted_by=user
+        ).select_related('company', 'posted_by').order_by('-created_at'),
 
-        # 2. Jobs they applied to (The Tracker)
-        'my_applications': JobApplication.objects.filter(applicant=user).select_related(
-            'job', 'job__company', 'job__posted_by'
-        ).order_by('-created_at'),
+        # 🔥 FIX: Tracker fetched safely
+        'my_applications': JobApplication.objects.filter(
+            applicant=user
+        ).select_related('job', 'job__company', 'job__posted_by').order_by('-created_at'),
     }
     return render(request, 'workspace/expert_action_page.html', context)
 # ==============================================================================================================

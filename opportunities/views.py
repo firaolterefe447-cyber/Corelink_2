@@ -74,19 +74,34 @@ class OpportunityCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
+# Make sure JobApplication is imported at the top of your opportunities/views.py!
+from .models import JobPost, JobApplication
+
+
 class WorkspaceOpportunityListView(LoginRequiredMixin, ListView):
     """
-    Dashboard view for users to see the status of the jobs they posted.
+    Dashboard view for users to see the status of the jobs they posted AND tracked connections.
     """
     model = JobPost
     template_name = 'opportunities/workspace/my_opportunities.html'
     context_object_name = 'my_opportunities'
 
     def get_queryset(self):
-        # Only show jobs THIS user posted
-        return JobPost.objects.filter(posted_by=self.request.user).order_by('-created_at')
+        # 1. WHAT THEY POSTED: Only show jobs THIS user posted
+        return JobPost.objects.filter(
+            posted_by=self.request.user
+        ).select_related('company', 'posted_by').order_by('-created_at')
 
+    def get_context_data(self, **kwargs):
+        # Call the base implementation first to get a context
+        context = super().get_context_data(**kwargs)
 
+        # 2. WHAT THEY APPLIED TO: Pass the Tracked Connections to the HTML
+        context['my_applications'] = JobApplication.objects.filter(
+            applicant=self.request.user
+        ).select_related('job', 'job__company', 'job__posted_by').order_by('-created_at')
+
+        return context
 # opportunities/views.py (Append this to the file)
 
 from django.views.generic import ListView, DetailView
@@ -172,9 +187,15 @@ class OpportunityFeedView(ListView):
 # ------------------------------------------------------------------------
 # THE DETAIL PAGE (THE GRAVITY WELL)
 # ------------------------------------------------------------------------
+from django.db.models import F
+from django.views.generic import DetailView
+from .models import JobPost, JobApplication
+
+
 class OpportunityDetailView(DetailView):
     """
-    Displays the Cover Image, Description, and Attribution securely.
+    Displays the Cover Image, Description, and Attribution securely
+    while tracking view counts.
     """
     model = JobPost
     template_name = 'opportunities/public/detail.html'
@@ -182,12 +203,24 @@ class OpportunityDetailView(DetailView):
 
     def get_queryset(self):
         # Security: Users can only view details of ACTIVE jobs via direct URL
+        # Performance: select_related/prefetch_related reduces database hits
         return JobPost.objects.filter(status=JobPost.Status.ACTIVE).select_related(
             'posted_by', 'company'
         ).prefetch_related('required_skills')
 
+    def get_object(self, queryset=None):
+        # 1. Retrieve the object based on get_queryset filtering
+        obj = super().get_object(queryset)
+
+        # 2. Increment the view count securely at the database level.
+        # This avoids race conditions and ensures the count is accurate.
+        JobPost.objects.filter(pk=obj.pk).update(views_count=F('views_count') + 1)
+
+        return obj
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         # Check if the logged-in user has already applied
         has_applied = False
         if self.request.user.is_authenticated:
@@ -198,7 +231,6 @@ class OpportunityDetailView(DetailView):
 
         context['has_applied'] = has_applied
         return context
-
 
 # opportunities/views.py
 from django.views.decorators.http import require_POST
@@ -400,3 +432,20 @@ class OpportunityDeleteView(LoginRequiredMixin, DeleteView):
     def delete(self, request, *args, **kwargs):
         messages.info(self.request, "🗑️ Opportunity permanently deleted.")
         return super().delete(request, *args, **kwargs)
+
+
+@login_required
+def inspect_applicant_profile(request, application_id):
+    """
+    Smart Redirect: Marks the application as 'VIEWED' exactly when
+    the Creator clicks to look at the candidate's CoreLink profile.
+    """
+    application = get_object_or_404(JobApplication, pk=application_id)
+
+    # Only update status if it is currently 'LINKED'
+    if application.status == JobApplication.Status.LINKED:
+        application.status = JobApplication.Status.VIEWED
+        application.save(update_fields=['status'])
+
+    # Redirect securely to the candidate's public profile
+    return redirect(application.applicant.get_absolute_url())

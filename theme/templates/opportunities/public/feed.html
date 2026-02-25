@@ -261,14 +261,19 @@
 <!-- PAGE CONTAINER -->
 <div class="min-h-screen pb-safe pt-24 md:pt-32">
 
-    <!-- 1. HERO & SEARCH COMMAND CENTER -->
+    <!-- 1. HERO & SEARCH COMMAND CENTER (REDESIGNED FOR CLEANLINESS) -->
     <section class="max-w-[72rem] mx-auto px-4 md:px-8 mb-12">
-        <div class="text-center mb-8">
-            <h1 class="text-3xl md:text-5xl font-bold text-gray-900 tracking-tight mb-4 nav-heading">
-                {% trans "Find Your Next Role" %}
+        <div class="flex flex-col items-center text-center mb-10 max-w-3xl mx-auto">
+
+            <!-- Sleek, properly sized heading -->
+            <h1 class="text-2xl md:text-4xl font-bold text-gray-900 leading-tight mb-4 nav-heading">
+                {% trans "Find Jobs, Internships & Opportunities" %} <br class="hidden md:block" />
+                <span class="text-gray-500 font-medium text-xl md:text-3xl">{% trans "Across Ethiopia" %}</span>
             </h1>
-            <p class="text-[15px] md:text-[17px] text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                {% trans "Search through verified opportunities, permanent roles, and professional collaborations across the network." %}
+
+            <!-- Softer description -->
+            <p class="text-[14px] md:text-[16px] text-gray-600 leading-relaxed max-w-2xl px-2">
+                {% trans "Discover your next career move and connect with top employers, remote roles, and professional collaborations across the nation." %}
             </p>
         </div>
 
@@ -320,14 +325,6 @@
                     </div>
                 </div>
             </form>
-
-            <!-- Quick Filters / Tags -->
-            <div class="mt-4 flex flex-wrap justify-center items-center gap-2">
-                <span class="text-[13px] text-gray-500 font-medium">{% trans "Trending searches:" %}</span>
-                <button type="button" onclick="setSearch('Python')" class="px-3 py-1 bg-white border border-[#CDD2D7] hover:bg-gray-50 text-[13px] text-gray-700 rounded-full font-medium transition-colors">Python</button>
-                <button type="button" onclick="setSearch('Remote')" class="px-3 py-1 bg-white border border-[#CDD2D7] hover:bg-gray-50 text-[13px] text-gray-700 rounded-full font-medium transition-colors">{% trans "Remote" %}</button>
-                <button type="button" onclick="setSearch('Design')" class="px-3 py-1 bg-white border border-[#CDD2D7] hover:bg-gray-50 text-[13px] text-gray-700 rounded-full font-medium transition-colors">Design</button>
-            </div>
         </div>
     </section>
 
@@ -337,10 +334,10 @@
         <!-- Top Action Row -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <h2 class="text-[20px] font-bold text-gray-900 nav-heading">
-                {% if opportunities %}{% trans "Latest Opportunities" %}{% else %}{% trans "No Results" %}{% endif %}
+                {% if opportunities %}{% trans "Latest Opportunities" %}{% else %}{% trans "Results" %}{% endif %}
             </h2>
-            <a href="{% url 'opportunities:create' %}" class="btn-primary w-full sm:w-auto text-[14px] !py-2 !px-4">
-                <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post Role" %}
+            <a href="{% url 'opportunities:create' %}" class="btn-primary w-full sm:w-auto text-[14px] !py-2 !px-4 shadow-sm hover:shadow-md transition-shadow">
+                <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post Jobs and Opportunity" %}
             </a>
         </div>
 
@@ -358,14 +355,22 @@
                              class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
                     {% else %}
-                        <!-- Fallback Corporate Gradient -->
-                        <div class="w-full h-full flex items-center justify-center">
-                            <i data-lucide="briefcase" class="text-[#0A66C2]/30 w-12 h-12"></i>
+                        <!-- Beautiful Branded Fallback (Same dimensions, does not break layout) -->
+                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#09509e] to-[#002f5e] relative overflow-hidden transition-transform duration-700 group-hover:scale-105">
+                            <!-- Abstract glowing light effects -->
+                            <div class="absolute -top-12 -right-12 w-32 h-32 bg-[#0A66C2] rounded-full blur-2xl opacity-60"></div>
+                            <div class="absolute -bottom-8 -left-8 w-24 h-24 bg-blue-400 rounded-full blur-2xl opacity-20"></div>
+
+                            <!-- Elegant CoreLink Text -->
+                            <h3 class="relative z-10 text-white font-black tracking-widest text-[16px] md:text-lg drop-shadow-md flex items-center gap-2">
+                                <i data-lucide="briefcase" class="w-5 h-5 text-blue-200"></i>
+                                CORELINK JOBS
+                            </h3>
                         </div>
                     {% endif %}
 
                     <!-- ATTRIBUTION BADGE (Who posted it?) -->
-                    <div class="absolute top-3 left-3">
+                    <div class="absolute top-3 left-3 z-20">
                         {% if job.attribution_type == "ADMIN" %}
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0A66C2] text-white text-[11px] font-bold tracking-wider shadow-sm">
                                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> {% trans "CoreLink Official" %}
@@ -425,7 +430,7 @@
                         </div>
 
                         <a href="{% url 'opportunities:detail' job.id %}" class="inline-flex items-center gap-1 text-[14px] font-bold text-[#0A66C2] hover:underline">
-                            {% trans "View Role" %} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            {% trans "View Opportunity" %} <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </a>
                     </div>
                 </div>
@@ -457,14 +462,14 @@
         {% endif %}
 
         {% else %}
-        <!-- EMPTY STATE (Professional) -->
-        <div class="structural-card p-12 flex flex-col items-center justify-center text-center mt-6">
-            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4 text-gray-400">
-                <i data-lucide="search-x" class="w-8 h-8"></i>
+        <!-- EMPTY STATE (Jobs Coming Soon) -->
+        <div class="structural-card p-12 flex flex-col items-center justify-center text-center mt-4">
+            <div class="w-20 h-20 bg-[#EBF4FD] rounded-full flex items-center justify-center mb-5 text-[#0A66C2]">
+                <i data-lucide="briefcase" class="w-10 h-10"></i>
             </div>
-            <h3 class="text-[20px] font-bold text-gray-900 mb-2">{% trans "No roles found" %}</h3>
-            <p class="text-[15px] text-gray-600 mb-8 max-w-md">
-                {% trans "We couldn't find any opportunities matching your exact criteria. Try adjusting your filters." %}
+            <h3 class="text-[22px] font-bold text-gray-900 mb-3 nav-heading">{% trans "Jobs & Opportunities Coming Soon" %}</h3>
+            <p class="text-[15px] text-gray-600 mb-8 max-w-lg leading-relaxed">
+                {% trans "We are currently curating the best roles. Please check back later, or clear your search filters if you're looking for something specific." %}
             </p>
             <div class="flex justify-center w-full">
                 <a href="{% url 'opportunities:feed' %}" class="btn-secondary">
@@ -562,13 +567,6 @@
 <script>
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
-    }
-
-    // Keyword tag helper
-    function setSearch(keyword) {
-        const input = document.querySelector('input[name="q"]');
-        input.value = keyword;
-        input.form.submit();
     }
 
     // Mobile Language Drawer Logic

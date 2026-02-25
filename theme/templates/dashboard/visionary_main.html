@@ -242,14 +242,14 @@
         font-weight: 600;
         background-color: transparent;
         color: var(--text-muted);
-        border: 1px solid var(--text-muted);
+        border: 1px solid var(--border-hard);
         transition: all 0.2s ease;
         padding: 0.5rem 1.25rem;
     }
     .btn-secondary:hover {
         color: var(--text-dark);
         border-color: var(--text-dark);
-        background-color: rgba(0,0,0,0.04);
+        background-color: rgba(0,0,0,0.02);
     }
     .btn-secondary:active {
         transform: scale(0.98);
@@ -316,7 +316,7 @@
                     </a>
                 </div>
 
-                <div class="w-full sm:w-auto flex items-center gap-3 pb-2">
+                <div class="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-3 pb-2">
                     <a href="{% url 'visionary_settings' %}" class="btn-primary w-full sm:w-auto">
                         <i data-lucide="edit-3" class="w-4 h-4 mr-1"></i> {% trans "Edit Profile" %}
                     </a>
@@ -325,30 +325,30 @@
 
             <!-- Typography & Info -->
             <div class="max-w-4xl">
-                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight mb-1">
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight mb-1 break-words">
                     {{ user.full_name }}
                 </h1>
 
                 {% if profile.headline %}
-                    <h2 class="text-[17px] text-gray-800 mb-3 leading-snug">{{ profile.headline }}</h2>
+                    <h2 class="text-[17px] text-gray-800 mb-3 leading-snug break-words">{{ profile.headline }}</h2>
                 {% endif %}
 
                 <!-- Badges -->
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
-                    <span class="flex items-center gap-1.5 text-[14px] text-gray-600 font-medium">
-                        <i data-lucide="briefcase" class="w-4 h-4 text-gray-400"></i>
+                    <span class="flex items-center gap-1.5 text-[14px] text-gray-600 font-medium break-words">
+                        <i data-lucide="briefcase" class="w-4 h-4 text-gray-400 shrink-0"></i>
                         {{ profile.current_title|default:_("Defining My Path") }}
                         {% if profile.institution %} {% trans "at" %} <span class="font-semibold text-gray-800">{{ profile.institution }}</span>{% endif %}
                     </span>
-                    <span class="flex items-center gap-1.5 text-[14px] text-gray-600 font-medium">
-                        <i data-lucide="map-pin" class="w-4 h-4 text-gray-400"></i> {{ profile.location|default:_("Global") }}
+                    <span class="flex items-center gap-1.5 text-[14px] text-gray-600 font-medium break-words">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-gray-400 shrink-0"></i> {{ profile.location|default:_("Global") }}
                     </span>
                 </div>
 
                 <!-- Bio Block -->
                 <div class="bg-gray-50 border border-gray-100 rounded-lg p-5">
                     <h3 class="text-sm font-semibold text-gray-900 mb-2">{% trans "About" %}</h3>
-                    <p class="text-[15px] text-gray-700 leading-relaxed whitespace-pre-line">
+                    <p class="text-[15px] text-gray-700 leading-relaxed whitespace-pre-line break-words">
                         {{ profile.bio_narrative|default:_("Your digital identity starts here. Write a comprehensive bio to share your vision, your story, and what drives you to succeed in the tech and business world.") }}
                     </p>
                 </div>
@@ -369,13 +369,13 @@
             <div class="lg:sticky lg:top-32">
                 <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "My Vision" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Long-term plans and goals to define your professional direction." %}
+                    {% trans "Outline your long-term career plans, overarching goals, and the strategic direction you are taking to achieve professional success." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'block_create' %}" class="btn-secondary flex-1 lg:flex-none">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add" %}
                     </a>
-                    <a href="{% url 'visionary_blocks' %}" class="btn-secondary w-10 !px-0 shrink-0">
+                    <a href="{% url 'visionary_blocks' %}" class="btn-secondary w-10 !px-0 shrink-0" title="{% trans 'Manage Vision' %}">
                         <i data-lucide="settings-2" class="w-4 h-4"></i>
                     </a>
                 </div>
@@ -384,7 +384,7 @@
 
         <div class="lg:col-span-8 space-y-4">
             {% for block in blocks %}
-            <div class="structural-card p-6">
+            <div class="structural-card p-6 break-words">
                 <h3 class="font-bold text-gray-900 text-[18px] mb-2">{{ block.title }}</h3>
                 <p class="text-[15px] text-gray-700 leading-relaxed">{{ block.content }}</p>
             </div>
@@ -407,7 +407,7 @@
                 <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Current Focus" %}</h2>
 
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "What you are working on or studying right now. Keep your network updated." %}
+                    {% trans "Post your current work, learning, or projects so that others can see your focus, collaborate with you, and help you meet like-minded professionals." %}
                 </p>
 
                 <button onclick="toggleStatusEdit()" id="toggle-focus-btn" class="btn-secondary w-full lg:w-auto">
@@ -417,26 +417,32 @@
         </div>
 
         <div class="lg:col-span-8">
-            <!-- Display State -->
+            <!-- Display State (Redesigned) -->
             <div id="status-display-state" class="structural-card p-6 md:p-8 flex flex-col h-full bg-white">
                 <div class="mb-8">
-                    <span class="text-[18px] font-medium leading-relaxed whitespace-pre-line text-gray-800 italic border-l-4 border-[#0A66C2] pl-4 block">
-                        "{{ profile.right_now|default:_('Defining my current professional focus and immediate bandwidth...') }}"
-                    </span>
+                    <!-- Clean, highly readable focus box instead of messy large italics -->
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-5 md:p-6 shadow-sm">
+                        <p class="text-[15px] leading-relaxed whitespace-pre-line text-gray-800 break-words">
+                            {{ profile.right_now|default:_('Defining my current professional focus and immediate bandwidth...') }}
+                        </p>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-auto border-t border-gray-100 pt-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-auto border-t border-gray-100 pt-6">
                     <div class="flex flex-col">
-                        <span class="text-[13px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{% trans "Primary Goal" %}</span>
-                        <span class="text-[15px] font-bold text-gray-900">{{ profile.get_current_search_display|default:_("Open to Opportunities") }}</span>
+                        <span class="text-[12px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">{% trans "Primary Goal" %}</span>
+                        <span class="text-[15px] font-semibold text-gray-900 flex items-center gap-2 break-words">
+                            <i data-lucide="target" class="w-4 h-4 text-[#0A66C2] shrink-0"></i>
+                            {{ profile.get_current_search_display|default:_("Open to Opportunities") }}
+                        </span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-[13px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{% trans "Availability" %}</span>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            {% if profile.collaboration_status == 'OPEN' %} <div class="w-3 h-3 rounded-full bg-green-600"></div>
-                            {% elif profile.collaboration_status == 'BUSY' %} <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                            {% else %} <div class="w-3 h-3 rounded-full bg-red-600"></div> {% endif %}
-                            <span class="text-[15px] font-bold text-gray-900">{{ profile.get_collaboration_status_display|default:_("Open to Collaborate") }}</span>
+                        <span class="text-[12px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">{% trans "Availability" %}</span>
+                        <div class="flex items-center gap-2 break-words">
+                            {% if profile.collaboration_status == 'OPEN' %} <div class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_0_2px_rgba(34,197,94,0.2)] shrink-0"></div>
+                            {% elif profile.collaboration_status == 'BUSY' %} <div class="w-2.5 h-2.5 rounded-full bg-yellow-500 shadow-[0_0_0_2px_rgba(234,179,8,0.2)] shrink-0"></div>
+                            {% else %} <div class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_0_2px_rgba(239,68,68,0.2)] shrink-0"></div> {% endif %}
+                            <span class="text-[15px] font-semibold text-gray-900">{{ profile.get_collaboration_status_display|default:_("Open to Collaborate") }}</span>
                         </div>
                     </div>
                 </div>
@@ -455,7 +461,7 @@
                     <div class="space-y-5">
                         <div>
                             <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "What are you focusing on right now?" %}</label>
-                            <textarea name="right_now" rows="3" class="magic-input resize-none" placeholder="{% trans 'Type your current focus...' %}">{{ profile.right_now|default_if_none:'' }}</textarea>
+                            <textarea name="right_now" rows="4" class="magic-input resize-none" placeholder="{% trans 'Type your current focus, projects, or what you are studying...' %}">{{ profile.right_now|default_if_none:'' }}</textarea>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -500,13 +506,13 @@
             <div class="lg:sticky lg:top-32">
                 <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Progress Log" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Write your daily learnings and thoughts to build your public history." %}
+                    {% trans "Document your daily milestones, key learnings, and professional thoughts to build a transparent and compelling public history of your journey." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'log_create' %}" class="btn-secondary flex-1 lg:flex-none">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add" %}
                     </a>
-                    <a href="{% url 'visionary_logs' %}" class="btn-secondary w-10 !px-0 shrink-0">
+                    <a href="{% url 'visionary_logs' %}" class="btn-secondary w-10 !px-0 shrink-0" title="{% trans 'Manage Logs' %}">
                         <i data-lucide="settings-2" class="w-4 h-4"></i>
                     </a>
                 </div>
@@ -516,7 +522,7 @@
         <div class="lg:col-span-8">
             <div class="ml-3 sm:ml-5 pl-6 sm:pl-8 border-l-[3px] border-[#DCE6F1] space-y-6 relative">
                 {% for log in logs|slice:":5" %}
-                <a href="{% url 'visionary_logs' %}" class="structural-card block p-5 sm:p-6 relative group border-transparent hover:border-[#DCE6F1]">
+                <a href="{% url 'visionary_logs' %}" class="structural-card block p-5 sm:p-6 relative group border-transparent hover:border-[#DCE6F1] break-words">
                     <div class="timeline-node mt-[0.5rem] -left-[2.05rem] sm:-left-[2.55rem]"></div>
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-2">
                         <h3 class="font-bold text-gray-900 text-[17px] group-hover:text-[#0A66C2] transition-colors">{{ log.title }}</h3>
@@ -543,13 +549,13 @@
             <div class="lg:sticky lg:top-32">
                 <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Projects" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Portfolio and case studies proving your expertise." %}
+                    {% trans "Showcase your portfolio, detailed case studies, and practical builds that demonstrate your hands-on expertise and problem-solving capabilities." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'vis_project_create' %}" class="btn-secondary flex-1 lg:flex-none">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add" %}
                     </a>
-                    <a href="{% url 'visionary_projects' %}" class="btn-secondary w-10 !px-0 shrink-0">
+                    <a href="{% url 'visionary_projects' %}" class="btn-secondary w-10 !px-0 shrink-0" title="{% trans 'Manage Projects' %}">
                         <i data-lucide="settings-2" class="w-4 h-4"></i>
                     </a>
                 </div>
@@ -559,7 +565,7 @@
         <div class="lg:col-span-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {% for project in projects|slice:":4" %}
-                <a href="{% url 'visionary_projects' %}" class="structural-card flex flex-col h-full group overflow-hidden">
+                <a href="{% url 'visionary_projects' %}" class="structural-card flex flex-col h-full group overflow-hidden break-words">
                     <div class="aspect-[16/9] bg-[#EBF4FD] relative overflow-hidden shrink-0 border-b border-[#DCE6F1]">
                         {% if project.gallery.first %}
                             <img src="{{ project.gallery.first.file.url }}" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
@@ -586,63 +592,37 @@
     </section>
 
     <!-- ==============================================
-         SECTION 5: SKILLS & CERTS
+         SECTION 5: SKILLS
          ============================================== -->
     <section id="nav-skills" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
                 <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Skills & Expertise" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Verified skills and professional certifications." %}
+                    {% trans "Highlight your core competencies, technical abilities, and soft skills to give collaborators a clear view of your strengths." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'target_create' %}" class="btn-secondary flex-1 lg:flex-none">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Skill" %}
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Skill" %}
                     </a>
-                    <a href="{% url 'cert_create' %}" class="btn-secondary flex-1 lg:flex-none">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Cert" %}
+                    <!-- FIXED URL HERE: using target manager instead of non-existent skill manager -->
+                    <a href="{% url 'visionary_targets' %}" class="btn-secondary w-10 !px-0 shrink-0" title="{% trans 'Manage Skills' %}">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>
         </div>
 
-        <div class="lg:col-span-8 space-y-8">
-            <!-- Skills -->
-            <div>
-                <h3 class="text-[15px] font-semibold text-gray-900 mb-3 uppercase tracking-wider">{% trans "Skills" %}</h3>
+        <div class="lg:col-span-8">
+            <div class="structural-card p-6 md:p-8">
                 <div class="flex flex-wrap gap-2">
                     {% for target in targets %}
-                    <div class="px-4 py-1.5 bg-white border border-[#CDD2D7] rounded-full flex items-center gap-2">
-                        <span class="text-[14px] font-semibold text-gray-800">{{ target.skill_name }}</span>
+                    <div class="px-4 py-2 bg-gray-50 border border-[#CDD2D7] rounded-full flex items-center gap-2 cursor-default hover:border-[#0A66C2] transition-colors">
+                        <span class="text-[14px] font-semibold text-gray-800 break-words">{{ target.skill_name }}</span>
                     </div>
                     {% empty %}
-                    <div class="w-full structural-card p-6 flex items-center justify-center text-center">
-                        <p class="text-[14px] text-gray-500">{% trans "No skills listed yet." %}</p>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Certifications -->
-            <div id="nav-certs">
-                <h3 class="text-[15px] font-semibold text-gray-900 mb-3 uppercase tracking-wider flex items-center justify-between">
-                    {% trans "Licenses & Certifications" %}
-                    <a href="{% url 'visionary_certs' %}" class="text-[#0A66C2] hover:underline text-[13px] capitalize font-medium">{% trans "Manage" %}</a>
-                </h3>
-                <div class="space-y-3">
-                    {% for cert in certifications %}
-                    <div class="structural-card p-4 flex items-center gap-4">
-                        <div class="w-12 h-12 bg-gray-50 flex items-center justify-center border border-gray-200 shrink-0">
-                            <i data-lucide="award" class="w-6 h-6 text-gray-500"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-gray-900 text-[16px] mb-0.5">{{ cert.name }}</h3>
-                            <span class="text-[14px] text-gray-600">{{ cert.issuing_organization }}</span>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="structural-card p-6 flex flex-col items-center justify-center text-center">
-                        <p class="text-[14px] text-gray-500">{% trans "Verify your expertise by adding formal certificates." %}</p>
+                    <div class="w-full py-8 flex items-center justify-center text-center">
+                        <p class="text-[14px] text-gray-500">{% trans "No skills listed yet. Add your core competencies." %}</p>
                     </div>
                     {% endfor %}
                 </div>
@@ -651,18 +631,65 @@
     </section>
 
     <!-- ==============================================
-         SECTION 6: CONNECT
+         SECTION 6: CERTIFICATIONS
+         ============================================== -->
+    <section id="nav-certs" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
+        <div class="lg:col-span-4">
+            <div class="lg:sticky lg:top-32">
+                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Certifications" %}</h2>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
+                    {% trans "Provide verified proof of your knowledge through formal licenses, course completions, and professional certifications." %}
+                </p>
+                <div class="flex gap-2">
+                    <a href="{% url 'cert_create' %}" class="btn-secondary flex-1 lg:flex-none">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Cert" %}
+                    </a>
+                    <a href="{% url 'visionary_certs' %}" class="btn-secondary w-10 !px-0 shrink-0" title="{% trans 'Manage Certs' %}">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8">
+            <div class="space-y-4">
+                {% for cert in certifications %}
+                <div class="structural-card p-5 flex items-center gap-5 hover:border-[#DCE6F1] transition-colors break-words">
+                    <div class="w-14 h-14 bg-[#F8FAFC] flex items-center justify-center border border-gray-200 rounded-lg shrink-0">
+                        <i data-lucide="award" class="w-7 h-7 text-[#0A66C2]/70"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-gray-900 text-[16px] mb-1 truncate">{{ cert.name }}</h3>
+                        <span class="text-[14px] font-medium text-gray-600 truncate block">{{ cert.issuing_organization }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="structural-card p-10 flex flex-col items-center justify-center text-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3"><i data-lucide="shield-check" class="w-5 h-5 text-gray-400"></i></div>
+                    <p class="text-[17px] font-bold text-gray-900 mb-1">{% trans "No Certifications" %}</p>
+                    <p class="text-[14px] text-gray-500 max-w-sm">{% trans "Verify your expertise by adding formal certificates." %}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================
+         SECTION 7: CONNECT
          ============================================== -->
     <section id="nav-connect" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-10">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Contact Info" %}</h2>
+                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Contact & Network" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Direct contact methods and online presence." %}
+                    {% trans "List your direct communication channels and professional social profiles so the community can easily reach out and connect with you." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'vis_social_create' %}" class="btn-secondary flex-1 lg:flex-none">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Link" %}
+                    </a>
+                    <a href="{% url 'visionary_network' %}" class="btn-secondary w-10 !px-0 shrink-0" title="{% trans 'Manage Network' %}">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>
@@ -671,14 +698,14 @@
         <div class="lg:col-span-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {% for contact in contact_methods %}
-                <div class="structural-card flex items-center gap-3 p-4">
+                <div class="structural-card flex items-center gap-3 p-4 min-w-0">
                     <i data-lucide="{{ contact.icon_name|default:'mail' }}" class="w-5 h-5 text-gray-500 shrink-0"></i>
-                    <span class="text-[15px] font-medium text-[#0A66C2] truncate hover:underline cursor-pointer">{{ contact.value }}</span>
+                    <span class="text-[15px] font-medium text-[#0A66C2] truncate hover:underline cursor-pointer flex-1">{{ contact.value }}</span>
                 </div>
                 {% endfor %}
 
                 {% for social in social_links %}
-                <a href="{{ social.url }}" target="_blank" class="structural-card flex items-center gap-3 p-4 group hover:bg-gray-50">
+                <a href="{{ social.url }}" target="_blank" class="structural-card flex items-center gap-3 p-4 group hover:bg-gray-50 min-w-0">
                     <i data-lucide="external-link" class="w-5 h-5 text-gray-500 shrink-0"></i>
                     <span class="text-[15px] font-medium text-[#0A66C2] group-hover:underline flex-1 truncate">{{ social.platform|default:_("Website") }}</span>
                 </a>
@@ -774,7 +801,10 @@
             <span class="font-semibold text-[15px] text-gray-800">{% trans "Projects" %}</span>
         </button>
         <button onclick="jumpToSection('nav-skills')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Skills & Certifications" %}</span>
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Skills" %}</span>
+        </button>
+        <button onclick="jumpToSection('nav-certs')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Certifications" %}</span>
         </button>
         <button onclick="jumpToSection('nav-connect')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
             <span class="font-semibold text-[15px] text-gray-800">{% trans "Contact Info" %}</span>
