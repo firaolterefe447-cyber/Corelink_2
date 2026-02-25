@@ -562,7 +562,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 4: EXPERT THOUGHTS (PROGRESS LOG EQUIV)
+         SECTION 4: EXPERT THOUGHTS
          ============================================== -->
     <section id="nav-thoughts" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
@@ -646,69 +646,39 @@
     </section>
 
     <!-- ==============================================
-         SECTION 6: SKILLS & CREDENTIALS
+         SECTION 6: SKILLS
          ============================================== -->
     <section id="nav-skills" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Skills & Credentials" %}</h2>
+                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Skills" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Verified skills, academic degrees, and formal credentials." %}
+                    {% trans "Verified technical capabilities, software tools, and professional soft skills." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'skill_create' %}" class="btn-secondary flex-1 lg:flex-none">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Skill" %}
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Skill" %}
                     </a>
-                    <a href="{% url 'credential_create' %}" class="btn-secondary flex-1 lg:flex-none">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Cert" %}
+                    <a href="{% url 'manage_skills' %}" class="btn-secondary w-10 !px-0 shrink-0">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>
         </div>
 
-        <div class="lg:col-span-8 space-y-8">
-            <!-- Skills Matrix -->
-            <div>
-                <h3 class="text-[15px] font-semibold text-gray-900 mb-3 uppercase tracking-wider flex items-center justify-between">
-                    {% trans "Skills Matrix" %}
-                    <a href="{% url 'manage_skills' %}" class="text-[#0A66C2] hover:underline text-[13px] capitalize font-medium">{% trans "Manage" %}</a>
-                </h3>
-                <div class="flex flex-wrap gap-2">
+        <div class="lg:col-span-8">
+            <div class="structural-card p-6 min-h-[140px] flex items-center">
+                <div class="flex flex-wrap gap-2 w-full">
                     {% for skill in skills %}
-                    <div class="px-3.5 py-1.5 bg-white border border-[#CDD2D7] rounded-full flex items-center gap-2">
+                    <div class="px-3.5 py-1.5 bg-gray-50 border border-[#CDD2D7] rounded-full flex items-center gap-2 transition-colors hover:border-[#0A66C2]">
                         <span class="text-[14px] font-semibold text-gray-800">{{ skill.name }}</span>
                         {% if skill.level %}
                             <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500 border-l border-gray-300 pl-2">{{ skill.get_level_display }}</span>
                         {% endif %}
                     </div>
                     {% empty %}
-                    <div class="w-full structural-card p-6 flex items-center justify-center text-center">
-                        <p class="text-[14px] text-gray-500">{% trans "No skills listed yet." %}</p>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Credentials / Degrees -->
-            <div id="nav-credentials">
-                <h3 class="text-[15px] font-semibold text-gray-900 mb-3 uppercase tracking-wider flex items-center justify-between">
-                    {% trans "Licenses & Credentials" %}
-                    <a href="{% url 'manage_credentials' %}" class="text-[#0A66C2] hover:underline text-[13px] capitalize font-medium">{% trans "Manage" %}</a>
-                </h3>
-                <div class="space-y-3">
-                    {% for cred in credentials %}
-                    <div class="structural-card p-4 flex items-center gap-4">
-                        <div class="w-12 h-12 bg-gray-50 flex items-center justify-center border border-gray-200 shrink-0">
-                            <i data-lucide="graduation-cap" class="w-6 h-6 text-gray-500"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-gray-900 text-[16px] mb-0.5">{{ cred.degree_title }}</h3>
-                            <span class="text-[14px] text-gray-600">{{ cred.institution }} • {{ cred.year }}</span>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="structural-card p-6 flex flex-col items-center justify-center text-center">
-                        <p class="text-[14px] text-gray-500">{% trans "Verify your expertise by adding formal degrees." %}</p>
+                    <div class="w-full flex items-center justify-center py-4 text-center">
+                        <p class="text-[14px] text-gray-500">{% trans "No skills listed yet. Add your core competencies." %}</p>
                     </div>
                     {% endfor %}
                 </div>
@@ -717,18 +687,62 @@
     </section>
 
     <!-- ==============================================
-         SECTION 7: CONNECT
+         SECTION 7: CREDENTIALS
+         ============================================== -->
+    <section id="nav-credentials" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
+        <div class="lg:col-span-4">
+            <div class="lg:sticky lg:top-32">
+                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Credentials & Degrees" %}</h2>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
+                    {% trans "Formal academic degrees, licenses, and verified certifications confirming your expertise." %}
+                </p>
+                <div class="flex gap-2">
+                    <a href="{% url 'credential_create' %}" class="btn-secondary flex-1 lg:flex-none">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Credential" %}
+                    </a>
+                    <a href="{% url 'manage_credentials' %}" class="btn-secondary w-10 !px-0 shrink-0">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-3">
+            {% for cred in credentials %}
+            <div class="structural-card p-5 flex items-center gap-4 hover:border-[#DCE6F1] transition-colors">
+                <div class="w-12 h-12 bg-[#EBF4FD] rounded-lg flex items-center justify-center border border-[#DCE6F1] shrink-0">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-[#0A66C2]"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 text-[16px] mb-0.5">{{ cred.degree_title }}</h3>
+                    <span class="text-[14px] font-medium text-gray-600">{{ cred.institution }} • {{ cred.year }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="structural-card p-8 flex flex-col items-center justify-center text-center min-h-[140px]">
+                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3"><i data-lucide="award" class="w-5 h-5 text-gray-400"></i></div>
+                <p class="text-[14px] text-gray-500">{% trans "Verify your expertise by adding formal degrees or certifications." %}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ==============================================
+         SECTION 8: CONTACT & SOCIAL PRESENCE
          ============================================== -->
     <section id="nav-connect" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-10">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Contact Info" %}</h2>
+                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Contact and Social Presence" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Direct contact methods and online presence." %}
+                    {% trans "Direct contact methods and your online professional footprint." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'expert_social_create' %}" class="btn-secondary flex-1 lg:flex-none">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Link" %}
+                    </a>
+                    <a href="{% url 'expert_network' %}" class="btn-secondary w-10 !px-0 shrink-0">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>
@@ -737,15 +751,19 @@
         <div class="lg:col-span-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {% for contact in contact_methods %}
-                <div class="structural-card flex items-center gap-3 p-4">
-                    <i data-lucide="{{ contact.icon_name|default:'mail' }}" class="w-5 h-5 text-gray-500 shrink-0"></i>
+                <div class="structural-card flex items-center gap-3 p-4 hover:border-[#DCE6F1] transition-colors">
+                    <div class="w-10 h-10 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0">
+                        <i data-lucide="{{ contact.icon_name|default:'mail' }}" class="w-4 h-4 text-gray-500"></i>
+                    </div>
                     <span class="text-[15px] font-medium text-[#0A66C2] truncate hover:underline cursor-pointer">{{ contact.value }}</span>
                 </div>
                 {% endfor %}
 
                 {% for social in social_links %}
-                <a href="{{ social.url }}" target="_blank" class="structural-card flex items-center gap-3 p-4 group hover:bg-gray-50">
-                    <i data-lucide="external-link" class="w-5 h-5 text-gray-500 shrink-0"></i>
+                <a href="{{ social.url }}" target="_blank" class="structural-card flex items-center gap-3 p-4 group hover:border-[#DCE6F1] transition-colors">
+                    <div class="w-10 h-10 rounded-full bg-[#EBF4FD] border border-[#DCE6F1] flex items-center justify-center shrink-0 group-hover:bg-[#0A66C2] group-hover:border-[#0A66C2] transition-colors">
+                        <i data-lucide="external-link" class="w-4 h-4 text-[#0A66C2] group-hover:text-white transition-colors"></i>
+                    </div>
                     <span class="text-[15px] font-medium text-[#0A66C2] group-hover:underline flex-1 truncate">{{ social.platform_name|default:_("Website") }}</span>
                 </a>
                 {% endfor %}
@@ -753,14 +771,15 @@
 
             {% if not contact_methods and not social_links %}
             <div class="structural-card p-8 flex flex-col items-center justify-center text-center">
-                <p class="text-[14px] text-gray-500">{% trans "Provide ways for the community to reach out to you." %}</p>
+                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3"><i data-lucide="link" class="w-5 h-5 text-gray-400"></i></div>
+                <p class="text-[14px] text-gray-500">{% trans "Provide ways for the community and enterprises to reach out to you." %}</p>
             </div>
             {% endif %}
         </div>
     </section>
 
     <!-- ==============================================
-         SECTION 8: CONNECT WITH COMPANY CTA (MODAL TRIGGER)
+         SECTION 9: CONNECT WITH COMPANY CTA (MODAL TRIGGER)
          ============================================== -->
     <section class="mb-12 border-t border-gray-200/60 pt-12">
         <button onclick="showRestrictionModal()" class="w-full structural-card p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:border-[#0A66C2] transition-colors bg-gradient-to-r from-white to-[#F8FAFC] text-left">
@@ -865,10 +884,13 @@
             <span class="font-semibold text-[15px] text-gray-800">{% trans "Experience" %}</span>
         </button>
         <button onclick="jumpToSection('nav-skills')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Skills & Credentials" %}</span>
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Skills" %}</span>
+        </button>
+        <button onclick="jumpToSection('nav-credentials')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Credentials" %}</span>
         </button>
         <button onclick="jumpToSection('nav-connect')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Contact Info" %}</span>
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Contact & Social Presence" %}</span>
         </button>
     </div>
     <div class="h-6"></div>

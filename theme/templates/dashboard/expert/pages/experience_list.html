@@ -1,141 +1,116 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block navbar %}
-<!-- DESKTOP NAVIGATION -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4">
-    <nav class="pointer-events-auto bg-white/80 backdrop-blur-xl py-2 px-3 sm:px-4 rounded-full shadow-sm border border-slate-200/60 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-300">
-        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
-            DASHBOARD
+<!-- EXACT DESKTOP NAVIGATION -->
+<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
+        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm flex items-center gap-2 hover:bg-[#004182] transition-colors">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
         </a>
-        <a href="{% url 'expert_action_page' %}" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-full transition-all">
-            WORKSPACE
+        <a href="{% url 'expert_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
         </a>
-        <a href="#" class="px-5 py-2.5 text-xs font-black uppercase tracking-widest text-slate-900 bg-slate-50 rounded-full transition-all">
-            EXPERIENCE
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
-    </nav>
+        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
+        </a>
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Profile" %}
+        </a>
+    </div>
 </div>
 {% endblock navbar %}
 
 {% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-    :root { --bg-color: #FAFAFA; }
-    body {
-        background: var(--bg-color);
-        color: #0F172A;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        -webkit-font-smoothing: antialiased;
+    :root {
+        --font-heading: 'Plus Jakarta Sans', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --bg-color: #F3F2EF; --surface: #FFFFFF; --text-dark: rgba(0, 0, 0, 0.9); --text-muted: rgba(0, 0, 0, 0.6);
+        --primary: #0A66C2; --primary-hover: #004182; --border-hard: #CDD2D7;
     }
+    body { font-family: var(--font-body); background: var(--bg-color); color: var(--text-dark); -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4 { font-family: var(--font-heading); }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    /* POPUP CARD EFFECT */
-    .popup-card {
-        background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 2rem;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
-        animation: popupFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes popupFadeIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    .structural-card { background: var(--surface); border: 1px solid var(--border-hard); border-radius: 0.75rem; box-shadow: 0 0 0 1px rgba(0,0,0,0.015); overflow: hidden; }
 
-    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 6rem); }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: var(--primary); color: #FFFFFF; padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+
+    /* Minimalist Timeline Nodes */
+    .timeline-node { position: absolute; left: -2.4rem; top: 1.2rem; width: 0.875rem; height: 0.875rem; border-radius: 50%; background-color: var(--surface); border: 2px solid var(--border-hard); z-index: 10; transition: all 0.3s ease; }
+    .structural-card:hover .timeline-node { background-color: var(--primary); border-color: #EBF4FD; box-shadow: 0 0 0 3px #EBF4FD; }
 </style>
 
-<!-- MAIN CONTAINER -->
-<div class="relative z-10 min-h-screen pt-28 pb-safe px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 max-w-4xl mx-auto min-h-screen">
 
-    <!-- HEADER SECTION -->
-    <div class="popup-card w-full p-6 md:p-8 mb-12 flex flex-col md:flex-row items-center justify-between gap-6 relative z-20">
-        <div class="flex items-center gap-4 text-center md:text-left">
-            <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100 shrink-0 hidden md:flex">
-                <i data-lucide="briefcase" class="w-5 h-5 text-slate-900"></i>
-            </div>
-            <div>
-                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Experience</h1>
-                <p class="text-sm font-medium text-slate-500 mt-1">Your professional journey and key roles.</p>
-            </div>
+    <!-- Header Section -->
+    <div class="mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight mb-1">{% trans "Experience" %}</h1>
+            <p class="text-[14px] text-gray-600">{% trans "Your professional journey, track record, and key roles." %}</p>
         </div>
-
-        <a href="{% url 'experience_create' %}" class="shrink-0 px-6 py-3 bg-slate-900 text-white rounded-full hover:bg-slate-800 transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 uppercase tracking-widest text-xs font-black">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add Role
+        <a href="{% url 'experience_create' %}" class="btn-primary w-full md:w-auto shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Role" %}
         </a>
     </div>
 
-    <!-- TIMELINE -->
-    <div class="relative space-y-8 pl-4 md:pl-0 pb-8 z-10">
-        <!-- Vertical Line -->
-        <div class="absolute left-6 md:left-1/2 top-4 bottom-4 w-px bg-slate-200 hidden md:block transform md:-translate-x-1/2"></div>
-        <div class="absolute left-6 top-4 bottom-4 w-px bg-slate-200 md:hidden"></div>
-
+    <!-- Timeline List -->
+    <div class="ml-3 sm:ml-5 pl-6 sm:pl-8 border-l-[3px] border-[#DCE6F1] space-y-6 relative">
         {% for exp in experiences %}
-        <div class="relative pl-12 md:pl-0 group w-full">
-            <!-- Dot -->
-            <div class="absolute left-6 md:left-1/2 top-8 w-4 h-4 rounded-full border-2 border-white shadow-md z-10 transform -translate-x-1/2 transition-all duration-500 group-hover:scale-125
-                {% if exp.is_current %}bg-emerald-500 ring-4 ring-emerald-100{% else %}bg-slate-300 group-hover:bg-slate-900{% endif %}">
-            </div>
+        <div class="structural-card p-6 relative group transition-colors hover:border-[#0A66C2]">
+            <div class="timeline-node -left-[2.05rem] sm:-left-[2.55rem]"></div>
 
-            <!-- Card Position: Alternating left/right on desktop -->
-            <div class="md:w-[48%] {% cycle 'md:mr-auto' 'md:ml-auto' %}">
-
-                <!-- The Experience Card -->
-                <div class="popup-card p-8 relative hover:border-slate-300 transition-colors">
-
-                    <!-- Arrow Pointer (Desktop Only) -->
-                    <div class="hidden md:block absolute top-8 w-4 h-4 bg-white border-b border-r border-slate-200 transform rotate-45 transition-colors
-                        {% if forloop.counter|divisibleby:2 %}
-                            -left-2 border-r-0 border-b-0 border-l border-t
-                        {% else %}
-                            -right-2
-                        {% endif %}">
-                    </div>
-
-                    <div class="flex flex-col gap-4 mb-4">
-                        <div>
-                            <h3 class="text-xl font-black text-slate-900 leading-tight">{{ exp.role_title }}</h3>
-                            <div class="text-slate-500 font-bold text-sm mt-1 flex items-center gap-2">
-                                <i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-400"></i> {{ exp.company_name }}
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2">
-                            {% if exp.is_current %}
-                                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-black uppercase tracking-widest rounded-lg">Current</span>
-                            {% endif %}
-                            <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
-                                {{ exp.start_date|date:"M Y" }} — {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="prose prose-slate prose-sm max-w-none text-slate-500 leading-relaxed text-sm mb-6 line-clamp-4">
-                        {{ exp.description|linebreaks }}
-                    </div>
-
-                    <!-- Footer Actions -->
-                    <div class="flex items-center gap-3 pt-5 border-t border-slate-100 opacity-100 md:opacity-0 md:-translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-                        <a href="{% url 'experience_edit' exp.id %}" class="flex-1 py-2 text-center text-[10px] font-black text-slate-500 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all flex items-center justify-center gap-1.5 uppercase tracking-widest">
-                            <i data-lucide="edit-2" class="w-3 h-3"></i> Edit
-                        </a>
-                        <a href="{% url 'experience_delete' exp.id %}" class="w-8 h-8 flex items-center justify-center text-slate-400 bg-white border border-slate-200 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </a>
-                        <span class="ml-auto text-[10px] font-black text-slate-400 uppercase tracking-widest bg-white px-2 py-1 rounded border border-slate-100">
-                            {{ exp.get_location_type_display }}
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+                <div>
+                    <h3 class="font-bold text-gray-900 text-[18px] leading-tight mb-1">{{ exp.role_title }}</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[14px] font-semibold text-[#0A66C2]">{{ exp.company_name }}</span>
+                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                        <span class="text-[13px] font-medium text-gray-500">
+                            {{ exp.start_date.year }} - {% if exp.is_current %}{% trans "Present" %}{% else %}{{ exp.end_date.year }}{% endif %}
                         </span>
                     </div>
+                </div>
+                {% if exp.is_current %}
+                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded uppercase tracking-wider shrink-0 self-start">{% trans "Current" %}</span>
+                {% endif %}
+            </div>
+
+            <p class="text-[14px] text-gray-700 leading-relaxed mb-6 whitespace-pre-line">{{ exp.description }}</p>
+
+            <!-- Footer Actions -->
+            <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+                <span class="text-[12px] font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded">{{ exp.get_location_type_display }}</span>
+
+                <div class="flex items-center gap-2">
+                    <a href="{% url 'experience_edit' exp.id %}" class="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors">
+                        <i data-lucide="edit-2" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{% url 'experience_delete' exp.id %}" class="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </a>
                 </div>
             </div>
         </div>
         {% empty %}
-        <!-- Empty State -->
-        <div class="md:col-span-full popup-card p-12 text-center flex flex-col items-center justify-center min-h-[300px]">
-            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-6 border border-slate-100">
-                <i data-lucide="ghost" class="w-8 h-8 text-slate-300"></i>
+        <div class="structural-card p-12 flex flex-col items-center justify-center text-center -ml-6 sm:-ml-8 shadow-sm">
+            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+                <i data-lucide="briefcase" class="w-6 h-6 text-gray-400"></i>
             </div>
-            <h3 class="text-lg font-black text-slate-900 mb-2">It's quiet here</h3>
-            <p class="text-sm text-slate-500 max-w-xs mx-auto mb-8">Add your first role to start building your professional timeline.</p>
-            <a href="{% url 'experience_create' %}" class="px-8 py-3 bg-slate-900 text-white rounded-full hover:bg-slate-800 transition-all font-black uppercase tracking-widest text-xs">
-                Add Experience
+            <p class="text-[17px] font-bold text-gray-900 mb-1">{% trans "Experience Undefined" %}</p>
+            <p class="text-[14px] text-gray-500 max-w-sm mb-6">{% trans "Add your first role to start building your professional timeline." %}</p>
+            <a href="{% url 'experience_create' %}" class="btn-primary">
+                <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Experience" %}
             </a>
         </div>
         {% endfor %}
@@ -143,20 +118,30 @@
 
 </div>
 
-<!-- MOBILE BOTTOM NAVIGATION -->
-<div class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200 z-50 pb-safe shadow-lg">
-    <div class="flex items-center justify-between px-2 h-16 sm:h-20">
-        <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">DASH</span>
-        </a>
-        <a href="#" class="flex items-center justify-center w-full h-full text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">EXP</span>
-        </a>
-        <a href="{% url 'public_profile' user.id %}" class="flex items-center justify-center w-full h-full text-slate-500 hover:text-slate-900 transition-colors">
-            <span class="text-sm sm:text-xs font-black uppercase tracking-widest">PROF</span>
-        </a>
-    </div>
-</div>
+<!-- EXACT MOBILE BOTTOM NAV -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
+        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
+        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
+    </a>
+    <a href="{% url 'expert_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="layers" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+    </a>
+    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="users" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
+    </a>
+    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="briefcase" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
+    </a>
+    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+        <i data-lucide="user-circle" class="w-6 h-6"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
+    </a>
+</nav>
 
 <script>
     if (typeof lucide !== 'undefined') lucide.createIcons();

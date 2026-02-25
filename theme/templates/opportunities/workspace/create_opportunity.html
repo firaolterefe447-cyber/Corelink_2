@@ -376,7 +376,7 @@
             </div>
 
             <!-- THE FORM -->
-            <form method="POST" enctype="multipart/form-data" class="space-y-8">
+            <form method="POST" enctype="multipart/form-data" class="space-y-8" autocomplete="off">
                 {% csrf_token %}
 
                 <!-- SECTION 1: IDENTITY -->
@@ -582,5 +582,23 @@
             }, 3000);
         });
     }
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Identify the Post As dropdown
+        const postAsSelect = document.querySelector('select[name="post_as"]');
+
+        if (postAsSelect) {
+            // 2. Get the value Django wants us to show (from the backend)
+            // We use the |default filter to ensure it doesn't break if empty
+            const djangoDefault = "{{ form.post_as.value|default:'' }}";
+
+            if (djangoDefault) {
+                postAsSelect.value = djangoDefault;
+                console.log("Forced Post As to:", djangoDefault);
+            }
+        }
+    });
 </script>
 {% endblock content %}

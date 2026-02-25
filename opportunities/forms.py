@@ -3,7 +3,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import JobPost, Skill
-# Assuming CompanyMember is in profiles.models based on your architecture
+
 from profiles.models import CompanyMember
 
 # opportunities/forms.py
@@ -12,6 +12,15 @@ from django.utils.translation import gettext_lazy as _
 from .models import JobPost
 from profiles.models import CompanyMember
 
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+
+
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+import uuid
 
 class OpportunitySubmissionForm(forms.ModelForm):
     post_as = forms.ChoiceField(
@@ -21,7 +30,6 @@ class OpportunitySubmissionForm(forms.ModelForm):
 
     class Meta:
         model = JobPost
-        # REMOVED 'required_skills' for V1 to fix the empty box UX
         fields = [
             'title', 'job_type', 'cover_image', 'description',
             'is_remote', 'location', 'compensation_text'
@@ -38,35 +46,73 @@ class OpportunitySubmissionForm(forms.ModelForm):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
 
-        # Make non-essential fields strictly optional in the form
+        # 1. Standard Field Requirements
         self.fields['cover_image'].required = False
         self.fields['location'].required = False
         self.fields['compensation_text'].required = False
         self.fields['is_remote'].required = False
 
-        choices = [('USER', f'Myself ({self.user.full_name})')]
+        # 2. Build Choices (Order: Company -> User -> Admin)
+        choices = []
+        valid_memberships = []
 
         if self.user:
+            # Query for companies the user manages
             valid_memberships = CompanyMember.objects.filter(
-                user=self.user, role__in=['OWNER', 'ADMIN'], is_active=True
+                user=self.user,
+                role__in=['OWNER', 'ADMIN'],
+                is_active=True
             ).select_related('company')
 
+            # PRIORITY 1: Companies (They appear at the top)
             for membership in valid_memberships:
                 choices.append((f"COMPANY_{membership.company.id}", f"{membership.company.name} (Company)"))
 
-            if self.user.role == 'ADMIN' or self.user.is_staff:
+            # PRIORITY 2: Personal Identity
+            choices.append(('USER', f'Myself ({self.user.full_name})'))
+
+            # PRIORITY 3: Admin Post
+            if getattr(self.user, 'role', None) == 'ADMIN' or self.user.is_staff:
                 choices.append(('OFFICIAL_ADMIN', '🌟 Official CoreLink Admin Post'))
 
+        # Assign choices to field
         self.fields['post_as'].choices = choices
 
-        # 🔥 NEW LOGIC FOR EDIT MODE: Pre-fill the "Post As" dropdown
+        # 3. Handle Initial Selection (The "Default" displayed value)
         if self.instance and self.instance.pk:
+            # Edit Mode: Use existing data
             if self.instance.is_official_admin_post:
-                self.initial['post_as'] = 'OFFICIAL_ADMIN'
+                default_val = 'OFFICIAL_ADMIN'
             elif self.instance.company:
-                self.initial['post_as'] = f"COMPANY_{self.instance.company.id}"
+                default_val = f"COMPANY_{self.instance.company.id}"
             else:
-                self.initial['post_as'] = 'USER'
+                default_val = 'USER'
+        else:
+            # Create Mode: Default to Company if available, else User
+            if valid_memberships:
+                default_val = f"COMPANY_{valid_memberships[0].company.id}"
+            else:
+                default_val = 'USER'
+
+        # Set initial value in TWO places to ensure Django catches it
+        self.initial['post_as'] = default_val
+        self.fields['post_as'].initial = default_val
+
+    def clean_post_as(self):
+        """Security check: Ensure user actually belongs to the company they selected."""
+        data = self.cleaned_data.get('post_as')
+        if data.startswith('COMPANY_'):
+            company_id = data.replace('COMPANY_', '')
+            exists = CompanyMember.objects.filter(
+                user=self.user,
+                company_id=company_id,
+                role__in=['OWNER', 'ADMIN'],
+                is_active=True
+            ).exists()
+            if not exists:
+                raise forms.ValidationError("You do not have permission to post for this company.")
+        return data
+        # Otherwise, fall back to USER (Django default)
 # opportunities/forms.py
 
 from django import forms
