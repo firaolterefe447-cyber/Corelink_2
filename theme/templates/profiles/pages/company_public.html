@@ -1,10 +1,10 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth bg-slate-50">
+<html lang="en" class="scroll-smooth bg-brand-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>{{ company.name|default:"Enterprise" }} | Official Site</title>
+    <title>{{ company.name|default:"Enterprise" }} | CoreLink Profile</title>
 
     <!-- SEO & Metadata -->
     <meta name="description" content="{{ company.mission_stmt|truncatechars:160 }}">
@@ -19,7 +19,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- Premium Typography: Inter & Instrument Serif -->
+    <!-- Premium Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -31,10 +31,18 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                        serif: ['"Instrument Serif"', 'serif'],
+                        serif:['"Instrument Serif"', 'serif'],
                     },
                     colors: {
-                        slate: { 50: '#fafafa', 900: '#0f172a', 950: '#020617' }
+                        brand: {
+                            50: '#F9F8F6',   // Alabaster / Warm White
+                            100: '#ECEBE8',  // Soft Oyster
+                            400: '#A39A86',  // Champagne / Taupe
+                            500: '#736B5E',  // Deep Taupe
+                            800: '#2A2826',  // Soft Onyx
+                            900: '#1A1918',  // Deep Obsidian
+                            950: '#0F0E0D'   // Pure Abyss
+                        }
                     }
                 }
             }
@@ -42,201 +50,251 @@
     </script>
 
     <style>
-        body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: hidden; }
-        .noise-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; opacity: 0.04; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); }
-        .reveal-up { opacity: 0; transform: translateY(50px); transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); will-change: opacity, transform; }
+        body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; color: #1A1918; }
+
+        /* High-End Cinematic Film Grain */
+        .noise-bg { position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.04; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); }
+
+        /* Smooth Scroll Reveals */
+        .reveal-up { opacity: 0; transform: translateY(40px); transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); will-change: opacity, transform; }
         .reveal-up.active { opacity: 1; transform: translateY(0); }
-        .parallax-wrapper { clip-path: inset(0); }
-        .parallax-img { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; object-fit: cover; z-index: -1; transform: translateZ(0); }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #fafafa; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Utilities */
+        .parallax-img { position: fixed; top: 0; left: 0; width: 100%; height: 110vh; object-fit: cover; z-index: -1; transform: translateZ(0); }
         .hide-scroll::-webkit-scrollbar { display: none; }
         .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-        .premium-card { transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-        .premium-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.08); border-color: rgba(226, 232, 240, 1); }
+
+        /* Custom UI Elements */
+        .glass-panel { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 10px 40px -10px rgba(26, 25, 24, 0.05); }
+        .dark-glass-panel { background: rgba(26, 25, 24, 0.4); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.1); }
+
+        .snap-gallery { scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+        .snap-item { scroll-snap-align: start; }
+
+        @keyframes pulse-emerald { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        .status-pulse { animation: pulse-emerald 2s infinite; }
     </style>
 </head>
 <body x-data="{ scrolled: false, mobileMenu: false }" @scroll.window="scrolled = (window.pageYOffset > 50)">
 
     <div class="noise-bg"></div>
 
-    <!-- NAVIGATION -->
-    <nav class="fixed top-0 w-full z-50 transition-all duration-700 pt-6 px-4 md:px-8" :class="scrolled ? 'translate-y-0' : 'translate-y-2'">
+    <!-- FLOATING NAVIGATION -->
+    <nav class="fixed top-0 w-full z-50 transition-all duration-700 pt-4 md:pt-6 px-4 md:px-8" :class="scrolled ? 'translate-y-0' : 'translate-y-2'">
         <div class="max-w-7xl mx-auto flex items-center justify-between transition-all duration-500"
-             :class="scrolled ? 'bg-white/80 backdrop-blur-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-white rounded-full py-2.5 px-3 md:px-5' : 'bg-transparent py-4 px-2'">
+             :class="scrolled ? 'glass-panel rounded-full py-2.5 px-3 md:px-5' : 'bg-transparent py-4 px-2'">
 
-            <a href="#" class="flex items-center gap-3 z-50 group">
-                {% if company.logo %}
-                    <!-- FIXED: Removed p-1 and added object-cover + rounded-full to the img tag -->
-                    <div class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center overflow-hidden border border-slate-100 group-hover:scale-105 transition-transform duration-500">
-                        <img src="{{ company.logo.url }}" alt="{{ company.name }} Logo" class="w-full h-full object-cover rounded-full">
-                    </div>
-                {% else %}
-                    <div class="w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center font-serif text-xl group-hover:bg-slate-700 transition-colors shadow-md">
-                        {{ company.name|slice:":1"|default:"E" }}
-                    </div>
+            <div class="flex items-center gap-4 z-50">
+                {% if request.user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="flex items-center justify-center w-10 h-10 rounded-full border border-brand-100 hover:bg-white hover:scale-105 transition-all duration-300 shadow-sm bg-white/50 backdrop-blur-md" title="Back to Dashboard">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-brand-900"></i>
+                </a>
                 {% endif %}
-                <span class="font-bold text-[13px] tracking-widest uppercase" :class="scrolled ? 'text-slate-900' : 'text-slate-900 md:text-white drop-shadow-md'">
-                    {{ company.name|default:"Enterprise" }}
-                </span>
-            </a>
 
-            <!-- Dynamic Desktop Links -->
-            <div class="hidden md:flex items-center gap-8 text-[11px] font-black uppercase tracking-[0.15em]">
-                {% if company.services.all %}<a href="#services" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Services</a>{% endif %}
-                {% if company.milestones.all %}<a href="#timeline" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Timeline</a>{% endif %}
-                {% if company.news_articles.all %}<a href="#newsroom" class="transition-colors hover:text-slate-400" :class="scrolled ? 'text-slate-500' : 'text-white hover:text-white/70'">Journal</a>{% endif %}
-            </div>
-
-            <div class="hidden md:block z-50">
-                <a href="#contact" class="px-6 py-3 rounded-full text-[11px] font-black uppercase tracking-[0.15em] transition-all shadow-lg hover:scale-105"
-                   :class="scrolled ? 'bg-slate-900 text-white hover:bg-slate-800' : 'bg-white text-slate-900 hover:bg-slate-50'">
-                    Contact Us
+                <a href="#" class="flex items-center gap-3 group">
+                    {% if company.logo %}
+                        <div class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center overflow-hidden border border-brand-100 group-hover:scale-105 transition-transform duration-500 shrink-0">
+                            <img src="{{ company.logo.url }}" alt="{{ company.name }} Logo" class="w-full h-full object-cover">
+                        </div>
+                    {% else %}
+                        <div class="w-10 h-10 bg-brand-900 text-white rounded-full flex items-center justify-center font-serif text-xl shadow-lg group-hover:bg-brand-800 transition-colors duration-500 shrink-0">
+                            {{ company.name|slice:":1"|upper|default:"C" }}
+                        </div>
+                    {% endif %}
+                    <span class="font-bold text-[11px] md:text-[12px] tracking-[0.25em] uppercase truncate max-w-[150px] sm:max-w-full" :class="scrolled ? 'text-brand-900' : 'text-brand-900 md:text-white drop-shadow-md'">
+                        {{ company.name }}
+                    </span>
                 </a>
             </div>
 
-            <button @click="mobileMenu = !mobileMenu" class="md:hidden z-50 p-2.5 rounded-full backdrop-blur-md transition-colors" :class="scrolled ? 'bg-slate-100 text-slate-900' : 'bg-white/20 text-white'">
+            <!-- Desktop Links -->
+            <div class="hidden lg:flex items-center gap-10 text-[10px] font-black uppercase tracking-[0.2em]">
+                {% if company.services.exists %}<a href="#services" class="transition-colors hover:text-brand-400" :class="scrolled ? 'text-brand-500' : 'text-white hover:text-white/70'">Services and Products</a>{% endif %}
+                {% if company.news_articles.exists %}<a href="#updates" class="transition-colors hover:text-brand-400" :class="scrolled ? 'text-brand-500' : 'text-white hover:text-white/70'">Updates</a>{% endif %}
+                <a href="#about" class="transition-colors hover:text-brand-400" :class="scrolled ? 'text-brand-500' : 'text-white hover:text-white/70'">About Us</a>
+            </div>
+
+            <div class="hidden md:block z-50">
+                <a href="#contact" class="px-8 py-3.5 rounded-full text-[10px] font-black uppercase tracking-[0.25em] transition-all shadow-lg hover:scale-105"
+                   :class="scrolled ? 'bg-brand-900 text-white hover:bg-brand-800' : 'bg-white text-brand-900 hover:bg-brand-50'">
+                    Contact
+                </a>
+            </div>
+
+            <!-- Mobile Toggle -->
+            <button @click="mobileMenu = !mobileMenu" class="md:hidden z-50 p-3 rounded-full backdrop-blur-md transition-colors" :class="scrolled ? 'bg-brand-100 text-brand-900' : 'bg-white/20 text-white'">
                 <i data-lucide="menu" x-show="!mobileMenu" class="w-5 h-5"></i>
                 <i data-lucide="x" x-show="mobileMenu" class="w-5 h-5" x-cloak></i>
             </button>
         </div>
 
-        <!-- Mobile Menu -->
-        <div x-show="mobileMenu" x-transition.opacity.duration.500ms class="fixed inset-0 bg-white/95 backdrop-blur-3xl z-40 flex flex-col justify-center items-center gap-8 md:hidden" x-cloak>
-            {% if company.services.all %}<a href="#services" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Services</a>{% endif %}
-            {% if company.milestones.all %}<a href="#timeline" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Timeline</a>{% endif %}
-            {% if company.news_articles.all %}<a href="#newsroom" @click="mobileMenu = false" class="text-4xl font-serif italic text-slate-900">Journal</a>{% endif %}
-            <a href="#contact" @click="mobileMenu = false" class="mt-8 px-10 py-4 bg-slate-900 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-2xl">Contact Us</a>
+        <!-- Mobile Menu Overlay -->
+        <div x-show="mobileMenu" x-transition.opacity.duration.500ms class="fixed inset-0 bg-brand-50/95 backdrop-blur-3xl z-40 flex flex-col justify-center items-center gap-8 md:hidden overflow-y-auto py-20" x-cloak>
+            {% if company.services.exists %}<a href="#services" @click="mobileMenu = false" class="text-4xl font-serif italic text-brand-900">Services & Products</a>{% endif %}
+            {% if company.news_articles.exists %}<a href="#updates" @click="mobileMenu = false" class="text-4xl font-serif italic text-brand-900">Updates</a>{% endif %}
+            <a href="#about" @click="mobileMenu = false" class="text-4xl font-serif italic text-brand-900">About Us</a>
+            <a href="#contact" @click="mobileMenu = false" class="mt-8 px-12 py-4 bg-brand-900 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-2xl">Contact</a>
         </div>
     </nav>
 
-    <!-- HERO SECTION -->
-    <header class="relative w-full h-[100vh] min-h-[700px] flex flex-col justify-end pb-16 px-4 md:px-12 parallax-wrapper">
+    <!-- CINEMATIC HERO SECTION -->
+    <header class="relative w-full min-h-[100svh] flex flex-col justify-end pb-12 sm:pb-16 px-4 sm:px-8 md:px-12 pt-32">
         {% if company.cover_image %}
             <img src="{{ company.cover_image.url }}" alt="Hero Background" class="parallax-img">
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent z-0"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-900/80 to-transparent z-0"></div>
             <div class="absolute inset-0 bg-black/20 z-0"></div>
         {% else %}
-            <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 z-0"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950 z-0"></div>
         {% endif %}
 
-        <div class="relative z-10 max-w-7xl mx-auto w-full reveal-up">
-            <h1 class="font-serif text-6xl md:text-8xl lg:text-[11rem] text-white leading-[0.85] tracking-tight drop-shadow-2xl mb-12">
-                {{ company.name|default:"Enterprise" }}
+        <div class="relative z-10 max-w-7xl mx-auto w-full reveal-up flex flex-col flex-grow justify-end">
+
+            {% if company.is_hiring %}
+            <div class="flex flex-wrap items-center gap-3 mb-8">
+                <span class="dark-glass-panel px-5 py-2 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2.5 shadow-xl">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 status-pulse"></span> Actively Hiring
+                </span>
+            </div>
+            {% endif %}
+
+            <h1 class="font-serif text-[clamp(4rem,11vw,12rem)] text-white leading-[0.85] tracking-tight drop-shadow-2xl mb-12 text-balance break-words">
+                {{ company.name }}
             </h1>
 
-            <!-- Elegantly Relocated Meta Data / Founder Info -->
-            <div class="border-t border-white/20 pt-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
+                <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-10">
+                    {% if company.sector or company.operating_since or company.location %}
+                    <p class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.25em] text-brand-400 flex flex-wrap items-center gap-x-5 gap-y-3 leading-relaxed">
+                        {% if company.sector %}
+                            <span class="text-white">{{ company.sector }}</span>
+                        {% endif %}
 
-                <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-12">
-                    {% if company.members.all %}
-                        {% with lead=company.members.first %}
-                        <p class="text-white/70 text-lg md:text-xl font-light leading-relaxed">
-                            Directed by <span class="text-white font-medium">{{ lead.user.full_name }}</span>
-                            <span class="text-[10px] tracking-widest uppercase opacity-70 ml-2 border border-white/20 rounded-full px-3 py-1">{{ lead.job_title|default:"Founder & CEO" }}</span>
-                        </p>
-                        {% endwith %}
-                    {% endif %}
-
-                    {% if company.sector or company.operating_since %}
-                    <div class="hidden md:block w-px h-8 bg-white/20"></div>
-                    <p class="text-[11px] font-black uppercase tracking-[0.2em] text-white/70 flex items-center gap-3">
-                        {{ company.sector|default:"Industry Leader" }}
                         {% if company.operating_since %}
-                        <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
-                        Est. {{ company.operating_since }}
+                            {% if company.sector %}<span class="hidden sm:block w-1.5 h-1.5 rounded-full bg-brand-400/50"></span>{% endif %}
+                            <span>Est. <span class="text-white">{{ company.operating_since }}</span></span>
+                        {% endif %}
+
+                        {% if company.location %}
+                            {% if company.sector or company.operating_since %}<span class="hidden sm:block w-1.5 h-1.5 rounded-full bg-brand-400/50"></span>{% endif %}
+                            <span class="text-white">{{ company.location }}</span>
                         {% endif %}
                     </p>
                     {% endif %}
                 </div>
 
-                <a href="#vision" class="w-14 h-14 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white hover:text-slate-900 transition-all duration-500 backdrop-blur-md hover:scale-110 self-start md:self-auto">
-                    <i data-lucide="arrow-down" class="w-5 h-5"></i>
+                <a href="#about" class="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-white hover:text-brand-900 transition-all duration-500 backdrop-blur-md hover:scale-110 self-start md:self-auto shrink-0 group">
+                    <i data-lucide="arrow-down" class="w-5 h-5 group-hover:translate-y-1 transition-transform"></i>
                 </a>
             </div>
         </div>
     </header>
 
-    <div class="relative z-20 bg-slate-50 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 overflow-hidden shadow-[0_-20px_60px_rgba(0,0,0,0.15)]">
+    <!-- CONTENT WRAPPER -->
+    <div class="relative z-20 bg-brand-50 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 overflow-hidden shadow-[0_-30px_80px_rgba(15,14,13,0.4)]">
 
-        <!-- MISSION / VISION -->
-        {% if company.mission_stmt %}
-        <section id="vision" class="bg-slate-950 text-white py-32 md:py-48 px-6 md:px-12 relative overflow-hidden">
-            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-slate-800 rounded-full blur-[120px] opacity-50 pointer-events-none"></div>
-            <div class="max-w-6xl mx-auto text-center reveal-up relative z-10">
-                <i data-lucide="quote" class="w-10 h-10 text-slate-700 mx-auto mb-10"></i>
-                <h2 class="font-serif text-3xl md:text-5xl lg:text-7xl leading-tight text-balance text-white italic">
-                    "{{ company.mission_stmt }}"
-                </h2>
-                <div class="mt-20 w-px h-24 bg-gradient-to-b from-white/20 to-transparent mx-auto"></div>
+        <!-- ABOUT US & FOUNDER -->
+        <section id="about" class="py-24 md:py-48 px-4 sm:px-8 md:px-12 relative overflow-hidden bg-brand-950 text-white rounded-t-[2.5rem] md:rounded-t-[4rem]">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-brand-800 rounded-full blur-[150px] opacity-30 pointer-events-none"></div>
+
+            <div class="max-w-6xl mx-auto relative z-10 grid grid-cols-1 {% if company.mission_stmt and company.members.exists %}lg:grid-cols-12{% endif %} gap-16 lg:gap-24 items-center">
+
+                {% if company.mission_stmt %}
+                <div class="{% if company.members.exists %}lg:col-span-7{% endif %} reveal-up">
+                    <h2 class="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-tight text-balance italic text-brand-50">
+                        "{{ company.mission_stmt }}"
+                    </h2>
+                </div>
+                {% endif %}
+
+                {% if company.members.exists %}
+                {% with lead=company.members.first %}
+                <div class="{% if company.mission_stmt %}lg:col-span-5{% else %}max-w-md mx-auto w-full{% endif %} reveal-up dark-glass-panel rounded-[2rem] p-8 md:p-10 shadow-2xl w-full">
+                    <div class="flex items-center gap-6">
+                        {% if lead.user.avatar %}
+                            <img src="{{ lead.user.avatar.url }}" alt="{{ lead.user.full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border border-brand-400/30 shrink-0">
+                        {% else %}
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-900 border border-brand-400/30 flex items-center justify-center text-2xl font-serif text-brand-400 shrink-0">{{ lead.user.full_name|slice:":1" }}</div>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <h4 class="text-xl sm:text-2xl font-serif text-white truncate">{{ lead.user.full_name }}</h4>
+                            <p class="text-[10px] sm:text-[11px] text-brand-400 tracking-[0.2em] uppercase font-bold mt-1.5 truncate">{{ lead.job_title }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+                {% endif %}
             </div>
         </section>
-        {% endif %}
 
-        <!-- SERVICES & PRODUCT CATALOG -->
-        {% if company.services.all %}
-        <section id="services" class="py-24 md:py-40 px-4 md:px-8 max-w-7xl mx-auto border-b border-slate-200/50">
-            <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-20 reveal-up">
-                <div>
-                    <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-3">
-                        <div class="w-2 h-2 rounded-full bg-slate-900"></div> Value Proposition
-                    </span>
-                    <h3 class="font-serif text-5xl md:text-7xl text-slate-900 tracking-tight leading-none">What we do.</h3>
-                </div>
+        <!-- SERVICES & PRODUCTS -->
+        {% if company.services.exists %}
+        <section id="services" class="py-24 md:py-48 w-full overflow-hidden">
+            <div class="text-center max-w-4xl mx-auto mb-20 md:mb-32 reveal-up px-4">
+                <h3 class="font-serif text-5xl sm:text-6xl md:text-[5.5rem] text-brand-900 tracking-tight leading-none text-balance">Services and Products</h3>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            <div class="space-y-24 md:space-y-40">
                 {% for service in company.services.all %}
-                <div class="premium-card bg-white rounded-[2rem] p-8 md:p-10 border border-slate-200/60 shadow-sm flex flex-col h-full reveal-up" style="transition-delay: {{ forloop.counter0|add:1 }}50ms">
-                    <div class="w-14 h-14 rounded-[1.25rem] bg-slate-50 border border-slate-100 flex items-center justify-center mb-8 text-slate-400">
-                        <i data-lucide="layers" class="w-6 h-6"></i>
-                    </div>
-                    <h4 class="font-serif text-3xl text-slate-900 mb-4">{{ service.name }}</h4>
-                    <p class="text-slate-500 font-medium leading-relaxed text-sm flex-grow mb-10">{{ service.description|linebreaksbr }}</p>
+                <div class="reveal-up w-full">
+                    <div class="flex flex-col lg:flex-row gap-12 lg:gap-24 items-start max-w-[90rem] mx-auto px-4 sm:px-8 md:px-12">
 
-                    <!-- Service Mini-Gallery -->
-                    {% if service.gallery.all %}
-                    <div class="flex gap-3 overflow-x-auto hide-scroll pb-2 mt-auto border-t border-slate-100 pt-6">
-                        {% for img in service.gallery.all|slice:":3" %}
-                        <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-100 relative group cursor-pointer">
-                            <img src="{{ img.image.url }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="{{ img.caption }}">
+                        <div class="{% if service.gallery.exists %}lg:w-1/3 pt-4{% else %}w-full max-w-4xl mx-auto text-center{% endif %} shrink-0">
+                            <h4 class="font-serif text-4xl sm:text-5xl md:text-6xl text-brand-900 mb-6">{{ service.name }}</h4>
+                            <p class="text-brand-500 font-medium leading-relaxed text-base md:text-lg">{{ service.description|linebreaksbr }}</p>
                         </div>
-                        {% endfor %}
+
+                        {% if service.gallery.exists %}
+                        <div class="lg:w-2/3 w-full -mx-4 sm:mx-0 px-4 sm:px-0">
+                            <div class="flex gap-4 sm:gap-8 overflow-x-auto snap-gallery hide-scroll pb-8 pr-4 sm:pr-8 scroll-pl-4 sm:scroll-pl-0">
+                                {% for img in service.gallery.all %}
+                                <div class="snap-item relative group shrink-0 w-[85vw] sm:w-[360px] md:w-[440px] aspect-[4/3] md:aspect-[3/4] rounded-[1.5rem] md:rounded-[2rem] overflow-hidden shadow-2xl border border-brand-100 bg-white">
+                                    <img src="{{ img.image.url }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-1000 ease-out" alt="{{ img.caption }}">
+                                    {% if img.caption %}
+                                    <div class="absolute inset-x-0 bottom-0 p-6 md:p-8 bg-gradient-to-t from-brand-950 via-brand-950/50 to-transparent translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+                                        <p class="text-white text-sm md:text-base font-medium">{{ img.caption }}</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
                     </div>
-                    {% endif %}
+                    {% if not forloop.last %}<div class="w-full h-px bg-brand-100 mt-24 md:mt-40 max-w-7xl mx-auto"></div>{% endif %}
                 </div>
                 {% endfor %}
             </div>
         </section>
         {% endif %}
 
-        <!-- MILESTONES / TIMELINE -->
-        {% if company.milestones.all %}
-        <section id="timeline" class="py-24 md:py-40 bg-white">
-            <div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 relative">
+        <!-- TIMELINE -->
+        {% if company.milestones.exists %}
+        <section id="timeline" class="py-24 md:py-48 bg-white border-y border-brand-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-8 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 relative">
+
                 <div class="lg:col-span-5 reveal-up">
-                    <div class="sticky top-40">
-                        <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-3">
-                            <div class="w-2 h-2 rounded-full bg-slate-900"></div> Timeline
-                        </span>
-                        <h3 class="font-serif text-5xl md:text-7xl text-slate-900 tracking-tight mb-6 leading-none">Our History</h3>
+                    <div class="lg:sticky lg:top-48 z-20">
+                        <h3 class="font-serif text-5xl sm:text-6xl md:text-[5.5rem] text-brand-900 tracking-tight leading-none text-balance">Our History</h3>
                     </div>
                 </div>
 
-                <div class="lg:col-span-7 relative pt-10 lg:pt-0">
-                    <div class="absolute left-[15px] md:left-[23px] top-0 bottom-0 w-px bg-slate-200"></div>
-                    <div class="space-y-24">
+                <div class="lg:col-span-7 relative pt-8 lg:pt-0">
+                    <div class="absolute left-[24px] md:left-[38px] top-0 bottom-0 w-[1px] bg-brand-100"></div>
+
+                    <div class="space-y-20 md:space-y-32">
                         {% for m in company.milestones.all %}
-                        <div class="relative pl-16 md:pl-24 reveal-up">
-                            <div class="absolute left-0 top-3 w-8 h-8 bg-white border-[6px] border-slate-100 rounded-full shadow-sm z-10 flex items-center justify-center">
-                                <div class="w-2 h-2 bg-slate-900 rounded-full"></div>
+                        <div class="relative pl-16 md:pl-28 reveal-up">
+
+                            <div class="absolute left-0 md:left-[8px] top-3 md:top-4 w-12 h-12 border-[8px] border-white bg-brand-900 rounded-full shadow-sm z-10 flex items-center justify-center">
+                                <div class="w-2.5 h-2.5 bg-brand-400 rounded-full"></div>
                             </div>
-                            <span class="block text-5xl md:text-7xl font-black text-slate-100 mb-2 tracking-tighter select-none">{{ m.year }}</span>
-                            <div class="-mt-8 relative z-10">
-                                <h4 class="text-2xl md:text-3xl font-serif text-slate-900 mb-3">{{ m.title }}</h4>
-                                <p class="text-slate-500 font-medium leading-relaxed max-w-lg text-[15px]">{{ m.description }}</p>
+
+                            <span class="block text-6xl md:text-8xl font-black text-brand-50 mb-4 tracking-tighter select-none -ml-3 md:-ml-5">{{ m.year }}</span>
+
+                            <div class="-mt-12 md:-mt-14 relative z-10 glass-panel p-8 md:p-10 rounded-[1.5rem] md:rounded-[2rem]">
+                                <h4 class="text-2xl md:text-4xl font-serif text-brand-900 mb-4">{{ m.title }}</h4>
+                                <p class="text-brand-500 font-medium leading-relaxed text-sm sm:text-base">{{ m.description }}</p>
                             </div>
                         </div>
                         {% endfor %}
@@ -246,40 +304,43 @@
         </section>
         {% endif %}
 
-        <!-- COMPANY NEWS & PRESS -->
-        {% if company.news_articles.all %}
-        <section id="newsroom" class="py-24 md:py-40 px-4 md:px-8 max-w-7xl mx-auto border-t border-slate-200/50">
-            <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-20 reveal-up">
-                <div>
-                    <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-3">
-                        <div class="w-2 h-2 rounded-full bg-slate-900"></div> Newsroom
-                    </span>
-                    <h3 class="font-serif text-5xl md:text-7xl text-slate-900 tracking-tight leading-none">Journal</h3>
-                </div>
+        <!-- UPDATES (NEWSROOM) -->
+        {% if company.news_articles.exists %}
+        <section id="updates" class="py-24 md:py-48 px-4 sm:px-8 md:px-12 max-w-[100rem] mx-auto">
+            <div class="mb-16 md:mb-24 reveal-up text-center lg:text-left">
+                <h3 class="font-serif text-5xl sm:text-6xl md:text-[5.5rem] text-brand-900 tracking-tight leading-none">Updates</h3>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 md:gap-10">
                 {% for article in company.news_articles.all %}
-                <article class="group cursor-pointer reveal-up relative flex flex-col h-full" style="transition-delay: {{ forloop.counter0 }}50ms">
-                    <a href="{% url 'news_detail' article.slug %}" class="absolute inset-0 z-20">
-                        <span class="sr-only">Read {{ article.title }}</span>
-                    </a>
-                    <div class="w-full aspect-[4/3] rounded-[2rem] overflow-hidden bg-slate-100 mb-6 relative shadow-sm">
+                <article class="group cursor-pointer reveal-up relative flex flex-col h-full bg-white rounded-[2rem] p-4 border border-brand-100 shadow-sm hover:shadow-2xl hover:border-brand-100 transition-all duration-700 w-full">
+                    <a href="{% url 'news_detail' article.slug %}" class="absolute inset-0 z-20"><span class="sr-only">Read {{ article.title }}</span></a>
+
+                    <div class="w-full aspect-[4/3] rounded-[1.5rem] overflow-hidden bg-brand-50 mb-6 relative shrink-0">
                         {% if article.cover_image %}
-                            <img src="{{ article.cover_image.url }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                            <img src="{{ article.cover_image.url }}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-1000 ease-out">
                         {% else %}
-                            <div class="w-full h-full flex items-center justify-center bg-slate-50 border border-slate-100 text-slate-300 font-serif text-4xl italic group-hover:scale-105 transition-transform duration-700">News</div>
+                            <div class="w-full h-full flex items-center justify-center text-brand-400 font-serif text-3xl italic group-hover:scale-105 transition-transform duration-1000">Update</div>
                         {% endif %}
-                        <div class="absolute inset-0 border border-slate-900/5 rounded-[2rem]"></div>
+
+                        {% if article.gallery.exists %}
+                        <div class="absolute top-4 right-4 glass-panel px-3 py-1.5 rounded-full flex items-center gap-2 text-[10px] font-black uppercase text-brand-900 shadow-sm">
+                            <i data-lucide="images" class="w-3.5 h-3.5"></i> {{ article.gallery.count }}
+                        </div>
+                        {% endif %}
                     </div>
-                    <div class="flex items-center gap-3 mb-4 relative z-10">
-                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">{{ article.published_date|date:"M d, Y" }}</span>
-                        <div class="h-px flex-1 bg-slate-200"></div>
-                    </div>
-                    <h4 class="text-2xl font-serif text-slate-900 leading-tight mb-3 group-hover:text-slate-600 transition-colors relative z-10">{{ article.title }}</h4>
-                    <p class="text-[15px] text-slate-500 font-medium leading-relaxed line-clamp-2 relative z-10 flex-1">{{ article.excerpt|default:"Read the full article..." }}</p>
-                    <div class="mt-4 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-900 transition-colors relative z-10">
-                        Read Story <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+
+                    <div class="px-2 sm:px-4 pb-2 sm:pb-4 flex flex-col flex-grow">
+                        <div class="flex items-center gap-4 mb-4">
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-brand-400">{{ article.published_date|date:"M d, Y" }}</span>
+                            <div class="h-px flex-1 bg-brand-100"></div>
+                        </div>
+                        <h4 class="text-2xl font-serif text-brand-900 leading-tight mb-4 group-hover:text-brand-500 transition-colors">{{ article.title }}</h4>
+                        <p class="text-[14px] text-brand-500 font-medium leading-relaxed line-clamp-3 mb-8 flex-grow">{{ article.excerpt|default:article.content|truncatechars:120 }}</p>
+
+                        <div class="mt-auto flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-brand-900">
+                            Read Story <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-2 transition-transform duration-300"></i>
+                        </div>
                     </div>
                 </article>
                 {% endfor %}
@@ -287,81 +348,68 @@
         </section>
         {% endif %}
 
-        <!-- FOOTER & CONTACT -->
-        <footer id="contact" class="bg-slate-950 text-white rounded-t-[2.5rem] md:rounded-t-[4rem] mt-12 pt-24 md:pt-32 pb-12 px-6 md:px-12 relative overflow-hidden">
-            <!-- Background Typography Watermark -->
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center opacity-5 pointer-events-none select-none overflow-hidden mix-blend-overlay">
-                <span class="font-serif font-bold text-[18vw] whitespace-nowrap leading-none tracking-tighter">{{ company.name|default:"ENTERPRISE" }}</span>
+        <!-- FOOTER / CONTACT -->
+        <footer id="contact" class="bg-brand-950 text-white rounded-t-[2.5rem] md:rounded-t-[4rem] mt-12 pt-24 md:pt-40 pb-12 px-6 md:px-12 relative overflow-hidden">
+
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center opacity-[0.02] pointer-events-none select-none overflow-hidden mix-blend-overlay">
+                <span class="font-serif font-bold text-[clamp(4rem,22vw,22vw)] whitespace-nowrap leading-none tracking-tighter">{{ company.name|default:"ENTERPRISE" }}</span>
             </div>
 
             <div class="max-w-7xl mx-auto relative z-10">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 border-b border-white/10 pb-20 md:pb-32">
-                    <div class="reveal-up">
-                        <h2 class="font-serif text-6xl md:text-8xl lg:text-[7rem] mb-10 leading-[0.9] tracking-tight">Let's talk.</h2>
-                        {% if company.members.all %}
-                            <a href="mailto:{{ company.members.first.user.email }}" class="inline-flex items-center gap-6 text-xl md:text-3xl font-light hover:text-slate-300 transition-colors group relative z-10">
-                                {{ company.members.first.user.email }}
-                                <div class="w-14 h-14 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 transition-all duration-500">
-                                    <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
-                                </div>
-                            </a>
-                        {% endif %}
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-12 pt-4 reveal-up" style="transition-delay: 200ms">
-
-                        <!-- Location & Direct Contacts -->
-                        <div>
-                            <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-8 flex items-center gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div> Location & Contact
-                            </h4>
-                            <ul class="space-y-5 text-sm font-medium text-slate-300 relative z-10">
-                                {% if company.location %}
-                                <li class="flex items-start gap-4">
-                                    <i data-lucide="map-pin" class="w-5 h-5 text-slate-600 shrink-0"></i>
-                                    <span class="leading-relaxed">{{ company.location }}</span>
-                                </li>
-                                {% endif %}
-
-                                {% for contact in company.contacts.all %}
-                                <li class="flex items-center gap-4">
-                                    <i data-lucide="corner-down-right" class="w-5 h-5 text-slate-600 shrink-0"></i>
-                                    <div class="flex flex-col">
-                                        <span class="text-[10px] text-slate-500 uppercase tracking-wider">{{ contact.label }}</span>
-                                        <span>{{ contact.value }}</span>
-                                    </div>
-                                </li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-
-                        <!-- Social Networks -->
-                        <div>
-                            <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-8 flex items-center gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div> Network
-                            </h4>
-                            <ul class="space-y-5 text-sm font-medium text-slate-300 relative z-10">
-                                {% for social in company.socials.all %}
-                                <li>
-                                    <a href="{{ social.url }}" target="_blank" class="hover:text-white transition-colors flex items-center gap-3 group">
-                                        {{ social.platform }}
-                                        <i data-lucide="arrow-up-right" class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0 text-slate-500 group-hover:text-white"></i>
-                                    </a>
-                                </li>
-                                {% empty %}
-                                <li class="text-slate-500 italic">No external networks configured.</li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
+                <div class="mb-16 md:mb-32 reveal-up text-center md:text-left">
+                    <h2 class="font-serif text-6xl sm:text-7xl md:text-[7rem] leading-[0.9] tracking-tight text-white mb-8">Contact.</h2>
+                    {% if company.members.exists %}
+                        <a href="mailto:{{ company.members.first.user.email }}" class="inline-flex items-center justify-center md:justify-start gap-4 text-lg md:text-3xl font-light text-brand-400 hover:text-white transition-colors group break-all md:break-normal">
+                            {{ company.members.first.user.email }}
+                            <i data-lucide="arrow-up-right" class="w-5 h-5 sm:w-6 sm:h-6 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all shrink-0"></i>
+                        </a>
+                    {% endif %}
                 </div>
 
-                <!-- Footer Copyright Info -->
-                <div class="pt-8 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] font-black uppercase tracking-widest text-slate-600 relative z-10">
-                    <p>&copy; {% now "Y" %} {{ company.name|default:"Enterprise" }}. All Rights Reserved.</p>
-                    <div class="flex items-center gap-6">
-                        <a href="https://corelink.et" target="_blank" class="hover:text-white transition-colors">Powered by CoreLink</a>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-16 border-y border-white/10 py-16 md:py-24 reveal-up">
+
+                    {% if company.location %}
+                    <div>
+                        <div class="flex items-start gap-5 dark-glass-panel p-6 rounded-[1.5rem]">
+                            <i data-lucide="map-pin" class="w-6 h-6 text-brand-400 shrink-0"></i>
+                            <span class="text-sm md:text-base font-medium text-white leading-relaxed">{{ company.location }}</span>
+                        </div>
                     </div>
+                    {% endif %}
+
+                    {% if company.contacts.exists %}
+                    <div>
+                        <ul class="space-y-4">
+                            {% for contact in company.contacts.all %}
+                            <li class="flex items-center gap-5 dark-glass-panel p-5 rounded-[1.5rem] group hover:bg-white/10 transition-colors">
+                                <i data-lucide="phone" class="w-5 h-5 text-brand-400 shrink-0 group-hover:text-white transition-colors"></i>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="text-sm md:text-base font-medium text-white group-hover:text-brand-50 transition-colors truncate">{{ contact.value }}</span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if company.socials.exists %}
+                    <div class="{% if not company.location and not company.contacts.exists %}lg:col-span-3 md:col-span-2{% endif %}">
+                        <ul class="space-y-4">
+                            {% for social in company.socials.all %}
+                            <li>
+                                <a href="{{ social.url }}" target="_blank" class="flex items-center justify-between p-5 rounded-[1.5rem] dark-glass-panel hover:bg-white hover:text-brand-900 transition-all duration-500 group">
+                                    <span class="text-sm md:text-base font-medium truncate pr-4">{{ social.platform }}</span>
+                                    <i data-lucide="arrow-up-right" class="w-5 h-5 text-brand-400 group-hover:text-brand-900 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform shrink-0"></i>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="pt-10 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] font-black uppercase tracking-[0.25em] text-brand-500 text-center md:text-left">
+                    <p>&copy; {% now "Y" %} {{ company.name }}. All Rights Reserved.</p>
                 </div>
             </div>
         </footer>
@@ -370,16 +418,18 @@
     <!-- Scripts -->
     <script>
         lucide.createIcons();
+
         document.addEventListener("DOMContentLoaded", () => {
             const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
             const observer = new IntersectionObserver((entries, observer) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
+                        setTimeout(() => observer.unobserve(entry.target), 1000);
                     }
                 });
             }, observerOptions);
+
             document.querySelectorAll('.reveal-up').forEach(el => observer.observe(el));
         });
     </script>
