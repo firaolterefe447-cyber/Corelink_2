@@ -18,7 +18,7 @@
         </a>
 
         <!-- 2. My Workspace -->
-        <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+        <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
             <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
         </a>
 
@@ -27,10 +27,10 @@
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
 
-        <!-- 4. Jobs (ACTIVE) -->
-        <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2">
+        <!-- 4. Jobs (ACTIVE & CLICKABLE) -->
+        <a href="{% url 'opportunities:workspace_list' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-md hover:bg-[#004182] hover:shadow-lg transition-all cursor-pointer flex items-center gap-2">
             <i data-lucide="briefcase" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Jobs" %}</span>
-        </div>
+        </a>
 
         <!-- 5. Profile -->
         <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2 group">
@@ -174,22 +174,6 @@
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    /* Ultra Clean Structural Cards */
-    .structural-card {
-        background: var(--surface);
-        border: 1px solid var(--border-hard);
-        border-radius: 0.75rem;
-        box-shadow: 0 0 0 1px rgba(0,0,0,0.015), 0 10px 30px -10px rgba(0,0,0,0.05);
-        overflow: hidden;
-        animation: popupFadeIn 0.4s var(--ease-smooth) forwards;
-        transform: translateY(10px);
-        opacity: 0;
-    }
-
-    @keyframes popupFadeIn {
-        to { opacity: 1; transform: translateY(0); }
-    }
-
     /* STANDARD CORPORATE BUTTONS */
     .btn-primary {
         display: inline-flex;
@@ -208,6 +192,7 @@
     }
     .btn-primary:hover {
         background-color: var(--primary-hover);
+        transform: translateY(-1px);
     }
     .btn-primary:active {
         transform: scale(0.98);
@@ -222,22 +207,21 @@
         font-family: var(--font-body);
         font-size: 1rem;
         font-weight: 600;
-        background-color: transparent;
-        color: var(--text-muted);
-        border: 1px solid var(--text-muted);
+        background-color: #FFFFFF;
+        color: var(--text-dark);
+        border: 1px solid var(--border-hard);
         transition: all 0.2s ease;
         padding: 0.75rem 1.5rem;
     }
     .btn-secondary:hover {
-        color: var(--text-dark);
-        border-color: var(--text-dark);
-        background-color: rgba(0,0,0,0.04);
+        background-color: #F9FAFB;
+        border-color: #9CA3AF;
     }
     .btn-secondary:active {
         transform: scale(0.98);
     }
 
-    /* MAGIC: Form Styling matching standard UI */
+    /* MAGIC: Premium Form Styling */
     .form-container input[type="text"],
     .form-container input[type="number"],
     .form-container input[type="email"],
@@ -245,70 +229,81 @@
     .form-container select,
     .form-container textarea {
         width: 100%;
-        background-color: #FFFFFF;
-        border: 1px solid var(--border-hard);
+        background-color: #F9FAFB;
+        border: 1px solid #D1D5DB;
         border-radius: 0.75rem;
-        padding: 0.875rem 1rem;
-        font-size: 0.875rem;
+        padding: 0.875rem 1.25rem;
+        font-size: 0.95rem;
         font-family: var(--font-body);
         font-weight: 500;
-        color: var(--text-dark);
-        transition: all 0.2s ease;
+        color: #111827;
+        transition: all 0.3s ease;
         display: block;
         appearance: none;
     }
     .form-container select {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-        background-position: right 1rem center;
+        background-position: right 1.25rem center;
         background-repeat: no-repeat;
-        background-size: 1em;
-        padding-right: 2.5rem;
+        background-size: 1.2em;
+        padding-right: 3rem;
+        cursor: pointer;
     }
     .form-container textarea {
-        min-height: 140px;
+        min-height: 160px;
         resize: vertical;
+        line-height: 1.6;
     }
     .form-container input:focus,
     .form-container select:focus,
     .form-container textarea:focus {
         outline: none;
         border-color: var(--primary);
-        box-shadow: 0 0 0 3px var(--primary-light);
+        box-shadow: 0 0 0 4px var(--primary-light);
+        background-color: #FFFFFF;
     }
 
-    /* File Input Styling */
+    /* File Input Premium Styling */
     .form-container input[type="file"] {
         width: 100%;
-        background-color: #FFFFFF;
-        border: 1px solid var(--border-hard);
+        background-color: #F9FAFB;
+        border: 2px dashed #D1D5DB;
         border-radius: 0.75rem;
-        padding: 0.5rem;
-        font-size: 0.875rem;
+        padding: 1rem;
+        font-size: 0.95rem;
         color: var(--text-muted);
-        transition: all 0.2s ease;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .form-container input[type="file"]:hover {
+        border-color: #9CA3AF;
+        background-color: #F3F4F6;
     }
     .form-container input[type="file"]::file-selector-button {
-        margin-right: 1rem;
-        padding: 0.5rem 1rem;
+        margin-right: 1.5rem;
+        padding: 0.6rem 1.25rem;
         border-radius: 0.5rem;
-        border: 1px solid var(--border-hard);
-        background-color: #F9FAFB;
-        color: var(--text-dark);
+        border: none;
+        background-color: var(--primary);
+        color: #FFFFFF;
         font-family: var(--font-body);
         font-weight: 600;
+        font-size: 0.875rem;
         cursor: pointer;
-        transition: background 0.2s ease;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(10, 102, 194, 0.2);
     }
     .form-container input[type="file"]::file-selector-button:hover {
-        background-color: var(--border-color);
+        background-color: var(--primary-hover);
+        box-shadow: 0 4px 6px rgba(10, 102, 194, 0.3);
     }
 
-    /* Checkbox Toggle Switch Look */
+    /* Modern Toggle Switch for Checkbox */
     .form-container input[type="checkbox"] {
         appearance: none;
-        width: 3rem;
-        height: 1.5rem;
-        background: #E5E7EB;
+        width: 3.25rem;
+        height: 1.75rem;
+        background: #D1D5DB;
         border-radius: 9999px;
         position: relative;
         cursor: pointer;
@@ -322,12 +317,12 @@
         position: absolute;
         top: 0.125rem;
         left: 0.125rem;
-        width: 1.25rem;
-        height: 1.25rem;
+        width: 1.5rem;
+        height: 1.5rem;
         background: white;
         border-radius: 50%;
         transition: transform 0.3s ease;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
     .form-container input[type="checkbox"]:checked::after {
         transform: translateX(1.5rem);
@@ -336,124 +331,185 @@
     /* Custom Form Labels */
     .custom-label {
         display: block;
-        font-size: 0.75rem;
+        font-size: 0.875rem;
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--text-dark);
-        margin-bottom: 0.5rem;
-        margin-left: 0.25rem;
+        color: #374151;
+        margin-bottom: 0.35rem;
+        letter-spacing: -0.01em;
     }
 </style>
 
 <!-- PAGE CONTAINER -->
-<div class="relative z-10 min-h-screen pt-24 md:pt-32 pb-safe px-4 md:px-8 max-w-[56rem] mx-auto">
+<div class="relative z-10 min-h-screen pt-24 md:pt-32 pb-safe px-4 md:px-6 lg:px-8 max-w-[52rem] mx-auto">
 
-    <!-- NAVIGATION (Simple Back Link) -->
-    <div class="mb-6">
-        <a href="{% url 'opportunities:workspace_list' %}" class="inline-flex items-center gap-2 text-[13px] font-bold text-gray-500 hover:text-[#0A66C2] transition-colors">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> {% trans "Back to Workspace" %}
+    <!-- NAVIGATION -->
+    <div class="mb-6 flex justify-between items-center">
+        <a href="{% url 'opportunities:workspace_list' %}" class="inline-flex items-center gap-2 text-[14px] font-bold text-gray-700 hover:text-[#0A66C2] transition-all bg-white px-5 py-2.5 rounded-full shadow-sm border border-gray-200 hover:shadow-md">
+            <i data-lucide="briefcase" class="w-4 h-4 text-[#0A66C2]"></i> {% trans "Manage your job posts and applications" %}
         </a>
     </div>
 
-    <!-- MAIN CARD -->
+    <!-- MAIN FORM WRAPPER -->
     <main class="mb-12">
-        <div class="structural-card form-container p-6 md:p-10 relative overflow-hidden">
+        <!-- HEADER CARD -->
+        <div class="bg-gradient-to-br from-white to-blue-50/50 p-6 md:p-10 rounded-3xl border border-blue-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-8 flex flex-col md:flex-row items-start gap-6">
+            <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="rocket" class="w-8 h-8"></i>
+            </div>
+            <div>
+                <h1 class="text-[26px] md:text-[32px] font-extrabold text-gray-900 tracking-tight mb-3 nav-heading leading-tight">
+                    {% trans "Post Jobs and Opportunities" %}
+                </h1>
+                <p class="text-gray-600 text-[15px] md:text-[16px] font-medium leading-relaxed max-w-2xl">
+                    {% trans "Connect with verified Ethiopian talent. Provide clear, logical details about your role below. Once submitted, our team will quickly verify the post to ensure it meets our community standards before it goes live." %}
+                </p>
+            </div>
+        </div>
 
-            <!-- HEADER -->
-            <div class="flex flex-col sm:flex-row items-start gap-4 mb-8 border-b border-[#E5E7EB] pb-8">
-                <div class="w-12 h-12 bg-[#EBF4FD] text-[#0A66C2] rounded-xl flex items-center justify-center shrink-0 border border-[#DCE6F1] shadow-sm">
-                    <i data-lucide="briefcase" class="w-6 h-6"></i>
+        <!-- THE FORM -->
+        <form method="POST" enctype="multipart/form-data" class="space-y-6 md:space-y-8 form-container" autocomplete="off">
+            {% csrf_token %}
+
+            <!-- SECTION 1: IDENTITY -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                        <i data-lucide="user-square" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 nav-heading">{% trans "Posting Identity" %}</h3>
                 </div>
+
+                <div class="space-y-2">
+                    <label class="custom-label">{{ form.post_as.label }}</label>
+                    {{ form.post_as }}
+                    <div class="mt-2 p-3 bg-gray-50 rounded-xl border border-gray-100 flex items-start gap-3 text-[13.5px] text-gray-600">
+                        <i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
+                        <p class="font-medium">{% trans "Who is offering this opportunity? Select whether you are posting as an individual (Founder/Expert) or directly on behalf of a verified startup you manage." %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: BASICS -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                    <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 nav-heading">{% trans "Core Details" %}</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <div class="md:col-span-2 space-y-2">
+                        <label class="custom-label">{% trans "Opportunity Title" %}</label>
+                        {{ form.title }}
+                        <p class="text-[13px] text-gray-500 font-medium ml-1 mt-1">{% trans "Make it recognizable and specific. For example, use 'Senior Python Developer' instead of just 'Developer'." %}</p>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="custom-label">{% trans "Job Type" %}</label>
+                        {{ form.job_type }}
+                        <p class="text-[13px] text-gray-500 font-medium ml-1 mt-1">{% trans "Select the employment nature (Full-time, Internship, etc.)." %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: LOGISTICS -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                    <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 nav-heading">{% trans "Location & Compensation" %}</h3>
+                </div>
+
+                <div class="mb-8 p-5 bg-blue-50/50 rounded-2xl border border-blue-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                    <div class="pr-0 sm:pr-4">
+                        <label class="block text-[16px] font-bold text-gray-900">{% trans "Remote Work Available?" %}</label>
+                        <p class="text-[13.5px] text-gray-600 mt-1 font-medium">{% trans "Toggle this switch if the candidate has the option to work from anywhere, independent of a physical office." %}</p>
+                    </div>
+                    <div class="shrink-0">
+                        {{ form.is_remote }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <div class="space-y-2">
+                        <label class="custom-label">{% trans "Location" %}</label>
+                        {{ form.location }}
+                        <p class="text-[13px] text-gray-500 font-medium ml-1 mt-1">{% trans "City or region (e.g., 'Addis Ababa'). If the role is fully remote, you can just state 'Remote'." %}</p>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="custom-label">{% trans "Compensation Details" %}</label>
+                        {{ form.compensation_text }}
+                        <p class="text-[13px] text-gray-500 font-medium ml-1 mt-1">{% trans "Provide a salary range, exact figure, hourly rate, or state 'Unpaid/Equity'. High transparency always attracts better talent." %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: NARRATIVE -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                    <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-600">
+                        <i data-lucide="align-left" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 nav-heading">{% trans "Role Description" %}</h3>
+                </div>
+
+                <div class="space-y-2">
+                    {{ form.description }}
+                    <div class="mt-4 p-4 bg-amber-50/50 rounded-xl border border-amber-100 text-[13.5px] text-gray-700 font-medium space-y-2">
+                        <p class="font-bold text-gray-900"><i data-lucide="lightbulb" class="w-4 h-4 inline text-amber-500 mr-1 mb-0.5"></i> {% trans "Pro Tips for a Great Description:" %}</p>
+                        <ul class="list-disc list-inside space-y-1 ml-1 text-gray-600">
+                            <li>{% trans "Clearly outline the day-to-day responsibilities." %}</li>
+                            <li>{% trans "List the must-have skills vs. nice-to-have skills." %}</li>
+                            <li>{% trans "Mention what makes your team or company culture unique." %}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 5: VISUALS -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                    <div class="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center text-rose-600">
+                        <i data-lucide="image" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 nav-heading">{% trans "Visual Branding (Optional)" %}</h3>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="custom-label">{% trans "Cover Image" %}</label>
+                    {{ form.cover_image }}
+                    <p class="text-[13px] text-gray-500 font-medium ml-1 mt-1">{% trans "Upload a high-quality banner (1200x600px recommended). Posts with custom images receive significantly higher engagement in the feed." %}</p>
+                </div>
+            </div>
+
+            <!-- EXPLANATION NOTICE -->
+            <div class="mt-8 bg-blue-50/80 border border-blue-200 rounded-2xl p-5 flex items-start gap-4 shadow-sm">
+                <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
                 <div>
-                    <h1 class="text-[24px] md:text-[28px] font-bold text-gray-900 tracking-tight mb-2 nav-heading">
-                        {% trans "Post Jobs and Opportunities" %}
-                    </h1>
-                    <p class="text-gray-600 text-[14px] font-medium leading-relaxed">
-                        {% trans "Post jobs, internships, and challenges to get verified Ethiopian talent from the CoreLink community. Before your post appears in our jobs pool, we verify its authenticity and whether it meets our community standards." %}
+                    <h4 class="text-[14px] font-bold text-gray-900 mb-1">{% trans "How Hiring Works on CoreLink" %}</h4>
+                    <p class="text-[13px] text-gray-700 font-medium leading-relaxed">
+                        {% trans "Notice: When you post jobs in the CoreLink community, applicants will directly link their CoreLink profile to your post. You can then review, filter, and refine these linked profiles directly in your jobs management dashboard." %}
                     </p>
                 </div>
             </div>
 
-            <!-- THE FORM -->
-            <form method="POST" enctype="multipart/form-data" class="space-y-8" autocomplete="off">
-                {% csrf_token %}
-
-                <!-- SECTION 1: IDENTITY -->
-                <div class="space-y-1">
-                    <label class="custom-label">{{ form.post_as.label }}</label>
-                    {{ form.post_as }}
-                    <p class="text-[12px] text-gray-500 font-medium ml-1 mt-1">{{ form.post_as.help_text }}</p>
-                </div>
-
-                <div class="w-full h-px bg-[#E5E7EB]"></div>
-
-                <!-- SECTION 2: BASICS -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="md:col-span-2 space-y-1">
-                        <label class="custom-label">{% trans "Opportunity Title" %}</label>
-                        {{ form.title }}
-                    </div>
-                    <div class="space-y-1">
-                        <label class="custom-label">{% trans "Type" %}</label>
-                        {{ form.job_type }}
-                    </div>
-                </div>
-
-                <!-- SECTION 3: VISUALS -->
-                <div class="space-y-1">
-                    <label class="custom-label">{% trans "Cover Image (Optional)" %}</label>
-                    <div class="relative group">
-                        {{ form.cover_image }}
-                    </div>
-                    <p class="text-[12px] text-gray-500 font-medium ml-1 mt-1">{% trans "Recommended: 1200x600px visual banner for maximum visibility." %}</p>
-                </div>
-
-                <!-- SECTION 4: NARRATIVE -->
-                <div class="space-y-1">
-                    <label class="custom-label">{% trans "Role Description" %}</label>
-                    {{ form.description }}
-                    <p class="text-[12px] text-gray-500 font-medium ml-1 mt-1">{% trans "Describe the goals, requirements, and responsibilities clearly." %}</p>
-                </div>
-
-                <!-- SECTION 5: DETAILS (Grouped in Gray Box) -->
-                <div class="bg-[#F9FAFB] rounded-xl p-6 border border-[#E5E7EB] space-y-6">
-
-                    <!-- Remote Toggle -->
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <label class="block text-[14px] font-bold text-gray-900">{% trans "Remote Work?" %}</label>
-                            <p class="text-[12px] text-gray-500 mt-0.5">{% trans "Is this opportunity 100% location independent?" %}</p>
-                        </div>
-                        <div>
-                            {{ form.is_remote }}
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="space-y-1">
-                            <label class="custom-label">{% trans "Location" %}</label>
-                            {{ form.location }}
-                        </div>
-                        <div class="space-y-1">
-                            <label class="custom-label">{% trans "Compensation" %}</label>
-                            {{ form.compensation_text }}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ACTION BAR -->
-                <div class="pt-6 border-t border-[#E5E7EB] flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
-                    <a href="{% url 'opportunities:workspace_list' %}" class="btn-secondary w-full sm:w-auto text-center">
-                        {% trans "Cancel" %}
+            <!-- STICKY ACTION BAR -->
+            <div class="sticky bottom-4 md:bottom-8 z-40 bg-white/90 backdrop-blur-xl p-4 md:p-5 rounded-2xl border border-gray-200 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] flex flex-col-reverse sm:flex-row items-center justify-between gap-4 transition-all">
+                <p class="hidden md:block text-[13px] text-gray-500 font-medium ml-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 inline text-green-500 mr-1 mb-0.5"></i> {% trans "Secure & Verified Posting" %}
+                </p>
+                <div class="flex flex-col-reverse sm:flex-row items-center gap-3 w-full sm:w-auto">
+                    <a href="{% url 'opportunities:workspace_list' %}" class="btn-secondary w-full sm:w-auto text-center px-6">
+                        {% trans "Discard" %}
                     </a>
-                    <button type="submit" class="btn-primary w-full sm:w-auto flex items-center justify-center gap-2 !py-3">
-                        <span>{% trans "Post Opportunity" %}</span>
+                    <button type="submit" class="btn-primary w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 text-[15px] shadow-md hover:shadow-lg transition-all">
+                        <span>{% trans "Publish Job / Opportunity" %}</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </main>
 
 </div>
@@ -515,7 +571,7 @@
         <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
     </a>
-    <a href="{% if user.role == 'VISIONARY' %}{% url 'visionary_action_page' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'founder_workspace' %}{% endif %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+    <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
         <i data-lucide="layers" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
     </a>
@@ -524,8 +580,8 @@
         <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
     </a>
 
-    <!-- 4. Jobs (ACTIVE) -->
-    <a href="#" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
+    <!-- 4. Jobs (ACTIVE & CLICKABLE) -->
+    <a href="{% url 'opportunities:workspace_list' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative cursor-pointer hover:bg-blue-50/50 transition-colors">
         <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
         <i data-lucide="briefcase" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>

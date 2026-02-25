@@ -17,19 +17,19 @@
             <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Dashboard" %}
         </a>
 
-        <!-- 2. My Workspace (ACTIVE) -->
-        <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Workspace" %}</span>
-        </div>
+        <!-- 2. Workspace (Role-Based Logic) -->
+        <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+        </a>
 
-        <!-- 3. The Pool -->
+        <!-- 3. Network -->
         <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
 
-        <!-- 4. Jobs -->
-        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
+        <!-- 4. Jobs (ACTIVE & CLICKABLE) -->
+        <a href="{% url 'opportunities:workspace_list' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm hover:bg-[#004182] transition-all flex items-center gap-2 cursor-pointer">
+            <i data-lucide="briefcase" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Jobs" %}</span>
         </a>
 
         <!-- 5. Profile -->
@@ -142,18 +142,18 @@
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
 
-        /* Corporate High-Trust Palette (LinkedIn Standard) */
-        --bg-color: #F3F2EF;
+        /* Clean Corporate Palette */
+        --bg-color: #F8FAFC;
         --surface: #FFFFFF;
 
-        --text-dark: rgba(0, 0, 0, 0.9);
-        --text-muted: rgba(0, 0, 0, 0.6);
+        --text-dark: #0F172A;
+        --text-muted: #475569;
         --primary: #0A66C2;
         --primary-hover: #004182;
         --primary-light: #EBF4FD;
 
-        --border-color: #DCE6F1;
-        --border-hard: #CDD2D7;
+        --border-color: #E2E8F0;
+        --border-hard: #CBD5E1;
 
         --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
     }
@@ -179,11 +179,10 @@
     /* Ultra Clean Structural Cards */
     .structural-card {
         background: var(--surface);
-        border: 1px solid var(--border-hard);
+        border: 1px solid var(--border-color);
         border-radius: 0.75rem;
-        box-shadow: 0 0 0 1px rgba(0,0,0,0.015);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         overflow: hidden;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     /* STANDARD CORPORATE BUTTONS */
@@ -192,15 +191,15 @@
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
-        border-radius: 9999px;
+        border-radius: 0.5rem;
         font-family: var(--font-body);
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 600;
         background-color: var(--primary);
         color: #FFFFFF;
         border: 1px solid transparent;
         transition: all 0.2s ease;
-        padding: 0.5rem 1.25rem;
+        padding: 0.6rem 1.25rem;
     }
     .btn-primary:hover:not(:disabled) {
         background-color: var(--primary-hover);
@@ -214,20 +213,19 @@
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
-        border-radius: 9999px;
+        border-radius: 0.5rem;
         font-family: var(--font-body);
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 600;
         background-color: transparent;
-        color: var(--text-muted);
-        border: 1px solid var(--text-muted);
+        color: var(--text-dark);
+        border: 1px solid var(--border-hard);
         transition: all 0.2s ease;
-        padding: 0.5rem 1.25rem;
+        padding: 0.6rem 1.25rem;
     }
     .btn-secondary:hover:not(:disabled) {
-        color: var(--text-dark);
-        border-color: var(--text-dark);
-        background-color: rgba(0,0,0,0.04);
+        background-color: #F1F5F9;
+        border-color: #94A3B8;
     }
     .btn-secondary:active:not(:disabled) {
         transform: scale(0.98);
@@ -244,56 +242,56 @@
 
     <div class="max-w-[72rem] mx-auto px-4 md:px-8">
 
-        <!-- DASHBOARD HEADER -->
+        <!-- HEADER -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 relative z-10">
             <div>
                 <h2 class="text-2xl md:text-3xl font-bold text-gray-900 nav-heading mb-2">
-                    {% trans "Opportunity Hub" %}
+                    {% trans "Manage Jobs & Applications" %}
                 </h2>
                 <p class="text-[15px] text-gray-600 font-medium">
-                    {% trans "Manage your posted missions and track the status of your applications." %}
+                    {% trans "Review your active job postings and track the status of applications you have submitted." %}
                 </p>
             </div>
 
             <div class="shrink-0">
                 <a href="{% url 'opportunities:create' %}" class="btn-primary w-full sm:w-auto !text-[14px]">
-                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Launch New Opportunity" %}
+                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post Job & Opportunity" %}
                 </a>
             </div>
         </div>
 
         <!-- ==============================================
-             SECTION 1: LAUNCHED MISSIONS (What I Posted)
+             SECTION 1: JOBS I POSTED
              ============================================== -->
         <h3 class="text-[18px] font-bold text-gray-900 nav-heading mb-4 flex items-center gap-2">
-            <i data-lucide="megaphone" class="w-5 h-5 text-gray-400"></i> {% trans "Launched Missions" %}
+            <i data-lucide="briefcase" class="w-5 h-5 text-gray-400"></i> {% trans "Jobs You Posted" %}
         </h3>
 
         <div class="structural-card mb-12 relative z-10">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                    <thead class="bg-[#F3F2EF] border-b border-[#DCE6F1]">
+                    <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
-                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Mission / Title" %}</th>
+                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Job Title" %}</th>
                             <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Type" %}</th>
                             <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Status" %}</th>
-                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Pipeline" %}</th>
+                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Applicants" %}</th>
                             <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider text-right">{% trans "Actions" %}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#DCE6F1]">
+                    <tbody class="divide-y divide-gray-200">
                         {% for job in my_opportunities %}
-                        <tr class="hover:bg-gray-50 transition-colors">
+                        <tr class="hover:bg-gray-50/50 transition-colors">
 
                             <!-- TITLE & DATE -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
                                 <h6 class="text-[15px] font-bold text-gray-900 mb-1">{{ job.title }}</h6>
-                                <p class="text-[13px] font-medium text-gray-500">{% blocktrans with date=job.created_at|date:"M d, Y" %}Posted {{ date }}{% endblocktrans %}</p>
+                                <p class="text-[13px] font-medium text-gray-500">{% blocktrans with date=job.created_at|date:"M d, Y" %}Posted on {{ date }}{% endblocktrans %}</p>
                             </td>
 
                             <!-- JOB TYPE -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 border border-[#DCE6F1] rounded-md text-[11px] font-bold uppercase tracking-wide">
+                                <span class="text-[13px] font-semibold text-gray-700">
                                     {{ job.get_job_type_display }}
                                 </span>
                             </td>
@@ -301,19 +299,19 @@
                             <!-- ADMIN STATUS -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
                                 {% if job.status == 'ACTIVE' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 border border-green-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> {% trans "Live & Active" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-50 text-green-700 rounded text-[12px] font-semibold border border-green-100">
+                                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> {% trans "Active" %}
                                     </span>
                                 {% elif job.status == 'PENDING' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> {% trans "Pending Review" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-700 rounded text-[12px] font-semibold border border-amber-100">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> {% trans "In Review" %}
                                     </span>
                                 {% elif job.status == 'REJECTED' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-md text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> {% trans "Rejected" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-700 rounded text-[12px] font-semibold border border-rose-100">
+                                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> {% trans "Declined" %}
                                     </span>
                                 {% else %}
-                                    <span class="inline-flex items-center px-3 py-1.5 bg-gray-100 text-gray-800 border border-[#DCE6F1] rounded-md text-[11px] font-bold uppercase tracking-wide">
+                                    <span class="inline-flex items-center px-2.5 py-1 bg-gray-100 text-gray-800 rounded text-[12px] font-semibold border border-gray-200">
                                         {{ job.get_status_display }}
                                     </span>
                                 {% endif %}
@@ -322,28 +320,28 @@
                             <!-- PIPELINE STATS -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-[18px] font-extrabold text-gray-900">{{ job.applications_count }}</span>
-                                    <span class="text-[13px] font-medium text-gray-500">{% trans "Linked Profiles" %}</span>
+                                    <span class="text-[16px] font-bold text-gray-900">{{ job.applications_count }}</span>
+                                    <span class="text-[13px] text-gray-500">{% trans "Linked Profiles" %}</span>
                                 </div>
                             </td>
 
                             <!-- ACTIONS -->
                             <td class="px-6 py-5 align-middle text-right whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{% url 'opportunities:edit' job.id %}" class="p-2 text-gray-400 hover:text-[#0A66C2] hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-[#DCE6F1]" title="{% trans 'Edit' %}">
-                                        <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'opportunities:edit' job.id %}" class="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" title="{% trans 'Edit Job' %}">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </a>
-                                    <a href="{% url 'opportunities:delete' job.id %}" class="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors border border-transparent hover:border-rose-200" title="{% trans 'Delete' %}">
+                                    <a href="{% url 'opportunities:delete' job.id %}" class="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors" title="{% trans 'Delete Job' %}">
                                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                                     </a>
-                                    <div class="w-px h-5 bg-gray-200 mx-1"></div>
+                                    <div class="w-px h-5 bg-gray-200 mx-2"></div>
                                     {% if job.status == 'ACTIVE' %}
-                                        <a href="{% url 'opportunities:detail' job.id %}" target="_blank" class="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors" title="{% trans 'View Public Post' %}">
+                                        <a href="{% url 'opportunities:detail' job.id %}" target="_blank" class="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" title="{% trans 'View Public Post' %}">
                                             <i data-lucide="external-link" class="w-4 h-4"></i>
                                         </a>
                                     {% endif %}
                                     <a href="{% url 'opportunities:applicant_board' job.id %}" class="btn-secondary !text-[13px] !px-3 !py-1.5 !ml-2 hover:!text-[#0A66C2] hover:!border-[#0A66C2] hover:!bg-blue-50">
-                                        <i data-lucide="users" class="w-4 h-4"></i> {% trans "Pipeline" %}
+                                        <i data-lucide="users" class="w-4 h-4"></i> {% trans "See Linked Profiles" %}
                                     </a>
                                 </div>
                             </td>
@@ -352,11 +350,11 @@
                         <tr>
                             <td colspan="5" class="px-6 py-12 text-center bg-white">
                                 <div class="flex flex-col items-center justify-center">
-                                    <div class="w-16 h-16 bg-[#EBF4FD] rounded-full flex items-center justify-center mb-4 text-[#0A66C2]">
-                                        <i data-lucide="megaphone" class="w-8 h-8"></i>
+                                    <div class="w-12 h-12 bg-gray-50 border border-gray-200 rounded-full flex items-center justify-center mb-4 text-gray-400">
+                                        <i data-lucide="folder-open" class="w-6 h-6"></i>
                                     </div>
-                                    <h4 class="text-[16px] font-bold text-gray-900 mb-1">{% trans "No Missions Yet" %}</h4>
-                                    <p class="text-[14px] text-gray-600">{% trans "You haven't launched any opportunities yet." %}</p>
+                                    <h4 class="text-[16px] font-semibold text-gray-900 mb-1">{% trans "No Active Posts" %}</h4>
+                                    <p class="text-[14px] text-gray-500">{% trans "You haven't posted any jobs or opportunities yet." %}</p>
                                 </div>
                             </td>
                         </tr>
@@ -367,78 +365,78 @@
         </div>
 
         <!-- ==============================================
-             SECTION 2: TRACKED CONNECTIONS (What I Applied To)
+             SECTION 2: JOBS I APPLIED TO
              ============================================== -->
         <h3 class="text-[18px] font-bold text-gray-900 nav-heading mb-4 flex items-center gap-2">
-            <i data-lucide="radar" class="w-5 h-5 text-gray-400"></i> {% trans "Tracked Connections" %}
+            <i data-lucide="file-text" class="w-5 h-5 text-gray-400"></i> {% trans "Jobs You Applied To" %}
         </h3>
 
         <div class="structural-card relative z-10">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                    <thead class="bg-[#F3F2EF] border-b border-[#DCE6F1]">
+                    <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
                             <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Opportunity" %}</th>
-                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Creator / Entity" %}</th>
-                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Connection Status" %}</th>
+                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Company / Posted By" %}</th>
+                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Application Status" %}</th>
                             <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider">{% trans "Applied On" %}</th>
-                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider text-right">{% trans "Action" %}</th>
+                            <th class="px-6 py-4 text-[12px] font-bold text-gray-500 uppercase tracking-wider text-right">{% trans "Details" %}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#DCE6F1]">
+                    <tbody class="divide-y divide-gray-200">
                         {% for app in my_applications %}
-                        <tr class="hover:bg-gray-50 transition-colors">
+                        <tr class="hover:bg-gray-50/50 transition-colors">
 
                             <!-- TITLE -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
                                 <h6 class="text-[15px] font-bold text-gray-900 mb-1">{{ app.job.title }}</h6>
-                                <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400">{{ app.job.get_job_type_display }}</p>
+                                <p class="text-[12px] font-medium text-gray-500">{{ app.job.get_job_type_display }}</p>
                             </td>
 
-                            <!-- CREATOR / ENTITY -->
+                            <!-- COMPANY / POSTER -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
                                 <div class="flex items-center gap-2">
                                     {% if app.job.company %}
-                                        <i data-lucide="building-2" class="w-4 h-4 text-gray-400"></i>
-                                        <span class="text-[14px] font-semibold text-gray-700">{{ app.job.company.name }}</span>
+                                        <i data-lucide="building" class="w-4 h-4 text-gray-400"></i>
+                                        <span class="text-[14px] font-medium text-gray-700">{{ app.job.company.name }}</span>
                                     {% elif app.job.is_official_admin_post %}
                                         <i data-lucide="shield-check" class="w-4 h-4 text-[#0A66C2]"></i>
-                                        <span class="text-[14px] font-semibold text-[#0A66C2]">{% trans "CoreLink Official" %}</span>
+                                        <span class="text-[14px] font-medium text-[#0A66C2]">{% trans "CoreLink Official" %}</span>
                                     {% else %}
                                         <i data-lucide="user" class="w-4 h-4 text-gray-400"></i>
-                                        <span class="text-[14px] font-semibold text-gray-700">{{ app.job.posted_by.full_name }}</span>
+                                        <span class="text-[14px] font-medium text-gray-700">{{ app.job.posted_by.full_name }}</span>
                                     {% endif %}
                                 </div>
                             </td>
 
-                            <!-- STATUS (The Tracker) -->
+                            <!-- STATUS -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
                                 {% if app.status == 'LINKED' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-[#0A66C2] border border-blue-100 rounded-full text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="send" class="w-3.5 h-3.5"></i> {% trans "Profile Sent" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-[#0A66C2] rounded text-[12px] font-semibold border border-blue-100">
+                                        <i data-lucide="send" class="w-3.5 h-3.5"></i> {% trans "Applied" %}
                                     </span>
                                 {% elif app.status == 'VIEWED' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i> {% trans "Recruiter Viewed" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded text-[12px] font-semibold border border-indigo-100">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i> {% trans "Viewed" %}
                                     </span>
                                 {% elif app.status == 'SHORTLISTED' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 border border-green-200 rounded-full text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="star" class="w-3.5 h-3.5"></i> {% trans "Shortlisted" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-50 text-green-700 rounded text-[12px] font-semibold border border-green-100">
+                                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i> {% trans "Shortlisted" %}
                                     </span>
                                 {% elif app.status == 'REJECTED' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="x" class="w-3.5 h-3.5"></i> {% trans "Passed" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-100 text-gray-600 rounded text-[12px] font-semibold border border-gray-200">
+                                        <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i> {% trans "Not Selected" %}
                                     </span>
                                 {% elif app.status == 'HIRED' %}
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[11px] font-bold uppercase tracking-wide">
-                                        <i data-lucide="award" class="w-3.5 h-3.5"></i> {% trans "Selected" %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-700 rounded text-[12px] font-semibold border border-amber-100">
+                                        <i data-lucide="award" class="w-3.5 h-3.5"></i> {% trans "Hired" %}
                                     </span>
                                 {% endif %}
                             </td>
 
                             <!-- DATE -->
                             <td class="px-6 py-5 align-middle whitespace-nowrap">
-                                <span class="text-[13px] font-medium text-gray-500">{{ app.created_at|date:"M d, Y" }}</span>
+                                <span class="text-[13px] text-gray-600">{{ app.created_at|date:"M d, Y" }}</span>
                             </td>
 
                             <!-- ACTION -->
@@ -453,13 +451,13 @@
                         <tr>
                             <td colspan="5" class="px-6 py-12 text-center bg-white">
                                 <div class="flex flex-col items-center justify-center">
-                                    <div class="w-16 h-16 bg-[#EBF4FD] rounded-full flex items-center justify-center mb-4 text-[#0A66C2]">
-                                        <i data-lucide="radar" class="w-8 h-8"></i>
+                                    <div class="w-12 h-12 bg-gray-50 border border-gray-200 rounded-full flex items-center justify-center mb-4 text-gray-400">
+                                        <i data-lucide="file-search" class="w-6 h-6"></i>
                                     </div>
-                                    <p class="text-[16px] text-gray-900 font-bold mb-1">{% trans "No applications sent." %}</p>
-                                    <p class="text-[14px] text-gray-600 mb-4">{% trans "You haven't linked your profile to any opportunities yet." %}</p>
+                                    <p class="text-[16px] text-gray-900 font-semibold mb-1">{% trans "No applications found." %}</p>
+                                    <p class="text-[14px] text-gray-500 mb-4">{% trans "You haven't linked your profile to any opportunities yet." %}</p>
                                     <a href="{% url 'opportunities:feed' %}" class="btn-secondary !text-[13px]">
-                                        {% trans "Explore Opportunities" %}
+                                        {% trans "Browse Open Jobs" %}
                                     </a>
                                 </div>
                             </td>
@@ -530,8 +528,7 @@
         <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
     </a>
-    <a href="#" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
-        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
+    <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
         <i data-lucide="layers" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
     </a>
@@ -539,7 +536,9 @@
         <i data-lucide="users" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
     </a>
-    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+    <!-- Active Jobs Icon -->
+    <a href="{% url 'opportunities:workspace_list' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative bg-blue-50/30">
+        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
         <i data-lucide="briefcase" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
     </a>

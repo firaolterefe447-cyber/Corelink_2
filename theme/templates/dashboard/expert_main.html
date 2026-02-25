@@ -254,21 +254,6 @@
     .btn-secondary:active {
         transform: scale(0.98);
     }
-
-    /* Expandable Content / Modal standardizing */
-    .modal-card {
-        background: var(--surface);
-        border: 1px solid var(--border-hard);
-        border-radius: 0.75rem;
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        transform: translateY(20px) scale(0.98);
-        opacity: 0;
-        transition: all 0.3s var(--ease-smooth);
-    }
-    .modal-card.active {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
 </style>
 
 <!-- MAIN IMMERSIVE CONTAINER -->
@@ -778,28 +763,6 @@
         </div>
     </section>
 
-    <!-- ==============================================
-         SECTION 9: CONNECT WITH COMPANY CTA (MODAL TRIGGER)
-         ============================================== -->
-    <section class="mb-12 border-t border-gray-200/60 pt-12">
-        <button onclick="showRestrictionModal()" class="w-full structural-card p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:border-[#0A66C2] transition-colors bg-gradient-to-r from-white to-[#F8FAFC] text-left">
-            <div class="flex items-start gap-4">
-                <div class="w-14 h-14 bg-[#EBF4FD] rounded-lg flex items-center justify-center border border-[#DCE6F1] shrink-0">
-                    <i data-lucide="building-2" class="w-6 h-6 text-[#0A66C2]"></i>
-                </div>
-                <div>
-                    <h2 class="text-xl md:text-2xl font-bold text-gray-900 tracking-tight mb-2">{% trans "Connect with Enterprise" %}</h2>
-                    <p class="text-[14px] text-gray-600 font-medium max-w-xl">
-                        {% blocktrans %}Link your professional profile directly to top organizations. Gain visibility and unlock exclusive enterprise opportunities.{% endblocktrans %}
-                    </p>
-                </div>
-            </div>
-            <div class="shrink-0">
-                <span class="btn-primary pointer-events-none">{% trans "Connect Profile" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i></span>
-            </div>
-        </button>
-    </section>
-
 </div>
 
 <!-- ==============================================
@@ -926,52 +889,6 @@
 {% endif %}
 
 <!-- ==============================================
-     SECURITY / RESTRICTION MODAL
-     ============================================== -->
-<div id="restriction-modal" class="fixed inset-0 z-[100] hidden">
-    <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity duration-300 opacity-0" id="restriction-backdrop" onclick="closeRestrictionModal()"></div>
-
-    <div class="fixed inset-0 overflow-y-auto pointer-events-none custom-scroll flex items-center justify-center px-4">
-        <div id="restriction-content" class="modal-card w-full max-w-lg relative pointer-events-auto">
-
-            <div class="p-6 md:p-8 border-b border-gray-100 flex items-center justify-between">
-                <div>
-                    <h2 class="text-[18px] font-bold text-gray-900">{% trans "System Notice" %}</h2>
-                    <p class="text-[12px] font-medium text-gray-500 mt-1">{% trans "Profile completion required." %}</p>
-                </div>
-                <button onclick="closeRestrictionModal()" class="p-2 text-gray-400 hover:text-gray-900 rounded-full hover:bg-gray-100 transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="p-6 md:p-8">
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
-                    {% blocktrans %}Your profile is currently incomplete. To unlock the ability to connect your profile with verified companies and enterprise partners, you must provide the platform with a clear view of your professional standing.{% endblocktrans %}
-                </p>
-
-                <div class="space-y-6 mb-8">
-                    <div class="flex items-start gap-4">
-                        <div class="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center shrink-0 border border-[#CDD2D7]">
-                            <i data-lucide="database" class="w-4 h-4 text-[#0A66C2]"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-[14px] font-semibold text-gray-900">{% trans "Complete Data Density" %}</h3>
-                            <p class="text-[13px] text-gray-500 leading-relaxed mt-1">{% blocktrans %}Ensure every section of your dashboard is filled with detailed, accurate data. Every field is a critical opportunity to showcase your background and expertise to potential business partners.{% endblocktrans %}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex justify-end pt-6 border-t border-gray-100">
-                    <button onclick="closeRestrictionModal()" class="btn-primary w-full sm:w-auto">
-                        {% trans "Understood" %}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ==============================================
      TOASTS & SCRIPTS
      ============================================== -->
 <div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-md shadow-lg transition-all duration-300 transform translate-y-20 opacity-0 z-[100] font-medium text-[14px] flex items-center gap-2 pointer-events-none">
@@ -1057,39 +974,6 @@
             if(toggleBtn) toggleBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i> {% trans "Cancel Edit" %}';
             lucide.createIcons();
         }
-    }
-
-    // ==========================================
-    // RESTRICTION MODAL LOGIC
-    // ==========================================
-    function showRestrictionModal() {
-        const modal = document.getElementById('restriction-modal');
-        const backdrop = document.getElementById('restriction-backdrop');
-        const content = document.getElementById('restriction-content');
-
-        document.body.style.overflow = 'hidden';
-        modal.classList.remove('hidden');
-
-        setTimeout(() => {
-            backdrop.classList.remove('opacity-0');
-            backdrop.classList.add('opacity-100');
-            content.classList.add('active');
-        }, 10);
-    }
-
-    function closeRestrictionModal() {
-        const modal = document.getElementById('restriction-modal');
-        const backdrop = document.getElementById('restriction-backdrop');
-        const content = document.getElementById('restriction-content');
-
-        backdrop.classList.remove('opacity-100');
-        backdrop.classList.add('opacity-0');
-        content.classList.remove('active');
-
-        setTimeout(() => {
-            modal.classList.add('hidden');
-            document.body.style.overflow = '';
-        }, 300);
     }
 
     // ==========================================
