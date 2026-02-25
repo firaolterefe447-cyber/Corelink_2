@@ -422,7 +422,7 @@
 
                 {% if request.user.is_authenticated %}
                     <div class="space-y-8">
-                        {% if contact_methods or user.telegram_handle %}
+                        {% if contact_methods %}
                         <div class="grid gap-4">
                             {% for method in contact_methods %}
                             <div class="flex items-center gap-4 py-3 border-b border-zinc-200 text-[15px] font-medium text-zinc-800">
@@ -430,13 +430,6 @@
                                 <span>{{ method.value }}</span>
                             </div>
                             {% endfor %}
-
-                            {% if user.telegram_handle %}
-                            <div class="flex items-center gap-4 py-3 border-b border-zinc-200 text-[15px] font-medium text-zinc-800">
-                                <i data-lucide="send" class="w-5 h-5 text-zinc-400"></i>
-                                <a href="https://t.me/{{ user.telegram_handle|cut:'@' }}" target="_blank" class="hover:text-black hover:underline">{{ user.telegram_handle }}</a>
-                            </div>
-                            {% endif %}
                         </div>
                         {% endif %}
 
@@ -579,7 +572,7 @@
                             {% endif %}
 
                             {% if request.user.is_authenticated %}
-                                {% if contact_methods or user.telegram_handle %}
+                                {% if contact_methods %}
                                 <div class="pb-4">
                                      <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">Direct Contact</span>
                                      <div class="flex flex-col gap-2">
@@ -591,15 +584,6 @@
                                             <span class="text-sm font-medium text-gray-700 truncate">{{ method.value }}</span>
                                         </div>
                                         {% endfor %}
-
-                                        {% if user.telegram_handle %}
-                                        <a href="https://t.me/{{ user.telegram_handle|cut:'@' }}" target="_blank" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white hover:border-black transition-all group">
-                                            <div class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-black">
-                                                <i data-lucide="send" class="w-4 h-4"></i>
-                                            </div>
-                                            <span class="text-sm font-medium text-gray-700 truncate group-hover:underline">{{ user.telegram_handle }}</span>
-                                        </a>
-                                        {% endif %}
                                      </div>
                                 </div>
                                 {% endif %}

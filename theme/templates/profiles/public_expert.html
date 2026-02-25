@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 {% load static %}
 
@@ -424,7 +425,7 @@
 
                 {% if request.user.is_authenticated %}
                     <div class="space-y-8">
-                        {% if contact_methods or user.telegram_handle %}
+                        {% if contact_methods %}
                         <div class="grid gap-4">
                             {% for method in contact_methods %}
                             <div class="flex items-center gap-4 py-3 border-b border-zinc-200 text-[15px] font-medium text-zinc-800">
@@ -432,13 +433,6 @@
                                 <span>{{ method.value }}</span>
                             </div>
                             {% endfor %}
-
-                            {% if user.telegram_handle %}
-                            <div class="flex items-center gap-4 py-3 border-b border-zinc-200 text-[15px] font-medium text-zinc-800">
-                                <i data-lucide="send" class="w-5 h-5 text-zinc-400"></i>
-                                <a href="https://t.me/{{ user.telegram_handle|cut:'@' }}" target="_blank" class="hover:text-black hover:underline">{{ user.telegram_handle }}</a>
-                            </div>
-                            {% endif %}
                         </div>
                         {% endif %}
 
@@ -470,8 +464,9 @@
 
             <!-- Mobile Footer -->
             <div class="text-center pt-12 pb-8 border-t border-zinc-200">
+                <p class="text-[10px] font-black text-zinc-900 uppercase tracking-[0.2em] mb-2">CoreLink Professionals.</p>
                 <p class="text-[11px] font-bold text-zinc-500 tracking-wide">
-                    CoreLink Profile for <span class="text-zinc-900 font-extrabold">{{ user.full_name }}</span>
+                    Official Profile for <span class="text-zinc-900 font-extrabold">{{ user.full_name }}</span>
                 </p>
             </div>
         </div>
@@ -576,7 +571,7 @@
                             {% endif %}
 
                             {% if request.user.is_authenticated %}
-                                {% if contact_methods or user.telegram_handle %}
+                                {% if contact_methods %}
                                 <div class="pb-4">
                                      <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">Direct Contact</span>
                                      <div class="flex flex-col gap-2">
@@ -588,15 +583,6 @@
                                             <span class="text-sm font-medium text-gray-700 truncate">{{ method.value }}</span>
                                         </div>
                                         {% endfor %}
-
-                                        {% if user.telegram_handle %}
-                                        <a href="https://t.me/{{ user.telegram_handle|cut:'@' }}" target="_blank" class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white hover:border-black transition-all group">
-                                            <div class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-black">
-                                                <i data-lucide="send" class="w-4 h-4"></i>
-                                            </div>
-                                            <span class="text-sm font-medium text-gray-700 truncate group-hover:underline">{{ user.telegram_handle }}</span>
-                                        </a>
-                                        {% endif %}
                                      </div>
                                 </div>
                                 {% endif %}
@@ -813,8 +799,9 @@
                     {% endif %}
 
                     <!-- FOOTER -->
-                    <footer class="mt-24 border-t border-gray-200 pt-12 text-center md:text-left text-gray-500 text-sm">
-                        <p class="font-medium tracking-wide">CoreLink Profile for <span class="font-extrabold text-gray-900">{{ user.full_name }}</span></p>
+                    <footer class="mt-24 border-t border-gray-200 pt-12 pb-8 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-4">
+                        <p class="font-medium text-gray-500 text-sm tracking-wide">Official Profile for <span class="font-extrabold text-gray-900">{{ user.full_name }}</span></p>
+                        <p class="font-bold text-gray-900 text-[11px] uppercase tracking-[0.2em]">CoreLink Professionals.</p>
                     </footer>
 
                 </div>
