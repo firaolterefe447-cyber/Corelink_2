@@ -17,10 +17,21 @@
             <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Dashboard" %}
         </a>
 
-        <!-- 2. My Workspace -->
-        <a href="{% url 'visionary_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
-        </a>
+        <!-- 2. My Workspace (Role-Based Navigation) -->
+        {% if user.role == 'FOUNDER' %}
+            <a href="{% url 'founder_workspace' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+            </a>
+        {% elif user.role == 'EXPERT' %}
+            <a href="{% url 'expert_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+            </a>
+        {% else %}
+            <!-- Default to Visionary or Admin -->
+            <a href="{% url 'visionary_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+            </a>
+        {% endif %}
 
         <!-- 3. The Pool (ACTIVE) -->
         <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2">
@@ -296,7 +307,7 @@
                 {% trans "Teams & Groups" %}
             </h1>
             <p class="text-[15px] md:text-[17px] text-gray-600 font-medium leading-relaxed">
-                {% trans "Discover innovative projects, join forces with visionary builders, or launch your own community team to execute your ideas." %}
+                {% trans "Discover available teams or create your own to gather talent and collaborators for your startup, business, or learning journey. It is the place to meet like-minded people for any purpose and start working together on your ideas." %}
             </p>
         </div>
 
@@ -503,10 +514,26 @@
         <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
     </a>
-    <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="layers" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
-    </a>
+
+    <!-- Role-Based Workspace Navigation (Mobile) -->
+    {% if user.role == 'FOUNDER' %}
+        <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+            <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+        </a>
+    {% elif user.role == 'EXPERT' %}
+        <a href="{% url 'expert_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+            <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+        </a>
+    {% else %}
+        <!-- Default to Visionary or Admin -->
+        <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+            <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+        </a>
+    {% endif %}
+
     <a href="#" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
         <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
         <i data-lucide="users" class="w-6 h-6"></i>
@@ -717,7 +744,7 @@
 
         // Classes for elegant active/inactive toggle (Corporate Palette System)
         const activeClasses = ['bg-[#0A66C2]', 'text-white', 'shadow-sm'];
-        const inactiveClasses = ['bg-transparent', 'text-gray-600', 'hover:text-[#0A66C2]', 'hover:bg-blue-50'];
+        const inactiveClasses =['bg-transparent', 'text-gray-600', 'hover:text-[#0A66C2]', 'hover:bg-blue-50'];
 
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
