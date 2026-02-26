@@ -145,11 +145,44 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+# ==============================================
+# 5. AUTHENTICATION & LOCALIZATION
+# ==============================================
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "UTC"
+USE_I18N = True
+USE_TZ = True
+
 LANGUAGES = [
     ('en', _('English')),
     ('am', _('Amharic')),
     ('om', _('Oromo')),
 ]
+
+
+EXTRA_LANG_INFO = {
+    'am': {
+        'bidi': False, # Amharic is Left-to-Right
+        'code': 'am',
+        'name': 'Amharic',
+        'name_local': 'አማርኛ',
+    },
+    'om': {
+        'bidi': False, # Oromo is Left-to-Right
+        'code': 'om',
+        'name': 'Oromo',
+        'name_local': 'Afaan Oromoo',
+    },
+}
+
+# This step injects your custom languages into Django's core
+import django.conf.locale
+from django.conf import global_settings
+
+# Merge your extra info into the global registry
+django.conf.locale.LANG_INFO.update(EXTRA_LANG_INFO)
+
+
 # 3. Create a folder path for translation files
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, 'locale'),
