@@ -1555,7 +1555,7 @@ class ContactCreateView(LoginRequiredMixin, CreateView):
     """Universal logic to add a personal contact mechanism."""
     model = UniversalContactMethod
     form_class = ContactMethodForm
-    template_name = 'profiles/founder/pages/network_form.html'
+    template_name = 'profiles/founder/pages/contact_form.html'
     success_url = reverse_lazy('manage_network')
 
     def form_valid(self, form):
@@ -1567,7 +1567,7 @@ class ContactUpdateView(LoginRequiredMixin, UpdateView):
     """Universal logic to update a personal contact mechanism."""
     model = UniversalContactMethod
     form_class = ContactMethodForm
-    template_name = 'profiles/founder/pages/network_form.html'
+    template_name = 'profiles/founder/pages/contact_form.html'
     success_url = reverse_lazy('manage_network')
 
     def get_queryset(self): return UniversalContactMethod.objects.filter(user=self.request.user)

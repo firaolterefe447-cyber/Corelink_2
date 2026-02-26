@@ -9,7 +9,7 @@
     ==============================================
 -->
 <div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_16px_rgba(0,0,0,0.06)] rounded-full transition-all duration-300 gap-1">
 
         <!-- 1. Dashboard (Active) -->
         <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2">
@@ -42,7 +42,7 @@
         </span>
         {% endif %}
 
-        <div class="w-px h-5 bg-gray-300 mx-1"></div>
+        <div class="w-px h-5 bg-gray-200 mx-1"></div>
 
         <!-- Language Switcher -->
         <div class="relative group">
@@ -53,8 +53,8 @@
 
             <!-- Dropdown -->
             <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
-                <div class="bg-white border border-gray-200 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
-                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-200 transform rotate-45"></div>
+                <div class="bg-white border border-gray-100 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
+                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-100 transform rotate-45"></div>
                     <a href="?lang=en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#0A66C2] bg-blue-50 transition-colors">
                         English <i data-lucide="check" class="w-4 h-4"></i>
                     </a>
@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        <div class="w-px h-5 bg-gray-300 mx-1"></div>
+        <div class="w-px h-5 bg-gray-200 mx-1"></div>
 
         <!-- Fixed Copy Link -->
         {% if target_company.slug %}
@@ -100,7 +100,7 @@
 {% block content %}
 {% with target_company=company|default:user.company_memberships.first.company %}
 
-<!-- TYPOGRAPHY -->
+<!-- TYPOGRAPHY & DESIGN SYSTEM -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -109,13 +109,13 @@
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --bg-color: #F3F2EF;
+        --bg-color: #F8FAFC; /* Cleaner, cooler background */
         --surface: #FFFFFF;
-        --text-dark: rgba(0, 0, 0, 0.9);
-        --text-muted: rgba(0, 0, 0, 0.6);
+        --text-dark: #0F172A;
+        --text-muted: #64748B;
         --primary: #0A66C2;
         --primary-hover: #004182;
-        --border-hard: #CDD2D7;
+        --border-hard: #E2E8F0;
         --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
     }
 
@@ -126,14 +126,14 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); letter-spacing: -0.015em; }
+    h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); letter-spacing: -0.02em; }
 
     /* Input Fields Synchronization */
     .magic-input {
         width: 100%;
         background-color: #F8FAFC;
         border: 1px solid var(--border-hard);
-        border-radius: 0.5rem;
+        border-radius: 0.75rem;
         padding: 0.875rem 1rem;
         font-size: 0.95rem;
         font-weight: 500;
@@ -145,7 +145,7 @@
     .magic-input:focus {
         border-color: var(--primary);
         background-color: var(--surface);
-        box-shadow: 0 0 0 1px var(--primary);
+        box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.1);
     }
 
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
@@ -153,13 +153,14 @@
     .custom-scroll::-webkit-scrollbar { display: none; }
     .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Ultra Modern Structural Card */
     .structural-card {
         background: var(--surface);
         border: 1px solid var(--border-hard);
-        border-radius: 0.75rem;
-        box-shadow: 0 0 0 1px rgba(0,0,0,0.015);
+        border-radius: 1.25rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
         overflow: hidden;
-        transition: all 0.2s ease;
+        transition: all 0.3s var(--ease-smooth);
     }
 
     .btn-primary {
@@ -169,15 +170,18 @@
         gap: 0.5rem;
         border-radius: 9999px;
         font-family: var(--font-body);
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 600;
         background-color: var(--primary);
         color: #FFFFFF;
         border: 1px solid transparent;
         transition: all 0.2s ease;
-        padding: 0.5rem 1.25rem;
+        padding: 0.6rem 1.25rem;
     }
-    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-primary:hover {
+        background-color: var(--primary-hover);
+        box-shadow: 0 4px 12px rgba(10, 102, 194, 0.2);
+    }
     .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
@@ -187,18 +191,18 @@
         gap: 0.5rem;
         border-radius: 9999px;
         font-family: var(--font-body);
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 600;
-        background-color: transparent;
-        color: var(--text-muted);
-        border: 1px solid var(--text-muted);
+        background-color: var(--surface);
+        color: var(--text-dark);
+        border: 1px solid var(--border-hard);
         transition: all 0.2s ease;
-        padding: 0.5rem 1.25rem;
+        padding: 0.6rem 1.25rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
     }
     .btn-secondary:hover {
-        color: var(--text-dark);
-        border-color: var(--text-dark);
-        background-color: rgba(0,0,0,0.04);
+        border-color: #CBD5E1;
+        background-color: #F8FAFC;
     }
     .btn-secondary:active { transform: scale(0.98); }
 </style>
@@ -208,174 +212,277 @@
     <!-- ==============================================
          HERO: COMPANY IDENTITY
          ============================================== -->
-    <div class="structural-card mb-12 md:mb-16 overflow-visible">
-        <div class="relative h-48 sm:h-56 w-full bg-[#DCE6F1] rounded-t-[0.75rem] overflow-hidden group">
+    <div class="structural-card mb-12 md:mb-16 overflow-visible border-b-0 shadow-sm">
+        <div class="relative h-48 sm:h-64 w-full bg-[#DCE6F1] rounded-t-[1.25rem] overflow-hidden group">
             {% if target_company.cover_image %}
                 <img src="{{ target_company.cover_image.url }}" class="w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/30 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/30 pointer-events-none"></div>
             {% else %}
-                <div class="absolute inset-0 bg-gradient-to-br from-[#DCE6F1] to-[#EBF4FD]"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-[#E2E8F0] to-[#F1F5F9]"></div>
             {% endif %}
 
-            <a href="{% url 'company_media_manage' target_company.slug %}" class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm text-[rgba(0,0,0,0.7)] px-3 py-1.5 rounded-full text-xs font-semibold hover:bg-white hover:text-[#0A66C2] flex items-center gap-1.5 shadow-sm transition-all z-20">
+            <a href="{% url 'company_media_manage' target_company.slug %}" class="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-[rgba(0,0,0,0.8)] px-3.5 py-2 rounded-full text-xs font-bold hover:bg-white hover:text-[#0A66C2] flex items-center gap-1.5 shadow-sm transition-all z-20 border border-white/20">
                 <i data-lucide="image" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">{% trans "Change Cover" %}</span>
             </a>
         </div>
 
-        <div class="px-5 sm:px-8 pb-8 relative z-10 bg-white rounded-b-[0.75rem]">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div class="px-5 sm:px-10 pb-8 relative z-10 bg-white rounded-b-[1.25rem]">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                 <div class="relative inline-block shrink-0 self-start sm:self-auto group -mt-20 sm:-mt-24 z-20">
-                    <div class="w-36 h-36 sm:w-40 sm:h-40 bg-white rounded-2xl p-1 shadow-sm border border-[#CDD2D7]">
-                        <div class="w-full h-full rounded-xl bg-gray-100 overflow-hidden flex items-center justify-center relative">
+                    <div class="w-36 h-36 sm:w-44 sm:h-44 bg-white rounded-[1.5rem] p-1.5 shadow-sm border border-gray-100">
+                        <div class="w-full h-full rounded-[1.2rem] bg-gray-50 overflow-hidden flex items-center justify-center relative border border-gray-100">
                             {% if target_company.logo %}
                                 <img src="{{ target_company.logo.url }}" class="w-full h-full object-cover">
                             {% else %}
-                                <span class="font-bold text-5xl md:text-6xl text-gray-400">{{ target_company.name|slice:":2"|upper }}</span>
+                                <span class="font-bold text-5xl md:text-6xl text-gray-300">{{ target_company.name|slice:":2"|upper }}</span>
                             {% endif %}
                         </div>
                     </div>
-                    <a href="{% url 'company_media_manage' target_company.slug %}" class="absolute -bottom-2 -right-2 bg-white text-gray-600 w-10 h-10 flex items-center justify-center rounded-full shadow-md border border-[#CDD2D7] hover:text-[#0A66C2] transition-colors z-30">
+                    <a href="{% url 'company_media_manage' target_company.slug %}" class="absolute bottom-0 -right-2 bg-white text-gray-600 w-11 h-11 flex items-center justify-center rounded-full shadow-md border border-gray-100 hover:text-[#0A66C2] hover:scale-105 transition-all z-30">
                         <i data-lucide="camera" class="w-5 h-5"></i>
                     </a>
                 </div>
 
                 <div class="w-full sm:w-auto flex items-center gap-3 pb-2">
                     <a href="{% url 'company_edit_profile' target_company.slug %}" class="btn-primary w-full sm:w-auto">
-                        <i data-lucide="settings-2" class="w-4 h-4 mr-1"></i> {% trans "Edit Company" %}
+                        <i data-lucide="settings-2" class="w-4 h-4 mr-1"></i> {% trans "Edit Profile" %}
                     </a>
                 </div>
             </div>
 
             <div class="max-w-4xl">
-                <div class="flex items-center gap-3 mb-2">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">{{ target_company.name }}</h1>
+                <div class="flex items-center gap-3 mb-2.5">
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">{{ target_company.name }}</h1>
                     {% if target_company.is_active %}
-                        <div class="flex items-center gap-1.5 px-2.5 py-1 bg-green-50 text-green-700 border border-green-100 rounded text-[11px] font-bold tracking-wider">
-                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> {% trans "Verified" %}
+                        <div class="flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-[#0A66C2] border border-blue-100 rounded-md text-[11px] font-bold tracking-wide">
+                            <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> {% trans "Verified" %}
                         </div>
                     {% endif %}
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
-                    <span class="flex items-center gap-1.5 text-[14px] text-gray-600 font-medium">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mb-8">
+                    <span class="flex items-center gap-1.5 text-[14px] text-gray-500 font-medium">
                         <i data-lucide="briefcase" class="w-4 h-4 text-gray-400"></i>
                         {{ target_company.sector|default:_("Industry Unspecified") }}
                     </span>
                     {% if target_company.location %}
-                    <span class="flex items-center gap-1.5 text-[14px] text-gray-600 font-medium">
+                    <span class="flex items-center gap-1.5 text-[14px] text-gray-500 font-medium">
                         <i data-lucide="map-pin" class="w-4 h-4 text-gray-400"></i> {{ target_company.location }}
                     </span>
                     {% endif %}
                 </div>
 
-                <div class="bg-gray-50 border border-gray-100 rounded-lg p-5 mb-6">
-                    <h3 class="text-[13px] font-bold text-gray-500 uppercase tracking-wider mb-2">{% trans "Company Mission" %}</h3>
-                    <p class="text-[15px] text-gray-700 leading-relaxed whitespace-pre-line border-l-2 border-[#CDD2D7] pl-3">
+                <div class="bg-gray-50/80 rounded-xl p-5 mb-8 border border-gray-100">
+                    <h3 class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-2.5">{% trans "Company Mission" %}</h3>
+                    <p class="text-[15px] text-gray-700 leading-relaxed whitespace-pre-line border-l-2 border-[#0A66C2] pl-3.5">
                         {{ target_company.mission_stmt|default:_("Your corporate mission statement is currently empty. Add a compelling summary of your vision, mission, and operational focus to engage profile visitors.") }}
                     </p>
                 </div>
 
-                <!-- Stats Bar -->
-                <div class="flex flex-wrap items-center gap-6 pt-5 border-t border-gray-100">
-                    <div class="flex items-center gap-3 pr-6 border-r border-gray-200">
-                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100 text-[#0A66C2]">
-                            <i data-lucide="users" class="w-4 h-4"></i>
+                <!-- Stats Bar (Team count removed as requested) -->
+                <div class="flex flex-wrap items-center gap-8 pt-6 border-t border-gray-100">
+                    <div class="flex items-center gap-3.5 pr-8 border-r border-gray-100">
+                        <div class="w-11 h-11 rounded-full bg-blue-50/50 flex items-center justify-center border border-blue-100/50 text-[#0A66C2]">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
                         </div>
                         <div class="flex flex-col">
-                            <span class="text-[20px] font-black text-gray-900 leading-none">{{ target_company.members.count|default:"0" }}</span>
-                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-1">{% trans "Team Members" %}</span>
+                            <span class="text-[22px] font-black text-gray-900 leading-none">{{ target_company.services.count|default:"0" }}</span>
+                            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mt-1.5">{% trans "Products" %}</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3 pr-6 border-r border-gray-200">
-                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100 text-[#0A66C2]">
-                            <i data-lucide="layers" class="w-4 h-4"></i>
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-full bg-blue-50/50 flex items-center justify-center border border-blue-100/50 text-[#0A66C2]">
+                            <i data-lucide="megaphone" class="w-5 h-5"></i>
                         </div>
                         <div class="flex flex-col">
-                            <span class="text-[20px] font-black text-gray-900 leading-none">{{ target_company.services.count|default:"0" }}</span>
-                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-1">{% trans "Products" %}</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100 text-[#0A66C2]">
-                            <i data-lucide="megaphone" class="w-4 h-4"></i>
-                        </div>
-                        <div class="flex flex-col">
-                            <span class="text-[20px] font-black text-gray-900 leading-none">{{ target_company.news_articles.count|default:"0" }}</span>
-                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-1">{% trans "Updates" %}</span>
+                            <span class="text-[22px] font-black text-gray-900 leading-none">{{ target_company.news_articles.count|default:"0" }}</span>
+                            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mt-1.5">{% trans "Updates" %}</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Mobile Menu Button -->
-                <button onclick="toggleMobileNavDrawer()" class="md:hidden mt-6 w-full flex justify-center items-center gap-2 px-4 py-2.5 bg-white border border-[#CDD2D7] text-gray-800 rounded-full font-semibold active:bg-gray-50 transition-colors">
+                <button onclick="toggleMobileNavDrawer()" class="md:hidden mt-8 w-full flex justify-center items-center gap-2 px-4 py-3 bg-white border border-gray-200 text-gray-800 rounded-xl font-semibold active:bg-gray-50 transition-colors shadow-sm">
                     <i data-lucide="menu" class="w-4 h-4"></i> {% trans "Dashboard Menu" %}
                 </button>
             </div>
         </div>
     </div>
 
+
     <!-- ==============================================
-         SECTION 1: FOUNDER'S CURRENT FOCUS (NEW)
+         SECTION 1: PUBLIC PROFILE COMPLETION
          ============================================== -->
-    <section id="nav-focus" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
+    <section id="nav-pages" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-20 relative">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Founder's Focus" %}</h2>
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Let your network and potential partners know exactly what you are focusing on this week." %}
+                <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-600 mb-4">
+                    <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+                <h2 class="text-[22px] font-extrabold text-gray-900 mb-2.5">{% trans "Public Profile" %}</h2>
+                <p class="text-[14.5px] text-gray-500 leading-relaxed mb-6">
+                    {% blocktrans %}Complete these key sections to build a strong CoreLink presence and instantly attract the right partners and talent.{% endblocktrans %}
                 </p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5">
+
+                <!-- Products & Services -->
+                <a href="{% url 'manage_services' %}" class="structural-card p-6 flex flex-col justify-between group h-full bg-white hover:border-[#0A66C2] hover:shadow-[0_8px_24px_-8px_rgba(10,102,194,0.15)] transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-gray-600 group-hover:bg-[#0A66C2] group-hover:text-white transition-colors duration-300">
+                                <i data-lucide="layers" class="w-5 h-5"></i>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-[16px] mb-1.5 group-hover:text-[#0A66C2] transition-colors">{% trans "Products & Services" %}</h3>
+                        <p class="text-[13px] text-gray-500 leading-relaxed">{% trans "Add your core products, services, and B2B solutions." %}</p>
+                    </div>
+                </a>
+
+                <!-- Company News -->
+                <a href="{% url 'manage_news_list' %}" class="structural-card p-6 flex flex-col justify-between group h-full bg-white hover:border-[#0A66C2] hover:shadow-[0_8px_24px_-8px_rgba(10,102,194,0.15)] transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-gray-600 group-hover:bg-[#0A66C2] group-hover:text-white transition-colors duration-300">
+                                <i data-lucide="megaphone" class="w-5 h-5"></i>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-[16px] mb-1.5 group-hover:text-[#0A66C2] transition-colors">{% trans "Company News" %}</h3>
+                        <p class="text-[13px] text-gray-500 leading-relaxed">{% trans "Publish official updates, announcements, and press releases." %}</p>
+                    </div>
+                </a>
+
+                <!-- Milestones -->
+                <a href="{% url 'manage_milestones' %}" class="structural-card p-6 flex flex-col justify-between group h-full bg-white hover:border-[#0A66C2] hover:shadow-[0_8px_24px_-8px_rgba(10,102,194,0.15)] transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-gray-600 group-hover:bg-[#0A66C2] group-hover:text-white transition-colors duration-300">
+                                <i data-lucide="history" class="w-5 h-5"></i>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-[16px] mb-1.5 group-hover:text-[#0A66C2] transition-colors">{% trans "Company History" %}</h3>
+                        <p class="text-[13px] text-gray-500 leading-relaxed">{% trans "Add past milestones, founding dates, and funding rounds." %}</p>
+                    </div>
+                </a>
+
+                <!-- Contact & Links -->
+                <a href="{% url 'manage_network' %}" class="structural-card p-6 flex flex-col justify-between group h-full bg-white hover:border-[#0A66C2] hover:shadow-[0_8px_24px_-8px_rgba(10,102,194,0.15)] transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-gray-600 group-hover:bg-[#0A66C2] group-hover:text-white transition-colors duration-300">
+                                <i data-lucide="link" class="w-5 h-5"></i>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-[16px] mb-1.5 group-hover:text-[#0A66C2] transition-colors">{% trans "Locations & Links" %}</h3>
+                        <p class="text-[13px] text-gray-500 leading-relaxed">{% trans "Add your physical office locations and external website links." %}</p>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================
+         SECTION 2: RECRUITING & HIRING (Redesigned)
+         ============================================== -->
+    <section id="nav-hiring" class="mb-20">
+        <div class="structural-card p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 bg-white relative overflow-hidden group hover:border-[#0A66C2] transition-colors duration-300 shadow-sm">
+            <!-- Subtle background accent replacing the buggy box -->
+            <div class="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-blue-50/50 to-transparent rounded-full -mr-20 -mt-20 opacity-50 transition-transform duration-700 group-hover:scale-110 pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-6 w-full">
+                <div class="w-14 h-14 bg-gradient-to-br from-[#0A66C2] to-[#004182] rounded-2xl flex items-center justify-center text-white shrink-0 shadow-[0_4px_12px_rgba(10,102,194,0.3)] transform -rotate-3 group-hover:rotate-0 transition-transform duration-300">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-[20px] font-extrabold text-gray-900 mb-1.5">{% trans "Recruiting & Hiring" %}</h2>
+                    <p class="text-[14px] text-gray-500 leading-relaxed max-w-2xl">
+                        {% blocktrans %}Search the network to discover ambitious students, experienced professionals, and technical experts. Source candidates perfectly aligned with your core values.{% endblocktrans %}
+                    </p>
+                </div>
+                <div class="w-full md:w-auto shrink-0 mt-2 md:mt-0">
+                    <a href="{% url 'nexus_feed' %}" class="btn-primary w-full md:w-auto py-2.5 px-6">
+                        <i data-lucide="search" class="w-4 h-4"></i> {% trans "Find Candidates" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==============================================
+         SECTION 3: COMMUNITY VISIBILITY & FOCUS
+         ============================================== -->
+    <section id="nav-focus" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-10">
+        <div class="lg:col-span-4">
+            <div class="lg:sticky lg:top-32">
+                <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-[#0A66C2] mb-4">
+                    <i data-lucide="radar" class="w-5 h-5"></i>
+                </div>
+                <h2 class="text-[22px] font-extrabold text-gray-900 mb-3">{% trans "Community Visibility" %}</h2>
+                <div class="text-[14px] text-gray-500 leading-relaxed mb-6 space-y-4">
+                    <p>{% blocktrans %}Post what you personally or your company is focusing on right now to gain visibility in the community pool.{% endblocktrans %}</p>
+                    <p>{% blocktrans %}Sharing your immediate goals helps you easily get collaborators, attract top talent, and find aligned investors who match your current needs.{% endblocktrans %}</p>
+                </div>
                 <button onclick="toggleStatusEdit()" id="toggle-focus-btn" class="btn-secondary w-full lg:w-auto">
-                    <i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Status" %}
+                    <i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Focus" %}
                 </button>
             </div>
         </div>
 
         <div class="lg:col-span-8">
             <!-- Display State -->
-            <div id="status-display-state" class="structural-card p-6 md:p-8 flex flex-col h-full bg-white">
+            <div id="status-display-state" class="structural-card p-6 md:p-8 flex flex-col h-full bg-white shadow-sm">
                 <div class="mb-8">
-                    <span class="text-[18px] font-medium leading-relaxed whitespace-pre-line text-gray-800 italic border-l-4 border-[#0A66C2] pl-4 block">
+                    <span class="text-[18px] font-semibold leading-relaxed whitespace-pre-line text-gray-800 italic border-l-4 border-[#0A66C2] pl-4 block bg-gray-50/50 py-3 pr-4 rounded-r-lg">
                         "{{ user.founder_profile.right_now|default:_('Building the next big thing and managing operations...') }}"
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-auto border-t border-gray-100 pt-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-auto border-t border-gray-100 pt-6">
                     <div class="flex flex-col">
-                        <span class="text-[13px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{% trans "Primary Goal" %}</span>
+                        <span class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">{% trans "Primary Goal" %}</span>
                         <span class="text-[15px] font-bold text-gray-900">{{ user.founder_profile.get_current_search_display|default:_("Growing the Business") }}</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-[13px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{% trans "Bandwidth" %}</span>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            {% if user.founder_profile.collaboration_status == 'OPEN' %} <div class="w-3 h-3 rounded-full bg-green-600"></div>
-                            {% elif user.founder_profile.collaboration_status == 'BUSY' %} <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                            {% else %} <div class="w-3 h-3 rounded-full bg-red-600"></div> {% endif %}
-                            <span class="text-[15px] font-bold text-gray-900">{{ user.founder_profile.get_collaboration_status_display|default:_("Open to Collaborate") }}</span>
+                        <span class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">{% trans "Bandwidth" %}</span>
+                        <div class="flex items-center gap-2 mt-0.5 bg-gray-50 w-max px-3 py-1.5 rounded-lg border border-gray-100">
+                            {% if user.founder_profile.collaboration_status == 'OPEN' %} <div class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"></div>
+                            {% elif user.founder_profile.collaboration_status == 'BUSY' %} <div class="w-2.5 h-2.5 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.4)]"></div>
+                            {% else %} <div class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"></div> {% endif %}
+                            <span class="text-[14px] font-bold text-gray-800">{{ user.founder_profile.get_collaboration_status_display|default:_("Open to Collaborate") }}</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Edit State -->
-            <div id="status-edit-state" class="hidden structural-card p-6 md:p-8 border-[#0A66C2] border-[1.5px]">
+            <div id="status-edit-state" class="hidden structural-card p-6 md:p-8 border-[#0A66C2] border-[1.5px] shadow-[0_8px_24px_-8px_rgba(10,102,194,0.15)] bg-white">
                 <form method="POST" action="{% url 'founder_settings' %}" class="flex flex-col h-full justify-between">
                     {% csrf_token %}
 
-                    <!-- Include required company settings to prevent reset if they are updated in the same view -->
+                    <!-- Required company settings payload -->
                     <input type="hidden" name="company_name" value="{{ target_company.name }}">
                     <input type="hidden" name="sector" value="{{ target_company.sector }}">
                     <input type="hidden" name="location" value="{{ target_company.location }}">
                     <input type="hidden" name="mission_stmt" value="{{ target_company.mission_stmt }}">
 
-                    <div class="space-y-5">
+                    <div class="space-y-6">
                         <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "What are you personally focusing on right now?" %}</label>
+                            <label class="text-[14px] font-bold text-gray-900 mb-2.5 block">{% trans "What are you personally focusing on right now?" %}</label>
                             <textarea name="right_now" rows="3" class="magic-input resize-none" placeholder="{% trans 'What specific operational task or strategy are you tackling this week?' %}">{{ user.founder_profile.right_now|default_if_none:'' }}</textarea>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Primary Objective" %}</label>
+                                <label class="text-[14px] font-bold text-gray-900 mb-2.5 block">{% trans "Primary Objective" %}</label>
                                 <select name="current_search" class="magic-input cursor-pointer">
                                     <option value="FUNDING" {% if user.founder_profile.current_search == 'FUNDING' %}selected{% endif %}>{% trans "Looking for Funding" %}</option>
                                     <option value="STARTUP" {% if user.founder_profile.current_search == 'STARTUP' %}selected{% endif %}>{% trans "Building Startup Team" %}</option>
@@ -387,7 +494,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Personal Bandwidth" %}</label>
+                                <label class="text-[14px] font-bold text-gray-900 mb-2.5 block">{% trans "Personal Bandwidth" %}</label>
                                 <select name="collaboration_status" class="magic-input cursor-pointer">
                                     <option value="OPEN" {% if user.founder_profile.collaboration_status == 'OPEN' %}selected{% endif %}>{% trans "🟢 Open to Collaborate" %}</option>
                                     <option value="BUSY" {% if user.founder_profile.collaboration_status == 'BUSY' %}selected{% endif %}>{% trans "🟡 Deep Work (Slow Response)" %}</option>
@@ -397,7 +504,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+                    <div class="flex flex-col sm:flex-row items-center justify-end gap-3 mt-8 pt-6 border-t border-gray-100">
                         <button type="button" onclick="toggleStatusEdit()" class="btn-secondary w-full sm:w-auto">{% trans "Cancel" %}</button>
                         <button type="submit" class="btn-primary w-full sm:w-auto">{% trans "Save Focus" %}</button>
                     </div>
@@ -406,173 +513,15 @@
         </div>
     </section>
 
-    <!-- ==============================================
-         SECTION 2: RECRUITING & HIRING
-         ============================================== -->
-    <section id="nav-hiring" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16 relative">
-        <div class="lg:col-span-4">
-            <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Recruiting & Hiring" %}</h2>
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% blocktrans %}Search the network to discover ambitious students, experienced professionals, and technical experts to join your company.{% endblocktrans %}
-                </p>
-                <div class="flex gap-2">
-                    <a href="{% url 'nexus_feed' %}" class="btn-primary w-full lg:w-auto">
-                        <i data-lucide="search" class="w-4 h-4"></i> {% trans "Find Candidates" %}
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8">
-            <div class="structural-card p-6 md:p-10 flex flex-col justify-center items-center text-center bg-gradient-to-br from-[#0A66C2] to-[#004182] relative overflow-hidden h-full min-h-[16rem] border-none">
-                <!-- Radar BG Effect -->
-                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-white/20 rounded-full animate-[ping_3s_ease-in-out_infinite]"></div>
-
-                <div class="relative z-10">
-                    <div class="w-16 h-16 bg-white/10 border border-white/20 rounded-2xl flex items-center justify-center text-white mb-6 mx-auto backdrop-blur-sm">
-                        <i data-lucide="users" class="w-8 h-8"></i>
-                    </div>
-                    <h3 class="font-bold text-white text-[22px] mb-2">{% trans "Access the Global Talent Pool" %}</h3>
-                    <p class="text-[14px] text-blue-100 max-w-md mx-auto leading-relaxed">
-                        {% trans "Source highly vetted candidates perfectly aligned with your company's core values, mission, and technical requirements." %}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==============================================
-         SECTION 3: COMPANY PUBLIC PAGES
-         ============================================== -->
-    <section id="nav-pages" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16 relative">
-        <div class="lg:col-span-4">
-            <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Company Public Pages" %}</h2>
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% blocktrans %}Manage your company's public identity. Update your products, publish official news, and track historical milestones.{% endblocktrans %}
-                </p>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-                <!-- Products & Services -->
-                <a href="{% url 'manage_services' %}" class="structural-card p-6 flex flex-col justify-between group h-44 hover:border-[#0A66C2]">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-[#0A66C2] group-hover:bg-[#0A66C2] group-hover:text-white transition-colors">
-                                <i data-lucide="layers" class="w-5 h-5"></i>
-                            </div>
-                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
-                        </div>
-                        <h3 class="font-bold text-gray-900 text-[18px] mb-1 group-hover:text-[#0A66C2] transition-colors">{% trans "Products & Services" %}</h3>
-                        <p class="text-[14px] text-gray-600 line-clamp-2">{% trans "List your products, B2B solutions, and core offerings." %}</p>
-                    </div>
-                </a>
-
-                <!-- Company News -->
-                <a href="{% url 'manage_news_list' %}" class="structural-card p-6 flex flex-col justify-between group h-44 hover:border-[#0A66C2]">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-[#0A66C2] group-hover:bg-[#0A66C2] group-hover:text-white transition-colors">
-                                <i data-lucide="megaphone" class="w-5 h-5"></i>
-                            </div>
-                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
-                        </div>
-                        <h3 class="font-bold text-gray-900 text-[18px] mb-1 group-hover:text-[#0A66C2] transition-colors">{% trans "Company News" %}</h3>
-                        <p class="text-[14px] text-gray-600 line-clamp-2">{% trans "Publish official updates, announcements, and press releases." %}</p>
-                    </div>
-                </a>
-
-                <!-- Milestones -->
-                <a href="{% url 'manage_milestones' %}" class="structural-card p-6 flex flex-col justify-between group h-44 hover:border-[#0A66C2]">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-[#0A66C2] group-hover:bg-[#0A66C2] group-hover:text-white transition-colors">
-                                <i data-lucide="history" class="w-5 h-5"></i>
-                            </div>
-                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
-                        </div>
-                        <h3 class="font-bold text-gray-900 text-[18px] mb-1 group-hover:text-[#0A66C2] transition-colors">{% trans "Company History" %}</h3>
-                        <p class="text-[14px] text-gray-600 line-clamp-2">{% trans "Chronicle business milestones and historical funding rounds." %}</p>
-                    </div>
-                </a>
-
-                <!-- Contact & Links -->
-                <a href="{% url 'manage_network' %}" class="structural-card p-6 flex flex-col justify-between group h-44 hover:border-[#0A66C2]">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-[#0A66C2] group-hover:bg-[#0A66C2] group-hover:text-white transition-colors">
-                                <i data-lucide="globe" class="w-5 h-5"></i>
-                            </div>
-                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-[#0A66C2] transition-colors"></i>
-                        </div>
-                        <h3 class="font-bold text-gray-900 text-[18px] mb-1 group-hover:text-[#0A66C2] transition-colors">{% trans "Locations & Links" %}</h3>
-                        <p class="text-[14px] text-gray-600 line-clamp-2">{% trans "Establish physical office locations and external website routing." %}</p>
-                    </div>
-                </a>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- ==============================================
-         SECTION 4: TEAM MANAGEMENT
-         ============================================== -->
-    <section id="nav-team" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
-        <div class="lg:col-span-4">
-            <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Team Management" %}</h2>
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Govern platform access. Invite directors, staff, and manage administrative capabilities within your organization." %}
-                </p>
-                <div class="flex gap-2">
-                    <a href="{% url 'company_team_manage' target_company.slug %}" class="btn-primary w-full lg:w-auto">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i> {% trans "Manage Team" %}
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8">
-            <a href="{% url 'company_team_manage' target_company.slug %}" class="structural-card p-8 flex flex-col justify-between group relative overflow-hidden h-full min-h-[14rem] hover:border-[#0A66C2]">
-                <!-- Decorative background element -->
-                <div class="absolute top-0 right-0 w-32 h-32 bg-[#EBF4FD] rounded-bl-full -mr-4 -mt-4 group-hover:bg-blue-100 transition-colors"></div>
-
-                <div class="relative z-10 flex flex-col h-full justify-center">
-                    <div class="flex items-center gap-4 mb-4">
-                        <div class="flex -space-x-3">
-                            <div class="w-10 h-10 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-gray-500 font-bold text-xs">T</div>
-                            <div class="w-10 h-10 rounded-full border-2 border-white bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-xs">E</div>
-                            <div class="w-10 h-10 rounded-full border-2 border-white bg-[#0A66C2] flex items-center justify-center text-white font-bold text-xs"><i data-lucide="plus" class="w-4 h-4"></i></div>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-gray-900 text-[20px] mb-2 group-hover:text-[#0A66C2] transition-colors">{% trans "Team Members" %} ({{ target_company.members.count|default:"0" }})</h3>
-                    <p class="text-[14px] text-gray-600 leading-relaxed max-w-md">
-                        {% trans "Keep your internal team structured and secure. Add or remove staff operating your corporate dashboard." %}
-                    </p>
-
-                    <div class="mt-6 flex items-center text-[13px] font-bold text-[#0A66C2] group-hover:underline transition-all">
-                        {% trans "Open Management Panel" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
-                    </div>
-                </div>
-            </a>
-        </div>
-    </section>
-
 </div>
 
 <!-- MOBILE MENUS & DRAWERS -->
 <div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
-<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
-    <!-- Mobile Lang content omitted for brevity (same as previous) -->
-    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()"><div class="w-12 h-1.5 bg-gray-300 rounded-full"></div></div>
-    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-200">
+<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
+    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()"><div class="w-12 h-1.5 bg-gray-200 rounded-full"></div></div>
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-100">
         <h3 class="font-bold text-[18px] text-gray-900 flex items-center gap-2"><i data-lucide="globe" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Select Language" %}</h3>
-        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-600 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div class="px-4 py-4 overflow-y-auto custom-scroll space-y-2">
         <a href="?lang=en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-[#0A66C2] bg-blue-50 border border-blue-100"><span class="font-bold text-[15px]">English</span><i data-lucide="check-circle-2" class="w-5 h-5"></i></a>
@@ -582,24 +531,24 @@
 </div>
 
 <div id="mobile-nav-backdrop" onclick="toggleMobileNavDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
-<div id="mobile-nav-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
-    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileNavDrawer()"><div class="w-12 h-1.5 bg-gray-300 rounded-full"></div></div>
-    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-200">
+<div id="mobile-nav-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
+    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileNavDrawer()"><div class="w-12 h-1.5 bg-gray-200 rounded-full"></div></div>
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-100">
         <h3 class="font-bold text-[18px] text-gray-900">{% trans "Dashboard Menu" %}</h3>
-        <button onclick="toggleMobileNavDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-600 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button onclick="toggleMobileNavDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
-    <div class="px-2 py-2 overflow-y-auto custom-scroll">
-        <button onclick="jumpToSection('nav-focus')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Founder's Focus" %}</span>
+    <div class="px-4 py-3 overflow-y-auto custom-scroll space-y-2">
+        <button onclick="jumpToSection('nav-pages')" class="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 rounded-xl transition-colors text-left border border-transparent hover:border-gray-100">
+            <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i data-lucide="globe" class="w-4 h-4"></i></div>
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Public Profile" %}</span>
         </button>
-        <button onclick="jumpToSection('nav-hiring')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
+        <button onclick="jumpToSection('nav-hiring')" class="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 rounded-xl transition-colors text-left border border-transparent hover:border-gray-100">
+            <div class="w-8 h-8 rounded-full bg-blue-50 text-[#0A66C2] flex items-center justify-center shrink-0"><i data-lucide="users" class="w-4 h-4"></i></div>
             <span class="font-semibold text-[15px] text-gray-800">{% trans "Recruiting & Hiring" %}</span>
         </button>
-        <button onclick="jumpToSection('nav-pages')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Company Public Pages" %}</span>
-        </button>
-        <button onclick="jumpToSection('nav-team')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Team Management" %}</span>
+        <button onclick="jumpToSection('nav-focus')" class="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 rounded-xl transition-colors text-left border border-transparent hover:border-gray-100">
+            <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i data-lucide="radar" class="w-4 h-4"></i></div>
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Community Visibility" %}</span>
         </button>
     </div>
     <div class="h-6"></div>
@@ -607,40 +556,40 @@
 
 <!-- MOBILE BOTTOM NAVIGATION -->
 {% if not is_inspector %}
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-100 flex justify-between items-center w-full h-[65px] shadow-[0_-4px_24px_rgba(0,0,0,0.02)]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
     <a href="#" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
-        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
-        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
+        <div class="absolute top-0 w-8 h-[3px] bg-[#0A66C2] rounded-b-full"></div>
+        <i data-lucide="layout-dashboard" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-bold mt-1 tracking-wide">{% trans "Home" %}</span>
     </a>
-    <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="layers" class="w-6 h-6"></i>
+    <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="layers" class="w-[22px] h-[22px]"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
     </a>
-    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="users" class="w-6 h-6"></i>
+    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="users" class="w-[22px] h-[22px]"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
     </a>
-    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="briefcase" class="w-6 h-6"></i>
+    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="briefcase" class="w-[22px] h-[22px]"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
     </a>
     {% if target_company.slug %}
-    <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="globe" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Public Site" %}</span>
+    <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="globe" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Public" %}</span>
     </a>
     {% else %}
     <div class="flex flex-col items-center justify-center w-1/5 h-full text-gray-300 cursor-not-allowed">
-        <i data-lucide="globe" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Public Site" %}</span>
+        <i data-lucide="globe" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Public" %}</span>
     </div>
     {% endif %}
 </nav>
 {% endif %}
 
 <!-- TOASTS & SCRIPTS -->
-<div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-md shadow-lg transition-all duration-300 transform translate-y-20 opacity-0 z-[100] font-medium text-[14px] flex items-center gap-2 pointer-events-none">
+<div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-gray-900/95 backdrop-blur-sm text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-400 transform translate-y-20 opacity-0 z-[100] font-semibold text-[14px] flex items-center gap-2.5 pointer-events-none border border-gray-700">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-green-400"></i> {% trans "Link Copied to Clipboard" %}
 </div>
 
@@ -689,7 +638,7 @@
         setTimeout(() => {
             const section = document.getElementById(sectionId);
             if (section) {
-                const yOffset = -90;
+                const yOffset = -100; // Account for fixed header
                 const y = section.getBoundingClientRect().top + window.pageYOffset + yOffset;
                 window.scrollTo({top: y, behavior: 'smooth'});
             }
@@ -706,7 +655,7 @@
             displayDiv.classList.add('flex');
             editDiv.classList.add('hidden');
             editDiv.classList.remove('flex');
-            if(toggleBtn) toggleBtn.innerHTML = '<i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Status" %}';
+            if(toggleBtn) toggleBtn.innerHTML = '<i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Focus" %}';
             lucide.createIcons();
         } else {
             displayDiv.classList.add('hidden');

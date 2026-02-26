@@ -1,442 +1,699 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Visuals - {{ company.name }}</title>
+{% extends 'base.html' %}
+{% load static i18n %}
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+{% block navbar %}
+{% with target_company=company|default:user.company_memberships.first.company %}
+<!--
+    ==============================================
+    DESKTOP NAVIGATION (Professional & Clean)
+    ==============================================
+-->
+<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_16px_rgba(0,0,0,0.06)] rounded-full transition-all duration-300 gap-1">
 
-    <!-- External Libraries -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+        <!-- 1. Dashboard (Clickable to return/refresh) -->
+        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm flex items-center gap-2 hover:bg-[#004182] transition-colors cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
+        </a>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'], },
-                    animation: { 'spin-slow': 'spin 3s linear infinite', }
-                }
-            }
-        }
-    </script>
+        <!-- 2. My Workspace -->
+        <a href="{% url 'founder_workspace' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+        </a>
 
-    <style>
-        body {
-            background: radial-gradient(circle at top left, #f1f5f9 0%, #e2e8f0 100%);
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
+        <!-- 3. The Pool -->
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
+        </a>
 
-        /* Card Hover Effects */
-        .media-card {
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .media-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.08);
-            border-color: rgba(255,255,255, 0.8);
-        }
+        <!-- 4. Jobs -->
+        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
+        </a>
 
-        /* Animated Dashed Borders */
-        .dashed-border-animate {
-            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='24' ry='24' stroke='%23CBD5E1' stroke-width='3' stroke-dasharray='12%2c 12' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
-            border-radius: 24px;
-            transition: all 0.3s ease;
-        }
-        .group:hover .dashed-border-animate {
-            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='24' ry='24' stroke='%2394A3B8' stroke-width='3' stroke-dasharray='12%2c 12' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
-        }
+        <!-- 5. Public Site -->
+        {% if target_company.slug %}
+        <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2 group">
+            <i data-lucide="globe" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Public Site" %} <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+        </a>
+        {% else %}
+        <span class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-300 cursor-not-allowed flex items-center gap-2">
+            <i data-lucide="globe" class="w-4 h-4 hidden lg:block opacity-50"></i> {% trans "Public Site" %}
+        </span>
+        {% endif %}
 
-        /* Circular Dashed Border for Logo */
-        .dashed-border-animate-circle {
-            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='50%25' cy='50%25' r='48%25' fill='none' stroke='%23CBD5E1' stroke-width='4' stroke-dasharray='12%2c 12' stroke-linecap='square'/%3e%3c/svg%3e");
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-        .group:hover .dashed-border-animate-circle {
-            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='50%25' cy='50%25' r='48%25' fill='none' stroke='%2394A3B8' stroke-width='4' stroke-dasharray='12%2c 12' stroke-linecap='square'/%3e%3c/svg%3e");
-        }
+        <div class="w-px h-5 bg-gray-200 mx-1"></div>
 
-        /* Sleek Cropper UI Customization */
-        .cropper-view-box { outline: 2px solid #ffffff !important; box-shadow: 0 0 0 4000px rgba(15, 23, 42, 0.85); border-radius: 0 !important; }
-        .cropper-line { background-color: transparent !important; }
-        .cropper-point { background-color: #ffffff !important; width: 12px !important; height: 12px !important; opacity: 1 !important; border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,0.5); }
-        .cropper-center { display: none !important; }
+        <!-- Language Switcher -->
+        <div class="relative group">
+            <button class="p-2.5 px-3 rounded-full text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-1.5" title="{% trans 'Change Language' %}">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+                <span class="text-[12px] font-bold uppercase tracking-wider hidden lg:block text-gray-500 group-hover:text-[#0A66C2]">EN</span>
+            </button>
 
-        /* CIRCULAR CROPPER OVERRIDES */
-        .cropper-circle .cropper-view-box,
-        .cropper-circle .cropper-face {
-            border-radius: 50% !important;
-        }
-
-        /* Toast Animation */
-        #toast-container { transition: all 0.3s ease; transform: translateY(100%); opacity: 0; }
-        #toast-container.show { transform: translateY(0); opacity: 1; }
-    </style>
-</head>
-<body class="text-slate-800 relative pb-20">
-
-    <!-- Ambient Background Blurs -->
-    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-400/20 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-[-10%] right-[-5%] w-96 h-96 bg-indigo-400/20 rounded-full blur-3xl"></div>
-    </div>
-
-    <div class="relative z-10 pt-16 md:pt-24 px-4 md:px-8 lg:px-12 max-w-[80rem] mx-auto min-h-screen flex flex-col">
-
-        <!-- Header & Back Button -->
-        <div class="max-w-3xl mb-12">
-            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 mb-8 transition-colors bg-white/50 px-4 py-2 rounded-full border border-slate-200/60 shadow-sm backdrop-blur-md">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Dashboard
-            </a>
-            <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tighter mb-4 leading-tight">
-                Corporate Visuals
-            </h1>
-            <p class="text-[15px] md:text-lg text-slate-600 font-medium leading-relaxed max-w-2xl">
-                Manage the brand identity for <strong class="text-slate-900">{{ company.name }}</strong>. High-quality visuals establish immediate trust and credibility.
-            </p>
+            <!-- Dropdown -->
+            <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
+                <div class="bg-white border border-gray-100 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
+                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-100 transform rotate-45"></div>
+                    <a href="?lang=en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#0A66C2] bg-blue-50 transition-colors">
+                        English <i data-lucide="check" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
         </div>
 
-        <!-- CARDS CONTAINER -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+        <div class="w-px h-5 bg-gray-200 mx-1"></div>
 
-            <!-- COMPANY LOGO CARD -->
-            <div class="media-card bg-white/70 backdrop-blur-xl border border-white rounded-[2.5rem] p-8 md:p-12 flex flex-col items-center text-center shadow-lg relative">
-                <div class="w-16 h-16 bg-gradient-to-br from-slate-100 to-slate-200 border border-white shadow-sm rounded-2xl flex items-center justify-center mb-6">
-                    <i data-lucide="hexagon" class="w-7 h-7 text-slate-700"></i>
-                </div>
+        <!-- Fixed Copy Link -->
+        {% if target_company.slug %}
+        <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="p-2.5 rounded-full text-gray-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2" title="{% trans 'Share Public Site' %}">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+        {% endif %}
 
-                <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-1">Company Logo</h2>
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-10 bg-slate-100 px-3 py-1 rounded-full">Circular • 800x800px</p>
+        <a href="{% url 'logout' %}" class="p-2.5 rounded-full text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all flex items-center gap-2" title="{% trans 'Logout' %}">
+            <i data-lucide="power" class="w-4 h-4"></i>
+        </a>
+    </div>
+</div>
 
-                <div class="relative group mb-10 w-48 h-48 md:w-56 md:h-56">
-                    <!-- Image Wrapper (Now completely circular to match) -->
-                    <div class="w-full h-full rounded-full p-1.5 transition-all overflow-hidden {% if not company.logo %}dashed-border-animate-circle{% else %}bg-white shadow-inner border border-slate-100{% endif %}">
-                        {% if company.logo %}
-                            <img src="{{ company.logo.url }}" class="w-full h-full rounded-full object-cover bg-white" alt="Logo">
-                        {% else %}
-                            <div class="w-full h-full rounded-full bg-slate-50/50 flex items-center justify-center text-6xl font-black text-slate-200 tracking-tighter">
-                                {{ company.name|first }}
-                            </div>
-                        {% endif %}
-                    </div>
+<!-- MOBILE TOP ACTIONS -->
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe gap-2">
+    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-4 py-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:bg-gray-50 rounded-full text-[13px] font-bold flex items-center gap-2 transition-colors">
+        <i data-lucide="globe" class="w-4 h-4 text-[#0A66C2]"></i> EN
+    </button>
+    <div class="flex items-center gap-2">
+        {% if target_company.slug %}
+        <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-rose-600 hover:bg-rose-50 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="power" class="w-4 h-4"></i>
+        </a>
+    </div>
+</div>
+{% endwith %}
+{% endblock navbar %}
 
-                    <!-- Status Badge -->
-                    {% if company.logo %}
-                    <div class="absolute bottom-1 right-1 bg-emerald-500 text-white p-3 rounded-full border-4 border-white shadow-xl transform group-hover:scale-110 transition-transform">
-                        <i data-lucide="check" class="w-5 h-5"></i>
-                    </div>
-                    {% endif %}
-                </div>
+{% block content %}
+{% with target_company=company|default:user.company_memberships.first.company %}
 
-                <div class="w-full max-w-xs space-y-3 mt-auto">
-                    <div class="relative">
-                        <input type="file" name="logo" id="id_logo" accept="image/*" class="hidden" onchange="openCropper(this, 'logo')">
-                        <label for="id_logo" class="flex items-center justify-center gap-2 w-full py-4 bg-slate-900 hover:bg-slate-800 text-white font-black text-[11px] uppercase tracking-[0.15em] rounded-2xl shadow-lg shadow-slate-900/20 cursor-pointer transition-all active:scale-[0.98] hover:-translate-y-0.5">
-                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                            <span>{% if company.logo %}Update Logo{% else %}Upload Logo{% endif %}</span>
-                        </label>
-                    </div>
-                    {% if company.logo %}
-                    <button onclick="removeMedia('remove_logo', this)" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-[11px] uppercase tracking-[0.15em] bg-rose-50 hover:bg-rose-100 rounded-2xl transition-all border border-rose-100 active:scale-[0.98] flex justify-center items-center gap-2">
-                        <span>Remove Logo</span>
-                    </button>
-                    {% endif %}
-                </div>
+<!-- External Libraries (Cropper.js) -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<!-- TYPOGRAPHY & DESIGN SYSTEM -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --font-heading: 'Plus Jakarta Sans', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --bg-color: #F8FAFC;
+        --surface: #FFFFFF;
+        --text-dark: #0F172A;
+        --text-muted: #64748B;
+        --primary: #0A66C2;
+        --primary-hover: #004182;
+        --border-hard: #E2E8F0;
+        --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    body {
+        font-family: var(--font-body);
+        background: var(--bg-color);
+        color: var(--text-dark);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); letter-spacing: -0.02em; }
+
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .custom-scroll::-webkit-scrollbar { display: none; }
+    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Page Load Animation */
+    .animate-fade-up { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+    .delay-100 { animation-delay: 100ms; }
+
+    /* Structural Card matching Dashboard */
+    .structural-card {
+        background: var(--surface);
+        border: 1px solid var(--border-hard);
+        border-radius: 1.25rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        transition: all 0.3s var(--ease-smooth);
+    }
+    .structural-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 12px 24px -8px rgba(10, 102, 194, 0.15);
+        transform: translateY(-2px);
+    }
+
+    /* Standardized Buttons */
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        font-weight: 600;
+        background-color: var(--primary);
+        color: #FFFFFF;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        padding: 0.7rem 1.5rem;
+        cursor: pointer;
+    }
+    .btn-primary:hover { background-color: var(--primary-hover); box-shadow: 0 4px 12px rgba(10, 102, 194, 0.2); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        font-weight: 600;
+        background-color: var(--surface);
+        color: var(--text-dark);
+        border: 1px solid var(--border-hard);
+        transition: all 0.2s ease;
+        padding: 0.7rem 1.5rem;
+        cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: #CBD5E1; background-color: #F8FAFC; }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* Delete Button Specific */
+    .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 9999px;
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        font-weight: 600;
+        background-color: #FFF1F2;
+        color: #E11D48;
+        border: 1px solid #FFE4E6;
+        transition: all 0.2s ease;
+        padding: 0.7rem 1.5rem;
+        cursor: pointer;
+    }
+    .btn-danger:hover { background-color: #FFE4E6; border-color: #FECDD3; color: #BE123C; }
+    .btn-danger:active { transform: scale(0.98); }
+
+    /* Animated Dashed Borders */
+    .dashed-border-animate {
+        background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='20' ry='20' stroke='%23CBD5E1' stroke-width='2' stroke-dasharray='10%2c 10' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+    .structural-card:hover .dashed-border-animate {
+        background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='20' ry='20' stroke='%230A66C2' stroke-width='2' stroke-dasharray='10%2c 10' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+    }
+
+    .dashed-border-animate-circle {
+        background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='50%25' cy='50%25' r='48%25' fill='none' stroke='%23CBD5E1' stroke-width='3' stroke-dasharray='10%2c 10' stroke-linecap='square'/%3e%3c/svg%3e");
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+    .structural-card:hover .dashed-border-animate-circle {
+        background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='50%25' cy='50%25' r='48%25' fill='none' stroke='%230A66C2' stroke-width='3' stroke-dasharray='10%2c 10' stroke-linecap='square'/%3e%3c/svg%3e");
+    }
+
+    /* Sleek Cropper UI Customization */
+    .cropper-view-box { outline: 2px solid #ffffff !important; box-shadow: 0 0 0 4000px rgba(15, 23, 42, 0.85); border-radius: 0 !important; }
+    .cropper-line { background-color: transparent !important; }
+    .cropper-point { background-color: #ffffff !important; width: 12px !important; height: 12px !important; opacity: 1 !important; border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,0.5); }
+    .cropper-center { display: none !important; }
+
+    /* CIRCULAR CROPPER OVERRIDES */
+    .cropper-circle .cropper-view-box,
+    .cropper-circle .cropper-face { border-radius: 50% !important; }
+
+    /* JS Toast Animation */
+    #js-toast { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); transform: translateY(100%); opacity: 0; }
+    #js-toast.show { transform: translateY(0); opacity: 1; }
+</style>
+
+<div class="relative z-10 pt-20 md:pt-28 pb-safe px-4 md:px-8 max-w-[64rem] mx-auto min-h-screen">
+
+    <!-- ==============================================
+         HEADER
+         ============================================== -->
+    <div class="mb-8 md:mb-12 animate-fade-up flex flex-col items-start gap-4">
+        <a href="{% url 'company_edit_profile' target_company.slug %}" class="inline-flex items-center gap-2 text-[13px] font-bold text-gray-500 hover:text-[#0A66C2] transition-colors mb-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> {% trans "Back to Edit Details" %}
+        </a>
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-white border border-gray-200 shadow-sm text-[#0A66C2] rounded-xl flex items-center justify-center shrink-0">
+                <i data-lucide="image" class="w-6 h-6"></i>
             </div>
-
-            <!-- COVER IMAGE CARD -->
-            <div class="media-card bg-white/70 backdrop-blur-xl border border-white rounded-[2.5rem] p-8 md:p-12 flex flex-col items-center text-center shadow-lg relative">
-                <div class="w-16 h-16 bg-gradient-to-br from-indigo-50 to-indigo-100 border border-white shadow-sm rounded-2xl flex items-center justify-center mb-6">
-                    <i data-lucide="image" class="w-7 h-7 text-indigo-600"></i>
-                </div>
-
-                <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-1">Cover Banner</h2>
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-10 bg-slate-100 px-3 py-1 rounded-full">Panoramic • 1200x400px</p>
-
-                <div class="relative group mb-10 w-full max-w-sm">
-                    <!-- Image Wrapper -->
-                    <div class="w-full h-40 md:h-48 rounded-[1.5rem] p-1.5 transition-all overflow-hidden {% if not company.cover_image %}dashed-border-animate{% else %}bg-white shadow-inner border border-slate-100{% endif %}">
-                        {% if company.cover_image %}
-                            <img src="{{ company.cover_image.url }}" class="w-full h-full rounded-[1.2rem] object-cover bg-slate-50" alt="Cover">
-                        {% else %}
-                            <div class="w-full h-full rounded-[1.2rem] bg-slate-50/50 flex flex-col items-center justify-center text-slate-300 gap-3">
-                                <i data-lucide="image-plus" class="w-10 h-10 opacity-50"></i>
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    {% if company.cover_image %}
-                    <div class="absolute -top-4 -right-4 bg-emerald-500 text-white p-3 rounded-2xl border-4 border-white shadow-xl transform group-hover:scale-110 transition-transform z-10">
-                        <i data-lucide="check" class="w-5 h-5"></i>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <div class="w-full max-w-xs space-y-3 mt-auto">
-                    <div class="relative">
-                        <input type="file" name="cover_image" id="id_cover" accept="image/*" class="hidden" onchange="openCropper(this, 'cover_image')">
-                        <label for="id_cover" class="flex items-center justify-center gap-2 w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] uppercase tracking-[0.15em] rounded-2xl shadow-lg shadow-indigo-600/20 cursor-pointer transition-all active:scale-[0.98] hover:-translate-y-0.5">
-                            <i data-lucide="image-plus" class="w-4 h-4"></i>
-                            <span>{% if company.cover_image %}Update Banner{% else %}Upload Banner{% endif %}</span>
-                        </label>
-                    </div>
-
-                    {% if company.cover_image %}
-                    <button onclick="removeMedia('remove_cover', this)" class="w-full py-4 text-rose-600 hover:text-rose-700 font-black text-[11px] uppercase tracking-[0.15em] bg-rose-50 hover:bg-rose-100 rounded-2xl transition-all border border-rose-100 active:scale-[0.98] flex justify-center items-center gap-2">
-                        <span>Remove Banner</span>
-                    </button>
-                    {% endif %}
-                </div>
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">{% trans "Corporate Visuals" %}</h1>
+                <p class="text-[14px] text-gray-500 mt-1">{% trans "Manage the brand identity. High-quality visuals establish immediate trust." %}</p>
             </div>
-        </section>
+        </div>
     </div>
 
-    <!-- PROFESSIONAL CROPPER MODAL -->
-    <div id="cropper-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-0 md:p-6 opacity-0 transition-opacity duration-300">
-        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-md transition-opacity"></div>
+    <!-- CARDS CONTAINER -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 animate-fade-up delay-100 mb-12">
 
-        <div class="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl bg-slate-950 md:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border border-white/10 scale-95 transition-transform duration-300" id="cropper-content">
+        <!-- COMPANY LOGO CARD -->
+        <div class="structural-card p-8 md:p-10 flex flex-col items-center text-center relative group">
+            <div class="w-12 h-12 bg-blue-50 text-[#0A66C2] rounded-xl flex items-center justify-center mb-5">
+                <i data-lucide="hexagon" class="w-6 h-6"></i>
+            </div>
 
-            <!-- Header -->
-            <div class="flex justify-between items-center px-6 py-5 border-b border-white/10 shrink-0">
-                <div>
-                    <h3 class="text-xl font-black text-white tracking-tight" id="cropper-title">Adjust Visual</h3>
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Pinch & Drag to position perfectly</p>
+            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">{% trans "Company Logo" %}</h2>
+            <p class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-8">{% trans "Circular • 800x800px" %}</p>
+
+            <div class="relative mb-10 w-44 h-44 md:w-52 md:h-52">
+                <!-- Image Wrapper -->
+                <div class="w-full h-full rounded-full p-1.5 transition-all overflow-hidden {% if not target_company.logo %}dashed-border-animate-circle{% else %}bg-white shadow-sm border border-gray-100{% endif %}">
+                    {% if target_company.logo %}
+                        <img src="{{ target_company.logo.url }}" class="w-full h-full rounded-full object-cover bg-white" alt="Logo">
+                    {% else %}
+                        <div class="w-full h-full rounded-full bg-gray-50 flex items-center justify-center text-5xl font-black text-gray-300">
+                            {{ target_company.name|first }}
+                        </div>
+                    {% endif %}
                 </div>
-                <button onclick="closeProCropper()" class="w-10 h-10 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-full transition-colors text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
+
+                <!-- Status Badge -->
+                {% if target_company.logo %}
+                <div class="absolute bottom-1 right-1 bg-green-500 text-white p-2.5 rounded-full border-4 border-white shadow-md transform group-hover:scale-110 transition-transform">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="w-full space-y-3 mt-auto">
+                <div class="relative w-full">
+                    <input type="file" name="logo" id="id_logo" accept="image/*" class="hidden" onchange="openCropper(this, 'logo')">
+                    <label for="id_logo" class="btn-primary w-full">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>{% if target_company.logo %}{% trans "Update Logo" %}{% else %}{% trans "Upload Logo" %}{% endif %}</span>
+                    </label>
+                </div>
+                {% if target_company.logo %}
+                <button onclick="removeMedia('remove_logo', this)" class="btn-danger w-full">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> <span>{% trans "Remove Logo" %}</span>
                 </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- COVER IMAGE CARD -->
+        <div class="structural-card p-8 md:p-10 flex flex-col items-center text-center relative group">
+            <div class="w-12 h-12 bg-blue-50 text-[#0A66C2] rounded-xl flex items-center justify-center mb-5">
+                <i data-lucide="image" class="w-6 h-6"></i>
             </div>
 
-            <!-- Canvas -->
-            <div class="flex-1 bg-black flex items-center justify-center overflow-hidden relative min-h-[50vh]">
-                <img id="cropper-image" src="" class="max-w-full max-h-full block opacity-0 transition-opacity duration-500">
-                <div id="cropper-loader" class="absolute inset-0 flex items-center justify-center bg-black">
-                    <i data-lucide="loader-2" class="w-8 h-8 text-white animate-spin"></i>
+            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">{% trans "Cover Banner" %}</h2>
+            <p class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-8">{% trans "Panoramic • 1200x400px" %}</p>
+
+            <div class="relative mb-10 w-full max-w-sm">
+                <!-- Image Wrapper -->
+                <div class="w-full h-40 md:h-48 rounded-[1.25rem] p-1.5 transition-all overflow-hidden {% if not target_company.cover_image %}dashed-border-animate{% else %}bg-white shadow-sm border border-gray-100{% endif %}">
+                    {% if target_company.cover_image %}
+                        <img src="{{ target_company.cover_image.url }}" class="w-full h-full rounded-[1rem] object-cover bg-gray-50" alt="Cover">
+                    {% else %}
+                        <div class="w-full h-full rounded-[1rem] bg-gray-50 flex items-center justify-center text-gray-300">
+                            <i data-lucide="image-plus" class="w-10 h-10 opacity-50"></i>
+                        </div>
+                    {% endif %}
                 </div>
+
+                <!-- Status Badge -->
+                {% if target_company.cover_image %}
+                <div class="absolute -top-3 -right-3 bg-green-500 text-white p-2.5 rounded-full border-4 border-white shadow-md transform group-hover:scale-110 transition-transform z-10">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                </div>
+                {% endif %}
             </div>
 
-            <!-- Controls -->
-            <div class="bg-slate-950 border-t border-white/10 p-6 md:p-8 shrink-0">
-                <div class="max-w-md mx-auto space-y-6">
-                    <div class="flex justify-center gap-3">
-                        <button onclick="cropper.zoom(0.1)" class="p-3 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/5 transition-colors active:scale-95"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
-                        <button onclick="cropper.zoom(-0.1)" class="p-3 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/5 transition-colors active:scale-95"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
-                        <button onclick="cropper.rotate(90)" class="p-3 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/5 transition-colors active:scale-95"><i data-lucide="rotate-cw" class="w-5 h-5"></i></button>
-                    </div>
+            <div class="w-full space-y-3 mt-auto">
+                <div class="relative w-full">
+                    <input type="file" name="cover_image" id="id_cover" accept="image/*" class="hidden" onchange="openCropper(this, 'cover_image')">
+                    <label for="id_cover" class="btn-primary w-full">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i>
+                        <span>{% if target_company.cover_image %}{% trans "Update Banner" %}{% else %}{% trans "Upload Banner" %}{% endif %}</span>
+                    </label>
+                </div>
+                {% if target_company.cover_image %}
+                <button onclick="removeMedia('remove_cover', this)" class="btn-danger w-full">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> <span>{% trans "Remove Banner" %}</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <button onclick="closeProCropper()" class="py-4 text-[11px] font-black uppercase tracking-[0.15em] text-slate-300 hover:text-white bg-transparent hover:bg-white/5 rounded-2xl border border-transparent transition-all">Cancel</button>
-                        <button id="save-crop-btn" class="py-4 text-[11px] font-black uppercase tracking-[0.15em] text-slate-900 bg-white hover:bg-slate-200 rounded-2xl shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
-                            <i data-lucide="check" class="w-4 h-4"></i> Apply Crop
-                        </button>
-                    </div>
+    </section>
+</div>
+
+<!-- PROFESSIONAL CROPPER MODAL -->
+<div id="cropper-modal" class="fixed inset-0 z-[150] hidden items-center justify-center p-0 md:p-6 opacity-0 transition-opacity duration-300">
+    <!-- Dark transparent backdrop -->
+    <div class="absolute inset-0 bg-gray-900/90 backdrop-blur-sm transition-opacity"></div>
+
+    <div class="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl bg-gray-900 md:rounded-[1.5rem] shadow-2xl overflow-hidden flex flex-col border border-gray-700 scale-95 transition-transform duration-300" id="cropper-content">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center px-6 py-5 border-b border-gray-800 shrink-0">
+            <div>
+                <h3 class="text-[18px] font-extrabold text-white tracking-tight" id="cropper-title">{% trans "Adjust Visual" %}</h3>
+                <p class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mt-1">{% trans "Pinch & Drag to position perfectly" %}</p>
+            </div>
+            <button onclick="closeProCropper()" class="w-10 h-10 flex items-center justify-center bg-gray-800 hover:bg-gray-700 rounded-full transition-colors text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Canvas -->
+        <div class="flex-1 bg-black flex items-center justify-center overflow-hidden relative min-h-[50vh]">
+            <img id="cropper-image" src="" class="max-w-full max-h-full block opacity-0 transition-opacity duration-500">
+            <div id="cropper-loader" class="absolute inset-0 flex items-center justify-center bg-black">
+                <i data-lucide="loader-2" class="w-8 h-8 text-white animate-spin"></i>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="bg-gray-900 border-t border-gray-800 p-6 shrink-0">
+            <div class="max-w-md mx-auto space-y-6">
+                <!-- Zoom/Rotate Tools -->
+                <div class="flex justify-center gap-3">
+                    <button onclick="cropper.zoom(0.1)" class="p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.zoom(-0.1)" class="p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.rotate(90)" class="p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="rotate-cw" class="w-5 h-5"></i></button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="closeProCropper()" class="btn-secondary w-full bg-transparent border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white hover:border-gray-600">{% trans "Cancel" %}</button>
+                    <button id="save-crop-btn" class="btn-primary w-full bg-white text-gray-900 hover:bg-gray-100 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)] border-none">
+                        <i data-lucide="check" class="w-4 h-4"></i> {% trans "Apply Crop" %}
+                    </button>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- TOAST NOTIFICATIONS -->
-    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-[200] flex items-center gap-3 bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl border border-slate-700 pointer-events-none">
-        <i id="toast-icon" data-lucide="info" class="w-5 h-5 text-indigo-400"></i>
-        <span id="toast-message" class="text-sm font-semibold tracking-wide">Processing...</span>
+<!-- JS TOAST NOTIFICATIONS (Matches Dashboard style) -->
+<div id="js-toast" class="fixed top-24 right-4 md:right-8 z-[200] flex items-center gap-3 px-5 py-4 rounded-xl shadow-lg border backdrop-blur-md pointer-events-none bg-white text-gray-900 border-gray-200">
+    <i id="toast-icon" data-lucide="info" class="w-5 h-5 text-[#0A66C2]"></i>
+    <span id="toast-message" class="text-[13px] font-bold">Processing...</span>
+</div>
+
+<!-- MOBILE MENUS & DRAWERS -->
+<div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
+<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
+    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()"><div class="w-12 h-1.5 bg-gray-200 rounded-full"></div></div>
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-100">
+        <h3 class="font-bold text-[18px] text-gray-900 flex items-center gap-2"><i data-lucide="globe" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Select Language" %}</h3>
+        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
+    <div class="px-4 py-4 overflow-y-auto custom-scroll space-y-2">
+        <a href="?lang=en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-[#0A66C2] bg-blue-50 border border-blue-100"><span class="font-bold text-[15px]">English</span><i data-lucide="check-circle-2" class="w-5 h-5"></i></a>
+    </div>
+    <div class="h-6"></div>
+</div>
 
-    <script>
-        // Initialize Icons
+<!-- ==============================================
+     MOBILE BOTTOM NAVIGATION (Matches Dashboard)
+     ============================================== -->
+{% if not is_inspector %}
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-100 flex justify-between items-center w-full h-[65px] shadow-[0_-4px_24px_rgba(0,0,0,0.02)]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+    <!-- Active Dashboard Link -->
+    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
+        <div class="absolute top-0 w-8 h-[3px] bg-[#0A66C2] rounded-b-full"></div>
+        <i data-lucide="layout-dashboard" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-bold mt-1 tracking-wide">{% trans "Home" %}</span>
+    </a>
+    <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="layers" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+    </a>
+    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="users" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
+    </a>
+    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="briefcase" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
+    </a>
+    {% if target_company.slug %}
+    <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="globe" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Public" %}</span>
+    </a>
+    {% else %}
+    <div class="flex flex-col items-center justify-center w-1/5 h-full text-gray-300 cursor-not-allowed">
+        <i data-lucide="globe" class="w-[22px] h-[22px]"></i>
+        <span class="text-[10px] font-medium mt-1">{% trans "Public" %}</span>
+    </div>
+    {% endif %}
+</nav>
+{% endif %}
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    let cropper = null;
+    let currentMode = 'logo';
+    let currentInput = null;
+
+    // Custom Toast Notification Function (Matches new UI)
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('js-toast');
+        const toastMessage = document.getElementById('toast-message');
+        const toastIcon = document.getElementById('toast-icon');
+
+        toastMessage.innerText = message;
+
+        // Reset classes
+        toast.className = 'fixed top-24 right-4 md:right-8 z-[200] flex items-center gap-3 px-5 py-4 rounded-xl shadow-lg border backdrop-blur-md pointer-events-none text-gray-900 bg-white transition-all duration-400 transform translate-y-full opacity-0';
+
+        if (type === 'success') {
+            toast.classList.add('border-green-200');
+            toastIcon.setAttribute('data-lucide', 'check-circle-2');
+            toastIcon.className = 'w-5 h-5 text-green-500';
+        } else if (type === 'error') {
+            toast.classList.add('border-rose-200');
+            toastIcon.setAttribute('data-lucide', 'alert-circle');
+            toastIcon.className = 'w-5 h-5 text-rose-500';
+        } else {
+            toast.classList.add('border-gray-200');
+            toastIcon.setAttribute('data-lucide', 'loader-2');
+            toastIcon.className = 'w-5 h-5 text-[#0A66C2] animate-spin';
+        }
+
         lucide.createIcons();
 
-        let cropper = null;
-        let currentMode = 'logo';
-        let currentInput = null;
+        // Trigger show animation
+        setTimeout(() => {
+            toast.classList.remove('translate-y-full', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+        }, 10);
 
-        // Custom Toast Notification Function
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast-container');
-            const toastMessage = document.getElementById('toast-message');
-            const toastIcon = document.getElementById('toast-icon');
-
-            toastMessage.innerText = message;
-
-            if (type === 'success') {
-                toastIcon.setAttribute('data-lucide', 'check-circle-2');
-                toastIcon.classList.replace('text-rose-400', 'text-emerald-400');
-                toastIcon.classList.replace('text-indigo-400', 'text-emerald-400');
-            } else if (type === 'error') {
-                toastIcon.setAttribute('data-lucide', 'alert-circle');
-                toastIcon.classList.replace('text-emerald-400', 'text-rose-400');
-                toastIcon.classList.replace('text-indigo-400', 'text-rose-400');
-            } else {
-                toastIcon.setAttribute('data-lucide', 'loader-2');
-                toastIcon.classList.add('animate-spin');
-            }
-
-            lucide.createIcons();
-            toast.classList.add('show');
-
-            if (type !== 'loading') {
-                setTimeout(() => { toast.classList.remove('show'); }, 3000);
-            }
+        if (type !== 'loading') {
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-full', 'opacity-0');
+            }, 3000);
         }
+    }
 
-        // Handle Image Deletion
-        function removeMedia(actionType, btnElement) {
-            if (!confirm("Are you sure you want to permanently remove this visual?")) return;
+    // Handle Image Deletion
+    function removeMedia(actionType, btnElement) {
+        if (!confirm("{% trans 'Are you sure you want to permanently remove this visual?' %}")) return;
 
-            const originalText = btnElement.innerHTML;
-            btnElement.disabled = true;
-            btnElement.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Removing...';
-            lucide.createIcons();
+        const originalText = btnElement.innerHTML;
+        btnElement.disabled = true;
+        btnElement.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>{% trans "Removing..." %}</span>';
+        lucide.createIcons();
 
+        const formData = new FormData();
+        formData.append('action', actionType);
+
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        }).then(res => {
+            if(res.ok) {
+                showToast("{% trans 'Visual removed successfully.' %}", 'success');
+                setTimeout(() => window.location.reload(), 800);
+            } else {
+                showToast("{% trans 'Failed to remove visual.' %}", 'error');
+                btnElement.disabled = false;
+                btnElement.innerHTML = originalText;
+            }
+        }).catch(() => {
+            showToast("{% trans 'An error occurred.' %}", 'error');
+            btnElement.disabled = false;
+            btnElement.innerHTML = originalText;
+        });
+    }
+
+    // Open Cropper UI
+    function openCropper(input, mode) {
+        currentMode = mode;
+        currentInput = input;
+        if (!input.files || !input.files.length) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const modal = document.getElementById('cropper-modal');
+            const content = document.getElementById('cropper-content');
+            const img = document.getElementById('cropper-image');
+            const title = document.getElementById('cropper-title');
+            const loader = document.getElementById('cropper-loader');
+
+            title.innerText = mode === 'logo' ? "{% trans 'Crop Company Logo' %}" : "{% trans 'Crop Cover Banner' %}";
+
+            if (mode === 'logo') {
+                content.classList.add('cropper-circle');
+            } else {
+                content.classList.remove('cropper-circle');
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+
+            img.src = e.target.result;
+            img.classList.remove('opacity-100');
+            loader.classList.remove('hidden');
+
+            if (cropper) cropper.destroy();
+
+            setTimeout(() => {
+                const ratio = mode === 'logo' ? 1 : 2.78;
+                cropper = new Cropper(img, {
+                    aspectRatio: ratio,
+                    viewMode: 1,
+                    dragMode: 'move',
+                    autoCropArea: 0.9,
+                    background: false,
+                    guides: false,
+                    highlight: false,
+                    ready: function () {
+                        loader.classList.add('hidden');
+                        img.classList.add('opacity-100');
+                    }
+                });
+            }, 300);
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    function closeProCropper() {
+        const modal = document.getElementById('cropper-modal');
+        const content = document.getElementById('cropper-content');
+
+        modal.classList.add('opacity-0');
+        content.classList.add('scale-95');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            if (currentInput) currentInput.value = '';
+            if (cropper) { cropper.destroy(); cropper = null; }
+        }, 300);
+    }
+
+    // Save Cropped Image
+    document.getElementById('save-crop-btn').addEventListener('click', function() {
+        if (!cropper) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> {% trans "Processing..." %}';
+        lucide.createIcons();
+
+        showToast("{% trans 'Uploading image...' %}", 'loading');
+
+        const cropOptions = {
+            width: currentMode === 'logo' ? 800 : 1200,
+            height: currentMode === 'logo' ? 800 : 431,
+            imageSmoothingQuality: 'high',
+            fillColor: '#ffffff'
+        };
+
+        cropper.getCroppedCanvas(cropOptions).toBlob((blob) => {
+            const file = new File([blob], currentMode + '.jpg', { type: 'image/jpeg' });
             const formData = new FormData();
-            formData.append('action', actionType);
+            formData.append(currentInput.name, file);
 
             fetch(window.location.href, {
                 method: 'POST',
                 body: formData,
                 headers: { 'X-CSRFToken': '{{ csrf_token }}' }
-            }).then(res => {
-                if(res.ok) {
-                    showToast('Visual removed successfully.', 'success');
+            }).then(response => {
+                if (response.ok) {
+                    showToast("{% trans 'Upload successful!' %}", 'success');
                     setTimeout(() => window.location.reload(), 800);
                 } else {
-                    showToast('Failed to remove visual.', 'error');
-                    btnElement.disabled = false;
-                    btnElement.innerHTML = originalText;
+                    showToast("{% trans 'Upload failed. Try again.' %}", 'error');
+                    resetCropButton(btn);
                 }
             }).catch(() => {
-                showToast('An error occurred.', 'error');
-                btnElement.disabled = false;
-                btnElement.innerHTML = originalText;
+                showToast("{% trans 'Network error occurred.' %}", 'error');
+                resetCropButton(btn);
             });
+        }, 'image/jpeg', 0.9);
+    });
+
+    function resetCropButton(btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> {% trans "Apply Crop" %}';
+        lucide.createIcons();
+    }
+
+    // Drawers
+    function toggleMobileLangDrawer() {
+        const backdrop = document.getElementById('mobile-lang-backdrop');
+        const drawer = document.getElementById('mobile-lang-drawer');
+        const isClosed = drawer.classList.contains('translate-y-full');
+        if (isClosed) {
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.classList.remove('translate-y-full');
+            document.body.style.overflow = 'hidden';
+        } else {
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-y-full');
+            document.body.style.overflow = '';
         }
+    }
 
-        // Open Cropper UI
-        function openCropper(input, mode) {
-            currentMode = mode;
-            currentInput = input;
-            if (!input.files || !input.files.length) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const modal = document.getElementById('cropper-modal');
-                const content = document.getElementById('cropper-content');
-                const img = document.getElementById('cropper-image');
-                const title = document.getElementById('cropper-title');
-                const loader = document.getElementById('cropper-loader');
-
-                title.innerText = mode === 'logo' ? "Crop Company Logo" : "Crop Cover Banner";
-
-                // Toggle Circular UI for Logo
-                if (mode === 'logo') {
-                    content.classList.add('cropper-circle');
-                } else {
-                    content.classList.remove('cropper-circle');
-                }
-
-                // Show modal & trigger animation
-                modal.classList.remove('hidden');
-                setTimeout(() => {
-                    modal.classList.remove('opacity-0');
-                    content.classList.remove('scale-95');
-                }, 10);
-
-                img.src = e.target.result;
-                img.classList.remove('opacity-100');
-                loader.classList.remove('hidden');
-
-                if (cropper) cropper.destroy();
-
-                setTimeout(() => {
-                    const ratio = mode === 'logo' ? 1 : 2.78; // 2.78 approx for panoramic
-                    cropper = new Cropper(img, {
-                        aspectRatio: ratio,
-                        viewMode: 1,
-                        dragMode: 'move',
-                        autoCropArea: 0.9,
-                        background: false,
-                        guides: false,
-                        highlight: false,
-                        ready: function () {
-                            loader.classList.add('hidden');
-                            img.classList.add('opacity-100');
-                        }
-                    });
-                }, 300);
-            };
-            reader.readAsDataURL(input.files[0]);
-        }
-
-        // Close Cropper smoothly
-        function closeProCropper() {
-            const modal = document.getElementById('cropper-modal');
-            const content = document.getElementById('cropper-content');
-
-            modal.classList.add('opacity-0');
-            content.classList.add('scale-95');
-
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                if (currentInput) currentInput.value = '';
-                if (cropper) { cropper.destroy(); cropper = null; }
-            }, 300);
-        }
-
-        // Save Cropped Image
-        document.getElementById('save-crop-btn').addEventListener('click', function() {
-            if (!cropper) return;
-            const btn = this;
-            btn.disabled = true;
-            btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Processing...';
-            lucide.createIcons();
-
-            showToast('Uploading image...', 'loading');
-
-            const cropOptions = {
-                width: currentMode === 'logo' ? 800 : 1200,
-                height: currentMode === 'logo' ? 800 : 431,
-                imageSmoothingQuality: 'high',
-                fillColor: '#ffffff' // Ensures transparent edges on circular crop save as white instead of black
-            };
-
-            cropper.getCroppedCanvas(cropOptions).toBlob((blob) => {
-                const file = new File([blob], currentMode + '.jpg', { type: 'image/jpeg' });
-                const formData = new FormData();
-                formData.append(currentInput.name, file);
-
-                fetch(window.location.href, {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'X-CSRFToken': '{{ csrf_token }}' }
-                }).then(response => {
-                    if (response.ok) {
-                        showToast('Upload successful!', 'success');
-                        setTimeout(() => window.location.reload(), 800);
-                    } else {
-                        showToast('Upload failed. Try again.', 'error');
-                        resetCropButton(btn);
-                    }
-                }).catch(() => {
-                    showToast('Network error occurred.', 'error');
-                    resetCropButton(btn);
-                });
-            }, 'image/jpeg', 0.9);
+    let shareToastTimeout;
+    function copyExactProfileLink(djangoUrlPath) {
+        const fullUrl = window.location.origin + djangoUrlPath;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            // Note: Since we are using the js-toast for actions, we can just use showToast here too
+            showToast("{% trans 'Link Copied to Clipboard' %}", 'success');
         });
+    }
+</script>
 
-        function resetCropButton(btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Apply Crop';
-            lucide.createIcons();
-        }
-    </script>
-</body>
-</html>
+{% endwith %}
+{% endblock content %}
