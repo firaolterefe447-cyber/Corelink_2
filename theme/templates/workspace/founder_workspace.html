@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 {% load static i18n %}
 
@@ -180,22 +181,12 @@
         <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#EBF4FD] to-white rounded-bl-full -mr-10 -mt-10 opacity-70 pointer-events-none"></div>
 
         <div class="relative z-10">
-            <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-[#0A66C2] rounded text-[11px] font-bold tracking-wider mb-4 border border-blue-100">
-                <i data-lucide="layers" class="w-3.5 h-3.5"></i> {% trans "Founder Mode" %}
-            </div>
-
             <h1 class="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-3">
                 {{ company_name|default:"Enterprise" }} Workspace
             </h1>
             <p class="text-[15px] md:text-[16px] text-gray-600 max-w-2xl leading-relaxed mb-8">
-                {% trans "Manage your active ventures, broadcast your hiring needs, and track technical challenges through your unified talent pipeline." %}
+                {% trans "Manage the professional opportunities Corelink offers by finding top talent and posting open roles. Use this central hub to track your pipeline and connect with the best experts for your business." %}
             </p>
-
-            {% if user.company_memberships.first.company.slug %}
-            <a href="{% url 'company_admin_dashboard' slug=user.company_memberships.first.company.slug %}" class="btn-primary w-full sm:w-auto shadow-sm">
-                <i data-lucide="shield-check" class="w-4 h-4"></i> {% trans "Open Command Center" %}
-            </a>
-            {% endif %}
         </div>
     </div>
 
@@ -205,13 +196,17 @@
     <section id="opportunities" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16 relative">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Postings & Pipeline" %}</h2>
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Launch roles, internships, or business challenges to the network. Track applicants and pitches natively via the pipeline." %}
+                <h2 class="text-[22px] font-bold text-gray-900 mb-3">{% trans "Manage Posted Jobs & Track Profiles" %}</h2>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
+                    {% trans "To find the best professionals for your company’s needs, use this space to post open roles and connect with the Corelink community. Once you submit the position details, our team will review the job to ensure it meets our community standards before it goes live. After approval, candidates will apply by linking their Corelink profiles directly to your posting. You can then review, refine, and manage all applicants right here in your dashboard. By evaluating their specific competencies and verified data, you can easily identify the perfect match for your company." %}
                 </p>
-                <div class="flex gap-2">
-                    <a href="{% url 'opportunities:create' %}" class="btn-primary w-full lg:w-auto">
-                        <i data-lucide="rocket" class="w-4 h-4"></i> {% trans "Launch Opportunity" %}
+                <!-- JOB ACTION BUTTONS -->
+                <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row flex-wrap gap-3">
+                    <a href="{% url 'opportunities:create' %}" class="btn-primary w-full sm:w-auto flex-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post an Opportunity" %}
+                    </a>
+                    <a href="{% url 'opportunities:workspace_list' %}" class="btn-secondary w-full sm:w-auto flex-1">
+                        <i data-lucide="list" class="w-4 h-4"></i> {% trans "Manage Your Job Posts" %}
                     </a>
                 </div>
             </div>
@@ -254,8 +249,8 @@
                                 <span class="text-[12px] text-gray-500">{% trans "Profiles Linked to Pipeline" %}</span>
                             </div>
                         </div>
-                        <a href="{% url 'opportunities:applicant_board' job.id %}" class="btn-secondary text-[13px] !px-4 !py-1.5">
-                            {% trans "View Board" %}
+                        <a href="{% url 'opportunities:applicant_board' job.id %}" class="btn-secondary text-[13px] !px-4 !py-1.5 whitespace-nowrap">
+                            {% trans "See Linked Profiles" %}
                         </a>
                     </div>
 
@@ -273,7 +268,7 @@
                 <div class="structural-card p-10 flex flex-col items-center justify-center text-center hover:border-[#CDD2D7]">
                     <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-4 border border-gray-100"><i data-lucide="megaphone-off" class="w-6 h-6 text-gray-400"></i></div>
                     <p class="text-[18px] font-bold text-gray-900 mb-1">{% trans "No Opportunities Launched" %}</p>
-                    <p class="text-[14px] text-gray-500 max-w-sm">{% trans "Consolidate your hiring and problem-solving here. Launch a Job or Business Challenge." %}</p>
+                    <p class="text-[14px] text-gray-500 max-w-sm leading-relaxed mt-2">{% trans "You haven't posted any jobs yet. Start broadcasting your hiring needs to connect with talent." %}</p>
                 </div>
             {% endif %}
         </div>
@@ -285,13 +280,13 @@
     <section id="projects" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16 relative">
         <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Projects & Teams" %}</h2>
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "Organize your work into specific projects or sub-teams. Keep operations structured and easy to manage." %}
+                <h2 class="text-[22px] font-bold text-gray-900 mb-3">{% trans "Projects & Teams" %}</h2>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
+                    {% trans "To achieve your organizational goals, use this space to gather the best talent and minds from the community. You can create a team for any purpose you want, whether it is for a startup, a business, or a specific project group. Once you submit your details, our team will review the request before posting it to the public pool for discovery. After your team is live, you can review interested members and accept only the specific collaborators you want based on their profiles and competencies. This process ensures you find the perfect match to start executing your ideas with the right partners." %}
                 </p>
                 <div class="flex gap-2">
                     <a href="{% url 'submit_team' %}" class="btn-secondary w-full lg:w-auto">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Create Team" %}
+                        <i data-lucide="users" class="w-4 h-4"></i> {% trans "Create a Team" %}
                     </a>
                 </div>
             </div>
@@ -318,11 +313,17 @@
                             {{ team.mission }}
                         </p>
 
-                        <div class="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
-                            <span class="text-[12px] font-semibold text-gray-500">{% trans "Active Project" %}</span>
-                            <a href="{% url 'manage_team' team.id %}" class="text-gray-400 hover:text-[#0A66C2] transition-colors p-1" title="{% trans 'Manage Team' %}">
-                                <i data-lucide="settings" class="w-5 h-5"></i>
-                            </a>
+                        <!-- Highly visible Manage Team section -->
+                        <div class="mt-auto pt-5 border-t border-gray-100 flex flex-col gap-3">
+                            <p class="text-[13px] text-gray-500 leading-snug">
+                                {% trans "Open member acceptance, and see who is willing to join." %}
+                            </p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{% trans "Active Project" %}</span>
+                                <a href="{% url 'manage_team' team.id %}" class="btn-primary !px-5 !py-2 !text-[13px] shadow-md hover:-translate-y-0.5 transition-all w-full sm:w-auto text-center justify-center">
+                                    <i data-lucide="sliders" class="w-4 h-4"></i> {% trans "Manage Team" %}
+                                </a>
+                            </div>
                         </div>
                     </div>
                     {% endfor %}
@@ -331,7 +332,7 @@
                 <div class="structural-card p-10 flex flex-col items-center justify-center text-center hover:border-[#CDD2D7]">
                     <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mb-4 border border-gray-100"><i data-lucide="folder-git-2" class="w-6 h-6 text-gray-400"></i></div>
                     <p class="text-[18px] font-bold text-gray-900 mb-1">{% trans "No Teams Created" %}</p>
-                    <p class="text-[14px] text-gray-500 max-w-sm">{% trans "You haven't started any projects or teams yet. Create one to organize your goals." %}</p>
+                    <p class="text-[14px] text-gray-500 max-w-sm leading-relaxed mt-2">{% trans "You haven't started any projects or teams yet. Create one to organize your goals." %}</p>
                 </div>
             {% endif %}
         </div>
@@ -341,30 +342,24 @@
          SECTION 3: SUPPORT & SECURITY
          ============================================== -->
     <section id="support" class="mb-12">
-        <!-- FIXED: Removed 'structural-card' class so the background isn't forced to white! -->
-        <div class="rounded-xl shadow-sm bg-gradient-to-r from-[#0A66C2] to-[#004182] p-8 md:p-12 relative overflow-hidden text-white transition-all duration-500">
-            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
-
+        <div class="structural-card p-8 md:p-12 relative overflow-hidden bg-white hover:border-[#CDD2D7] transition-all duration-500">
             <!-- Header and Default Actions -->
             <div class="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
                 <div class="max-w-xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-[11px] font-bold tracking-wider mb-4 border border-white/20 uppercase text-white">
-                        <span class="w-2 h-2 rounded-full bg-green-400"></span> {% trans "Secure Channel Online" %}
-                    </div>
-                    <h2 class="text-2xl md:text-3xl font-bold mb-3 text-white">{% trans "Platform Support" %}</h2>
-                    <p class="text-[15px] text-blue-100 leading-relaxed font-medium">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-3 text-gray-900">{% trans "Platform Support" %}</h2>
+                    <p class="text-[15px] text-gray-600 leading-relaxed font-medium">
                         {% trans "Need assistance? Open a direct line to CoreLink administrators. Send messages, check responses, or update your operational inquiries securely." %}
                     </p>
                 </div>
 
                 <!-- Default Buttons (Hidden when form is active) -->
                 <div id="support-default-actions" class="flex flex-col sm:flex-row gap-3 shrink-0 transition-opacity duration-300">
-                    <button onclick="toggleSupportForm()" class="bg-white text-[#0A66C2] px-6 py-2.5 rounded-full text-[14px] font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 shadow-sm hover:scale-105 active:scale-95">
+                    <button onclick="toggleSupportForm()" class="btn-primary shadow-sm">
                         {% trans "New Message" %} <i data-lucide="edit-3" class="w-4 h-4"></i>
                     </button>
                     <!-- Manage Messages Link (Goes to the ListView) -->
-                    <a href="{% url 'company_message_list' %}" class="bg-white/10 text-white border border-white/20 px-6 py-2.5 rounded-full text-[14px] font-bold hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
-                        {% trans "Manage Transmissions" %} <i data-lucide="history" class="w-4 h-4"></i>
+                    <a href="{% url 'company_message_list' %}" class="btn-secondary shadow-sm">
+                        {% trans "Manage Sent Messages" %} <i data-lucide="history" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>
@@ -373,35 +368,35 @@
                INLINE MESSAGE FORM
                Posts directly to your CompanyMessageCreateView
             -->
-            <div id="inline-support-form" class="relative z-10 hidden mt-8 pt-8 border-t border-white/20">
+            <div id="inline-support-form" class="relative z-10 hidden mt-8 pt-8 border-t border-gray-200">
                 <form action="{% url 'company_message_admin' %}" method="post" class="max-w-3xl animate-fade-up">
                     {% csrf_token %}
                     <div class="space-y-5">
                         <!-- Note: The name attributes 'title' and 'description' match your model's form fields -->
                         <div>
-                            <label class="block text-[11px] font-black uppercase tracking-widest text-blue-200 mb-2">Subject</label>
+                            <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-2">Subject</label>
                             <input type="text" name="title" required
-                                class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-blue-300 focus:outline-none focus:ring-2 focus:ring-white/40 focus:bg-white/20 transition-all font-medium"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0A66C2]/40 focus:bg-white transition-all font-medium"
                                 placeholder="E.g. Verification Request, Access Issue...">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-black uppercase tracking-widest text-blue-200 mb-2">The Request</label>
+                            <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-2">The Request</label>
                             <textarea name="description" required rows="4"
-                                class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-blue-300 focus:outline-none focus:ring-2 focus:ring-white/40 focus:bg-white/20 transition-all font-medium resize-y"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0A66C2]/40 focus:bg-white transition-all font-medium resize-y"
                                 placeholder="Describe the issue or assistance required..."></textarea>
                         </div>
                     </div>
 
                     <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <p class="text-[12px] text-blue-200 font-medium hidden sm:block">
-                            <i data-lucide="info" class="w-3.5 h-3.5 inline mb-0.5"></i> Replies will update in your history.
+                        <p class="text-[12px] text-gray-500 font-medium hidden sm:block">
+                            <i data-lucide="info" class="w-3.5 h-3.5 inline mb-0.5"></i> {% trans "Replies will update in your history." %}
                         </p>
                         <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                            <button type="button" onclick="toggleSupportForm()" class="w-full sm:w-auto text-white hover:text-rose-200 text-[13px] font-bold px-6 py-2.5 transition-colors">
-                                Cancel
+                            <button type="button" onclick="toggleSupportForm()" class="btn-secondary w-full sm:w-auto">
+                                {% trans "Cancel" %}
                             </button>
-                            <button type="submit" class="w-full sm:w-auto bg-white text-[#0A66C2] px-8 py-3 rounded-full text-[14px] font-bold hover:bg-gray-50 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg">
-                                Send Transmission <i data-lucide="send" class="w-4 h-4"></i>
+                            <button type="submit" class="btn-primary w-full sm:w-auto shadow-sm">
+                                {% trans "Send Message" %} <i data-lucide="send" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
@@ -423,7 +418,7 @@
     </div>
     <div class="px-2 py-2 overflow-y-auto custom-scroll">
         <button onclick="jumpToSection('opportunities')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Postings & Pipeline" %}</span>
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Manage Jobs & Profiles" %}</span>
         </button>
         <button onclick="jumpToSection('projects')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
             <span class="font-semibold text-[15px] text-gray-800">{% trans "Projects & Teams" %}</span>
