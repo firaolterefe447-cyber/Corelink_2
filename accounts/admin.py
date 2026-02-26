@@ -76,6 +76,13 @@ class ApplicationRequestInline(TabularInline):
 # CUSTOM USER ADMIN
 # =========================================================
 
+from django.utils import timezone
+from django.utils.timesince import timesince
+from django.utils.translation import gettext_lazy as _
+from django.utils.html import format_html
+from django.contrib.admin import display
+
+
 @admin.register(CustomUser)
 class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     add_form = CustomUserAdminCreationForm
@@ -124,12 +131,24 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         }),
     )
 
-    # --- ARCHITECTURE DISPLAY ---
+    # --- ARCHITECTURE DISPLAY (FIXED SOLO / FOUNDER) ---
     @display(description=_("Owned Companies"))
     def display_companies(self, obj):
         memberships = obj.company_memberships.filter(is_active=True).select_related('company')
+
         if not memberships.exists():
-            return format_html('<span style="color: #9ca3af; font-size: 11px;">Solo</span>')
+            # Check role: if founder, show crown badge. Otherwise, independent.
+            role_check = str(getattr(obj, 'role', '')).upper()
+            if role_check == 'FOUNDER':
+                return format_html(
+                    '<span style="background: #fef08a; color: #854d0e; padding: 3px 8px; '
+                    'border-radius: 4px; font-size: 10px; font-weight: bold; border: 1px solid #facc15;">'
+                    '👑 FOUNDER</span>'
+                )
+            return format_html(
+                '<span style="color: #6b7280; font-size: 11px; padding: 2px 6px; '
+                'background: #f3f4f6; border-radius: 4px;">👤 Independent</span>'
+            )
 
         badges = []
         for m in memberships:
@@ -164,7 +183,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
 
     def get_inlines(self, request, obj=None):
         if not request.user.is_superuser:
-            return [CompanyMemberInline]  # Staff can only see company ties
+            return [CompanyMemberInline]
         return self.inlines
 
     # --- CUSTOM DISPLAYS ---
@@ -205,17 +224,31 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                 handle)
         return format_html('<span style="color: #9ca3af; font-size: 11px;">N/A</span>')
 
+    # --- ACCURATE ONLINE / LAST SEEN STATUS (FIXED) ---
     @display(description=_("Last Seen"), ordering="last_login")
     def last_login_display(self, obj):
-        if not obj.last_login: return format_html('<span style="color: #d1d5db;">Never</span>')
-        from django.utils.timesince import timesince
-        from django.utils import timezone
+        if not obj.last_login:
+            return format_html('<span style="color: #d1d5db; font-size: 11px;">Never</span>')
+
         diff = timezone.now() - obj.last_login
-        color = "#ef4444" if diff.days > 30 else "#16a34a" if diff.days < 7 else "#111827"
-        return format_html('<span style="color: {}; font-weight: 500;">{} ago</span>', color,
-                           timesince(obj.last_login).split(",")[0])
 
+        # Online logic: If logged in under 5 minutes ago (300 seconds), show glowing Online badge
+        if diff.total_seconds() <= 300:
+            return format_html(
+                '<div style="display: flex; align-items: center; gap: 5px;">'
+                '<span style="height: 8px; width: 8px; background-color: #22c55e; border-radius: 50%; display: inline-block; box-shadow: 0 0 4px #22c55e;"></span>'
+                '<span style="color: #15803d; font-weight: bold; font-size: 11px;">Online</span>'
+                '</div>'
+            )
 
+        # Accurate Time Ago calculations
+        color = "#ef4444" if diff.days > 30 else "#f59e0b" if diff.days > 7 else "#4b5563"
+        time_str = timesince(obj.last_login).split(",")[0]  # Extracts exactly "3 hours", "2 days", etc.
+
+        return format_html(
+            '<span style="color: {}; font-weight: 600; font-size: 11px;">{} ago</span>',
+            color, time_str
+        )
 # =========================================================
 # OTHER ADMINS
 # =========================================================
