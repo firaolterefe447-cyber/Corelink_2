@@ -148,8 +148,8 @@ USE_TZ = True
 LANGUAGES = [
     ('en', _('English')),
     ('am', _('Amharic')),
+    ('om', _('Oromo')),
 ]
-
 # 3. Create a folder path for translation files
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, 'locale'),

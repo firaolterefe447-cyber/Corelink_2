@@ -94,9 +94,16 @@
             <div class="relative">
                 {% get_current_language as LANGUAGE_CODE %}
                 {% get_available_languages as LANGUAGES %}
-                {% get_language_info for LANGUAGE_CODE as lang %}
+
                 <button @click="langOpen = !langOpen" class="flex items-center gap-1.5 py-2 pr-2 rounded-full text-xs font-bold uppercase tracking-widest text-slate-600 hover:text-slate-950 transition-colors duration-300 group">
-                    <span>{{ lang.name_local|default:LANGUAGE_CODE }}</span>
+                    <span>
+                        <!-- Loop through languages to find the current one and output its name -->
+                        {% for lang_code, lang_name in LANGUAGES %}
+                            {% if lang_code == LANGUAGE_CODE %}
+                                {{ lang_name }}
+                            {% endif %}
+                        {% endfor %}
+                    </span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="opacity-40 group-hover:opacity-100 transition-transform duration-300" :class="langOpen ? 'rotate-180' : ''"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <div x-show="langOpen" @click.away="langOpen = false" class="absolute top-full left-0 mt-3 w-40 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40 overflow-hidden p-1.5" style="display: none;">

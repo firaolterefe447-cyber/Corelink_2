@@ -55,21 +55,23 @@
 
             <!-- Dropdown -->
             <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
-                <div class="bg-white border border-gray-100 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
-                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-100 transform rotate-45"></div>
-                    
-                    <a href="?lang=en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold transition-colors {% if request.LANGUAGE_CODE == 'en' %}text-[#0A66C2] bg-blue-50{% else %}text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50{% endif %}">
-                        {% trans "English" %} {% if request.LANGUAGE_CODE == 'en' %}<i data-lucide="check" class="w-4 h-4"></i>{% endif %}
-                    </a>
-                    
-                    <a href="?lang=am" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold transition-colors {% if request.LANGUAGE_CODE == 'am' %}text-[#0A66C2] bg-blue-50{% else %}text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50{% endif %}">
-                        {% trans "Amharic" %} {% if request.LANGUAGE_CODE == 'am' %}<i data-lucide="check" class="w-4 h-4"></i>{% endif %}
-                    </a>
-                    
-                    <a href="?lang=om" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold transition-colors {% if request.LANGUAGE_CODE == 'om' %}text-[#0A66C2] bg-blue-50{% else %}text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50{% endif %}">
-                        {% trans "Afaan Oromo" %} {% if request.LANGUAGE_CODE == 'om' %}<i data-lucide="check" class="w-4 h-4"></i>{% endif %}
-                    </a>
-                </div>
+                <form action="{% url 'set_language' %}" method="post" class="bg-white border border-gray-100 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-100 transform rotate-45 pointer-events-none"></div>
+
+                    <button type="submit" name="language" value="en" class="w-full relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold transition-colors {% if request.LANGUAGE_CODE == 'en' %}text-[#0A66C2] bg-blue-50{% else %}text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50{% endif %}">
+                        <span>{% trans "English" %}</span> {% if request.LANGUAGE_CODE == 'en' %}<i data-lucide="check" class="w-4 h-4"></i>{% endif %}
+                    </button>
+
+                    <button type="submit" name="language" value="am" class="w-full relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold transition-colors {% if request.LANGUAGE_CODE == 'am' %}text-[#0A66C2] bg-blue-50{% else %}text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50{% endif %}">
+                        <span>{% trans "Amharic" %}</span> {% if request.LANGUAGE_CODE == 'am' %}<i data-lucide="check" class="w-4 h-4"></i>{% endif %}
+                    </button>
+
+                    <button type="submit" name="language" value="om" class="w-full relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold transition-colors {% if request.LANGUAGE_CODE == 'om' %}text-[#0A66C2] bg-blue-50{% else %}text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50{% endif %}">
+                        <span>{% trans "Afaan Oromo" %}</span> {% if request.LANGUAGE_CODE == 'om' %}<i data-lucide="check" class="w-4 h-4"></i>{% endif %}
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -119,7 +121,7 @@
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --bg-color: #F8FAFC; 
+        --bg-color: #F8FAFC;
         --surface: #FFFFFF;
         --text-dark: #0F172A;
         --text-muted: #64748B;
@@ -493,12 +495,12 @@
                     <div class="flex flex-col">
                         <span class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">{% trans "Bandwidth" %}</span>
                         <div class="flex items-center gap-2 mt-0.5 bg-gray-50 w-max px-3 py-1.5 rounded-lg border border-gray-100">
-                            {% if user.founder_profile.collaboration_status == 'OPEN' %} 
+                            {% if user.founder_profile.collaboration_status == 'OPEN' %}
                                 <div class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"></div>
-                            {% elif user.founder_profile.collaboration_status == 'BUSY' %} 
+                            {% elif user.founder_profile.collaboration_status == 'BUSY' %}
                                 <div class="w-2.5 h-2.5 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.4)]"></div>
-                            {% else %} 
-                                <div class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"></div> 
+                            {% else %}
+                                <div class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"></div>
                             {% endif %}
                             <span class="text-[14px] font-bold text-gray-800">
                                 {% if user.founder_profile.get_collaboration_status_display %}
@@ -572,20 +574,28 @@
         <h3 class="font-bold text-[18px] text-gray-900 flex items-center gap-2"><i data-lucide="globe" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Select Language" %}</h3>
         <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
-    <div class="px-4 py-4 overflow-y-auto custom-scroll space-y-2">
-        <a href="?lang=en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'en' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}text-gray-700 bg-gray-50 border border-gray-100 hover:bg-gray-100{% endif %}">
+
+    <!-- Refactored Mobile Language Drawer Form -->
+    <form action="{% url 'set_language' %}" method="post" class="px-4 py-4 overflow-y-auto custom-scroll space-y-2">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+        <button type="submit" name="language" value="en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'en' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}text-gray-700 bg-gray-50 border border-gray-100 hover:bg-gray-100{% endif %}">
             <span class="font-bold text-[15px]">{% trans "English" %}</span>
             {% if request.LANGUAGE_CODE == 'en' %}<i data-lucide="check-circle-2" class="w-5 h-5"></i>{% endif %}
-        </a>
-        <a href="?lang=am" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'am' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}text-gray-700 bg-gray-50 border border-gray-100 hover:bg-gray-100{% endif %}">
+        </button>
+
+        <button type="submit" name="language" value="am" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'am' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}text-gray-700 bg-gray-50 border border-gray-100 hover:bg-gray-100{% endif %}">
             <span class="font-bold text-[15px]">{% trans "Amharic" %}</span>
             {% if request.LANGUAGE_CODE == 'am' %}<i data-lucide="check-circle-2" class="w-5 h-5"></i>{% endif %}
-        </a>
-        <a href="?lang=om" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'om' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}text-gray-700 bg-gray-50 border border-gray-100 hover:bg-gray-100{% endif %}">
+        </button>
+
+        <button type="submit" name="language" value="om" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'om' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}text-gray-700 bg-gray-50 border border-gray-100 hover:bg-gray-100{% endif %}">
             <span class="font-bold text-[15px]">{% trans "Afaan Oromo" %}</span>
             {% if request.LANGUAGE_CODE == 'om' %}<i data-lucide="check-circle-2" class="w-5 h-5"></i>{% endif %}
-        </a>
-    </div>
+        </button>
+    </form>
+
     <div class="h-6"></div>
 </div>
 

@@ -39,44 +39,6 @@
 
         <div class="w-px h-5 bg-gray-300 mx-1"></div>
 
-        <!-- ==============================================
-             UNIVERSAL LANGUAGE SWITCHER (DESKTOP)
-             ============================================== -->
-        <div class="relative group">
-            <button class="p-2.5 px-3 rounded-full text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-1.5" title="{% trans 'Change Language' %}">
-                <i data-lucide="globe" class="w-4 h-4"></i>
-                <span class="text-[12px] font-bold uppercase tracking-wider hidden lg:block text-gray-500 group-hover:text-[#0A66C2]">EN</span>
-            </button>
-
-            <!-- Hover Dropdown Area -->
-            <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
-                <div class="bg-white border border-gray-200 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
-                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-200 transform rotate-45"></div>
-
-                    <a href="?lang=en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#0A66C2] bg-blue-50 transition-colors">
-                        English <i data-lucide="check" class="w-4 h-4"></i>
-                    </a>
-                    <a href="?lang=am" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                        አማርኛ <span class="text-[10px] font-bold text-gray-400">AM</span>
-                    </a>
-                    <a href="?lang=om" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                        Afaan Oromoo <span class="text-[10px] font-bold text-gray-400">OM</span>
-                    </a>
-                    <a href="?lang=ti" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                        ትግርኛ <span class="text-[10px] font-bold text-gray-400">TI</span>
-                    </a>
-                    <a href="?lang=so" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                        Af Somali <span class="text-[10px] font-bold text-gray-400">SO</span>
-                    </a>
-                    <a href="?lang=aa" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                        Qafár af <span class="text-[10px] font-bold text-gray-400">AA</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="w-px h-5 bg-gray-300 mx-1"></div>
-
         <!-- Fixed Copy Link -->
         <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 rounded-full text-gray-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2" title="{% trans 'Share Profile' %}">
             <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -103,12 +65,7 @@
     MOBILE TOP ACTIONS
     ==============================================
 -->
-<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe gap-2">
-
-    <!-- Mobile Language Switcher Button -->
-    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-4 py-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:bg-gray-50 rounded-full text-[13px] font-bold flex items-center gap-2 transition-colors">
-        <i data-lucide="globe" class="w-4 h-4 text-[#0A66C2]"></i> EN
-    </button>
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-end px-4 md:hidden pointer-events-none pt-safe gap-2">
 
     <!-- Grouped Actions -->
     <div class="flex items-center gap-2">
@@ -481,54 +438,6 @@
 </div>
 
 <!-- ==============================================
-     MOBILE UNIVERSAL LANGUAGE DRAWER
-     ============================================== -->
-<div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
-
-<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
-    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()">
-        <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
-    </div>
-
-    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-200">
-        <h3 class="font-bold text-[18px] text-gray-900 flex items-center gap-2">
-            <i data-lucide="globe" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Select Language" %}
-        </h3>
-        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-600 rounded-full active:scale-95 transition-transform">
-            <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-    </div>
-
-    <div class="px-4 py-4 overflow-y-auto custom-scroll space-y-2">
-        <a href="?lang=en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-[#0A66C2] bg-blue-50 border border-blue-100 transition-colors">
-            <span class="font-bold text-[15px]">English</span>
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-        </a>
-        <a href="?lang=am" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors">
-            <span class="font-semibold text-[15px] text-gray-800">አማርኛ</span>
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">AM</span>
-        </a>
-        <a href="?lang=om" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors">
-            <span class="font-semibold text-[15px] text-gray-800">Afaan Oromoo</span>
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">OM</span>
-        </a>
-        <a href="?lang=ti" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors">
-            <span class="font-semibold text-[15px] text-gray-800">ትግርኛ</span>
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">TI</span>
-        </a>
-        <a href="?lang=so" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors">
-            <span class="font-semibold text-[15px] text-gray-800">Af Somali</span>
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">SO</span>
-        </a>
-        <a href="?lang=aa" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors">
-            <span class="font-semibold text-[15px] text-gray-800">Qafár af</span>
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">AA</span>
-        </a>
-    </div>
-    <div class="h-6"></div>
-</div>
-
-<!-- ==============================================
      LINKEDIN-STYLE MOBILE BOTTOM NAVIGATION
      ============================================== -->
 {% if not is_inspector %}
@@ -568,25 +477,6 @@
 <script>
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
-    }
-
-    // Mobile Language Drawer Logic
-    function toggleMobileLangDrawer() {
-        const backdrop = document.getElementById('mobile-lang-backdrop');
-        const drawer = document.getElementById('mobile-lang-drawer');
-        const isClosed = drawer.classList.contains('translate-y-full');
-
-        if (isClosed) {
-            backdrop.classList.remove('opacity-0', 'pointer-events-none');
-            backdrop.classList.add('opacity-100', 'pointer-events-auto');
-            drawer.classList.remove('translate-y-full');
-            document.body.style.overflow = 'hidden';
-        } else {
-            backdrop.classList.add('opacity-0', 'pointer-events-none');
-            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
-            drawer.classList.add('translate-y-full');
-            document.body.style.overflow = '';
-        }
     }
 
     // Share Profile Logic

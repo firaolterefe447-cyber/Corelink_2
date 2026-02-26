@@ -52,16 +52,38 @@
                     <!-- Dropdown arrow -->
                     <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-200 transform rotate-45"></div>
 
-                    <!-- Languages (Restricted to EN, AM, OM) -->
-                    <a href="?lang=en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#0A66C2] hover:bg-blue-50 transition-colors">
-                        English <i data-lucide="check" class="w-4 h-4"></i>
-                    </a>
-                    <a href="?lang=am" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                        አማርኛ <span class="text-[10px] font-bold text-gray-400">AM</span>
-                    </a>
-                    <a href="?lang=om" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                        Afaan Oromoo <span class="text-[10px] font-bold text-gray-400">OM</span>
-                    </a>
+                    <!-- Languages POST Form -->
+                    <form action="{% url 'set_language' %}" method="post" class="flex flex-col gap-1 w-full m-0 p-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                        <button type="submit" name="language" value="en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] w-full text-left transition-colors {% if request.LANGUAGE_CODE == 'en' %}font-bold text-[#0A66C2] bg-blue-50{% else %}font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                            English
+                            {% if request.LANGUAGE_CODE == 'en' %}
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            {% else %}
+                                <span class="text-[10px] font-bold text-gray-400">EN</span>
+                            {% endif %}
+                        </button>
+
+                        <button type="submit" name="language" value="am" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] w-full text-left transition-colors {% if request.LANGUAGE_CODE == 'am' %}font-bold text-[#0A66C2] bg-blue-50{% else %}font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                            አማርኛ
+                            {% if request.LANGUAGE_CODE == 'am' %}
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            {% else %}
+                                <span class="text-[10px] font-bold text-gray-400">AM</span>
+                            {% endif %}
+                        </button>
+
+                        <button type="submit" name="language" value="om" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] w-full text-left transition-colors {% if request.LANGUAGE_CODE == 'om' %}font-bold text-[#0A66C2] bg-blue-50{% else %}font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900{% endif %}">
+                            Afaan Oromoo
+                            {% if request.LANGUAGE_CODE == 'om' %}
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            {% else %}
+                                <span class="text-[10px] font-bold text-gray-400">OM</span>
+                            {% endif %}
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -797,21 +819,39 @@
         </button>
     </div>
 
-    <!-- Strictly 3 Supported Languages -->
-    <div class="px-4 py-4 overflow-y-auto custom-scroll space-y-2 w-full">
-        <a href="?lang=en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-[#0A66C2] bg-blue-50 border border-blue-100 transition-colors">
-            <span class="font-bold text-[15px]">English</span>
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-        </a>
-        <a href="?lang=am" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors">
-            <span class="font-semibold text-[15px] text-gray-800">አማርኛ</span>
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">AM</span>
-        </a>
-        <a href="?lang=om" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl hover:bg-gray-50 border border-transparent active:bg-gray-100 transition-colors">
-            <span class="font-semibold text-[15px] text-gray-800">Afaan Oromoo</span>
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">OM</span>
-        </a>
-    </div>
+    <!-- Mobile Languages POST Form -->
+    <form action="{% url 'set_language' %}" method="post" class="px-4 py-4 overflow-y-auto custom-scroll space-y-2 w-full m-0">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+        <button type="submit" name="language" value="en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'en' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}hover:bg-gray-50 border border-transparent active:bg-gray-100{% endif %}">
+            <span class="{% if request.LANGUAGE_CODE == 'en' %}font-bold{% else %}font-semibold text-gray-800{% endif %} text-[15px]">English</span>
+            {% if request.LANGUAGE_CODE == 'en' %}
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#0A66C2]"></i>
+            {% else %}
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">EN</span>
+            {% endif %}
+        </button>
+
+        <button type="submit" name="language" value="am" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'am' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}hover:bg-gray-50 border border-transparent active:bg-gray-100{% endif %}">
+            <span class="{% if request.LANGUAGE_CODE == 'am' %}font-bold{% else %}font-semibold text-gray-800{% endif %} text-[15px]">አማርኛ</span>
+            {% if request.LANGUAGE_CODE == 'am' %}
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#0A66C2]"></i>
+            {% else %}
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">AM</span>
+            {% endif %}
+        </button>
+
+        <button type="submit" name="language" value="om" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'om' %}text-[#0A66C2] bg-blue-50 border border-blue-100{% else %}hover:bg-gray-50 border border-transparent active:bg-gray-100{% endif %}">
+            <span class="{% if request.LANGUAGE_CODE == 'om' %}font-bold{% else %}font-semibold text-gray-800{% endif %} text-[15px]">Afaan Oromoo</span>
+            {% if request.LANGUAGE_CODE == 'om' %}
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#0A66C2]"></i>
+            {% else %}
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">OM</span>
+            {% endif %}
+        </button>
+    </form>
+
     <div class="h-6"></div>
 </div>
 
