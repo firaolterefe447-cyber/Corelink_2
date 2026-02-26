@@ -1,28 +1,33 @@
 from django.contrib import admin
 from django.contrib.auth.forms import UserChangeForm
+from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django.utils.timesince import timesince
 from django.utils.translation import gettext_lazy as _
 from django import forms
-from django.db import transaction
 
-# UNFOLD IMPORTS
+# =========================================================
+# UNFOLD IMPORTS (Strictly Unfold - No Django Overrides)
+# =========================================================
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 
-# 1. IMPORT MIXINS & MODELS
+# =========================================================
+# INTERNAL IMPORTS
+# =========================================================
 from operations.mixins import SecurityAuditMixin
 from .models import (
     CustomUser, UniversalSocialLink, UniversalContactMethod,
     IDSequence, ApplicationRequest, CommunityContributor,
-     StaffUser  # Ensure CompanyMember is imported
+    StaffUser
 )
-from profiles.models import Company, CompanyMember
+from profiles.models import CompanyMember
 from .forms import CustomUserAdminCreationForm
 
 
 # =========================================================
-# CUSTOM FORMS
+# 1. CUSTOM FORMS
 # =========================================================
 
 class CustomUserChangeForm(UserChangeForm):
@@ -32,12 +37,33 @@ class CustomUserChangeForm(UserChangeForm):
         field_classes = {'phone_number': forms.CharField}
 
 
+class StaffUserForm(forms.ModelForm):
+    password = forms.CharField(
+        widget=forms.PasswordInput(),
+        required=False,
+        help_text=_("Leave blank to keep current password.")
+    )
+
+    class Meta:
+        model = StaffUser
+        fields = ('full_name', 'phone_number', 'password', 'is_active', 'is_staff', 'is_superuser', 'groups')
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if self.cleaned_data.get("password"):
+            user.set_password(self.cleaned_data["password"])
+        if commit:
+            user.save()
+            self.save_m2m()
+        return user
+
+
 # =========================================================
-# INLINES
+# 2. INLINES
 # =========================================================
 
 class CompanyMemberInline(TabularInline):
-    """NEW: Bridges the gap between User and their separate Company entities"""
+    """Bridges the gap between User and their separate Company entities"""
     model = CompanyMember
     extra = 0
     fields = ['company', 'role', 'job_title', 'is_active']
@@ -68,20 +94,13 @@ class ApplicationRequestInline(TabularInline):
     extra = 0
     tab = True
     readonly_fields = ['submission_data', 'created_at']
-    fields = ['role_type', 'status', 'cv_file', 'admin_notes', 'created_at']
+    fields =['role_type', 'status', 'cv_file', 'admin_notes', 'created_at']
     can_delete = True
 
 
 # =========================================================
-# CUSTOM USER ADMIN
+# 3. MAIN USER ADMIN
 # =========================================================
-
-from django.utils import timezone
-from django.utils.timesince import timesince
-from django.utils.translation import gettext_lazy as _
-from django.utils.html import format_html
-from django.contrib.admin import display
-
 
 @admin.register(CustomUser)
 class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
@@ -89,9 +108,9 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     form = CustomUserChangeForm
     ordering = ('-date_joined',)
 
-    list_display = [
+    list_display =[
         'display_header',
-        'display_companies',  # Show associated separate entities
+        'display_companies',
         'role',
         'public_link',
         'phone_number',
@@ -102,10 +121,9 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     ]
 
     list_editable = ['is_verified']
-    list_filter = ['role', 'is_verified', 'is_staff', 'is_active', 'date_joined']
+    list_filter =['role', 'is_verified', 'is_staff', 'is_active', 'date_joined']
     search_fields = ['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
 
-    # Combined Inlines
     inlines = [CompanyMemberInline, ContactMethodInline, SocialLinkInline, ApplicationRequestInline]
     readonly_fields = ['public_link']
 
@@ -123,7 +141,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         }),
         (_("Permissions & Groups"), {
             "fields": ('groups', 'user_permissions'),
-            "classes": ["tab-permissions"]
+            "classes":["tab-permissions"]
         }),
         (_("Timestamps"), {
             "fields": ('date_joined', 'last_login'),
@@ -131,13 +149,12 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         }),
     )
 
-    # --- ARCHITECTURE DISPLAY (FIXED SOLO / FOUNDER) ---
+    # --- ARCHITECTURE DISPLAY ---
     @display(description=_("Owned Companies"))
     def display_companies(self, obj):
         memberships = obj.company_memberships.filter(is_active=True).select_related('company')
 
         if not memberships.exists():
-            # Check role: if founder, show crown badge. Otherwise, independent.
             role_check = str(getattr(obj, 'role', '')).upper()
             if role_check == 'FOUNDER':
                 return format_html(
@@ -150,7 +167,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                 'background: #f3f4f6; border-radius: 4px;">👤 Independent</span>'
             )
 
-        badges = []
+        badges =[]
         for m in memberships:
             color = "#b8860b" if m.role == 'OWNER' else "#4f46e5"
             badges.append(
@@ -159,32 +176,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                 f'{m.company.name}</span>'
             )
         return format_html("".join(badges))
-
-    # --- LOCKDOWN LOGIC ---
-    def get_readonly_fields(self, request, obj=None):
-        if not request.user.is_superuser:
-            return [
-                'full_name', 'phone_number', 'telegram_handle', 'role',
-                'corelink_id', 'public_link', 'current_location',
-                'avatar', 'cover_image', 'is_active', 'is_staff',
-                'is_superuser', 'groups', 'user_permissions',
-                'date_joined', 'last_login', 'password'
-            ]
-        return self.readonly_fields
-
-    def get_fieldsets(self, request, obj=None):
-        fieldsets = super().get_fieldsets(request, obj)
-        if not request.user.is_superuser:
-            return [fs for fs in fieldsets if fs[0] == _("Identity & Role")]
-        return fieldsets
-
-    def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
-
-    def get_inlines(self, request, obj=None):
-        if not request.user.is_superuser:
-            return [CompanyMemberInline]
-        return self.inlines
 
     # --- CUSTOM DISPLAYS ---
     @display(description=_("Public Profile URL"))
@@ -224,7 +215,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                 handle)
         return format_html('<span style="color: #9ca3af; font-size: 11px;">N/A</span>')
 
-    # --- ACCURATE ONLINE / LAST SEEN STATUS (FIXED) ---
     @display(description=_("Last Seen"), ordering="last_login")
     def last_login_display(self, obj):
         if not obj.last_login:
@@ -232,7 +222,6 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
 
         diff = timezone.now() - obj.last_login
 
-        # Online logic: If logged in under 5 minutes ago (300 seconds), show glowing Online badge
         if diff.total_seconds() <= 300:
             return format_html(
                 '<div style="display: flex; align-items: center; gap: 5px;">'
@@ -241,51 +230,76 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                 '</div>'
             )
 
-        # Accurate Time Ago calculations
         color = "#ef4444" if diff.days > 30 else "#f59e0b" if diff.days > 7 else "#4b5563"
-        time_str = timesince(obj.last_login).split(",")[0]  # Extracts exactly "3 hours", "2 days", etc.
+        time_str = timesince(obj.last_login).split(",")[0]
+        return format_html('<span style="color: {}; font-weight: 600; font-size: 11px;">{} ago</span>', color, time_str)
 
-        return format_html(
-            '<span style="color: {}; font-weight: 600; font-size: 11px;">{} ago</span>',
-            color, time_str
-        )
+    # --- LOCKDOWN LOGIC ---
+    def get_readonly_fields(self, request, obj=None):
+        if not request.user.is_superuser:
+            return[
+                'full_name', 'phone_number', 'telegram_handle', 'role',
+                'corelink_id', 'public_link', 'current_location',
+                'avatar', 'cover_image', 'is_active', 'is_staff',
+                'is_superuser', 'groups', 'user_permissions',
+                'date_joined', 'last_login', 'password'
+            ]
+        return self.readonly_fields
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if not request.user.is_superuser:
+            return [fs for fs in fieldsets if fs[0] == _("Identity & Role")]
+        return fieldsets
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def get_inlines(self, request, obj=None):
+        if not request.user.is_superuser:
+            return [CompanyMemberInline]
+        return self.inlines
+
+
 # =========================================================
-# OTHER ADMINS
+# 4. SECONDARY ADMINS (Applications & Community)
 # =========================================================
 
 @admin.register(ApplicationRequest)
 class ApplicationRequestAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ('-created_at',)
-    list_display = ['user', 'role_type', 'status_badge', 'display_cv', 'created_at']
+    list_display =['user', 'role_type', 'status_badge', 'display_cv', 'created_at']
     list_filter = ['status', 'role_type', 'created_at']
-    search_fields = ['user__full_name', 'user__phone_number']
+    search_fields =['user__full_name', 'user__phone_number']
     readonly_fields = ['submission_data']
 
+    # Using Unfold's label=True. Returning standard Unfold tailwind colors.
     @display(description=_("Status"), label=True)
     def status_badge(self, obj):
-        colors = {"PENDING": "amber", "APPROVED": "green", "REJECTED": "red"}
-        return obj.get_status_display(), colors.get(obj.status, "gray")
+        colors = {"PENDING": "warning", "APPROVED": "success", "REJECTED": "danger"}
+        return obj.get_status_display(), colors.get(obj.status, "info")
 
+    @display(description=_("CV Document"))
     def display_cv(self, obj):
         if obj.cv_file:
-            return format_html('<a href="{}" target="_blank" style="color: #2563eb; font-weight: bold;">📄 View CV</a>',
-                               obj.cv_file.url)
-        return mark_safe('<span style="color: #9ca3af;">No CV</span>')
+            return format_html('<a href="{}" target="_blank" style="color: #2563eb; font-weight: bold;">📄 View CV</a>', obj.cv_file.url)
+        return mark_safe('<span style="color: #9ca3af; font-size: 11px;">No CV</span>')
 
 
 @admin.register(CommunityContributor)
 class CommunityContributorAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ('-created_at',)
-    list_display = ['full_name', 'telegram_username', 'contribution_area', 'is_contacted', 'contact_status_badge',
-                    'created_at']
+    list_display =['full_name', 'telegram_username', 'contribution_area', 'contact_status_badge', 'created_at']
     list_filter = ['is_contacted', 'created_at']
-    search_fields = ['full_name', 'telegram_username', 'contribution_area']
-    list_editable = ['is_contacted']
+    search_fields =['full_name', 'telegram_username', 'contribution_area']
+    list_editable =[]
 
-    @display(description=_("Status"), label=True)
+    # Using Unfold's label=True.
+    @display(description=_("Contact Status"), label=True)
     def contact_status_badge(self, obj):
-        if obj.is_contacted: return "Done", "green"
-        return "Waiting", "red"
+        if obj.is_contacted:
+            return "Contacted", "success"
+        return "Waiting", "danger"
 
 
 @admin.register(IDSequence)
@@ -294,40 +308,32 @@ class IDSequenceAdmin(ModelAdmin):
 
 
 # =========================================================
-# STAFF MANAGEMENT
+# 5. STAFF MANAGEMENT
 # =========================================================
-
-class StaffUserForm(forms.ModelForm):
-    password = forms.CharField(widget=forms.PasswordInput(), required=False, help_text=_("Blank to keep current."))
-
-    class Meta:
-        model = StaffUser
-        fields = ('full_name', 'phone_number', 'password', 'is_active', 'is_staff', 'is_superuser', 'groups')
-
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        if self.cleaned_data["password"]: user.set_password(self.cleaned_data["password"])
-        if commit:
-            user.save()
-            self.save_m2m()
-        return user
-
 
 @admin.register(StaffUser)
 class StaffUserAdmin(SecurityAuditMixin, ModelAdmin):
     form = StaffUserForm
+    list_display =['display_header', 'phone_number', 'is_active', 'is_superuser', 'last_login_display']
 
-    def get_queryset(self, request): return super().get_queryset(request).filter(is_staff=True)
-
-    list_display = ['display_header', 'phone_number', 'is_active', 'is_superuser', 'last_login_display']
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(is_staff=True)
 
     @display(description=_("Staff Member"))
     def display_header(self, obj):
         image_url = obj.avatar.url if obj.avatar else f"https://ui-avatars.com/api/?name={obj.full_name}"
         return format_html(
-            '<div style="display: flex; align-items: center; gap: 8px;"><img src="{}" style="width: 30px; height: 30px; border-radius: 50%;" /><b>{}</b></div>',
-            image_url, obj.full_name)
+            '<div style="display: flex; align-items: center; gap: 10px;">'
+            '<img src="{}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" />'
+            '<b>{}</b></div>',
+            image_url, obj.full_name
+        )
 
     @display(description=_("Last Login"), ordering="last_login")
     def last_login_display(self, obj):
-        return obj.last_login.strftime("%b %d, %Y, %I:%M %p") if obj.last_login else "Never"
+        if not obj.last_login:
+            return format_html('<span style="color: #d1d5db; font-size: 11px;">Never</span>')
+        return format_html(
+            '<span style="font-size: 11px; font-weight: 500;">{}</span>',
+            obj.last_login.strftime("%b %d, %Y, %I:%M %p")
+        )
