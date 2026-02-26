@@ -282,39 +282,6 @@
         </div>
     </div>
 
-
-    <!--
-        ==============================================
-        THE FLOATING ISLAND FILTER (Top Navigation)
-        ==============================================
-    -->
-    <div class="sticky top-[72px] md:top-[88px] z-40 w-full flex justify-center pointer-events-none transition-all duration-300 pb-4 md:pb-8">
-
-        <div class="w-full md:w-max overflow-x-auto no-scrollbar flex justify-start md:justify-center px-4 md:px-0 mask-linear-fade">
-            <div class="pointer-events-auto inline-flex items-center p-1.5 bg-white border border-[#CDD2D7] shadow-sm rounded-full w-max gap-1 relative z-10">
-
-                {% if user.role != 'VISIONARY' %}
-                <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold transition-all bg-[#0A66C2] text-white shadow-sm" data-filter="ALL">
-                    {% trans "All" %}
-                </button>
-                {% endif %}
-
-                <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold transition-all {% if user.role == 'VISIONARY' %}bg-[#0A66C2] text-white shadow-sm{% else %}bg-transparent text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50{% endif %}" data-filter="VISIONARY">
-                    {% trans "Students" %}
-                </button>
-
-                <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50" data-filter="EXPERT">
-                    {% trans "Professionals" %}
-                </button>
-
-                <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50" data-filter="FOUNDER">
-                    {% trans "Founders" %}
-                </button>
-
-            </div>
-        </div>
-    </div>
-
     <!-- MAIN GRID (Masonry Layout) -->
     <div class="px-4 md:px-8 pt-2 md:pt-4">
         <div id="users-grid" class="columns-1 md:columns-2 lg:columns-3 gap-5 md:gap-6">
@@ -453,11 +420,8 @@
                 </div>
                 <h3 class="text-[20px] font-bold text-gray-900 mb-2 nav-heading">{% trans "No active signals found" %}</h3>
                 <p class="text-[15px] text-gray-600 mb-8 max-w-sm">
-                    {% trans "There is no one matching this category with a recent status update." %}
+                    {% trans "There are no users with a recent status update right now." %}
                 </p>
-                <button onclick="document.querySelector('.filter-btn:not([style*=\'display: none\'])').click()" class="btn-secondary">
-                    {% trans "Clear Filters" %}
-                </button>
             </div>
 
         </div>
@@ -753,74 +717,6 @@
             if(ts) el.textContent = timeAgo(ts);
         });
 
-        const userCards = document.querySelectorAll('.user-card');
-        const filterBtns = document.querySelectorAll('.filter-btn');
-
-        // Elegant toggle classes matching standard corporate palette
-        const activeClasses = ['bg-[#0A66C2]', 'text-white', 'shadow-sm'];
-        const inactiveClasses = ['bg-transparent', 'text-gray-600', 'hover:text-[#0A66C2]', 'hover:bg-blue-50'];
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const filter = btn.getAttribute('data-filter');
-
-                // Core Logic: Reject Visionary clicks on non-student pools
-                if (CURRENT_USER_ROLE === 'VISIONARY' && filter !== 'VISIONARY') {
-                    showRestrictionModal();
-                    return;
-                }
-
-                // Reset all Segmented Control Buttons
-                filterBtns.forEach(b => {
-                    b.classList.remove(...activeClasses);
-                    b.classList.add(...inactiveClasses);
-                });
-
-                // Activate Clicked Segment
-                btn.classList.remove(...inactiveClasses);
-                btn.classList.add(...activeClasses);
-
-                btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-
-                let visibleCount = 0;
-
-                userCards.forEach(card => {
-                    const cardRole = card.getAttribute('data-role');
-
-                    if (filter === 'ALL' || cardRole === filter) {
-                        card.style.display = 'flex';
-                        setTimeout(() => {
-                            card.style.opacity = '1';
-                            card.style.transform = 'scale(1) translateY(0)';
-                        }, 10);
-                        visibleCount++;
-                    } else {
-                        card.style.opacity = '0';
-                        card.style.transform = 'scale(0.98) translateY(4px)';
-                        setTimeout(() => {
-                            if (card.style.opacity === '0') {
-                                card.style.display = 'none';
-                            }
-                        }, 300);
-                    }
-                });
-
-                setTimeout(() => {
-                    if (visibleCount === 0) {
-                        emptyState.classList.remove('hidden');
-                        emptyState.classList.add('flex');
-                        setTimeout(() => { emptyState.classList.add('opacity-100'); emptyState.classList.remove('opacity-0'); }, 10);
-                    } else {
-                        emptyState.classList.remove('opacity-100');
-                        emptyState.classList.add('opacity-0');
-                        setTimeout(() => {
-                            emptyState.classList.add('hidden');
-                            emptyState.classList.remove('flex');
-                        }, 300);
-                    }
-                }, 300);
-            });
-        });
     });
 </script>
 {% endblock %}

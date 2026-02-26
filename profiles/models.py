@@ -254,6 +254,7 @@ class ExpertSkill(models.Model):
         indexes = [Index(fields=['profile', 'admin_status'], name='skill_status_idx')]
 
 
+
 class ExpertCredential(TimeStampedModel):
     """Secure vault for academic and professional certifications."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -262,9 +263,18 @@ class ExpertCredential(TimeStampedModel):
     degree_title = models.CharField(max_length=200)
     year = models.PositiveSmallIntegerField()
     verification_file = models.FileField(upload_to=expert_credential_path)
+
+    # New field for personal reflection/description
+    personal_reflection = models.TextField(
+        blank=True,
+        null=True,
+        help_text="A personal reflection or description of what you learned and achieved with this credential."
+    )
+
     admin_status = models.CharField(max_length=20, default='PENDING', db_index=True)
 
-
+    def __str__(self):
+        return f"{self.degree_title} from {self.institution}"
 class ExpertProject(models.Model):
     """Portfolio narratives outlining the Expert's project history."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

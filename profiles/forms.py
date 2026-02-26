@@ -149,11 +149,18 @@ class ExperienceForm(TailwindFormMixin, forms.ModelForm):
         return cleaned_data
 
 
+from django import forms
+
 class ExpertCredentialForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = ExpertCredential
-        fields = ['institution', 'degree_title', 'year', 'verification_file']
-
+        fields = ['institution', 'degree_title', 'year', 'personal_reflection', 'verification_file']
+        widgets = {
+            'personal_reflection': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'Share what you learned, key takeaways, or your major achievements...'
+            }),
+        }
 
 class JobPreferenceForm(TailwindFormMixin, forms.ModelForm):
     class Meta:

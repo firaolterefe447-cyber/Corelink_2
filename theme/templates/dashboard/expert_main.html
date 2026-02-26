@@ -262,7 +262,7 @@
     <!-- ==============================================
          HERO: PROFESSIONAL IDENTITY CARD
          ============================================== -->
-    <div class="structural-card mb-12 md:mb-16 overflow-visible">
+    <div class="structural-card mb-8 md:mb-10 overflow-visible">
 
         <!-- Edge-to-Edge Cover -->
         <div class="relative h-48 sm:h-56 w-full bg-[#DCE6F1] rounded-t-[0.75rem] overflow-hidden">
@@ -344,11 +344,125 @@
                     </p>
                 </div>
 
+                <!-- ==============================================
+                     HERO INTEGRATION: CURRENT FOCUS
+                     ============================================== -->
+                <div id="hero-focus" class="mt-5 bg-[#EBF4FD] border border-[#0A66C2]/20 rounded-xl p-5 sm:p-6 relative overflow-hidden shadow-sm">
+
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-[13px] font-bold text-[#0A66C2] uppercase tracking-wider flex items-center gap-2">
+                            <i data-lucide="target" class="w-4 h-4"></i> {% trans "Current Focus & Availability" %}
+                        </h3>
+
+                        <button id="focus-edit-btn" onclick="toggleStatusEdit()" class="text-[#0A66C2] hover:text-[#004182] bg-white p-2 rounded-full shadow-sm border border-[#0A66C2]/10 transition-colors flex items-center justify-center" title="{% trans 'Update Status' %}">
+                            <i data-lucide="edit-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <p class="text-[13.5px] text-gray-700 mb-5 leading-relaxed pr-2">
+                        {% trans "Update your current tasks, focus, or projects daily in 3–4 sentences to gain maximum visibility and attract the right collaborators. Before updating, ensure your profile is complete with relevant data, as this information is used to match you with the best career opportunities and partners." %}
+                    </p>
+
+                    <!-- Display State -->
+                    <div id="status-display-state" class="block">
+                        <p class="text-[16px] font-medium text-gray-900 mb-5 italic border-l-[3px] border-[#0A66C2] pl-3 leading-relaxed">
+                            "{{ profile.right_now|default:_('Defining my current professional focus and immediate bandwidth...') }}"
+                        </p>
+
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="toggleStatusEdit()" class="px-3.5 py-1.5 bg-white hover:bg-gray-50 text-[#0A66C2] text-[13px] font-bold rounded-full shadow-sm border border-[#DCE6F1] flex items-center gap-1.5 transition-colors cursor-pointer group">
+                                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                                {{ profile.get_current_search_display|default:_("Open to Opportunities") }}
+                                <i data-lucide="chevron-down" class="w-4 h-4 ml-0.5 opacity-60 group-hover:opacity-100 transition-opacity"></i>
+                            </button>
+
+                            <button onclick="toggleStatusEdit()" class="px-3.5 py-1.5 bg-white hover:bg-gray-50 text-gray-800 text-[13px] font-bold rounded-full shadow-sm border border-[#DCE6F1] flex items-center gap-2 transition-colors cursor-pointer group">
+                                {% if profile.collaboration_status == 'OPEN' %} <div class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse"></div>
+                                {% elif profile.collaboration_status == 'BUSY' %} <div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                                {% else %} <div class="w-2.5 h-2.5 rounded-full bg-red-500"></div> {% endif %}
+                                {{ profile.get_collaboration_status_display|default:_("Open to Collaborate") }}
+                                <i data-lucide="chevron-down" class="w-4 h-4 ml-0.5 opacity-60 group-hover:opacity-100 transition-opacity"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Edit State (Expanded TextArea) -->
+                    <div id="status-edit-state" class="hidden">
+                        <form method="POST" action="{% url 'expert_settings' %}" class="flex flex-col h-full justify-between">
+                            {% csrf_token %}
+                            <input type="hidden" name="location" value="{{ profile.location|default_if_none:'' }}">
+                            <input type="hidden" name="bio_narrative" value="{{ profile.bio_narrative|default_if_none:'' }}">
+                            <input type="hidden" name="years_experience" value="{{ profile.years_experience|default:1 }}">
+
+                            <div class="space-y-4 border-t border-[#0A66C2]/10 pt-4 mt-2">
+                                <div>
+                                    <label class="text-[14px] font-bold text-gray-900 mb-2 block">{% trans "What are you focusing on right now?" %}</label>
+                                    <textarea name="right_now" rows="5" class="magic-input resize-y bg-white min-h-[120px] text-[15px] leading-relaxed" placeholder="{% trans 'What specific task or project are you tackling this week?' %}">{{ profile.right_now|default_if_none:'' }}</textarea>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-[13px] font-semibold text-gray-800 mb-1.5 block">{% trans "Primary Objective" %}</label>
+                                        <select name="current_search" class="magic-input cursor-pointer bg-white">
+                                            <option value="INTERN" {% if profile.current_search == 'INTERN' %}selected{% endif %}>{% trans "Internship" %}</option>
+                                            <option value="FUNDING" {% if profile.current_search == 'FUNDING' %}selected{% endif %}>{% trans "Funding" %}</option>
+                                            <option value="STARTUP" {% if profile.current_search == 'STARTUP' %}selected{% endif %}>{% trans "Startup Team" %}</option>
+                                            <option value="PROJECT" {% if profile.current_search == 'PROJECT' %}selected{% endif %}>{% trans "Join Project" %}</option>
+                                            <option value="MINDSET" {% if profile.current_search == 'MINDSET' %}selected{% endif %}>{% trans "Networking" %}</option>
+                                            <option value="LEARNING" {% if profile.current_search == 'LEARNING' %}selected{% endif %}>{% trans "Studying" %}</option>
+                                            <option value="FULL_TIME" {% if profile.current_search == 'FULL_TIME' %}selected{% endif %}>{% trans "Full-time" %}</option>
+                                            <option value="PART_TIME" {% if profile.current_search == 'PART_TIME' %}selected{% endif %}>{% trans "Part-time" %}</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="text-[13px] font-semibold text-gray-800 mb-1.5 block">{% trans "Bandwidth" %}</label>
+                                        <select name="collaboration_status" class="magic-input cursor-pointer bg-white">
+                                            <option value="OPEN" {% if profile.collaboration_status == 'OPEN' %}selected{% endif %}>{% trans "Open to Collaborate" %}</option>
+                                            <option value="BUSY" {% if profile.collaboration_status == 'BUSY' %}selected{% endif %}>{% trans "Deep Work (Busy)" %}</option>
+                                            <option value="CLOSED" {% if profile.collaboration_status == 'CLOSED' %}selected{% endif %}>{% trans "Not Accepting" %}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-3 mt-5 pt-4 border-t border-[#0A66C2]/10">
+                                <button type="button" onclick="toggleStatusEdit()" class="btn-secondary !text-gray-600 !border-gray-300 hover:!bg-gray-100 text-sm py-2 px-5">{% trans "Cancel" %}</button>
+                                <button type="submit" class="btn-primary text-sm py-2 px-5 shadow-sm" title="{% trans 'This shares your update to the Network feed!' %}">
+                                    <i data-lucide="send" class="w-4 h-4"></i> {% trans "Broadcast Focus" %}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <!-- EXPLICIT MENU BUTTON (Mobile Only) -->
-                <button onclick="toggleMobileNavDrawer()" class="md:hidden mt-4 w-full flex justify-center items-center gap-2 px-4 py-2.5 bg-white border border-[#CDD2D7] text-gray-800 rounded-full font-semibold active:bg-gray-50 transition-colors">
+                <button onclick="toggleMobileNavDrawer()" class="md:hidden mt-5 w-full flex justify-center items-center gap-2 px-4 py-2.5 bg-white border border-[#CDD2D7] text-gray-800 rounded-full font-semibold active:bg-gray-50 transition-colors">
                     <i data-lucide="menu" class="w-4 h-4"></i> {% trans "Profile Menu" %}
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         NEW: SCROLL & COMPLETE PROFILE CALLOUT
+         ============================================== -->
+    <div class="mb-12 sm:mb-16 bg-white border border-[#DCE6F1] rounded-xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 relative overflow-hidden">
+        <!-- Visual Accent Line -->
+        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#0A66C2]"></div>
+
+        <!-- Icon -->
+        <div class="w-12 h-12 bg-[#EBF4FD] rounded-full flex items-center justify-center shrink-0 border border-[#DCE6F1]">
+            <i data-lucide="arrow-down-circle" class="w-6 h-6 text-[#0A66C2]"></i>
+        </div>
+
+        <!-- Text -->
+        <div class="flex-1">
+            <h3 class="font-bold text-gray-900 text-[16px] mb-1.5 flex items-center gap-2">
+                {% trans "Build a Standout Profile" %} <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+            </h3>
+            <p class="text-[14px] text-gray-600 leading-relaxed pr-2">
+                {% trans "Scroll down your dashboard and fill out all sections below with relevant data. Add as much detail as you can—a comprehensive profile helps you stand out, builds trust within the network, and makes you far more likely to match with top tier jobs and collaborations." %}
+            </p>
         </div>
     </div>
 
@@ -405,98 +519,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 2: CURRENT FOCUS
-         ============================================== -->
-    <section id="nav-focus" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
-        <div class="lg:col-span-4">
-            <div class="lg:sticky lg:top-32">
-                <h2 class="text-[22px] font-bold text-gray-900 mb-2">{% trans "Current Focus" %}</h2>
-                <p class="text-[14px] text-gray-600 leading-relaxed mb-5">
-                    {% trans "What you are working on or studying right now. Keep your network updated." %}
-                </p>
-                <button onclick="toggleStatusEdit()" id="toggle-focus-btn" class="btn-secondary w-full lg:w-auto">
-                    <i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Status" %}
-                </button>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8">
-            <!-- Display State -->
-            <div id="status-display-state" class="structural-card p-6 md:p-8 flex flex-col h-full bg-white">
-                <div class="mb-8">
-                    <span class="text-[18px] font-medium leading-relaxed whitespace-pre-line text-gray-800 italic border-l-4 border-[#0A66C2] pl-4 block">
-                        "{{ profile.right_now|default:_('Defining my current professional focus and immediate bandwidth...') }}"
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-auto border-t border-gray-100 pt-6">
-                    <div class="flex flex-col">
-                        <span class="text-[13px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{% trans "Primary Goal" %}</span>
-                        <span class="text-[15px] font-bold text-gray-900">{{ profile.get_current_search_display|default:_("Open to Opportunities") }}</span>
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="text-[13px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{% trans "Availability" %}</span>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            {% if profile.collaboration_status == 'OPEN' %} <div class="w-3 h-3 rounded-full bg-green-600"></div>
-                            {% elif profile.collaboration_status == 'BUSY' %} <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                            {% else %} <div class="w-3 h-3 rounded-full bg-red-600"></div> {% endif %}
-                            <span class="text-[15px] font-bold text-gray-900">{{ profile.get_collaboration_status_display|default:_("Open to Collaborate") }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Edit State -->
-            <div id="status-edit-state" class="hidden structural-card p-6 md:p-8 border-[#0A66C2] border-[1.5px]">
-                <form method="POST" action="{% url 'expert_settings' %}" class="flex flex-col h-full justify-between">
-                    {% csrf_token %}
-                    <!-- Hidden preserves for Expert profile -->
-                    <input type="hidden" name="location" value="{{ profile.location|default_if_none:'' }}">
-                    <input type="hidden" name="bio_narrative" value="{{ profile.bio_narrative|default_if_none:'' }}">
-                    <input type="hidden" name="years_experience" value="{{ profile.years_experience|default:1 }}">
-
-                    <div class="space-y-5">
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "What are you focusing on right now?" %}</label>
-                            <textarea name="right_now" rows="3" class="magic-input resize-none" placeholder="{% trans 'What specific task or project are you tackling this week?' %}">{{ profile.right_now|default_if_none:'' }}</textarea>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Primary Objective" %}</label>
-                                <select name="current_search" class="magic-input cursor-pointer">
-                                    <option value="INTERN" {% if profile.current_search == 'INTERN' %}selected{% endif %}>{% trans "Internship" %}</option>
-                                    <option value="FUNDING" {% if profile.current_search == 'FUNDING' %}selected{% endif %}>{% trans "Funding" %}</option>
-                                    <option value="STARTUP" {% if profile.current_search == 'STARTUP' %}selected{% endif %}>{% trans "Startup Team" %}</option>
-                                    <option value="PROJECT" {% if profile.current_search == 'PROJECT' %}selected{% endif %}>{% trans "Join Project" %}</option>
-                                    <option value="MINDSET" {% if profile.current_search == 'MINDSET' %}selected{% endif %}>{% trans "Networking" %}</option>
-                                    <option value="LEARNING" {% if profile.current_search == 'LEARNING' %}selected{% endif %}>{% trans "Studying" %}</option>
-                                    <option value="FULL_TIME" {% if profile.current_search == 'FULL_TIME' %}selected{% endif %}>{% trans "Full-time" %}</option>
-                                    <option value="PART_TIME" {% if profile.current_search == 'PART_TIME' %}selected{% endif %}>{% trans "Part-time" %}</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Bandwidth" %}</label>
-                                <select name="collaboration_status" class="magic-input cursor-pointer">
-                                    <option value="OPEN" {% if profile.collaboration_status == 'OPEN' %}selected{% endif %}>{% trans "Open to Collaborate" %}</option>
-                                    <option value="BUSY" {% if profile.collaboration_status == 'BUSY' %}selected{% endif %}>{% trans "Deep Work (Busy)" %}</option>
-                                    <option value="CLOSED" {% if profile.collaboration_status == 'CLOSED' %}selected{% endif %}>{% trans "Not Accepting" %}</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-                        <button type="button" onclick="toggleStatusEdit()" class="btn-secondary w-full sm:w-auto">{% trans "Cancel" %}</button>
-                        <button type="submit" class="btn-primary w-full sm:w-auto">{% trans "Save Focus" %}</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==============================================
-         SECTION 3: PORTFOLIO & PROJECTS
+         SECTION 2: PORTFOLIO & PROJECTS
          ============================================== -->
     <section id="nav-portfolio" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
@@ -547,7 +570,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 4: EXPERT THOUGHTS
+         SECTION 3: EXPERT THOUGHTS
          ============================================== -->
     <section id="nav-thoughts" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
@@ -590,7 +613,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 5: EXPERIENCE
+         SECTION 4: EXPERIENCE
          ============================================== -->
     <section id="nav-experience" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
@@ -631,7 +654,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 6: SKILLS
+         SECTION 5: SKILLS
          ============================================== -->
     <section id="nav-skills" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
@@ -672,7 +695,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 7: CREDENTIALS
+         SECTION 6: CREDENTIALS
          ============================================== -->
     <section id="nav-credentials" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16">
         <div class="lg:col-span-4">
@@ -713,7 +736,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 8: CONTACT & SOCIAL PRESENCE
+         SECTION 7: CONTACT & SOCIAL PRESENCE
          ============================================== -->
     <section id="nav-connect" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-10">
         <div class="lg:col-span-4">
@@ -766,7 +789,7 @@
 </div>
 
 <!-- ==============================================
-     MOBILE UNIVERSAL LANGUAGE DRAWER (NEW)
+     MOBILE UNIVERSAL LANGUAGE DRAWER
      ============================================== -->
 <div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
 
@@ -831,11 +854,11 @@
     </div>
 
     <div class="px-2 py-2 overflow-y-auto custom-scroll">
+        <button onclick="jumpToSection('hero-focus')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
+            <span class="font-semibold text-[15px] text-gray-800">{% trans "Current Focus" %}</span>
+        </button>
         <button onclick="jumpToSection('nav-headlines')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
             <span class="font-semibold text-[15px] text-gray-800">{% trans "Branding" %}</span>
-        </button>
-        <button onclick="jumpToSection('nav-focus')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
-            <span class="font-semibold text-[15px] text-gray-800">{% trans "Current Focus" %}</span>
         </button>
         <button onclick="jumpToSection('nav-portfolio')" class="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 transition-colors text-left border-b border-gray-100">
             <span class="font-semibold text-[15px] text-gray-800">{% trans "Portfolio" %}</span>
@@ -954,25 +977,22 @@
         }, 300);
     }
 
+    // ==========================================
+    // INLINE FOCUS EDITING LOGIC
+    // ==========================================
     function toggleStatusEdit() {
         const displayDiv = document.getElementById('status-display-state');
         const editDiv = document.getElementById('status-edit-state');
-        const toggleBtn = document.getElementById('toggle-focus-btn');
+        const editBtn = document.getElementById('focus-edit-btn');
 
         if (displayDiv.classList.contains('hidden')) {
             displayDiv.classList.remove('hidden');
-            displayDiv.classList.add('flex');
             editDiv.classList.add('hidden');
-            editDiv.classList.remove('flex');
-            if(toggleBtn) toggleBtn.innerHTML = '<i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Status" %}';
-            lucide.createIcons();
+            if (editBtn) editBtn.style.display = 'flex';
         } else {
             displayDiv.classList.add('hidden');
-            displayDiv.classList.remove('flex');
             editDiv.classList.remove('hidden');
-            editDiv.classList.add('flex');
-            if(toggleBtn) toggleBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i> {% trans "Cancel Edit" %}';
-            lucide.createIcons();
+            if (editBtn) editBtn.style.display = 'none';
         }
     }
 
