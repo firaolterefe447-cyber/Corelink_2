@@ -8,7 +8,6 @@
     ==============================================
 -->
 <div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
-
     {% if not is_inspector %}
     <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.06)] rounded-full transition-all duration-300 gap-1">
         <a href="{% url 'dashboard' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
@@ -43,7 +42,6 @@
         </a>
     </div>
     {% endif %}
-
 </div>
 
 <!--
@@ -95,9 +93,6 @@
         color: var(--text-dark);
         -webkit-font-smoothing: antialiased;
         overscroll-behavior-y: none; /* Stops iOS rubber banding at the top/bottom */
-
-        /* EXTREMELY IMPORTANT: NO 'overflow: hidden' HERE!
-           Letting the body scroll naturally is the secret to fixing the mobile keyboard overlap */
     }
 
     /* Lock the body only on Desktop where we use the internal Flexbox card UI */
@@ -119,8 +114,7 @@
 <!-- MAIN APP CONTAINER -->
 <div class="relative w-full max-w-[80rem] mx-auto md:px-6 transition-all duration-300
             {% if active_partner %}
-                /* On Mobile: Take full pure body height naturally. On Desktop: Fixed card */
-                min-h-screen md:h-[100dvh] md:py-[100px]
+                flex flex-col min-h-[100dvh] md:h-[100dvh] md:py-[100px]
             {% else %}
                 h-[100dvh] pt-[72px] md:pt-[100px] pb-[calc(env(safe-area-inset-bottom,0px)+60px)] md:pb-6 flex flex-col
             {% endif %}">
@@ -128,7 +122,7 @@
     <!-- THE UI CARD -->
     <div class="w-full bg-[#F4F5F7] md:bg-white md:border border-[#DCE6F1] md:rounded-[1.25rem] md:shadow-[0_8px_30px_rgba(0,0,0,0.06)] relative
                 {% if active_partner %}
-                    min-h-screen md:min-h-0 md:h-full flex flex-col md:flex-row md:overflow-hidden
+                    flex-1 flex flex-col md:flex-row md:overflow-hidden
                 {% else %}
                     flex-1 flex flex-col md:flex-row overflow-hidden
                 {% endif %}">
@@ -199,16 +193,15 @@
         </div>
 
         <!-- =============================================
-             RIGHT COLUMN: THE ACTIVE CHAT (Telegram Style)
+             RIGHT COLUMN: THE ACTIVE CHAT (Native Sticky Approach)
              ============================================= -->
-        <div class="flex-1 flex flex-col bg-[#F4F5F7] md:bg-[#F8FAFC] relative w-full h-full
+        <div class="flex-1 flex flex-col bg-[#F4F5F7] md:bg-[#F8FAFC] relative w-full
                     {% if not active_partner %}hidden md:flex{% endif %}">
 
             {% if active_partner %}
 
-                <!-- 1. CHAT HEADER -->
-                <!-- Mobile: Fixed to top. Desktop: Static inside card -->
-                <div class="fixed top-0 left-0 right-0 md:static bg-white/85 backdrop-blur-xl md:bg-white z-40 shadow-sm border-b border-[#DCE6F1] shrink-0 pt-safe md:pt-0">
+                <!-- 1. CHAT HEADER (Sticky - Never disappears on scroll) -->
+                <div class="sticky top-0 z-40 bg-white shadow-sm border-b border-[#DCE6F1] shrink-0 w-full md:static" style="padding-top: env(safe-area-inset-top, 0px);">
                     <div class="h-[64px] md:h-[72px] flex items-center justify-between px-3 md:px-6">
                         <div class="flex items-center gap-3 min-w-0">
                             <!-- Mobile Back Button -->
@@ -252,16 +245,15 @@
                 </div>
 
                 <!-- 2. MESSAGES SCROLL AREA -->
-                <!-- Mobile: Normal div spacing it out so window scrolls naturally! Desktop: strict overflow-y box -->
-                <div id="chat-scroll-container" class="w-full flex-1 pt-[80px] pb-[130px] md:pt-4 md:pb-4 md:overflow-y-auto chat-scroll p-4 md:p-6 space-y-4">
+                <!-- Natural flow, no artificial padding required -->
+                <div id="chat-scroll-container" class="w-full flex-1 md:overflow-y-auto chat-scroll p-4 md:p-6 space-y-4">
                     <div id="chat-box" hx-get="{% url 'chat_with' active_partner.id %}" hx-trigger="every 3s" hx-swap="innerHTML">
                         {% include 'workspace/partials/message_list.html' %}
                     </div>
                 </div>
 
-                <!-- 3. INPUT AREA -->
-                <!-- Mobile: Fixed to bottom. Desktop: Static inside card -->
-                <div class="fixed bottom-0 left-0 right-0 md:static bg-[#F4F5F7]/95 backdrop-blur-xl md:bg-white border-t border-[#DCE6F1] z-40 md:shrink-0 pb-safe md:pb-0 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+                <!-- 3. INPUT AREA (Sticky - Locks to the bottom safely) -->
+                <div class="sticky bottom-0 z-40 bg-[#F4F5F7] md:bg-white border-t border-[#DCE6F1] shrink-0 w-full shadow-[0_-4px_20px_rgba(0,0,0,0.04)] md:static" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
                     <div class="px-2 py-2 md:px-6 md:py-4 max-w-[80rem] mx-auto w-full">
                         <form method="POST" class="flex items-end gap-2 md:gap-3 w-full relative">
                             {% csrf_token %}
@@ -357,15 +349,12 @@
         });
     }
 
-    // Intelligent Scroll Logic (Handles Mobile Window vs Desktop Div)
+    // Intelligent Scroll Logic
     function scrollToBottom() {
         const desktopContainer = document.getElementById('chat-scroll-container');
-        // If on Desktop (>= 768px), scroll the specific chat div
         if (window.innerWidth >= 768 && desktopContainer) {
             desktopContainer.scrollTop = desktopContainer.scrollHeight;
         } else {
-            // On Mobile, scroll the ACTUAL browser window.
-            // This guarantees the keyboard never covers the input area.
             window.scrollTo({
                 top: document.body.scrollHeight,
                 behavior: 'auto'
@@ -387,7 +376,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        // Initial Scroll Delay allows images/DOM to render size
         setTimeout(scrollToBottom, 50);
 
         const chatInput = document.getElementById('chat-message-input');
@@ -405,7 +393,6 @@
                     e.preventDefault();
                     if (this.value.trim() !== '') {
                         this.closest('form').requestSubmit();
-                        // Reset instantly
                         setTimeout(() => {
                             this.value = '';
                             resizeChatInput(this);

@@ -230,19 +230,19 @@
 <div class="relative z-10 pt-20 md:pt-28 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen">
 
     <!-- ==============================================
-         ONBOARDING: PROFILE TRUST TRACKER (THE LOCK)
+         ONBOARDING: PROFILE COMPLETION GUIDE
          ============================================== -->
     {% if not user.avatar or not profile.bio_narrative or not projects or not targets %}
     <div class="mb-10 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden w-full">
-        <div class="bg-gradient-to-r from-gray-900 to-[#0F172A] px-5 py-4 flex justify-between items-center">
+        <div class="bg-gradient-to-r from-[#0A66C2] to-blue-800 px-5 py-4 flex justify-between items-center">
             <h3 class="text-white font-bold text-[15px] flex items-center gap-2">
-                <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400"></i> {% trans "Action Required: Complete Your Profile" %}
+                <i data-lucide="sparkles" class="w-5 h-5 text-blue-200"></i> {% trans "Make Your Profile Stand Out" %}
             </h3>
         </div>
 
         <div class="p-5 md:p-6">
             <p class="text-[14px] text-gray-600 mb-6 leading-relaxed max-w-3xl">
-                {% trans "To maintain trust inside CoreLink, you cannot post requests to find co-founders, partners, or investors until you show the community who you are. Complete these 4 steps to unlock the matchmaking network:" %}
+                {% trans "Filling out your profile is crucial. It is exactly how potential co-founders, partners, and investors get to know you before reaching out. Complete these 4 core steps to build trust and attract the right opportunities:" %}
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -387,11 +387,9 @@
                             <p class="text-[14px] text-gray-600 mt-1">{% trans "Post exactly what you need to find co-founders, project partners, or opportunities." %}</p>
                         </div>
 
-                        {% if user.avatar and profile.bio_narrative and projects and targets %}
-                            <button onclick="toggleMissionDrawer()" class="btn-primary shrink-0 text-[14px] px-5 py-2.5 shadow-md shadow-blue-500/20 whitespace-nowrap">
-                                <i data-lucide="edit-3" class="w-4 h-4"></i> {% trans "Post Request" %}
-                            </button>
-                        {% endif %}
+                        <button onclick="toggleMissionDrawer()" class="btn-primary shrink-0 text-[14px] px-5 py-2.5 shadow-md shadow-blue-500/20 whitespace-nowrap">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i> {% trans "Post Request" %}
+                        </button>
                     </div>
 
                     {% if profile.right_now %}
@@ -414,26 +412,16 @@
                         </div>
 
                     {% else %}
-                        <!-- Locked / Empty State inside the card -->
-                        {% if not user.avatar or not profile.bio_narrative or not projects or not targets %}
-                            <div class="bg-white rounded-xl p-6 border border-red-100 text-center flex flex-col items-center relative z-10">
-                                <div class="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center text-red-500 mb-3 border border-red-100">
-                                    <i data-lucide="lock" class="w-5 h-5"></i>
-                                </div>
-                                <h4 class="font-bold text-gray-900 text-[16px] mb-1">{% trans "Matchmaking is Locked" %}</h4>
-                                <p class="text-[14px] text-gray-600 max-w-md">{% trans "You must finish the 4 steps in the Trust Score box at the top of the page before you can ask the community for help." %}</p>
+                        <!-- Empty State inside the card -->
+                        <div class="bg-white rounded-xl p-6 border border-gray-100 text-center flex flex-col items-center shadow-sm relative z-10">
+                            <div class="w-14 h-14 bg-blue-50 rounded-full flex items-center justify-center text-[#0A66C2] mb-3 border border-blue-100">
+                                <i data-lucide="users" class="w-6 h-6"></i>
                             </div>
-                        {% else %}
-                            <div class="bg-white rounded-xl p-6 border border-gray-100 text-center flex flex-col items-center shadow-sm relative z-10">
-                                <div class="w-14 h-14 bg-blue-50 rounded-full flex items-center justify-center text-[#0A66C2] mb-3 border border-blue-100">
-                                    <i data-lucide="users" class="w-6 h-6"></i>
-                                </div>
-                                <h4 class="font-bold text-gray-900 text-[17px] mb-1">{% trans "Who do you want to meet?" %}</h4>
-                                <p class="text-[14px] text-gray-600 max-w-lg mb-5 leading-relaxed">
-                                    {% trans "If you need a team, an investor, a study partner, or a job, click the button above to post your request directly to the network feed." %}
-                                </p>
-                            </div>
-                        {% endif %}
+                            <h4 class="font-bold text-gray-900 text-[17px] mb-1">{% trans "Who do you want to meet?" %}</h4>
+                            <p class="text-[14px] text-gray-600 max-w-lg mb-5 leading-relaxed">
+                                {% trans "If you need a team, an investor, a study partner, or a job, click the button above to post your request directly to the network feed." %}
+                            </p>
+                        </div>
                     {% endif %}
                 </div>
 
