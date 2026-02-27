@@ -222,7 +222,7 @@
 <div class="relative z-10 pt-20 md:pt-28 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen">
 
     <!-- ==============================================
-         STRONG PRESENCE BANNER (NEW)
+         STRONG PRESENCE BANNER
          ============================================== -->
     <div class="mb-8 flex items-start sm:items-center gap-4 bg-gradient-to-r from-blue-50 to-white border border-blue-200 p-4 md:p-5 rounded-2xl shadow-sm">
         <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shrink-0 shadow-sm border border-blue-100">
@@ -463,103 +463,58 @@
                 </div>
                 <h2 class="text-[22px] font-extrabold text-gray-900 mb-3">{% trans "Community Visibility" %}</h2>
                 <div class="text-[14px] text-gray-500 leading-relaxed mb-6 space-y-4">
-                    <p>{% blocktrans %}Post what you personally or your company is focusing on right now to gain visibility in the community pool.{% endblocktrans %}</p>
-                    <p>{% blocktrans %}Sharing your immediate goals helps you easily get collaborators, attract top talent, and find aligned investors who match your current needs.{% endblocktrans %}</p>
+                    <p>{% blocktrans %}Post what your company is focusing on right now to gain visibility in the community pool.{% endblocktrans %}</p>
+                    <p>{% blocktrans %}A strong strategic ask helps you find B2B partners, attract top talent, and secure aligned investors.{% endblocktrans %}</p>
                 </div>
-                <button onclick="toggleStatusEdit()" id="toggle-focus-btn" class="btn-secondary w-full lg:w-auto">
-                    <i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Focus" %}
+                <button onclick="toggleMissionDrawer()" class="btn-primary w-full lg:w-auto shadow-md shadow-[#0A66C2]/20">
+                    <i data-lucide="edit-3" class="w-4 h-4 mr-2"></i> {% trans "Update Focus" %}
                 </button>
             </div>
         </div>
 
         <div class="lg:col-span-8">
-            <!-- Display State -->
-            <div id="status-display-state" class="structural-card p-6 md:p-8 flex flex-col h-full bg-white shadow-sm">
-                <div class="mb-8">
-                    <span class="text-[18px] font-semibold leading-relaxed whitespace-pre-line text-gray-800 italic border-l-4 border-[#0A66C2] pl-4 block bg-gray-50/50 py-3 pr-4 rounded-r-lg">
-                        "{% if user.founder_profile.right_now %}{{ user.founder_profile.right_now }}{% else %}{% trans "Building the next big thing and managing operations..." %}{% endif %}"
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-auto border-t border-gray-100 pt-6">
-                    <div class="flex flex-col">
-                        <span class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">{% trans "Primary Goal" %}</span>
-                        <span class="text-[15px] font-bold text-gray-900">
-                            {% if user.founder_profile.get_current_search_display %}
-                                {{ user.founder_profile.get_current_search_display }}
-                            {% else %}
-                                {% trans "Growing the Business" %}
-                            {% endif %}
+            <div class="structural-card p-6 md:p-8 flex flex-col h-full bg-white shadow-sm relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-[#0A66C2] text-[12px] font-bold uppercase tracking-wider mb-2 border border-blue-100">
+                            <i data-lucide="radar" class="w-3.5 h-3.5"></i> {% trans "Active Founder's Ask" %}
                         </span>
                     </div>
-                    <div class="flex flex-col">
-                        <span class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">{% trans "Bandwidth" %}</span>
-                        <div class="flex items-center gap-2 mt-0.5 bg-gray-50 w-max px-3 py-1.5 rounded-lg border border-gray-100">
-                            {% if user.founder_profile.collaboration_status == 'OPEN' %}
-                                <div class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"></div>
-                            {% elif user.founder_profile.collaboration_status == 'BUSY' %}
-                                <div class="w-2.5 h-2.5 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.4)]"></div>
-                            {% else %}
-                                <div class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"></div>
-                            {% endif %}
-                            <span class="text-[14px] font-bold text-gray-800">
-                                {% if user.founder_profile.get_collaboration_status_display %}
-                                    {{ user.founder_profile.get_collaboration_status_display }}
-                                {% else %}
-                                    {% trans "Open to Collaborate" %}
-                                {% endif %}
-                            </span>
-                        </div>
-                    </div>
+                    <button onclick="toggleMissionDrawer()" class="text-gray-400 hover:text-[#0A66C2] hover:bg-blue-50 p-2.5 rounded-full transition-all flex items-center justify-center shrink-0 border border-transparent hover:border-blue-100" title="{% trans 'Edit Strategic Ask' %}">
+                        <i data-lucide="edit-3" class="w-5 h-5"></i>
+                    </button>
                 </div>
-            </div>
 
-            <!-- Edit State -->
-            <div id="status-edit-state" class="hidden structural-card p-6 md:p-8 border-[#0A66C2] border-[1.5px] shadow-[0_8px_24px_-8px_rgba(10,102,194,0.15)] bg-white">
-                <form method="POST" action="{% url 'founder_settings' %}" class="flex flex-col h-full justify-between">
-                    {% csrf_token %}
+                {% if user.founder_profile.right_now %}
+                    <p class="text-[15px] sm:text-[16px] text-gray-700 leading-relaxed whitespace-pre-line mb-6 border-l-4 border-[#0A66C2] pl-4 py-1">
+                        {{ user.founder_profile.right_now }}
+                    </p>
 
-                    <!-- Required company settings payload -->
-                    <input type="hidden" name="company_name" value="{{ target_company.name }}">
-                    <input type="hidden" name="sector" value="{{ target_company.sector }}">
-                    <input type="hidden" name="location" value="{{ target_company.location }}">
-                    <input type="hidden" name="mission_stmt" value="{{ target_company.mission_stmt }}">
-
-                    <div class="space-y-6">
-                        <div>
-                            <label class="text-[14px] font-bold text-gray-900 mb-2.5 block">{% trans "What are you personally focusing on right now?" %}</label>
-                            <textarea name="right_now" rows="3" class="magic-input resize-none" placeholder="{% trans 'What specific operational task or strategy are you tackling this week?' %}">{{ user.founder_profile.right_now|default_if_none:'' }}</textarea>
+                    <div class="flex flex-wrap gap-2 pt-4 border-t border-gray-100 mt-auto">
+                        <div class="px-3 py-1.5 bg-gray-50 text-gray-700 text-[13px] font-semibold rounded-lg border border-gray-200 flex items-center gap-2">
+                            <i data-lucide="target" class="w-4 h-4 text-[#0A66C2]"></i>
+                            {{ user.founder_profile.get_current_search_display|default:_("Growing the Business") }}
                         </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div>
-                                <label class="text-[14px] font-bold text-gray-900 mb-2.5 block">{% trans "Primary Objective" %}</label>
-                                <select name="current_search" class="magic-input cursor-pointer">
-                                    <option value="FUNDING" {% if user.founder_profile.current_search == 'FUNDING' %}selected{% endif %}>{% trans "Looking for Funding" %}</option>
-                                    <option value="STARTUP" {% if user.founder_profile.current_search == 'STARTUP' %}selected{% endif %}>{% trans "Building Startup Team" %}</option>
-                                    <option value="MINDSET" {% if user.founder_profile.current_search == 'MINDSET' %}selected{% endif %}>{% trans "Networking & Partnerships" %}</option>
-                                    <option value="LEARNING" {% if user.founder_profile.current_search == 'LEARNING' %}selected{% endif %}>{% trans "Heads Down / Building" %}</option>
-                                    <option value="INTERN" {% if user.founder_profile.current_search == 'INTERN' %}selected{% endif %}>{% trans "Looking to Hire Interns" %}</option>
-                                    <option value="FULL_TIME" {% if user.founder_profile.current_search == 'FULL_TIME' %}selected{% endif %}>{% trans "Looking to Hire Full-Time" %}</option>
-                                    <option value="PART_TIME" {% if user.founder_profile.current_search == 'PART_TIME' %}selected{% endif %}>{% trans "Looking to Hire Part-Time" %}</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[14px] font-bold text-gray-900 mb-2.5 block">{% trans "Personal Bandwidth" %}</label>
-                                <select name="collaboration_status" class="magic-input cursor-pointer">
-                                    <option value="OPEN" {% if user.founder_profile.collaboration_status == 'OPEN' %}selected{% endif %}>{% trans "🟢 Open to Collaborate" %}</option>
-                                    <option value="BUSY" {% if user.founder_profile.collaboration_status == 'BUSY' %}selected{% endif %}>{% trans "🟡 Deep Work (Slow Response)" %}</option>
-                                    <option value="CLOSED" {% if user.founder_profile.collaboration_status == 'CLOSED' %}selected{% endif %}>{% trans "🔴 Not Accepting Requests" %}</option>
-                                </select>
-                            </div>
+                        <div class="px-3 py-1.5 bg-gray-50 text-gray-700 text-[13px] font-semibold rounded-lg border border-gray-200 flex items-center gap-2">
+                            <i data-lucide="activity" class="w-4 h-4 {% if user.founder_profile.collaboration_status == 'OPEN' %}text-green-600{% elif user.founder_profile.collaboration_status == 'BUSY' %}text-yellow-600{% else %}text-red-600{% endif %}"></i>
+                            {{ user.founder_profile.get_collaboration_status_display|default:_("Open to Collaborate") }}
                         </div>
                     </div>
-
-                    <div class="flex flex-col sm:flex-row items-center justify-end gap-3 mt-8 pt-6 border-t border-gray-100">
-                        <button type="button" onclick="toggleStatusEdit()" class="btn-secondary w-full sm:w-auto">{% trans "Cancel" %}</button>
-                        <button type="submit" class="btn-primary w-full sm:w-auto">{% trans "Save Focus" %}</button>
+                {% else %}
+                    <!-- Empty State -->
+                    <div class="text-center py-6 mt-4">
+                        <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3 border border-blue-100">
+                            <i data-lucide="rocket" class="w-8 h-8 text-[#0A66C2]"></i>
+                        </div>
+                        <h4 class="text-[16px] font-bold text-gray-900 mb-1">{% trans "What is your startup's primary goal?" %}</h4>
+                        <p class="text-[14px] text-gray-500 max-w-md mx-auto mb-4">
+                            {% trans "Detail your current venture, funding needs, or talent requirements to attract the right partners." %}
+                        </p>
+                        <button onclick="toggleMissionDrawer()" class="btn-primary shadow-lg shadow-[#0A66C2]/20">
+                            {% trans "Draft Your Ask" %} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
                     </div>
-                </form>
+                {% endif %}
             </div>
         </div>
     </section>
@@ -623,6 +578,103 @@
     <div class="h-6"></div>
 </div>
 
+<!-- ==============================================
+     SLIDE-OVER DRAWER: THE FOUNDER COMPOSER
+     ============================================== -->
+<div id="mission-drawer-backdrop" onclick="toggleMissionDrawer()" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[200] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+<div id="mission-drawer" class="fixed top-0 right-0 bottom-0 w-full md:w-[600px] bg-[#F8FAFC] z-[210] transform translate-x-full shadow-[-10px_0_40px_rgba(0,0,0,0.1)] transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col">
+
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 bg-white border-b border-gray-200 flex justify-between items-center shrink-0 pt-safe">
+        <div>
+            <h2 class="text-[18px] font-extrabold text-gray-900 flex items-center gap-2">
+                <i data-lucide="rocket" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Broadcast Your Ask" %}
+            </h2>
+            <p class="text-[13px] text-gray-500">{% trans "Attract top talent, partners, and investors." %}</p>
+        </div>
+        <button type="button" onclick="toggleMissionDrawer()" class="p-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-6 pb-safe">
+
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6">
+            <h4 class="text-[13px] font-bold text-[#0A66C2] mb-2 uppercase tracking-wider">💡 {% trans "How to write a winning Ask" %}</h4>
+            <ul class="text-[13.5px] text-gray-700 space-y-2 list-disc list-inside">
+                <li><span class="font-bold">{% trans "Traction:" %}</span> {% trans "What is the current stage of your startup?" %}</li>
+                <li><span class="font-bold">{% trans "The Need:" %}</span> {% trans "Are you raising capital, finding co-founders, or hiring?" %}</li>
+                <li><span class="font-bold">{% trans "The Value:" %}</span> {% trans "Why should someone invest their time or money in you?" %}</li>
+            </ul>
+        </div>
+
+        <form method="POST" action="{% url 'founder_settings' %}" class="space-y-6">
+            {% csrf_token %}
+            <!-- Hidden Fields to preserve existing company data -->
+            <input type="hidden" name="company_name" value="{{ target_company.name }}">
+            <input type="hidden" name="sector" value="{{ target_company.sector|default_if_none:'' }}">
+            <input type="hidden" name="location" value="{{ target_company.location|default_if_none:'' }}">
+            <input type="hidden" name="mission_stmt" value="{{ target_company.mission_stmt|default_if_none:'' }}">
+
+            <div>
+                <div class="flex justify-between items-end mb-2">
+                    <label class="text-[14px] font-bold text-gray-900">
+                        {% trans "Your Strategic Ask" %} <span class="text-rose-500">*</span>
+                    </label>
+                    <span id="char-counter" class="text-[12px] font-bold px-2 py-0.5 rounded transition-colors">0 / 1000</span>
+                </div>
+
+                <textarea
+                    id="mission-textarea"
+                    name="right_now"
+                    rows="8"
+                    minlength="200"
+                    maxlength="1000"
+                    class="magic-input resize-y bg-white text-[15px] leading-relaxed w-full shadow-sm focus:shadow-md"
+                    placeholder="{% trans 'E.g., We are a seed-stage agritech startup that just reached 5,000 active farmers. We are currently raising $100k to expand logistics and looking for a seasoned CTO to scale our platform...' %}"
+                    onkeyup="updateCharCount()"
+                >{{ user.founder_profile.right_now|default_if_none:'' }}</textarea>
+
+                <p id="char-helper" class="text-[12px] text-amber-600 mt-2 hidden flex items-start gap-1">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <span>{% trans "Write at least 200 characters. Investors and partners want detail!" %}</span>
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[13px] font-bold text-gray-800 mb-1.5 block">{% trans "Primary Goal:" %}</label>
+                    <select name="current_search" class="magic-input bg-white w-full cursor-pointer">
+                        <option value="FUNDING" {% if user.founder_profile.current_search == 'FUNDING' %}selected{% endif %}>💰 {% trans "Seeking Investment & VC Funding" %}</option>
+                        <option value="STARTUP" {% if user.founder_profile.current_search == 'STARTUP' %}selected{% endif %}>🚀 {% trans "Building the Core Startup Team" %}</option>
+                        <option value="MINDSET" {% if user.founder_profile.current_search == 'MINDSET' %}selected{% endif %}>🤝 {% trans "Strategic Partnerships & B2B" %}</option>
+                        <option value="FULL_TIME" {% if user.founder_profile.current_search == 'FULL_TIME' %}selected{% endif %}>💼 {% trans "Hiring Full-Time Talent" %}</option>
+                        <option value="PART_TIME" {% if user.founder_profile.current_search == 'PART_TIME' %}selected{% endif %}>⏳ {% trans "Hiring Part-Time / Contractors" %}</option>
+                        <option value="INTERN" {% if user.founder_profile.current_search == 'INTERN' %}selected{% endif %}>🎓 {% trans "Hiring Interns" %}</option>
+                        <option value="LEARNING" {% if user.founder_profile.current_search == 'LEARNING' %}selected{% endif %}>🏗️ {% trans "Heads Down Building the Product" %}</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[13px] font-bold text-gray-800 mb-1.5 block">{% trans "Personal Bandwidth:" %}</label>
+                    <select name="collaboration_status" class="magic-input bg-white w-full cursor-pointer">
+                        <option value="OPEN" {% if user.founder_profile.collaboration_status == 'OPEN' %}selected{% endif %}>🟢 {% trans "Open to Meetings & Pitches" %}</option>
+                        <option value="BUSY" {% if user.founder_profile.collaboration_status == 'BUSY' %}selected{% endif %}>🟡 {% trans "Deep Work (Slow to Respond)" %}</option>
+                        <option value="CLOSED" {% if user.founder_profile.collaboration_status == 'CLOSED' %}selected{% endif %}>🔴 {% trans "Not Accepting Requests Currently" %}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-6 pb-2">
+                <button type="submit" id="submit-mission-btn" class="w-full btn-primary text-[15px] py-3.5 shadow-lg flex justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i data-lucide="radio" class="w-5 h-5 mr-2"></i> {% trans "Publish Strategic Ask" %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- MOBILE BOTTOM NAVIGATION -->
 {% if not is_inspector %}
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-100 flex justify-between items-center w-full h-[65px] shadow-[0_-4px_24px_rgba(0,0,0,0.02)]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
@@ -667,7 +719,6 @@
         lucide.createIcons();
     }
 
-    // Modal, Drawers & Status Toggles
     function toggleMobileLangDrawer() {
         const backdrop = document.getElementById('mobile-lang-backdrop');
         const drawer = document.getElementById('mobile-lang-drawer');
@@ -714,27 +765,60 @@
         }, 300);
     }
 
-    function toggleStatusEdit() {
-        const displayDiv = document.getElementById('status-display-state');
-        const editDiv = document.getElementById('status-edit-state');
-        const toggleBtn = document.getElementById('toggle-focus-btn');
+    // ==========================================
+    // MISSION DRAWER & CHAR COUNTER LOGIC
+    // ==========================================
+    function toggleMissionDrawer() {
+        const backdrop = document.getElementById('mission-drawer-backdrop');
+        const drawer = document.getElementById('mission-drawer');
+        const isClosed = drawer.classList.contains('translate-x-full');
 
-        if (displayDiv.classList.contains('hidden')) {
-            displayDiv.classList.remove('hidden');
-            displayDiv.classList.add('flex');
-            editDiv.classList.add('hidden');
-            editDiv.classList.remove('flex');
-            if(toggleBtn) toggleBtn.innerHTML = '<i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Update Focus" %}';
-            lucide.createIcons();
+        if (isClosed) {
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+
+            setTimeout(updateCharCount, 100);
         } else {
-            displayDiv.classList.add('hidden');
-            displayDiv.classList.remove('flex');
-            editDiv.classList.remove('hidden');
-            editDiv.classList.add('flex');
-            if(toggleBtn) toggleBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i> {% trans "Cancel Edit" %}';
-            lucide.createIcons();
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-x-full');
+            document.body.style.overflow = '';
         }
     }
+
+    function updateCharCount() {
+        const textarea = document.getElementById('mission-textarea');
+        if (!textarea) return;
+
+        const counter = document.getElementById('char-counter');
+        const helper = document.getElementById('char-helper');
+        const submitBtn = document.getElementById('submit-mission-btn');
+
+        const currentLength = textarea.value.length;
+        counter.textContent = `${currentLength} / 1000`;
+
+        if (currentLength === 0) {
+            counter.className = "text-[12px] font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-500 transition-colors";
+            helper.classList.add('hidden');
+            submitBtn.disabled = false;
+        } else if (currentLength > 0 && currentLength < 200) {
+            counter.className = "text-[12px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700 transition-colors";
+            helper.classList.remove('hidden');
+            submitBtn.disabled = true;
+        } else {
+            counter.className = "text-[12px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-700 transition-colors";
+            helper.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if(document.getElementById('mission-textarea')) {
+            updateCharCount();
+        }
+    });
 
     let shareToastTimeout;
     function copyExactProfileLink(djangoUrlPath) {

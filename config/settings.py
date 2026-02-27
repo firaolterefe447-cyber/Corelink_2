@@ -1,7 +1,8 @@
-from pathlib import Path
 import os
+from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 import django.conf.locale
+
 # ==============================================
 # 0. BASE DIRECTORY SETUP
 # ==============================================
@@ -26,7 +27,7 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-corelink-nexus-v1-dev
 DEBUG = not IS_HAHU
 
 # Explicitly defining which domains/IPs can access this Django app.
-ALLOWED_HOSTS = [
+ALLOWED_HOSTS =[
     "corelink.et",
     "www.corelink.et",
     "91.204.209.4",
@@ -35,7 +36,7 @@ ALLOWED_HOSTS = [
 ]
 
 # Security requirement for modern Django versions when using forms/admin over HTTPS
-CSRF_TRUSTED_ORIGINS = [
+CSRF_TRUSTED_ORIGINS =[
     "https://corelink.et",
     "https://www.corelink.et"
 ]
@@ -43,7 +44,7 @@ CSRF_TRUSTED_ORIGINS = [
 # ==============================================
 # 3. APPLICATION DEFINITIONS
 # ==============================================
-INSTALLED_APPS = [
+INSTALLED_APPS =[
     # Premium Admin Theme (Must be above django.contrib.admin)
     "unfold",
     "unfold.contrib.filters",
@@ -71,18 +72,17 @@ INSTALLED_APPS = [
     "workspace",
     "operations",
     "content",
-     "network",
-     'watson',
-     'opportunities'
-
+    "network",
+    "watson",
+    "opportunities"
 ]
 
-MIDDLEWARE = [
+MIDDLEWARE =[
     "django.middleware.security.SecurityMiddleware",
     # Whitenoise handles static file compression and caching for fast loading
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    'django.middleware.locale.LocaleMiddleware',
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -94,18 +94,18 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
-TEMPLATES = [
+TEMPLATES =[
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [BASE_DIR / 'theme' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
-            'context_processors': [
+            'context_processors':[
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-        'profiles.context_processors.company_access_context',
+                'profiles.context_processors.company_access_context',
             ],
         },
     },
@@ -121,7 +121,7 @@ if IS_HAHU:
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': 'corelink_corelink_db',
             'USER': 'corelink_firaol',
-            'PASSWORD': '7pzAT4PJ*ONCWQ,w',  # <--- INSERT YOUR GENERATED PASSWORD HERE
+            'PASSWORD': '7pzAT4PJ*ONCWQ,w',
             'HOST': 'localhost',
             'PORT': '5432',
         }
@@ -138,49 +138,50 @@ else:
 # ==============================================
 # 5. AUTHENTICATION & LOCALIZATION
 # ==============================================
-AUTH_PASSWORD_VALIDATORS = []  # Keeping simple for now; recommended to enable in final stage
+AUTH_PASSWORD_VALIDATORS =[]  # Keeping simple for now; recommended to enable in final stage
 AUTH_USER_MODEL = "accounts.CustomUser"
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
-# ==============================================
-# 5. AUTHENTICATION & LOCALIZATION
-# ==============================================
-LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
-USE_I18N = True
-USE_TZ = True
 
-LANGUAGES = [
+LANGUAGES =[
     ('en', _('English')),
     ('am', _('Amharic')),
     ('om', _('Oromo')),
 ]
 
+# 1. Define metadata for BOTH Amharic and Oromo
+EXTRA_LANG_INFO = {
+    'am': {
+        'bidi': False,
+        'code': 'am',
+        'name': 'Amharic',
+        'name_local': 'አማርኛ',
+    },
+    'om': {
+        'bidi': False,
+        'code': 'om',
+        'name': 'Oromo',
+        'name_local': 'Afaan Oromoo',
+    },
+}
 
-
-# This step injects your custom languages into Django's core
-import django.conf.locale
-from django.conf import global_settings
-
-# Merge your extra info into the global registry
-
-
+# 2. Inject it into Django's global locale info permanently
+django.conf.locale.LANG_INFO.update(EXTRA_LANG_INFO)
 
 # 3. Create a folder path for translation files
-LOCALE_PATHS = [
+LOCALE_PATHS =[
     os.path.join(BASE_DIR, 'locale'),
 ]
-
 
 # ==============================================
 # 6. STATIC AND MEDIA ASSETS (HAHU NATIVE)
 # ==============================================
 # STATIC: For CSS, JS, and project-wide logos
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'theme/static')]
+STATICFILES_DIRS =[os.path.join(BASE_DIR, 'theme/static')]
 
 # MEDIA: For user-uploaded images and dynamic hero banners
 MEDIA_URL = '/media/'
@@ -236,11 +237,11 @@ UNFOLD = {
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": False,
-        "navigation": [
+        "navigation":[
             {
                 "title": _("Global Command"),
                 "separator": True,
-                "items": [
+                "items":[
                     {"title": _("Dashboard"), "icon": "dashboard", "link": "/admin/"},
                     {"title": _("User Registry"), "icon": "group", "link": "/admin/accounts/customuser/"},
                 ],
@@ -248,7 +249,7 @@ UNFOLD = {
             {
                 "title": _("Talent Ecosystem"),
                 "separator": True,
-                "items": [
+                "items":[
                     {
                         "title": _("Expert Profiles"),
                         "icon": "engineering",
@@ -272,7 +273,7 @@ UNFOLD = {
             {
                 "title": _("Inbound Streams"),
                 "separator": True,
-                "items": [
+                "items":[
                     {
                         "title": _("Applications"),
                         "icon": "approval",
@@ -292,7 +293,7 @@ UNFOLD = {
                 "title": _("Live Operations View"),
                 "separator": True,
                 "collapsible": True,
-                "items": [
+                "items":[
                     {
                         "title": _("Browse Expert Pool"),
                         "icon": "manage_search",
@@ -318,7 +319,7 @@ UNFOLD = {
                 "title": _("Security HQ"),
                 "separator": True,
                 "collapsible": True,
-                "items": [
+                "items":[
                     {
                         "title": _("Blackbox Ledger"),
                         "icon": "visibility",
@@ -336,10 +337,10 @@ UNFOLD = {
             },
         ],
     },
-    "TABS": [
+    "TABS":[
         {
             "models": ["accounts.customuser"],
-            "items": [
+            "items":[
                 {"title": _("Identity & Role"), "link": "#identity"},
                 {"title": _("Security & Access"), "link": "#security"},
                 {"title": _("Permissions"), "link": "#permissions"},
@@ -347,8 +348,8 @@ UNFOLD = {
             ],
         },
         {
-            "models": ["profiles.expertprofile"],
-            "items": [
+            "models":["profiles.expertprofile"],
+            "items":[
                 {"title": _("Profile Overview"), "link": "#overview"},
                 {"title": _("Professional Details"), "link": "#details"},
                 {"title": _("Vetting & Skills"), "link": "#vetting"},
@@ -356,18 +357,18 @@ UNFOLD = {
         },
     ],
 }
+
 # ==============================================
 # 8. ACCESS CONTROL REDIRECTS
 # ==============================================
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'home'
-# settings.py
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-# settings.py
 
-# Paste the token you got from BotFather inside the quotes
+# ==============================================
+# 9. TELEGRAM BOT SETTINGS
+# ==============================================
 TELEGRAM_BOT_TOKEN = '8233897962:AAFgzSfOQCj6RJAp3P4PT1j-AQRA1roFQJA'
-
-# Your website address (We will fix this in Step 6, leave it blank for now)
 TELEGRAM_WEBHOOK_URL = 'https://corelink.et/telegram-webhook/'

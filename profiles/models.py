@@ -9,7 +9,7 @@ import uuid
 from typing import Any, Final, List, Optional, Tuple
 
 from django.conf import settings
-from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator,MinLengthValidator
 from django.db import models, transaction
 from django.db.models import CheckConstraint, Index, Q, UniqueConstraint
 from django.db.models.signals import post_save
@@ -154,9 +154,16 @@ class ExpertProfile(TimeStampedModel):
     years_experience = models.PositiveSmallIntegerField(_("Seniority"), default=1)
     right_now = models.TextField(
         _("Current Focus"),
-        max_length=500,
-        null=True, blank=True,
-        help_text=_("What specific task or project are you tackling this week?")
+        max_length=1000,
+        validators=[
+            MinLengthValidator(
+                200,
+                message=_(
+                    "Your mission details must be at least 200 characters. Share more context to attract the right people!")
+            )
+        ],
+        null=True,
+        blank=True
     )
 
     # --- Operational Status ---
@@ -372,7 +379,19 @@ class VisionaryProfile(TimeStampedModel):
     # --- Narrative & Vision ---
     bio_narrative = models.TextField(_("Long-term Goal"), blank=True)
     headline = models.CharField(_("Professional Headline"), max_length=150, null=True, blank=True)
-    right_now = models.TextField(_("Current Focus"), max_length=500, null=True, blank=True)
+    right_now = models.TextField(
+        _("Current Focus"),
+        max_length=1000,
+        validators=[
+            MinLengthValidator(
+                200,
+                message=_(
+                    "Your mission details must be at least 200 characters. Share more context to attract the right people!")
+            )
+        ],
+        null=True,
+        blank=True
+    )
 
     # --- Operational Status ---
     current_search = models.CharField(
@@ -798,9 +817,16 @@ class FounderProfile(TimeStampedModel):
     # --- Operational Status ---
     right_now = models.TextField(
         _("Current Focus"),
-        max_length=500,
-        null=True, blank=True,
-        help_text=_("What specific task or project are you tackling this week?")
+        max_length=1000,
+        validators=[
+            MinLengthValidator(
+                200,
+                message=_(
+                    "Your mission details must be at least 200 characters. Share more context to attract the right people!")
+            )
+        ],
+        null=True,
+        blank=True
     )
     current_search = models.CharField(
         _("Current Objective"),
