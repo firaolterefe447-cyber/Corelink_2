@@ -160,20 +160,6 @@ LANGUAGES = [
 ]
 
 
-EXTRA_LANG_INFO = {
-    'am': {
-        'bidi': False, # Amharic is Left-to-Right
-        'code': 'am',
-        'name': 'Amharic',
-        'name_local': 'አማርኛ',
-    },
-    'om': {
-        'bidi': False, # Oromo is Left-to-Right
-        'code': 'om',
-        'name': 'Oromo',
-        'name_local': 'Afaan Oromoo',
-    },
-}
 
 # This step injects your custom languages into Django's core
 import django.conf.locale
