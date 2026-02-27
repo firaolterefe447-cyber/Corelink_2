@@ -106,7 +106,7 @@
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --bg-color: #F4F7F9; /* Clean, slightly cool grey background */
+        --bg-color: #F4F7F9;
         --surface: #FFFFFF;
         --text-dark: #0F172A;
         --text-muted: #64748B;
@@ -148,7 +148,6 @@
     .custom-scroll::-webkit-scrollbar { display: none; }
     .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Modern Structural Cards with Subtle Lift */
     .structural-card {
         background: var(--surface);
         border: 1px solid var(--border-hard);
@@ -181,7 +180,6 @@
         box-shadow: 0 0 0 4px #E0F2FE;
     }
 
-    /* Solid Action Buttons */
     .btn-primary {
         display: inline-flex;
         align-items: center;
@@ -232,7 +230,7 @@
     <!-- ==============================================
          HERO: DIGITAL IDENTITY CARD
          ============================================== -->
-    <div class="structural-card mb-10 overflow-visible w-full rounded-2xl border-b-0 shadow-sm">
+    <div class="structural-card mb-12 overflow-visible w-full rounded-2xl border-b-0 shadow-sm">
 
         <!-- Cover -->
         <div class="relative h-48 sm:h-60 w-full bg-[#E2E8F0] rounded-t-2xl overflow-hidden group">
@@ -297,7 +295,7 @@
                     </span>
                 </div>
 
-                <!-- Explicit About Me -->
+                <!-- About Me -->
                 <div id="hero-bio" class="bg-gray-50 border border-gray-100 rounded-xl p-5 w-full break-words mb-8 relative">
                     <i data-lucide="quote" class="absolute top-4 right-4 w-6 h-6 text-gray-200"></i>
                     <h3 class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-2.5">{% trans "About Me" %}</h3>
@@ -305,23 +303,19 @@
                         {% if profile.bio_narrative %}
                             {{ profile.bio_narrative }}
                         {% else %}
-                            <span class="text-gray-500 italic">{% trans "You have no bio. This is the first thing people read when they visit your page. Tell them what you study, what you care about, and what kind of project, team, or job you want to join next." %}</span>
+                            <span class="text-gray-500 italic">{% trans "No bio added yet. Write a brief summary about yourself and your professional interests." %}</span>
                         {% endif %}
                     </p>
                 </div>
 
-                <!-- ==============================================
-                     THE ASK: FINDING PEOPLE & OPPORTUNITIES
-                     ============================================== -->
+                <!-- FINDING PEOPLE & OPPORTUNITIES -->
                 <div id="hero-focus" class="bg-gradient-to-br from-blue-50 to-white border border-blue-100 rounded-2xl p-6 relative overflow-hidden shadow-sm w-full group">
-                    <i data-lucide="zap" class="absolute -right-4 -bottom-4 w-32 h-32 text-blue-100/50 transform -rotate-12 pointer-events-none"></i>
-
                     <div class="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4 relative z-10">
                         <div>
                             <h3 class="text-[18px] sm:text-[20px] font-extrabold text-[#0A66C2] leading-tight flex items-center gap-2">
                                 <i data-lucide="radar" class="w-5 h-5"></i> {% trans "What are you looking for right now?" %}
                             </h3>
-                            <p class="text-[14px] text-gray-600 mt-1">{% trans "Post exactly what you need to find co-founders, project partners, or opportunities." %}</p>
+                            <p class="text-[14px] text-gray-600 mt-1">{% trans "Post your current requirements to find relevant collaborators." %}</p>
                         </div>
 
                         <button onclick="toggleMissionDrawer()" class="btn-primary shrink-0 text-[14px] px-5 py-2.5 shadow-md shadow-blue-500/20 whitespace-nowrap">
@@ -330,7 +324,6 @@
                     </div>
 
                     {% if profile.right_now %}
-                        <!-- Active Request Display -->
                         <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm mb-4 relative z-10">
                             <p class="text-[15px] text-gray-800 font-medium leading-relaxed whitespace-pre-line">
                                 {{ profile.right_now }}
@@ -349,14 +342,13 @@
                         </div>
 
                     {% else %}
-                        <!-- Empty State inside the card -->
                         <div class="bg-white rounded-xl p-6 border border-gray-100 text-center flex flex-col items-center shadow-sm relative z-10">
                             <div class="w-14 h-14 bg-blue-50 rounded-full flex items-center justify-center text-[#0A66C2] mb-3 border border-blue-100">
                                 <i data-lucide="users" class="w-6 h-6"></i>
                             </div>
                             <h4 class="font-bold text-gray-900 text-[17px] mb-1">{% trans "Who do you want to meet?" %}</h4>
                             <p class="text-[14px] text-gray-600 max-w-lg mb-5 leading-relaxed">
-                                {% trans "If you need a team, an investor, a study partner, or a job, click the button above to post your request directly to the network feed." %}
+                                {% trans "Click the button above to post your request directly to the network feed." %}
                             </p>
                         </div>
                     {% endif %}
@@ -372,26 +364,6 @@
 
 
     <!-- ==============================================
-         SCROLL & COMPLETE PROFILE CALLOUT
-         ============================================== -->
-    <div class="mb-12 sm:mb-16 bg-gradient-to-r from-[#0F172A] to-gray-800 rounded-2xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 w-full relative overflow-hidden">
-        <i data-lucide="sparkles" class="absolute right-4 top-4 w-24 h-24 text-white/5 transform rotate-12 pointer-events-none"></i>
-
-        <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center shrink-0 border border-white/20">
-            <i data-lucide="arrow-down" class="w-6 h-6 text-white"></i>
-        </div>
-        <div class="flex-1 w-full relative z-10">
-            <h3 class="font-bold text-white text-[16px] mb-1.5 flex items-center gap-2">
-                {% trans "Complete Your Digital Identity" %}
-            </h3>
-            <p class="text-[13.5px] sm:text-[14px] text-gray-300 leading-relaxed pr-2">
-                {% trans "Scroll down and fill out the sections below. Whether you are looking for a co-founder, an investor, or a job, people will check your skills, projects, and goals before they reply to you. Make your profile stand out." %}
-            </p>
-        </div>
-    </div>
-
-
-    <!-- ==============================================
          SECTION 1: PROJECTS
          ============================================== -->
     <section id="nav-projects" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-16 w-full">
@@ -401,10 +373,9 @@
                     <i data-lucide="folder-git-2" class="w-5 h-5"></i>
                 </div>
                 <h2 class="text-[22px] font-extrabold text-gray-900 mb-2">{% trans "Projects & Proof of Work" %}</h2>
-                <div class="text-[14px] text-gray-600 leading-relaxed mb-6 space-y-3">
-                    <p>{% trans "Add your past work, school assignments, or startup MVPs." %}</p>
-                    <p>{% trans "People want to see what you have actually built before deciding to team up with you or hire you." %}</p>
-                </div>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
+                    {% trans "Add your past work, school assignments, or startup MVPs. Show others what you can build to prove your capabilities." %}
+                </p>
                 <div class="flex gap-2 w-full">
                     <a href="{% url 'vis_project_create' %}" class="btn-secondary flex-1 justify-center shadow-sm">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Project" %}
@@ -454,10 +425,9 @@
                     <i data-lucide="cpu" class="w-5 h-5"></i>
                 </div>
                 <h2 class="text-[22px] font-extrabold text-gray-900 mb-2">{% trans "Skills & Tools" %}</h2>
-                <div class="text-[14px] text-gray-600 leading-relaxed mb-6 space-y-3">
-                    <p>{% trans "List the tools, software, and abilities you know." %}</p>
-                    <p>{% trans "The CoreLink system uses these skills to recommend you for projects, co-founder matches, and job opportunities." %}</p>
-                </div>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
+                    {% trans "List the tools, software, and abilities you know. This helps the system recommend you for relevant projects and jobs." %}
+                </p>
                 <div class="flex gap-2 w-full">
                     <a href="{% url 'target_create' %}" class="btn-secondary flex-1 justify-center shadow-sm">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Skill" %}
@@ -495,7 +465,7 @@
                 </div>
                 <h2 class="text-[22px] font-extrabold text-gray-900 mb-2">{% trans "My Goals" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
-                    {% trans "Write down what you want to achieve. Sharing your goals helps people understand your direction so they can offer the right help or partnerships." %}
+                    {% trans "Write down what you want to achieve. Sharing your goals helps people understand your direction and offer the right opportunities." %}
                 </p>
                 <div class="flex gap-2 w-full">
                     <a href="{% url 'block_create' %}" class="btn-secondary flex-1 justify-center shadow-sm">
@@ -533,10 +503,9 @@
                     <i data-lucide="book-open" class="w-5 h-5"></i>
                 </div>
                 <h2 class="text-[22px] font-extrabold text-gray-900 mb-2">{% trans "Progress Diary" %}</h2>
-                <div class="text-[14px] text-gray-600 leading-relaxed mb-6 space-y-3">
-                    <p>{% trans "Log what you are learning, building, or figuring out." %}</p>
-                    <p>{% trans "A public diary shows people that you are actively working and growing, which builds trust." %}</p>
-                </div>
+                <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
+                    {% trans "Log what you are learning, building, or figuring out. A public diary shows active growth and dedication to your craft." %}
+                </p>
                 <div class="flex gap-2 w-full">
                     <a href="{% url 'log_create' %}" class="btn-secondary flex-1 justify-center shadow-sm">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Entry" %}
@@ -580,7 +549,7 @@
                 </div>
                 <h2 class="text-[22px] font-extrabold text-gray-900 mb-2">{% trans "Education & Certificates" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
-                    {% trans "Add your academic background, university degrees, and completed certificates to prove your foundation." %}
+                    {% trans "Add your academic background and certificates. This proves your foundation and formal training." %}
                 </p>
                 <div class="flex gap-2 w-full">
                     <a href="{% url 'cert_create' %}" class="btn-secondary flex-1 justify-center shadow-sm">
@@ -626,7 +595,7 @@
                 </div>
                 <h2 class="text-[22px] font-extrabold text-gray-900 mb-2">{% trans "Contact & Links" %}</h2>
                 <p class="text-[14px] text-gray-600 leading-relaxed mb-6">
-                    {% trans "If someone likes your profile, they need a way to reach you. Add your email, phone, and links to your GitHub or LinkedIn." %}
+                    {% trans "Add your email, phone, and professional links. Make it easy for interested people to reach out and connect." %}
                 </p>
                 <div class="flex gap-2 w-full">
                     <a href="{% url 'vis_social_create' %}" class="btn-secondary flex-1 justify-center shadow-sm">
@@ -695,15 +664,11 @@
     <div class="flex-1 overflow-y-auto custom-scroll p-6 pb-safe">
 
         <!-- Enhanced Guide -->
-        <div class="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-8">
-            <h4 class="text-[13px] font-bold text-[#0A66C2] mb-3 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="lightbulb" class="w-4 h-4"></i> {% trans "How to write a strong request:" %}
-            </h4>
-            <ul class="text-[13.5px] text-gray-700 space-y-3 list-none">
-                <li class="flex gap-2"><span class="font-bold text-gray-900 shrink-0">1. Context:</span> <span>{% trans "What are you currently focused on building or studying?" %}</span></li>
-                <li class="flex gap-2"><span class="font-bold text-gray-900 shrink-0">2. The Gap:</span> <span>{% trans "What exactly do you need? (e.g., A technical co-founder, a UI designer, or an internship?)" %}</span></li>
-                <li class="flex gap-2"><span class="font-bold text-gray-900 shrink-0">3. The Value:</span> <span>{% trans "Why should someone spend their time on your idea? Be detailed." %}</span></li>
-            </ul>
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-8">
+            <p class="text-[13.5px] text-gray-700">
+                <i data-lucide="lightbulb" class="w-4 h-4 inline-block text-[#0A66C2] mr-1"></i>
+                {% trans "Explain what you are building and what kind of help or opportunities you need right now." %}
+            </p>
         </div>
 
         <form method="POST" action="{% url 'visionary_settings' %}" class="space-y-6">
@@ -763,7 +728,7 @@
                 </div>
             </div>
 
-            <!-- Submit Button (Sticky-ish at bottom) -->
+            <!-- Submit Button -->
             <div class="pt-6 pb-4">
                 <button type="submit" id="submit-mission-btn" class="w-full btn-primary text-[15px] py-3.5 shadow-lg shadow-blue-500/30 flex justify-center">
                     <i data-lucide="send" class="w-5 h-5 mr-1.5"></i> {% trans "Post to Network" %}
@@ -834,32 +799,6 @@
         <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
     </a>
 </nav>
-{% endif %}
-
-<!-- ==============================================
-     AI PROFILE EVALUATOR POPUP
-     ============================================== -->
-{% if not user.avatar or not profile.bio_narrative or not projects or not targets %}
-<div id="ai-evaluator-toast" class="fixed top-20 md:top-24 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-sm bg-white/95 backdrop-blur-xl border border-blue-100 shadow-2xl rounded-2xl p-4 flex items-start gap-3 transition-all duration-500 transform -translate-y-10 opacity-0 pointer-events-auto select-none cursor-pointer">
-    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0 border border-blue-100 relative">
-        <i data-lucide="bot" class="w-5 h-5 text-[#0A66C2]"></i>
-        <span class="absolute top-0 right-0 flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0A66C2]"></span>
-        </span>
-    </div>
-    <div class="flex-1 mt-0.5">
-        <h4 class="text-[14px] font-extrabold text-gray-900 mb-1">
-            {% trans "AI Profile Evaluator" %}
-        </h4>
-        <p class="text-[13px] text-gray-600 leading-snug">
-            {% trans "Your digital identity is incomplete. Add your photo, bio, skills, and projects to stand out to potential partners." %}
-        </p>
-    </div>
-    <button onclick="dismissAiToast()" class="text-gray-400 hover:text-gray-600 p-1 shrink-0 -mt-1 -mr-1">
-        <i data-lucide="x" class="w-4 h-4"></i>
-    </button>
-</div>
 {% endif %}
 
 <!-- TOAST -->
@@ -955,57 +894,8 @@
         }
     }
 
-    // ==========================================
-    // AI EVALUATOR TOAST LOGIC
-    // ==========================================
-    let aiToastTimeout;
-    function showAiToast() {
-        const toast = document.getElementById('ai-evaluator-toast');
-        if(!toast) return;
-        toast.classList.remove('-translate-y-10', 'opacity-0');
-        toast.classList.add('translate-y-0', 'opacity-100');
-        startAiToastTimer();
-    }
-
-    function hideAiToast() {
-        const toast = document.getElementById('ai-evaluator-toast');
-        if(!toast) return;
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('-translate-y-10', 'opacity-0');
-        setTimeout(() => { if(toast) toast.remove(); }, 500);
-    }
-
-    function dismissAiToast() {
-        clearTimeout(aiToastTimeout);
-        hideAiToast();
-    }
-
-    function startAiToastTimer() {
-        clearTimeout(aiToastTimeout);
-        aiToastTimeout = setTimeout(hideAiToast, 5000); // Disappears after 5 seconds
-    }
-
-    function pauseAiToastTimer() {
-        clearTimeout(aiToastTimeout);
-    }
-
     document.addEventListener('DOMContentLoaded', () => {
         if(document.getElementById('mission-textarea')) updateCharCount();
-
-        // Initialize AI Toast
-        const toast = document.getElementById('ai-evaluator-toast');
-        if (toast) {
-            setTimeout(showAiToast, 1000); // Pop up 1 second after loading
-
-            // Hold to pause logic
-            toast.addEventListener('mousedown', pauseAiToastTimer);
-            toast.addEventListener('touchstart', pauseAiToastTimer, {passive: true});
-
-            // Release to resume
-            toast.addEventListener('mouseup', startAiToastTimer);
-            toast.addEventListener('mouseleave', startAiToastTimer);
-            toast.addEventListener('touchend', startAiToastTimer, {passive: true});
-        }
     });
 
     let shareTimeout;
