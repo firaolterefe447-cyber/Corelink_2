@@ -230,70 +230,7 @@
 <div class="relative z-10 pt-20 md:pt-28 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen">
 
     <!-- ==============================================
-         ONBOARDING: PROFILE COMPLETION GUIDE
-         ============================================== -->
-    {% if not user.avatar or not profile.bio_narrative or not headlines or not experiences %}
-    <div class="mb-10 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden w-full">
-        <div class="bg-gradient-to-r from-[#0A66C2] to-blue-800 px-5 py-4 flex justify-between items-center">
-            <h3 class="text-white font-bold text-[15px] flex items-center gap-2">
-                <i data-lucide="sparkles" class="w-5 h-5 text-blue-200"></i> {% trans "Make Your Profile Stand Out" %}
-            </h3>
-        </div>
-
-        <div class="p-5 md:p-6">
-            <p class="text-[14px] text-gray-600 mb-6 leading-relaxed max-w-3xl">
-                {% trans "Filling out your profile is crucial. It is exactly how clients, partners, and recruiters get to know you before reaching out. Complete these 4 core steps to build trust and attract the right opportunities:" %}
-            </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Step 1 -->
-                <a href="{% url 'media_manager' %}" class="flex flex-col p-4 rounded-xl border {% if user.avatar %}border-green-200 bg-green-50/50{% else %}border-gray-200 bg-gray-50 hover:border-[#0A66C2] transition-colors{% endif %}">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center {% if user.avatar %}bg-green-100 text-green-600{% else %}bg-white shadow-sm border border-gray-200 text-gray-400{% endif %}">
-                            {% if user.avatar %}<i data-lucide="check" class="w-4 h-4"></i>{% else %}<span class="text-xs font-bold">1</span>{% endif %}
-                        </div>
-                    </div>
-                    <h4 class="text-[14px] font-bold {% if user.avatar %}text-green-800{% else %}text-gray-900{% endif %} mb-1">{% trans "Profile Picture" %}</h4>
-                    <p class="text-[12px] {% if user.avatar %}text-green-600{% else %}text-gray-500{% endif %}">{% trans "Show people what you look like." %}</p>
-                </a>
-                <!-- Step 2 -->
-                <button onclick="jumpToSection('hero-bio')" class="text-left flex flex-col p-4 rounded-xl border {% if profile.bio_narrative %}border-green-200 bg-green-50/50{% else %}border-gray-200 bg-gray-50 hover:border-[#0A66C2] transition-colors{% endif %}">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center {% if profile.bio_narrative %}bg-green-100 text-green-600{% else %}bg-white shadow-sm border border-gray-200 text-gray-400{% endif %}">
-                            {% if profile.bio_narrative %}<i data-lucide="check" class="w-4 h-4"></i>{% else %}<span class="text-xs font-bold">2</span>{% endif %}
-                        </div>
-                    </div>
-                    <h4 class="text-[14px] font-bold {% if profile.bio_narrative %}text-green-800{% else %}text-gray-900{% endif %} mb-1">{% trans "Write a Bio" %}</h4>
-                    <p class="text-[12px] {% if profile.bio_narrative %}text-green-600{% else %}text-gray-500{% endif %}">{% trans "Explain exactly who you are." %}</p>
-                </button>
-                <!-- Step 3 -->
-                <button onclick="jumpToSection('nav-headlines')" class="text-left flex flex-col p-4 rounded-xl border {% if headlines %}border-green-200 bg-green-50/50{% else %}border-gray-200 bg-gray-50 hover:border-[#0A66C2] transition-colors{% endif %}">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center {% if headlines %}bg-green-100 text-green-600{% else %}bg-white shadow-sm border border-gray-200 text-gray-400{% endif %}">
-                            {% if headlines %}<i data-lucide="check" class="w-4 h-4"></i>{% else %}<span class="text-xs font-bold">3</span>{% endif %}
-                        </div>
-                    </div>
-                    <h4 class="text-[14px] font-bold {% if headlines %}text-green-800{% else %}text-gray-900{% endif %} mb-1">{% trans "Add a Headline" %}</h4>
-                    <p class="text-[12px] {% if headlines %}text-green-600{% else %}text-gray-500{% endif %}">{% trans "Define your core title." %}</p>
-                </button>
-                <!-- Step 4 -->
-                <button onclick="jumpToSection('nav-experience')" class="text-left flex flex-col p-4 rounded-xl border {% if experiences %}border-green-200 bg-green-50/50{% else %}border-gray-200 bg-gray-50 hover:border-[#0A66C2] transition-colors{% endif %}">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center {% if experiences %}bg-green-100 text-green-600{% else %}bg-white shadow-sm border border-gray-200 text-gray-400{% endif %}">
-                            {% if experiences %}<i data-lucide="check" class="w-4 h-4"></i>{% else %}<span class="text-xs font-bold">4</span>{% endif %}
-                        </div>
-                    </div>
-                    <h4 class="text-[14px] font-bold {% if experiences %}text-green-800{% else %}text-gray-900{% endif %} mb-1">{% trans "Add Experience" %}</h4>
-                    <p class="text-[12px] {% if experiences %}text-green-600{% else %}text-gray-500{% endif %}">{% trans "Prove your track record." %}</p>
-                </button>
-            </div>
-        </div>
-    </div>
-    {% endif %}
-
-
-    <!-- ==============================================
-         HERO: IDENTITY CARD
+         HERO: DIGITAL IDENTITY CARD
          ============================================== -->
     <div class="structural-card mb-10 overflow-visible w-full rounded-2xl border-b-0 shadow-sm">
 
@@ -975,6 +912,32 @@
 </nav>
 {% endif %}
 
+<!-- ==============================================
+     AI PROFILE EVALUATOR POPUP
+     ============================================== -->
+{% if not user.avatar or not profile.bio_narrative or not headlines or not experiences %}
+<div id="ai-evaluator-toast" class="fixed top-20 md:top-24 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-sm bg-white/95 backdrop-blur-xl border border-blue-100 shadow-2xl rounded-2xl p-4 flex items-start gap-3 transition-all duration-500 transform -translate-y-10 opacity-0 pointer-events-auto select-none cursor-pointer">
+    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0 border border-blue-100 relative">
+        <i data-lucide="bot" class="w-5 h-5 text-[#0A66C2]"></i>
+        <span class="absolute top-0 right-0 flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0A66C2]"></span>
+        </span>
+    </div>
+    <div class="flex-1 mt-0.5">
+        <h4 class="text-[14px] font-extrabold text-gray-900 mb-1">
+            {% trans "AI Profile Evaluator" %}
+        </h4>
+        <p class="text-[13px] text-gray-600 leading-snug">
+            {% trans "Your professional identity is incomplete. Add your photo, bio, titles, and experience to stand out to clients and recruiters." %}
+        </p>
+    </div>
+    <button onclick="dismissAiToast()" class="text-gray-400 hover:text-gray-600 p-1 shrink-0 -mt-1 -mr-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+</div>
+{% endif %}
+
 <!-- TOAST -->
 <div id="share-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 bg-gray-900/95 backdrop-blur-sm text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-400 transform translate-y-20 opacity-0 z-[100] font-semibold text-[14px] flex items-center gap-2.5 pointer-events-none">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-green-400"></i> {% trans "Link Copied to Clipboard" %}
@@ -1068,8 +1031,57 @@
         }
     }
 
+    // ==========================================
+    // AI EVALUATOR TOAST LOGIC
+    // ==========================================
+    let aiToastTimeout;
+    function showAiToast() {
+        const toast = document.getElementById('ai-evaluator-toast');
+        if(!toast) return;
+        toast.classList.remove('-translate-y-10', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        startAiToastTimer();
+    }
+
+    function hideAiToast() {
+        const toast = document.getElementById('ai-evaluator-toast');
+        if(!toast) return;
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('-translate-y-10', 'opacity-0');
+        setTimeout(() => { if(toast) toast.remove(); }, 500);
+    }
+
+    function dismissAiToast() {
+        clearTimeout(aiToastTimeout);
+        hideAiToast();
+    }
+
+    function startAiToastTimer() {
+        clearTimeout(aiToastTimeout);
+        aiToastTimeout = setTimeout(hideAiToast, 5000); // Disappears after 5 seconds
+    }
+
+    function pauseAiToastTimer() {
+        clearTimeout(aiToastTimeout);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         if(document.getElementById('mission-textarea')) updateCharCount();
+
+        // Initialize AI Toast
+        const toast = document.getElementById('ai-evaluator-toast');
+        if (toast) {
+            setTimeout(showAiToast, 1000); // Pop up 1 second after loading
+
+            // Hold to pause logic
+            toast.addEventListener('mousedown', pauseAiToastTimer);
+            toast.addEventListener('touchstart', pauseAiToastTimer, {passive: true});
+
+            // Release to resume
+            toast.addEventListener('mouseup', startAiToastTimer);
+            toast.addEventListener('mouseleave', startAiToastTimer);
+            toast.addEventListener('touchend', startAiToastTimer, {passive: true});
+        }
     });
 
     let shareTimeout;
