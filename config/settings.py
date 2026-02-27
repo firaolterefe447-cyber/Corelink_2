@@ -166,22 +166,15 @@ import django.conf.locale
 from django.conf import global_settings
 
 # Merge your extra info into the global registry
-django.conf.locale.LANG_INFO.update(EXTRA_LANG_INFO)
+
 
 
 # 3. Create a folder path for translation files
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, 'locale'),
 ]
-EXTRA_LANG_INFO = {
-    'am': {
-        'bidi': False, # Amharic is Left-to-Right
-        'code': 'am',
-        'name': 'Amharic',
-        'name_local': 'አማርኛ',
-    },
-}
-django.conf.locale.LANG_INFO.update(EXTRA_LANG_INFO)
+
+
 # ==============================================
 # 6. STATIC AND MEDIA ASSETS (HAHU NATIVE)
 # ==============================================

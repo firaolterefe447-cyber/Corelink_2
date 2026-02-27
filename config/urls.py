@@ -36,7 +36,7 @@ from accounts.views import (
 # APP IMPORTS: WORKSPACE & NEXUS
 # ------------------------------------------------------------------------------
 from workspace.views import (
-    FounderWorkspaceView, WorkspaceDashboardView,
+    FounderWorkspaceView, WorkspaceDashboardView,chat_hub,
     visionary_action_page, expert_action_page,
     nexus_feed, create_team_proposal, team_nexus, team_detail, manage_team,
     CompanyMessageCreateView,CompanyMessageListView,CompanyMessageUpdateView, CompanyMessageDeleteView,
@@ -190,7 +190,11 @@ urlpatterns += i18n_patterns(
     path('challenges/', BusinessChallengeListView.as_view(), name='business_challenge_list'),
     path('challenges/<uuid:pk>/edit/', BusinessChallengeUpdateView.as_view(), name='business_challenge_edit'),
     path('challenges/<uuid:pk>/delete/', BusinessChallengeDeleteView.as_view(), name='business_challenge_delete'),
+    # 1. The General Inbox (No active chat)
+    path('workspace/messages/', chat_hub, name='chat_hub'),
 
+    # 2. The Active Chat (Talking to specific person)
+    path('workspace/messages/<uuid:user_id>/', chat_hub, name='chat_with'),
     # Needs
     path('needs/', CompanyNeedListView.as_view(), name='company_need_list'),
     path('needs/<uuid:pk>/edit/', CompanyNeedUpdateView.as_view(), name='company_need_edit'),

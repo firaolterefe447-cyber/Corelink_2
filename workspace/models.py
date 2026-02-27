@@ -245,3 +245,27 @@ class CompanyMessageToAdmin(TimeStampedModel):
 
     def __str__(self):
         return f"{self.title} - {self.company.name} ({self.get_status_display()})"
+
+
+from django.db import models
+from django.conf import settings
+import uuid
+
+
+class ChatMessage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='sent_messages', on_delete=models.CASCADE)
+    receiver = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='received_messages', on_delete=models.CASCADE)
+
+    body = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)  # Indexed for sorting
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['timestamp']
+        indexes = [
+            models.Index(fields=['sender', 'receiver']),
+        ]
+
+    def __str__(self):
+        return f"Message {self.id}"

@@ -1,0 +1,35 @@
+{% for msg in active_messages %}
+    <div class="flex w-full {% if msg.sender == request.user %}justify-end{% else %}justify-start{% endif %} mb-4">
+        <div class="max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-sm relative
+            {% if msg.sender == request.user %}
+                bg-[#0A66C2] text-white rounded-br-none
+            {% else %}
+                bg-white text-gray-800 border border-gray-200 rounded-bl-none
+            {% endif %}">
+            
+            {{ msg.body|linebreaksbr }}
+            
+            <!-- Timestamp & Read Receipt -->
+            <div class="flex items-center justify-end gap-1 mt-1
+                {% if msg.sender == request.user %}text-blue-100{% else %}text-gray-400{% endif %}">
+
+                <span class="text-[10px]">{{ msg.timestamp|time:"H:i" }}</span>
+
+                <!-- Database Read/Unread Ticks (Only for Sender) -->
+                {% if msg.sender == request.user %}
+                    {% if msg.is_read %}
+                        <i data-lucide="check-check" class="w-[14px] h-[14px] text-white" title="Seen"></i>
+                    {% else %}
+                        <i data-lucide="check" class="w-[14px] h-[14px] text-blue-200" title="Sent"></i>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+{% empty %}
+    <div class="h-full flex flex-col items-center justify-center opacity-40 mt-10">
+        <p class="text-sm text-gray-500 font-medium">No messages yet.</p>
+        <p class="text-xs text-gray-400">Say hello!</p>
+    </div>
+{% endfor %}

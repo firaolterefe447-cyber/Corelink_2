@@ -328,16 +328,45 @@ def manage_team(request, team_id):
     return render(request, 'workspace/manage_team.html', {'team': team, 'pending_requests': pending_requests, 'active_members': active_members})
 
 
+from django.shortcuts import render
+from django.db.models.functions import Coalesce
+from django.contrib.auth.models import User
+from .models import ChatMessage # Ensure this matches your actual messaging model name
+
+
+from django.db.models.functions import Coalesce
+from django.shortcuts import render
+# Assuming you have imported your User and ChatMessage models
+
 def nexus_feed(request):
     """Global feed observing platform-wide updates and signals."""
+
+    # 1. Fetch network users with profile optimization and signal ordering
     network_users = User.objects.filter(is_active=True).select_related(
         'visionary_profile', 'founder_profile', 'expert_profile'
     ).annotate(
-        latest_signal=Coalesce('visionary_profile__last_signal_update', 'founder_profile__last_signal_update', 'expert_profile__last_signal_update')
+        latest_signal=Coalesce(
+            'visionary_profile__last_signal_update',
+            'founder_profile__last_signal_update',
+            'expert_profile__last_signal_update'
+        )
     ).order_by('-latest_signal', '-date_joined')
-    return render(request, 'workspace/nexus_feed.html', {'network_users': network_users})
 
+    # 2. Calculate unread messages for the logged-in user
+    unread_count = 0
+    if request.user.is_authenticated:
+        unread_count = ChatMessage.objects.filter(
+            receiver=request.user,  # Changed from 'recipient' to 'receiver'
+            is_read=False
+        ).count()
 
+    # 3. Combine everything into the context
+    context = {
+        'network_users': network_users,
+        'unread_msg_count': unread_count,
+    }
+
+    return render(request, 'workspace/nexus_feed.html', context)
 # ==============================================================================================================
 # ████████████████████████████████  5. WORKSPACE ACTIONS (CREATION)  ███████████████████████████████████████████
 # ==============================================================================================================
@@ -659,3 +688,124 @@ class ConnectionRequestDeleteView(LoginRequiredMixin, OwnerRequiredMixin, Succes
     success_message = "Request cancelled."
 
     def get_success_url(self): return get_role_specific_dashboard(self.request.user)
+
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q, Max, Count
+from django.contrib.auth import get_user_model
+from .models import ChatMessage
+
+User = get_user_model()
+
+
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q, Max
+
+# (Make sure User and ChatMessage models are imported at the top of your views.py)
+
+@login_required
+def chat_hub(request, user_id=None):
+    """
+    The Unified Messenger.
+    user_id: The UUID of the person we are currently talking to (optional).
+    """
+    current_user = request.user
+    active_partner = None
+    active_messages =[]
+
+    # ---------------------------------------------------------
+    # 1. SEND MESSAGE LOGIC (If posting to a specific user)
+    # ---------------------------------------------------------
+    if request.method == 'POST' and user_id:
+        body = request.POST.get('body')
+        if body:
+            receiver = get_object_or_404(User, id=user_id)
+            ChatMessage.objects.create(
+                sender=current_user,
+                receiver=receiver,
+                body=body
+            )
+            return redirect('chat_with', user_id=user_id)
+
+    # ---------------------------------------------------------
+    # 2. BUILD THE SIDEBAR (Inbox Logic)
+    # We need a list of unique users we've talked to, sorted by latest message.
+    # ---------------------------------------------------------
+
+    # Get all messages involving the user
+    all_msgs = ChatMessage.objects.filter(
+        Q(sender=current_user) | Q(receiver=current_user)
+    ).values('sender', 'receiver').annotate(last_activity=Max('timestamp')).order_by('-last_activity')
+
+    # Process into a unique list of partners
+    partners_map = {}
+    sidebar_chats =[]
+
+    for msg in all_msgs:
+        # Who is the other person?
+        partner_pk = msg['sender'] if msg['sender'] != current_user.id else msg['receiver']
+
+        if partner_pk not in partners_map:
+            partners_map[partner_pk] = True
+
+            # Fetch partner details
+            partner_obj = User.objects.get(pk=partner_pk)
+
+            # Get the very last message for the preview text
+            last_msg_obj = ChatMessage.objects.filter(
+                Q(sender=current_user, receiver=partner_obj) |
+                Q(sender=partner_obj, receiver=current_user)
+            ).last()
+
+            # Count unread messages FROM them
+            unread_count = ChatMessage.objects.filter(
+                sender=partner_obj, receiver=current_user, is_read=False
+            ).count()
+
+            sidebar_chats.append({
+                'user': partner_obj,
+                'last_message': last_msg_obj,
+                'unread': unread_count
+            })
+
+    # ---------------------------------------------------------
+    # 3. LOAD ACTIVE CONVERSATION (If user_id is provided)
+    # ---------------------------------------------------------
+    if user_id:
+        active_partner = get_object_or_404(User, id=user_id)
+
+        # Security: Can't chat with self
+        if active_partner == current_user:
+            return redirect('chat_hub')
+
+        # Fetch history
+        active_messages = ChatMessage.objects.filter(
+            Q(sender=current_user, receiver=active_partner) |
+            Q(sender=active_partner, receiver=current_user)
+        ).order_by('timestamp')
+
+        # Mark as Read (Only theirs)
+        ChatMessage.objects.filter(
+            sender=active_partner, receiver=current_user, is_read=False
+        ).update(is_read=True)
+
+        # --- THE MAGIC HTMX UPDATE ---
+        # If HTMX is asking "Any new messages?", just return the partial list
+        if request.headers.get('HX-Request'):
+            return render(request, 'workspace/partials/message_list.html', {
+                'active_messages': active_messages,
+                'request': request
+            })
+
+    # ---------------------------------------------------------
+    # 4. RENDER FULL PAGE (If not HTMX)
+    # ---------------------------------------------------------
+    context = {
+        'sidebar_chats': sidebar_chats,
+        'active_partner': active_partner,
+        'active_messages': active_messages,
+    }
+    return render(request, 'workspace/chat_hub.html', context)
