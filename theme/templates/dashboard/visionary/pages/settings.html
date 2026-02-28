@@ -2,32 +2,36 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!-- EXACT DESKTOP NAVIGATION (Matched to Visionary Dashboard) -->
+<!--
+    ==============================================
+    DESKTOP NAVIGATION (Professional & Clean)
+    ==============================================
+-->
 <div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full gap-1">
 
-        <!-- 1. Dashboard (Active & Clickable) -->
-        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm hover:bg-[#004182] transition-colors flex items-center gap-2">
+        <!-- 1. Dashboard -->
+        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
         </a>
 
-        <!-- 2. Workspace -->
-        <a href="{% url 'visionary_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+        <!-- 2. Workspace (Active - Assuming this is editing settings) -->
+        <a href="{% url 'visionary_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Activities" %}
         </a>
 
-        <!-- 3. Network (The Pool) -->
-        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+        <!-- 3. Network -->
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
 
         <!-- 4. Jobs -->
-        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
             <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
         </a>
 
         <!-- 5. Profile -->
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2 group">
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2 group">
             <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Profile" %} <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
         </a>
     </div>
@@ -43,214 +47,225 @@
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --bg-color: #F3F2EF; --surface: #FFFFFF; --text-dark: rgba(0, 0, 0, 0.9); --text-muted: rgba(0, 0, 0, 0.6);
-        --primary: #0A66C2; --primary-hover: #004182; --border-hard: #CDD2D7; --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
+
+        /* Ultra Modern Slate & White Palette */
+        --bg-color: #F8FAFC;
+        --surface: #FFFFFF;
+        --text-dark: #0F172A;
+        --text-muted: #64748B;
+        --primary: #0A66C2;
+        --primary-hover: #004182;
+        --border-hard: #E2E8F0;
+        --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
     }
 
-    body { font-family: var(--font-body); background: var(--bg-color); color: var(--text-dark); -webkit-font-smoothing: antialiased; }
-    h1, h2, h3, h4 { font-family: var(--font-heading); }
+    body {
+        font-family: var(--font-body);
+        background: var(--bg-color);
+        color: var(--text-dark);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.01em; }
+
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    /* EXACT CARD FROM EXPERT - No popup animation */
-    .structural-card { background: var(--surface); border: 1px solid var(--border-hard); border-radius: 0.75rem; box-shadow: 0 0 0 1px rgba(0,0,0,0.015); overflow: hidden; }
+    /* UNIFIED CLEAN INPUTS (No Icons) */
+    .magic-input {
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid var(--border-hard);
+        border-radius: 0.75rem;
+        padding: 0.875rem 1.25rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text-dark);
+        outline: none;
+        transition: all 0.2s var(--ease-smooth);
+        appearance: none;
+    }
+    .magic-input:hover { border-color: #CBD5E1; }
+    .magic-input:focus {
+        border-color: var(--primary);
+        background-color: var(--surface);
+        box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.15);
+    }
 
-    /* UNIFIED INPUTS */
-    .magic-input { width: 100%; background-color: #F8FAFC; border: 1px solid var(--border-hard); border-radius: 0.5rem; padding: 0.875rem 1rem; font-size: 0.95rem; font-weight: 500; color: var(--text-dark); outline: none; transition: all 0.2s var(--ease-smooth); appearance: none; }
-    .magic-input:focus { border-color: var(--primary); background-color: var(--surface); box-shadow: 0 0 0 1px var(--primary); }
+    textarea.magic-input { min-height: 120px; resize: vertical; line-height: 1.6; }
+    #id_bio_narrative { min-height: 240px; }
 
-    .magic-input-icon-left { padding-left: 2.75rem !important; }
-    .magic-input-icon-right { padding-right: 2.5rem !important; }
-
-    textarea.magic-input { min-height: 120px; resize: vertical; line-height: 1.5; }
-    #id_bio_narrative { min-height: 280px; }
+    /* Dropdown Arrow Wrapper */
+    .select-wrapper { position: relative; }
+    .select-wrapper::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 1.25rem;
+        transform: translateY(-50%);
+        width: 0.75rem;
+        height: 0.75rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-size: contain;
+        background-repeat: no-reverse;
+        pointer-events: none;
+    }
 
     /* BUTTONS */
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: var(--primary); color: #FFFFFF; padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
-    .btn-primary:hover { background-color: var(--primary-hover); }
-    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: transparent; color: var(--text-muted); border: 1px solid var(--border-hard); padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
-    .btn-secondary:hover { color: var(--text-dark); border-color: var(--text-dark); background-color: rgba(0,0,0,0.02); }
+    .btn-primary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 9999px; font-weight: 600; background-color: var(--primary); color: #FFFFFF;
+        padding: 0.6rem 1.5rem; font-size: 0.95rem; transition: all 0.2s ease;
+    }
+    .btn-primary:hover { background-color: var(--primary-hover); box-shadow: 0 4px 12px rgba(10, 102, 194, 0.2); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 9999px; font-weight: 600; background-color: transparent;
+        color: var(--text-muted); border: 1px solid var(--border-hard);
+        padding: 0.6rem 1.5rem; font-size: 0.95rem; transition: all 0.2s ease;
+    }
+    .btn-secondary:hover { color: var(--text-dark); border-color: #94A3B8; background-color: rgba(0,0,0,0.02); }
+    .btn-secondary:active { transform: scale(0.98); }
 </style>
 
-<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 min-h-screen">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 min-h-screen max-w-[56rem] mx-auto">
 
-    <!-- MATCHED CONTAINER SIZE AND CARD STRUCTURE -->
-    <div class="structural-card w-full max-w-3xl mx-auto flex flex-col mb-12 h-fit">
+    <!-- PAGE HEADER -->
+    <div class="mb-8 md:mb-10 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-[#0F172A] tracking-tight leading-tight nav-heading">
+                {% trans "Profile Settings" %}
+            </h1>
+            <p class="text-[15px] md:text-[16px] text-[#64748B] mt-2 font-medium">
+                {% trans "Personalize your profile and define your visual  identity. Tell your story, share what you’re working on" %}
+            </p>
+        </div>
 
-        <!-- Header matched to Expert Settings exactly -->
-        <div class="p-6 md:p-8 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-            <div>
-                <h2 class="text-[22px] font-bold text-gray-900 leading-tight">{% trans "Profile Settings" %}</h2>
-                <p class="text-[14px] text-gray-600 mt-1">{% trans "Update your profile information and public presence." %}</p>
+        <a href="{% url 'dashboard' %}" class="hidden sm:flex w-11 h-11 items-center justify-center rounded-full text-[#64748B] bg-white border border-[#E2E8F0] shadow-sm hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors" title="{% trans 'Back to Dashboard' %}">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </a>
+    </div>
+
+    <!-- MAIN FORM CARD -->
+    <div class="bg-white border border-[#E2E8F0] rounded-[1.5rem] shadow-sm flex flex-col mb-12">
+
+        <!-- System Messages -->
+        {% if messages %}
+            <div class="p-6 md:px-10 md:pt-10 pb-0 space-y-2">
+                {% for message in messages %}
+                    <div class="px-5 py-3.5 rounded-xl text-[14px] font-medium flex items-start gap-3 bg-[#F0F6FF] text-[#0A66C2] border border-[#BFDBFE]">
+                        <i data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                        <span class="leading-relaxed">{{ message }}</span>
+                    </div>
+                {% endfor %}
             </div>
-            <a href="{% url 'dashboard' %}" class="w-10 h-10 flex items-center justify-center rounded-full text-gray-400 hover:text-[#0A66C2] hover:bg-blue-50 transition-colors shadow-sm border border-gray-200 shrink-0 bg-white">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </a>
-        </div>
+        {% endif %}
 
-        <!-- Form Body -->
-        <div class="p-6 md:p-8 bg-white">
+        <form method="post" enctype="multipart/form-data" class="p-6 md:p-10 space-y-12">
+            {% csrf_token %}
 
-            <!-- System Messages -->
-            {% if messages %}
-                <div class="mb-6 space-y-2">
-                    {% for message in messages %}
-                        <div class="px-4 py-3 rounded-lg text-[13px] font-semibold flex items-center gap-2 bg-blue-50 text-[#0A66C2] border border-[#DCE6F1]">
-                            <i data-lucide="info" class="w-4 h-4"></i> {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            <form method="post" enctype="multipart/form-data" class="space-y-10">
-                {% csrf_token %}
-
-                <!-- UPDATE MEDIA CALLOUT BANNER -->
-                <div class="p-5 mb-8 bg-[#F8FAFC] border border-[#DCE6F1] rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-white shadow-sm border border-[#DCE6F1] flex items-center justify-center shrink-0">
-                            <i data-lucide="image" class="w-4 h-4 text-[#0A66C2]"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-[14px] font-bold text-gray-900 nav-heading">{% trans "Profile Media" %}</h4>
-                            <p class="text-[13px] text-gray-500 mt-0.5">{% trans "Update your avatar and background cover image." %}</p>
-                        </div>
-                    </div>
-                    <a href="{% url 'media_manager' %}" class="btn-secondary w-full sm:w-auto text-[13px] py-2 bg-white">
-                        <i data-lucide="camera" class="w-3.5 h-3.5"></i> {% trans "Update Media" %}
-                    </a>
-                </div>
-
-                <!-- SECTION 1: BASIC INFORMATION -->
+            <!-- UPDATE MEDIA SECTION -->
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 transition-colors hover:border-[#CBD5E1]">
                 <div>
-                    <div class="flex items-center gap-2 border-b border-gray-100 pb-2 mb-5">
-                        <span class="w-5 h-5 rounded-full bg-[#EBF4FD] text-[#0A66C2] border border-[#DCE6F1] flex items-center justify-center text-[10px] font-bold">1</span>
-                        <h3 class="text-[14px] font-bold text-gray-900 uppercase tracking-wider">{% trans "Basic Information" %}</h3>
+                    <h4 class="text-[16px] font-bold text-[#0F172A]">{% trans "Profile Media" %}</h4>
+                    <p class="text-[14px] text-[#475569] mt-1 leading-relaxed">{% trans "Update your Profile Image and background cover image to build strong professional profile" %}</p>
+                </div>
+                <a href="{% url 'media_manager' %}" class="btn-secondary w-full sm:w-auto bg-white shadow-sm shrink-0">
+                    <i data-lucide="camera" class="w-4 h-4"></i> {% trans "Update Images" %}
+                </a>
+            </div>
+
+            <!-- SECTION 1: BASIC INFORMATION -->
+            <div>
+                <h3 class="text-[18px] font-bold text-[#0F172A] mb-6 border-b border-[#E2E8F0] pb-3 tracking-tight nav-heading">
+                    {% trans "Basic Information" %}
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div>
+                        <label class="text-[14.5px] font-semibold text-[#334155] mb-2 block">{% trans "Institution / School " %}</label>
+                        {{ form.institution }}
+                        {% if form.institution.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.institution.errors.0 }}</p>{% endif %}
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Institution / Company" %}</label>
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                    <i data-lucide="building" class="h-4 w-4 text-gray-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                                </div>
-                                {{ form.institution }}
-                            </div>
-                            {% if form.institution.errors %}<p class="text-red-500 text-xs mt-1">{{ form.institution.errors.0 }}</p>{% endif %}
-                        </div>
+                    <div>
+                        <label class="text-[14.5px] font-semibold text-[#334155] mb-2 block">{% trans "Current Status / Title" %}</label>
+                        {{ form.current_title }}
+                        {% if form.current_title.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.current_title.errors.0 }}</p>{% endif %}
+                    </div>
 
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Current Status / Title" %}</label>
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                    <i data-lucide="briefcase" class="h-4 w-4 text-gray-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                                </div>
-                                {{ form.current_title }}
-                            </div>
-                            {% if form.current_title.errors %}<p class="text-red-500 text-xs mt-1">{{ form.current_title.errors.0 }}</p>{% endif %}
-                        </div>
+                    <div>
+                        <label class="text-[14.5px] font-semibold text-[#334155] mb-2 block">{% trans "Field of Interest/Study" %}</label>
+                        {{ form.field_of_interest }}
+                        {% if form.field_of_interest.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.field_of_interest.errors.0 }}</p>{% endif %}
+                    </div>
 
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Field of Interest" %}</label>
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                    <i data-lucide="microscope" class="h-4 w-4 text-gray-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                                </div>
-                                {{ form.field_of_interest }}
-                            </div>
-                            {% if form.field_of_interest.errors %}<p class="text-red-500 text-xs mt-1">{{ form.field_of_interest.errors.0 }}</p>{% endif %}
-                        </div>
-
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Location" %}</label>
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                    <i data-lucide="map-pin" class="h-4 w-4 text-gray-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                                </div>
-                                {{ form.location }}
-                            </div>
-                            {% if form.location.errors %}<p class="text-red-500 text-xs mt-1">{{ form.location.errors.0 }}</p>{% endif %}
-                        </div>
+                    <div>
+                        <label class="text-[14.5px] font-semibold text-[#334155] mb-2 block">{% trans "Location" %}</label>
+                        {{ form.location }}
+                        {% if form.location.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.location.errors.0 }}</p>{% endif %}
                     </div>
                 </div>
+            </div>
 
-                <!-- SECTION 2: CURRENT FOCUS -->
-                <div>
-                    <div class="flex items-center gap-2 border-b border-gray-100 pb-2 mb-5">
-                        <span class="w-5 h-5 rounded-full bg-[#EBF4FD] text-[#0A66C2] border border-[#DCE6F1] flex items-center justify-center text-[10px] font-bold">2</span>
-                        <h3 class="text-[14px] font-bold text-gray-900 uppercase tracking-wider">{% trans "Current Focus" %}</h3>
+            <!-- SECTION 2: CURRENT FOCUS -->
+            <div>
+                <h3 class="text-[18px] font-bold text-[#0F172A] mb-6 border-b border-[#E2E8F0] pb-3 tracking-tight nav-heading">
+                    {% trans "Professional Narrative" %}
+                </h3>
+
+                <div class="space-y-8">
+                    <div>
+                        <label class="text-[14.5px] font-semibold text-[#0F172A] mb-1 block">{% trans "Profile Headline" %}</label>
+                        <p class="text-[13.5px] text-[#64748B] mb-3">{% trans "Combine your status and goals into a short, impactful headline." %}</p>
+                        {{ form.headline }}
+                        {% if form.headline.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.headline.errors.0 }}</p>{% endif %}
                     </div>
 
-                    <div class="space-y-5">
+                    <div>
+                        <label class="text-[14.5px] font-semibold text-[#0F172A] mb-1 block">{% trans "Currently Working On" %}</label>
+                        <p class="text-[13.5px] text-[#64748B] mb-3">{% trans "This is your space to stay active and meet like-minded people in the community. Post exactly what you are doing and who you are looking for, whether it is a co-founder or someone with the same mindset to grow together" %}</p>
+                        {{ form.right_now }}
+                        {% if form.right_now.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.right_now.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 bg-[#F8FAFC] border border-[#E2E8F0] p-6 rounded-2xl">
                         <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-1 block">{% trans "Profile Headline" %}</label>
-                            <p class="text-[13px] text-gray-500 mb-2">{% trans "Combine your status and goals into a unique headline (e.g., '2nd Year Student | Aspiring AI Engineer')." %}</p>
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                    <i data-lucide="type" class="h-4 w-4 text-gray-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                                </div>
-                                {{ form.headline }}
+                            <label class="text-[14px] font-semibold text-[#334155] mb-2 block">{% trans "Current Objective" %}</label>
+                            <div class="select-wrapper">
+                                {{ form.current_search }}
                             </div>
-                            {% if form.headline.errors %}<p class="text-red-500 text-xs mt-1">{{ form.headline.errors.0 }}</p>{% endif %}
+                            {% if form.current_search.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.current_search.errors.0 }}</p>{% endif %}
                         </div>
 
                         <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-1 block">{% trans "Currently Working On" %}</label>
-                            <p class="text-[13px] text-gray-500 mb-2">{% trans "Describe what you are currently building, learning, or doing." %}</p>
-                            {{ form.right_now }}
-                            {% if form.right_now.errors %}<p class="text-red-500 text-xs mt-1">{{ form.right_now.errors.0 }}</p>{% endif %}
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Current Objective" %}</label>
-                                <div class="relative group">
-                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
-                                        <i data-lucide="target" class="h-4 w-4 text-gray-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                                    </div>
-                                    {{ form.current_search }}
-                                    <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none bg-transparent">
-                                        <i data-lucide="chevron-down" class="h-4 w-4 text-gray-400"></i>
-                                    </div>
-                                </div>
-                                {% if form.current_search.errors %}<p class="text-red-500 text-xs mt-1">{{ form.current_search.errors.0 }}</p>{% endif %}
+                            <label class="text-[14px] font-semibold text-[#334155] mb-2 block">{% trans "Availability Status" %}</label>
+                            <div class="select-wrapper">
+                                {{ form.collaboration_status }}
                             </div>
-
-                            <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Collaboration Status" %}</label>
-                                <div class="relative group">
-                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
-                                        <i data-lucide="radio" class="h-4 w-4 text-gray-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                                    </div>
-                                    {{ form.collaboration_status }}
-                                    <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none bg-transparent">
-                                        <i data-lucide="chevron-down" class="h-4 w-4 text-gray-400"></i>
-                                    </div>
-                                </div>
-                                {% if form.collaboration_status.errors %}<p class="text-red-500 text-xs mt-1">{{ form.collaboration_status.errors.0 }}</p>{% endif %}
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-1 block">{% trans "My Narrative (Bio)" %}</label>
-                            <p class="text-[13px] text-gray-500 mb-2">{% trans "Share the background and unique journey that led you to where you are today." %}</p>
-                            <!-- Uses the extended #id_bio_narrative height automatically -->
-                            {{ form.bio_narrative }}
-                            {% if form.bio_narrative.errors %}<p class="text-red-500 text-xs mt-1">{{ form.bio_narrative.errors.0 }}</p>{% endif %}
+                            {% if form.collaboration_status.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.collaboration_status.errors.0 }}</p>{% endif %}
                         </div>
                     </div>
-                </div>
 
-                <!-- ACTIONS -->
-                <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-gray-100">
-                    <a href="{% url 'dashboard' %}" class="btn-secondary w-full sm:w-auto">{% trans "Cancel" %}</a>
-                    <button type="submit" class="btn-primary w-full sm:w-auto">
-                        <i data-lucide="save" class="w-4 h-4"></i> {% trans "Save Settings" %}
-                    </button>
+                    <div>
+                        <label class="text-[14.5px] font-semibold text-[#0F172A] mb-1 block">{% trans "My Story (Bio)" %}</label>
+                        <p class="text-[13.5px] text-[#64748B] mb-3">{% trans "Share your background, the unique journey that led you here, and where you want to go next." %}</p>
+                        {{ form.bio_narrative }}
+                        {% if form.bio_narrative.errors %}<p class="text-rose-500 text-[12.5px] font-medium mt-1.5">{{ form.bio_narrative.errors.0 }}</p>{% endif %}
+                    </div>
                 </div>
-            </form>
-        </div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-8 border-t border-[#E2E8F0]">
+                <a href="{% url 'dashboard' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1">{% trans "Cancel" %}</a>
+                <button type="submit" class="btn-primary w-full sm:w-auto shadow-sm order-1 sm:order-2">
+                    {% trans "Save Settings" %}
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -261,19 +276,19 @@
         <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
     </a>
-    <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+    <a href="{% url 'visionary_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="layers" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+        <span class="text-[10px] font-medium mt-1">{% trans "Activities" %}</span>
     </a>
-    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="users" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
     </a>
-    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="briefcase" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
     </a>
-    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
+    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="user-circle" class="w-6 h-6"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
     </a>
@@ -281,20 +296,11 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // Auto-apply structural styling to inputs
+        // Auto-apply structural styling to inputs, completely stripping inline icons
         const formFields = document.querySelectorAll('input:not([type="hidden"]), select, textarea');
 
         formFields.forEach(field => {
             field.classList.add('magic-input');
-
-            // Textarea special sizing applied natively via css class
-            // Icon spacing detection
-            if (field.parentElement && field.parentElement.querySelector('.left-0')) {
-                field.classList.add('magic-input-icon-left');
-            }
-            if (field.parentElement && field.parentElement.querySelector('.right-0')) {
-                field.classList.add('magic-input-icon-right');
-            }
         });
 
         if (typeof lucide !== 'undefined') {
