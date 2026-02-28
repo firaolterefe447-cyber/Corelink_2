@@ -96,27 +96,15 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    /* Prevent body scroll on desktop */
+    /* Lock body scroll to prevent bouncy behavior */
     @media (min-width: 768px) { body { overflow: hidden; } }
 
     {% if active_partner %}
-    /* SURGICAL FIX: Ultimate Mobile Keyboard Lockdown.
-       This strictly prevents the browser from physically pushing the header out of view. */
+    /* Core fix for mobile apps */
     @media (max-width: 767px) {
         html, body {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            right: 0 !important;
-            bottom: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-            overflow: hidden !important;
-            touch-action: none !important;
-        }
-        .touch-scroll-area {
-            touch-action: pan-y !important;
-            -webkit-overflow-scrolling: touch !important;
+            height: 100%;
+            overflow: hidden;
         }
     }
     {% endif %}
@@ -134,14 +122,15 @@
 
     .input-ring-focus { transition: all 0.2s cubic-bezier(0.2, 0, 0, 1); }
     .input-ring-focus:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.15); }
+
+    /* Fix Apple iOS Zoom Bug */
     textarea { font-size: 16px !important; }
 </style>
 
-<!-- MAIN APP CONTAINER (Strictly attached to viewport on mobile) -->
-<div class="relative w-full max-w-[80rem] mx-auto flex flex-col h-[100dvh] md:h-screen transition-all duration-0
+<!-- MAIN APP CONTAINER -->
+<div class="relative w-full max-w-[80rem] mx-auto flex flex-col h-[100dvh] transition-all duration-0
             {% if active_partner %}
-                /* Full bleed fixed native feel on mobile to stop push-up */
-                fixed inset-0 z-[100] bg-white md:relative md:z-0 md:bg-transparent md:pt-[100px] md:pb-8 md:px-6
+                pt-0 pb-0 md:pt-[100px] md:pb-8 md:px-6
             {% else %}
                 pt-[80px] pb-[80px] md:pt-[100px] md:pb-8 md:px-6
             {% endif %}">
@@ -164,18 +153,18 @@
             </div>
 
             <!-- Conversation List -->
-            <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1 bg-white touch-scroll-area">
+            <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1 bg-white">
                 {% for chat in sidebar_chats %}
                 <a href="{% url 'chat_with' chat.user.id %}" class="flex items-center gap-3.5 p-3 rounded-xl transition-all duration-200 group relative
                     {% if chat.user == active_partner %}bg-[#F0F6FF] scale-[0.99] border border-[#BFDBFE]{% else %}hover:bg-[#F8FAFC] border border-transparent{% endif %}">
 
-                    <!-- Avatar with "None" string fix & styled initial letter -->
+                    <!-- Avatar with guaranteed Name Initial Fix -->
                     <div class="relative shrink-0">
                         <div class="h-[52px] w-[52px] rounded-full bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center overflow-hidden">
                             {% if chat.user.avatar and chat.user.avatar.name %}
                                 <img src="{{ chat.user.avatar.url }}" class="h-full w-full object-cover">
                             {% else %}
-                                <span class="font-bold text-[22px] text-[#0A66C2] uppercase">{{ chat.user.first_name|default:chat.user.username|slice:":1" }}</span>
+                                <span class="font-bold text-[20px] text-[#0A66C2] uppercase">{{ chat.user.first_name|default:chat.user.username|slice:":1" }}</span>
                             {% endif %}
                         </div>
                         {% if chat.unread > 0 %}
@@ -222,16 +211,17 @@
 
             {% if active_partner %}
 
-                <!-- 1. CHAT HEADER (Structurally glued to top using flex flow) -->
-                <div class="shrink-0 h-[65px] md:h-[76px] bg-white border-b border-[#E2E8F0] flex items-center justify-between px-3 md:px-6 pt-safe z-20 shadow-sm">
+                <!-- 1. CHAT HEADER (TELEGRAM STYLE: Strictly pinned to the top on mobile) -->
+                <!-- The classes 'fixed top-0 left-0 right-0 z-[100]' make it impossible for the browser to scroll this away -->
+                <div class="fixed top-0 left-0 right-0 md:static z-[100] h-[70px] md:h-[76px] shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center justify-between px-3 md:px-6 pt-safe shadow-sm">
 
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="flex items-center gap-3 min-w-0 flex-1 py-1">
                         <!-- Mobile Back Button -->
                         <a href="{% url 'chat_hub' %}" class="md:hidden w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-[#64748B] hover:bg-[#F8FAFC] transition-colors shrink-0 active:bg-[#E2E8F0]">
                             <i data-lucide="chevron-left" class="w-7 h-7"></i>
                         </a>
 
-                        <!-- Avatar with "None" string fix & styled initial letter -->
+                        <!-- Avatar with guaranteed Name Initial Fix -->
                         <div class="h-[40px] w-[40px] md:h-[46px] md:w-[46px] rounded-full bg-[#E0F2FE] border border-[#BAE6FD] shadow-sm flex items-center justify-center overflow-hidden shrink-0">
                             {% if active_partner.avatar and active_partner.avatar.name %}
                                 <img src="{{ active_partner.avatar.url }}" class="h-full w-full object-cover">
@@ -254,15 +244,16 @@
                     </a>
                 </div>
 
-                <!-- 2. MESSAGES SCROLL AREA (Flex-1 perfectly fills middle gap) -->
-                <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 space-y-4 touch-scroll-area relative w-full">
+                <!-- 2. MESSAGES SCROLL AREA -->
+                <!-- Mobile padding (pt-[85px]) ensures text isn't hidden behind the fixed header -->
+                <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 pt-[85px] md:pt-8 md:p-8 space-y-4 w-full relative">
                     <div id="chat-box" hx-get="{% url 'chat_with' active_partner.id %}" hx-trigger="every 3s" hx-swap="innerHTML">
                         {% include 'workspace/partials/message_list.html' %}
                     </div>
                 </div>
 
                 <!-- 3. INPUT AREA (Premium Pill Design) -->
-                <div class="shrink-0 bg-white border-t border-[#E2E8F0] pb-safe z-20">
+                <div class="shrink-0 bg-white border-t border-[#E2E8F0] pb-safe z-20 relative">
                     <div class="p-3 md:p-5 max-w-4xl mx-auto w-full">
                         <form method="POST" class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-[1.5rem] p-1.5 flex items-end input-ring-focus shadow-sm">
                             {% csrf_token %}
@@ -278,7 +269,7 @@
                                 required
                                 rows="1"
                                 placeholder="{% trans 'Type a message...' %}"
-                                class="flex-1 bg-transparent text-[#0F172A] border-none px-3 py-3 min-h-[44px] max-h-[140px] text-[16px] font-medium leading-[1.4] focus:ring-0 resize-none outline-none placeholder-[#94A3B8] custom-scroll transition-all m-0 block w-full touch-scroll-area"
+                                class="flex-1 bg-transparent text-[#0F172A] border-none px-3 py-3 min-h-[44px] max-h-[140px] text-[16px] font-medium leading-[1.4] focus:ring-0 resize-none outline-none placeholder-[#94A3B8] custom-scroll transition-all m-0 block w-full"
                                 oninput="resizeChatInput(this)"></textarea>
 
                             <button type="submit" class="shrink-0 w-[42px] h-[42px] mb-0.5 bg-[#0A66C2] hover:bg-[#004182] rounded-full text-white shadow-md transition-all duration-200 active:scale-90 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed">
@@ -394,9 +385,9 @@
         if (chatInput) {
             resizeChatInput(chatInput);
 
-            // Trigger scroll exactly when input is focused to handle Keyboard animation
+            // Trigger scroll exactly when input is focused
             chatInput.addEventListener('focus', () => {
-                setTimeout(scrollToBottom, 300); // Wait for mobile keyboard to rise
+                setTimeout(scrollToBottom, 300); // 300ms matches iOS keyboard rise speed
             });
 
             // "Enter to Send, Shift+Enter for newline" Feature
