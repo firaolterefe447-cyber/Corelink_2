@@ -10,35 +10,22 @@
 <div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
     {% if not is_inspector %}
     <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full gap-1">
-
-        <!-- 1. Dashboard -->
         <a href="{% url 'dashboard' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Dashboard" %}
         </a>
-
-        <!-- 2. Workspace -->
         <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
             <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
         </a>
-
-        <!-- 3. Network (ACTIVE) -->
         <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Network" %}</span>
         </div>
-
-        <!-- 4. Jobs -->
         <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
             <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
         </a>
-
-        <!-- 5. Profile -->
         <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2 group">
             <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Profile" %} <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
         </a>
-
         <div class="w-px h-5 bg-[#E2E8F0] mx-1"></div>
-
-        <!-- Right Side Actions -->
         <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 rounded-full text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2" title="{% trans 'Share Profile' %}">
             <i data-lucide="share-2" class="w-4 h-4"></i>
         </button>
@@ -57,12 +44,10 @@
 
 <!--
     ==============================================
-    MOBILE TOP ACTIONS (Inbox List Context)
+    MOBILE TOP ACTIONS
     ==============================================
 -->
 <div class="fixed top-4 left-0 right-0 z-50 justify-between items-center px-4 md:hidden pointer-events-none pt-safe gap-2 {% if active_partner %}hidden{% else %}flex{% endif %}">
-
-    <!-- LEFT: Back to Network Button -->
     <div class="flex items-center gap-2 pointer-events-auto">
         {% if is_inspector %}
         <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="w-10 h-10 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm text-[#334155] rounded-full flex items-center justify-center transition-colors">
@@ -77,8 +62,6 @@
         </div>
         {% endif %}
     </div>
-
-    <!-- RIGHT: Standard Profile Actions -->
     <div class="flex items-center gap-2 pointer-events-auto">
         <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="w-10 h-10 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm text-[#334155] rounded-full flex items-center justify-center transition-colors active:scale-95">
             <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -112,26 +95,31 @@
         background: var(--bg-color);
         color: var(--text-dark);
         -webkit-font-smoothing: antialiased;
-        overscroll-behavior-y: none; /* Stops iOS rubber banding inside the app view */
+        overscroll-behavior-y: none;
     }
 
-    /* Prevent body scroll on desktop to keep app frame rigid */
     @media (min-width: 768px) { body { overflow: hidden; } }
 
     {% if active_partner %}
-    /* CORE FIX 1: Strict lock on HTML and Body with !important to overpower Safari */
+    /* ULTIMATE iOS SAFARI FIX: Do NOT use fixed on body. Use relative + absolute inner container */
     @media (max-width: 767px) {
         html, body {
-            position: fixed !important;
-            inset: 0 !important;
-            width: 100vw !important;
-            height: 100dvh !important;
+            height: 100% !important;
+            width: 100% !important;
             overflow: hidden !important;
+            position: relative !important; /* Forces Safari to respect inner absolute positioning */
             overscroll-behavior: none !important;
-            touch-action: none !important; /* Physically prevents touch-dragging the entire body */
+            touch-action: none !important;
+            margin: 0; padding: 0;
         }
 
-        /* Re-enable touch scrolling ONLY inside the specific message list */
+        #mobile-app-container {
+            position: absolute !important;
+            left: 0;
+            right: 0;
+            /* Height and Top will be manipulated by visualViewport API */
+        }
+
         #chat-scroll-container {
             touch-action: pan-y !important;
             -webkit-overflow-scrolling: touch;
@@ -140,46 +128,35 @@
     {% endif %}
 
     h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.01em; }
-
-    /* Custom Elegant Scrollbar */
     .custom-scroll::-webkit-scrollbar { width: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-
-    /* Chat input focus ring animation */
     .input-ring-focus { transition: all 0.2s cubic-bezier(0.2, 0, 0, 1); }
     .input-ring-focus:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.15); }
 
-    /* Fix Apple iOS Zoom Bug */
+    /* Prevent Safari auto-zoom */
     textarea { font-size: 16px !important; }
 </style>
 
-<!-- MAIN APP CONTAINER (Dynamic Margins based on State) -->
-<!-- CORE FIX 2: Fixed inset-0 wrapper forces the layout out of standard document flow -->
-<div class="w-full max-w-[80rem] mx-auto flex flex-col transition-all duration-0
+<!-- MAIN APP CONTAINER -->
+<!-- Assigned ID `mobile-app-container` for the JS Engine to control -->
+<div id="mobile-app-container" class="w-full max-w-[80rem] mx-auto flex flex-col transition-all duration-0
             {% if active_partner %}
-                fixed inset-0 h-[100dvh] md:relative md:inset-auto md:h-[100dvh] pt-0 pb-0 md:pt-[100px] md:pb-8 md:px-6 z-[60] md:z-auto
+                absolute inset-x-0 h-full md:relative md:inset-auto md:h-[100dvh] pt-0 pb-0 md:pt-[100px] md:pb-8 md:px-6 z-[60] md:z-auto
             {% else %}
                 relative h-[100dvh] pt-[80px] pb-[80px] md:pt-[100px] md:pb-8 md:px-6
             {% endif %}">
 
-    <!-- THE UI WRAPPER -->
     <div class="w-full h-full bg-white md:border border-[#E2E8F0] md:rounded-2xl md:shadow-sm flex flex-col md:flex-row overflow-hidden relative">
 
-        <!-- =============================================
-             LEFT COLUMN: THE SIDEBAR (Inbox List)
-             ============================================= -->
-        <div class="w-full md:w-[350px] lg:w-[400px] flex-col bg-white md:border-r border-[#E2E8F0] shrink-0 h-full z-10
-                    {% if active_partner %}hidden md:flex{% else %}flex{% endif %}">
-
-            <!-- Sidebar Header (Desktop) -->
+        <!-- LEFT COLUMN: SIDEBAR -->
+        <div class="w-full md:w-[350px] lg:w-[400px] flex-col bg-white md:border-r border-[#E2E8F0] shrink-0 h-full z-10 {% if active_partner %}hidden md:flex{% else %}flex{% endif %}">
             <div class="hidden md:flex p-5 border-b border-[#E2E8F0] bg-white items-center justify-between shrink-0 h-[76px]">
                 <div class="flex items-center gap-3">
-                    <a href="{% url 'nexus_feed' %}" class="w-9 h-9 flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] hover:bg-[#F0F6FF] hover:text-[#0A66C2] hover:border-[#BFDBFE] rounded-full transition-all" title="{% trans 'Back to Network' %}">
+                    <a href="{% url 'nexus_feed' %}" class="w-9 h-9 flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] hover:bg-[#F0F6FF] hover:text-[#0A66C2] hover:border-[#BFDBFE] rounded-full transition-all">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     </a>
                     <h2 class="text-[20px] font-extrabold text-[#0F172A] nav-heading tracking-tight">{% trans "Inbox" %}</h2>
@@ -189,13 +166,11 @@
                 </div>
             </div>
 
-            <!-- Conversation List -->
             <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1 bg-white">
                 {% for chat in sidebar_chats %}
                 <a href="{% url 'chat_with' chat.user.id %}" class="flex items-center gap-3.5 p-3 rounded-xl transition-all duration-200 group relative
                     {% if chat.user == active_partner %}bg-[#F0F6FF] scale-[0.99] border border-[#BFDBFE]{% else %}hover:bg-[#F8FAFC] border border-transparent{% endif %}">
 
-                    <!-- Avatar with guaranteed Name Initial Fix -->
                     <div class="relative shrink-0">
                         <div class="h-[52px] w-[52px] rounded-full bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center overflow-hidden">
                             {% if chat.user.avatar and chat.user.avatar.name %}
@@ -209,7 +184,6 @@
                         {% endif %}
                     </div>
 
-                    <!-- Info -->
                     <div class="flex-grow min-w-0 pr-1">
                         <div class="flex justify-between items-center mb-1">
                             <h4 class="text-[15px] font-bold text-[#0F172A] truncate {% if chat.unread > 0 %}text-black{% endif %}">{{ chat.user.full_name }}</h4>
@@ -240,25 +214,17 @@
             </div>
         </div>
 
-        <!-- =============================================
-             RIGHT COLUMN: THE ACTIVE CHAT
-             ============================================= -->
-        <div class="w-full h-full flex flex-col bg-[#F8FAFC] relative flex-1
-                    {% if not active_partner %} hidden md:flex {% endif %}">
+        <!-- RIGHT COLUMN: THE ACTIVE CHAT -->
+        <div class="w-full h-full flex flex-col bg-[#F8FAFC] relative flex-1 {% if not active_partner %} hidden md:flex {% endif %}">
 
             {% if active_partner %}
 
-                <!-- 1. CHAT HEADER (Sticky, Native Mobile Flow) -->
-                <!-- CORE FIX 3a: shrink-0 guarantees the browser won't squish this when keyboard opens -->
+                <!-- CHAT HEADER: Strict shrink-0 -->
                 <div class="z-[50] min-h-[70px] md:min-h-[76px] shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center justify-between px-3 md:px-6 pt-safe pb-2 md:pb-0 shadow-sm relative">
-
                     <div class="flex items-center gap-3 min-w-0 flex-1 py-1">
-                        <!-- Mobile Back Button to Inbox List -->
                         <a href="{% url 'chat_hub' %}" class="md:hidden w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-[#64748B] hover:bg-[#F8FAFC] transition-colors shrink-0 active:bg-[#E2E8F0]">
                             <i data-lucide="chevron-left" class="w-7 h-7"></i>
                         </a>
-
-                        <!-- Avatar -->
                         <div class="h-[40px] w-[40px] md:h-[46px] md:w-[46px] rounded-full bg-[#E0F2FE] border border-[#BAE6FD] shadow-sm flex items-center justify-center overflow-hidden shrink-0">
                             {% if active_partner.avatar and active_partner.avatar.name %}
                                 <img src="{{ active_partner.avatar.url }}" class="h-full w-full object-cover">
@@ -266,14 +232,10 @@
                                 <span class="font-bold text-[18px] text-[#0A66C2] uppercase">{{ active_partner.full_name|default:active_partner.username|slice:":1"|default:"?" }}</span>
                             {% endif %}
                         </div>
-
-                        <!-- Info -->
                         <div class="min-w-0 pr-2 flex flex-col justify-center">
                             <h3 class="font-bold text-[#0F172A] text-[15px] md:text-[17px] leading-tight nav-heading truncate">{{ active_partner.full_name }}</h3>
                         </div>
                     </div>
-
-                    <!-- See Profile Button -->
                     <a href="{{ active_partner.get_absolute_url|default:'#' }}" target="_blank" class="shrink-0 px-4 py-2 bg-white border border-[#E2E8F0] rounded-full text-[12px] font-bold text-[#334155] shadow-sm flex items-center gap-1.5 hover:text-[#0A66C2] hover:bg-[#F8FAFC] transition-colors active:scale-95">
                         <span class="hidden sm:inline">{% trans "View Profile" %}</span>
                         <span class="sm:hidden">{% trans "Profile" %}</span>
@@ -281,26 +243,21 @@
                     </a>
                 </div>
 
-                <!-- 2. MESSAGES SCROLL AREA -->
-                <!-- CORE FIX 3b: flex-1 takes up the remaining height, adjusting to the visual viewport -->
+                <!-- MESSAGES AREA -->
                 <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 space-y-4 w-full relative">
                     <div id="chat-box" hx-get="{% url 'chat_with' active_partner.id %}" hx-trigger="every 3s" hx-swap="innerHTML">
                         {% include 'workspace/partials/message_list.html' %}
                     </div>
                 </div>
 
-                <!-- 3. INPUT AREA (Premium Pill Design) -->
-                <!-- CORE FIX 3c: shrink-0 sits on the bottom securely -->
+                <!-- INPUT AREA: Strict shrink-0 -->
                 <div class="shrink-0 bg-white border-t border-[#E2E8F0] pb-safe z-20 relative">
                     <div class="p-3 md:p-5 max-w-4xl mx-auto w-full">
                         <form method="POST" class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-[1.5rem] p-1.5 flex items-end input-ring-focus shadow-sm">
                             {% csrf_token %}
-
                             <button type="button" class="shrink-0 w-[42px] h-[42px] rounded-full text-[#94A3B8] hover:text-[#0A66C2] hover:bg-blue-50 flex items-center justify-center transition-colors mb-0.5 hidden sm:flex">
                                 <i data-lucide="paperclip" class="w-5 h-5"></i>
                             </button>
-
-                            <!-- Font size 16px crucial for iOS Safari -->
                             <textarea
                                 id="chat-message-input"
                                 name="body"
@@ -309,7 +266,6 @@
                                 placeholder="{% trans 'Type a message...' %}"
                                 class="flex-1 bg-transparent text-[#0F172A] border-none px-3 py-3 min-h-[44px] max-h-[140px] text-[16px] font-medium leading-[1.4] focus:ring-0 resize-none outline-none placeholder-[#94A3B8] custom-scroll transition-all m-0 block w-full"
                                 oninput="resizeChatInput(this)"></textarea>
-
                             <button type="submit" class="shrink-0 w-[42px] h-[42px] mb-0.5 bg-[#0A66C2] hover:bg-[#004182] rounded-full text-white shadow-md transition-all duration-200 active:scale-90 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed">
                                 <i data-lucide="send" class="w-[18px] h-[18px] ml-0.5 group-active:-translate-y-0.5 group-active:translate-x-0.5 transition-transform"></i>
                             </button>
@@ -321,7 +277,6 @@
                 </div>
 
             {% else %}
-                <!-- Empty State (Desktop Only) -->
                 <div class="flex-1 flex flex-col items-center justify-center text-center p-8 bg-[#F8FAFC]">
                     <div class="relative w-24 h-24 mb-6">
                         <div class="absolute inset-0 bg-[#E0F2FE] rounded-full animate-pulse opacity-60"></div>
@@ -340,35 +295,26 @@
     </div>
 </div>
 
-<!-- ==============================================
-     MOBILE BOTTOM NAVIGATION (NETWORK ACTIVE)
-     (Hidden securely when inside an active chat!)
-     ============================================== -->
+<!-- BOTTOM NAV -->
 {% if not is_inspector %}
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-[#E2E8F0] justify-between items-center w-full h-[65px] {% if active_partner %}hidden{% else %}flex{% endif %}" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
-
     <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="layout-dashboard" class="w-[22px] h-[22px]"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
     </a>
-
     <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="layers" class="w-[22px] h-[22px]"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
     </a>
-
-    <!-- NETWORK ACTIVE -->
     <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
         <div class="absolute top-0 w-8 h-[3px] bg-[#0A66C2] rounded-b-full"></div>
         <i data-lucide="users" class="w-[22px] h-[22px] fill-[#0A66C2]/10"></i>
         <span class="text-[10px] font-bold mt-1 tracking-wide">{% trans "Network" %}</span>
     </a>
-
     <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="briefcase" class="w-[22px] h-[22px]"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
     </a>
-
     <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-[#64748B] hover:text-[#0A66C2]">
         <i data-lucide="user-circle" class="w-[22px] h-[22px]"></i>
         <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
@@ -386,22 +332,16 @@
         lucide.createIcons();
     }
 
-    // Elegant Toast Notification
-    let shareToastTimeout;
     function copyExactProfileLink(djangoUrlPath) {
         const fullUrl = window.location.origin + djangoUrlPath;
         navigator.clipboard.writeText(fullUrl).then(() => {
             const toast = document.getElementById('share-toast');
-            clearTimeout(shareToastTimeout);
             toast.classList.remove('translate-y-20', 'opacity-0');
             if (navigator.vibrate) navigator.vibrate(10);
-            shareToastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+            setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
         });
     }
 
-    // Intelligent Scroll Logic
     function scrollToBottom() {
         const container = document.getElementById('chat-scroll-container');
         if (container) {
@@ -409,36 +349,61 @@
         }
     }
 
-    // Auto-Resizing Input Logic (Telegram/iMessage style)
     function resizeChatInput(el) {
-        el.style.height = 'auto'; // Reset instantly
-        let newHeight = Math.min(el.scrollHeight, 140); // Max height 140px
+        el.style.height = 'auto';
+        let newHeight = Math.min(el.scrollHeight, 140);
         el.style.height = newHeight + 'px';
-
-        if (el.scrollHeight > 140) {
-            el.style.overflowY = 'auto';
-        } else {
-            el.style.overflowY = 'hidden';
-        }
+        el.style.overflowY = el.scrollHeight > 140 ? 'auto' : 'hidden';
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         setTimeout(scrollToBottom, 50);
 
         const chatInput = document.getElementById('chat-message-input');
+        const appContainer = document.getElementById('mobile-app-container');
+
+        // =========================================================================
+        // ULTIMATE SAFARI KEYBOARD FIX ENGINE
+        // Actively computes physical screen size and forces the app container
+        // to stay anchored, perfectly countering Safari's document scroll push.
+        // =========================================================================
+        if (window.visualViewport && appContainer && window.innerWidth < 768) {
+            const viewportHandler = () => {
+                // Get the physical height minus the keyboard
+                const vvHeight = window.visualViewport.height;
+                // Get exactly how far Safari pushed the screen up
+                const vvOffset = window.visualViewport.offsetTop;
+
+                // Set the container size exactly to the open space
+                appContainer.style.height = vvHeight + 'px';
+                // Push the container down exactly as much as Safari pushed the document up
+                appContainer.style.top = vvOffset + 'px';
+
+                // Re-anchor body to zero to stop compounding bugs
+                window.scrollTo(0, 0);
+                document.body.scrollTop = 0;
+
+                scrollToBottom();
+            };
+
+            window.visualViewport.addEventListener('resize', viewportHandler);
+            window.visualViewport.addEventListener('scroll', viewportHandler);
+
+            // Kickoff initially
+            viewportHandler();
+        }
+
         if (chatInput) {
             resizeChatInput(chatInput);
 
-            // CORE FIX 4: Aggressive Javascript intervention to counter Safari's auto-scroll bug
+            // Double security against Safari on initial tap
             chatInput.addEventListener('focus', () => {
                 setTimeout(() => {
-                    window.scrollTo(0, 0); // Force the document scroll back to absolute zero
-                    document.body.scrollTop = 0; // Fallback for older browsers
-                    scrollToBottom(); // Push the messages wrapper to the bottom
-                }, 300); // 300ms matches the iOS keyboard opening speed
+                    window.scrollTo(0, 0);
+                    scrollToBottom();
+                }, 100);
             });
 
-            // "Enter to Send, Shift+Enter for newline" Feature
             chatInput.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     if (window.innerWidth >= 768) {
@@ -456,13 +421,10 @@
         }
     });
 
-    // Handle HTMX live updates securely
     document.body.addEventListener('htmx:afterSwap', function(event) {
         if (event.detail.target.id === 'chat-box') {
             scrollToBottom();
-            if (typeof lucide !== 'undefined') {
-                lucide.createIcons();
-            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
     });
 </script>
