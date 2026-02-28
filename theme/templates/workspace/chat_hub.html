@@ -94,18 +94,25 @@
         background: var(--bg-color);
         color: var(--text-dark);
         -webkit-font-smoothing: antialiased;
-        overscroll-behavior-y: none; /* Stops iOS rubber banding inside the app view */
+        overscroll-behavior-y: none; /* Stops iOS rubber banding */
+        touch-action: pan-y; /* Prevent pinching/zooming the whole UI */
     }
 
-    /* Prevent body scroll on desktop to keep app frame rigid */
-    @media (min-width: 768px) { body { overflow: hidden; } }
+    /* Prevent body scroll on desktop and firmly lock mobile bounds when chatting */
+    @media (min-width: 768px) {
+        body { overflow: hidden; }
+    }
 
-    /* For Mobile - Lock Body to Ensure Header Stays Put when Keyboard Opens */
     {% if active_partner %}
     @media (max-width: 767px) {
-        body {
+        /* Force lockdown of the document so the browser CANNOT push the page up */
+        html, body {
             height: 100dvh;
+            width: 100vw;
             overflow: hidden !important;
+            position: fixed;
+            top: 0;
+            left: 0;
         }
     }
     {% endif %}
@@ -129,13 +136,14 @@
     textarea { font-size: 16px !important; }
 </style>
 
-<!-- MAIN APP CONTAINER (Dynamic Margins based on State) -->
-<div class="relative w-full max-w-[80rem] mx-auto flex flex-col h-[100dvh] md:h-screen transition-all duration-0
+<!-- MAIN APP CONTAINER (Strict Flex Column for dynamic sizing) -->
+<div class="relative w-full max-w-[80rem] mx-auto flex flex-col h-[100dvh] transition-all duration-0
             {% if active_partner %}
-                /* Full bleed native feel on mobile */
+                /* Full bleed native feel on mobile (0 padding). Lets flex handle layout completely */
+                pt-0 pb-0
                 md:pt-[100px] md:pb-8 md:px-6
             {% else %}
-                /* Padding for mobile navbars */
+                /* Padding for mobile navbars when inactive */
                 pt-[80px] pb-[80px] md:pt-[100px] md:pb-8 md:px-6
             {% endif %}">
 
@@ -162,13 +170,15 @@
                 <a href="{% url 'chat_with' chat.user.id %}" class="flex items-center gap-3.5 p-3 rounded-xl transition-all duration-200 group relative
                     {% if chat.user == active_partner %}bg-[#F0F6FF] scale-[0.99] border border-[#BFDBFE]{% else %}hover:bg-[#F8FAFC] border border-transparent{% endif %}">
 
-                    <!-- Avatar -->
+                    <!-- Avatar with Fallback Logic -->
                     <div class="relative shrink-0">
                         <div class="h-[52px] w-[52px] rounded-full bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center overflow-hidden">
                             {% if chat.user.avatar %}
                                 <img src="{{ chat.user.avatar.url }}" class="h-full w-full object-cover">
-                            {% else %}
+                            {% elif chat.user.first_name %}
                                 <span class="font-bold text-[18px] text-[#0A66C2] uppercase">{{ chat.user.first_name|slice:":1" }}</span>
+                            {% else %}
+                                <span class="font-bold text-[18px] text-[#0A66C2] uppercase">{{ chat.user.username|slice:":1" }}</span>
                             {% endif %}
                         </div>
                         {% if chat.unread > 0 %}
@@ -215,22 +225,24 @@
 
             {% if active_partner %}
 
-                <!-- 1. CHAT HEADER (Sticky & Locked on Mobile) -->
-                <!-- We use "fixed top-0 left-0 right-0 md:static" so on mobile it never scrolls off screen -->
-                <div class="fixed top-0 left-0 right-0 md:static z-[60] h-[70px] md:h-[76px] shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center justify-between px-3 md:px-6 pt-safe md:pt-0 shadow-sm transition-all">
+                <!-- 1. CHAT HEADER (Flow Layout, NOT fixed) -->
+                <!-- Because it is 'shrink-0' in a flex column, it will naturally stick to the top -->
+                <div class="shrink-0 flex items-center justify-between px-3 md:px-6 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-[0_4px_12px_rgba(0,0,0,0.02)] pt-safe z-20" style="min-height: 70px;">
 
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="flex items-center gap-3 min-w-0 flex-1 py-2">
                         <!-- Mobile Back Button -->
                         <a href="{% url 'chat_hub' %}" class="md:hidden w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-[#64748B] hover:bg-[#F8FAFC] transition-colors shrink-0 active:bg-[#E2E8F0]">
                             <i data-lucide="chevron-left" class="w-7 h-7"></i>
                         </a>
 
-                        <!-- Avatar -->
+                        <!-- Avatar with Fallback Logic -->
                         <div class="h-[40px] w-[40px] md:h-[46px] md:w-[46px] rounded-full bg-white border border-[#E2E8F0] shadow-sm flex items-center justify-center overflow-hidden shrink-0">
                             {% if active_partner.avatar %}
                                 <img src="{{ active_partner.avatar.url }}" class="h-full w-full object-cover">
-                            {% else %}
+                            {% elif active_partner.first_name %}
                                 <span class="font-bold text-[16px] text-[#0A66C2] uppercase">{{ active_partner.first_name|slice:":1" }}</span>
+                            {% else %}
+                                <span class="font-bold text-[16px] text-[#0A66C2] uppercase">{{ active_partner.username|slice:":1" }}</span>
                             {% endif %}
                         </div>
 
@@ -249,14 +261,15 @@
                 </div>
 
                 <!-- 2. MESSAGES SCROLL AREA -->
-                <!-- Added pt-[90px] on mobile to prevent messages from hiding under the fixed header -->
-                <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 pt-[90px] md:pt-8 space-y-4 relative w-full">
+                <!-- Flex-1 forces this area to take the exact remaining space between the Header and the Input Area -->
+                <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 space-y-4 relative w-full">
                     <div id="chat-box" hx-get="{% url 'chat_with' active_partner.id %}" hx-trigger="every 3s" hx-swap="innerHTML">
                         {% include 'workspace/partials/message_list.html' %}
                     </div>
                 </div>
 
                 <!-- 3. INPUT AREA (Premium Pill Design) -->
+                <!-- Shrink-0 keeps it intact at the bottom -->
                 <div class="shrink-0 bg-white border-t border-[#E2E8F0] pb-safe z-20 relative">
                     <div class="p-3 md:p-5 max-w-4xl mx-auto w-full">
                         <form method="POST" class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-[1.5rem] p-1.5 flex items-end input-ring-focus shadow-sm">
@@ -389,17 +402,9 @@
         if (chatInput) {
             resizeChatInput(chatInput);
 
-            // Force iOS / Android to NOT scroll the whole page up when keyboard opens
+            // Using pure CSS fix now, so just make sure we scroll to bottom when keyboard opens
             chatInput.addEventListener('focus', () => {
-                // Ensure page scroll remains at the absolute top (counteracting Safari's auto-scroll)
-                setTimeout(() => {
-                    window.scrollTo(0, 0);
-                    scrollToBottom();
-                }, 100);
-                setTimeout(() => {
-                    window.scrollTo(0, 0);
-                    scrollToBottom();
-                }, 300); // 300ms matches iOS keyboard rise speed
+                setTimeout(scrollToBottom, 300); // Wait for iOS keyboard to rise
             });
 
             // "Enter to Send, Shift+Enter for newline" Feature
