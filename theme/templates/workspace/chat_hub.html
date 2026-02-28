@@ -119,16 +119,22 @@
     @media (min-width: 768px) { body { overflow: hidden; } }
 
     {% if active_partner %}
-    /* Core fix for mobile apps - Strictly anchors the view to prevent keyboard pushing the entire page up */
+    /* CORE FIX 1: Strict lock on HTML and Body with !important to overpower Safari */
     @media (max-width: 767px) {
         html, body {
-            height: 100dvh;
-            width: 100vw;
-            position: fixed;
-            top: 0;
-            left: 0;
-            overflow: hidden;
-            overscroll-behavior: none;
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none !important; /* Physically prevents touch-dragging the entire body */
+        }
+
+        /* Re-enable touch scrolling ONLY inside the specific message list */
+        #chat-scroll-container {
+            touch-action: pan-y !important;
+            -webkit-overflow-scrolling: touch;
         }
     }
     {% endif %}
@@ -153,11 +159,12 @@
 </style>
 
 <!-- MAIN APP CONTAINER (Dynamic Margins based on State) -->
-<div class="relative w-full max-w-[80rem] mx-auto flex flex-col h-[100dvh] transition-all duration-0
+<!-- CORE FIX 2: Fixed inset-0 wrapper forces the layout out of standard document flow -->
+<div class="w-full max-w-[80rem] mx-auto flex flex-col transition-all duration-0
             {% if active_partner %}
-                pt-0 pb-0 md:pt-[100px] md:pb-8 md:px-6
+                fixed inset-0 h-[100dvh] md:relative md:inset-auto md:h-[100dvh] pt-0 pb-0 md:pt-[100px] md:pb-8 md:px-6 z-[60] md:z-auto
             {% else %}
-                pt-[80px] pb-[80px] md:pt-[100px] md:pb-8 md:px-6
+                relative h-[100dvh] pt-[80px] pb-[80px] md:pt-[100px] md:pb-8 md:px-6
             {% endif %}">
 
     <!-- THE UI WRAPPER -->
@@ -242,6 +249,7 @@
             {% if active_partner %}
 
                 <!-- 1. CHAT HEADER (Sticky, Native Mobile Flow) -->
+                <!-- CORE FIX 3a: shrink-0 guarantees the browser won't squish this when keyboard opens -->
                 <div class="z-[50] min-h-[70px] md:min-h-[76px] shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center justify-between px-3 md:px-6 pt-safe pb-2 md:pb-0 shadow-sm relative">
 
                     <div class="flex items-center gap-3 min-w-0 flex-1 py-1">
@@ -274,6 +282,7 @@
                 </div>
 
                 <!-- 2. MESSAGES SCROLL AREA -->
+                <!-- CORE FIX 3b: flex-1 takes up the remaining height, adjusting to the visual viewport -->
                 <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 space-y-4 w-full relative">
                     <div id="chat-box" hx-get="{% url 'chat_with' active_partner.id %}" hx-trigger="every 3s" hx-swap="innerHTML">
                         {% include 'workspace/partials/message_list.html' %}
@@ -281,6 +290,7 @@
                 </div>
 
                 <!-- 3. INPUT AREA (Premium Pill Design) -->
+                <!-- CORE FIX 3c: shrink-0 sits on the bottom securely -->
                 <div class="shrink-0 bg-white border-t border-[#E2E8F0] pb-safe z-20 relative">
                     <div class="p-3 md:p-5 max-w-4xl mx-auto w-full">
                         <form method="POST" class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-[1.5rem] p-1.5 flex items-end input-ring-focus shadow-sm">
@@ -419,9 +429,13 @@
         if (chatInput) {
             resizeChatInput(chatInput);
 
-            // Trigger scroll exactly when input is focused
+            // CORE FIX 4: Aggressive Javascript intervention to counter Safari's auto-scroll bug
             chatInput.addEventListener('focus', () => {
-                setTimeout(scrollToBottom, 300); // 300ms matches iOS keyboard rise speed
+                setTimeout(() => {
+                    window.scrollTo(0, 0); // Force the document scroll back to absolute zero
+                    document.body.scrollTop = 0; // Fallback for older browsers
+                    scrollToBottom(); // Push the messages wrapper to the bottom
+                }, 300); // 300ms matches the iOS keyboard opening speed
             });
 
             // "Enter to Send, Shift+Enter for newline" Feature
