@@ -100,6 +100,16 @@
     /* Prevent body scroll on desktop to keep app frame rigid */
     @media (min-width: 768px) { body { overflow: hidden; } }
 
+    /* For Mobile - Lock Body to Ensure Header Stays Put when Keyboard Opens */
+    {% if active_partner %}
+    @media (max-width: 767px) {
+        body {
+            height: 100dvh;
+            overflow: hidden !important;
+        }
+    }
+    {% endif %}
+
     h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.01em; }
 
     /* Custom Elegant Scrollbar */
@@ -205,8 +215,9 @@
 
             {% if active_partner %}
 
-                <!-- 1. CHAT HEADER (Sticky, Glassmorphism) -->
-                <div class="h-[65px] md:h-[76px] shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center justify-between px-3 md:px-6 pt-safe md:pt-0 z-20 shadow-[0_4px_12px_rgba(0,0,0,0.02)]">
+                <!-- 1. CHAT HEADER (Sticky & Locked on Mobile) -->
+                <!-- We use "fixed top-0 left-0 right-0 md:static" so on mobile it never scrolls off screen -->
+                <div class="fixed top-0 left-0 right-0 md:static z-[60] h-[70px] md:h-[76px] shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] flex items-center justify-between px-3 md:px-6 pt-safe md:pt-0 shadow-sm transition-all">
 
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                         <!-- Mobile Back Button -->
@@ -238,14 +249,15 @@
                 </div>
 
                 <!-- 2. MESSAGES SCROLL AREA -->
-                <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 space-y-4 relative w-full">
+                <!-- Added pt-[90px] on mobile to prevent messages from hiding under the fixed header -->
+                <div id="chat-scroll-container" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-8 pt-[90px] md:pt-8 space-y-4 relative w-full">
                     <div id="chat-box" hx-get="{% url 'chat_with' active_partner.id %}" hx-trigger="every 3s" hx-swap="innerHTML">
                         {% include 'workspace/partials/message_list.html' %}
                     </div>
                 </div>
 
                 <!-- 3. INPUT AREA (Premium Pill Design) -->
-                <div class="shrink-0 bg-white border-t border-[#E2E8F0] pb-safe z-20">
+                <div class="shrink-0 bg-white border-t border-[#E2E8F0] pb-safe z-20 relative">
                     <div class="p-3 md:p-5 max-w-4xl mx-auto w-full">
                         <form method="POST" class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-[1.5rem] p-1.5 flex items-end input-ring-focus shadow-sm">
                             {% csrf_token %}
@@ -377,9 +389,17 @@
         if (chatInput) {
             resizeChatInput(chatInput);
 
-            // Trigger scroll exactly when input is focused to handle Keyboard animation
+            // Force iOS / Android to NOT scroll the whole page up when keyboard opens
             chatInput.addEventListener('focus', () => {
-                setTimeout(scrollToBottom, 300); // 300ms matches iOS keyboard rise speed
+                // Ensure page scroll remains at the absolute top (counteracting Safari's auto-scroll)
+                setTimeout(() => {
+                    window.scrollTo(0, 0);
+                    scrollToBottom();
+                }, 100);
+                setTimeout(() => {
+                    window.scrollTo(0, 0);
+                    scrollToBottom();
+                }, 300); // 300ms matches iOS keyboard rise speed
             });
 
             // "Enter to Send, Shift+Enter for newline" Feature
