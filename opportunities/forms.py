@@ -7,15 +7,6 @@ from .models import JobPost
 from profiles.models import CompanyMember
 
 
-# opportunities/forms.py
-
-from django import forms
-from django.utils.translation import gettext_lazy as _
-
-from .models import JobPost
-from profiles.models import CompanyMember
-
-
 class OpportunitySubmissionForm(forms.ModelForm):
     """
     The Master Form for creating Opportunities.
@@ -31,13 +22,13 @@ class OpportunitySubmissionForm(forms.ModelForm):
         model = JobPost
         fields =[
             # Core
-            'title', 'job_type', 'cover_image', 'description',
+            'title', 'job_type', 'level', 'cover_image', 'description',
             'is_remote', 'location', 'required_skills',
 
             # Financials
             'compensation_text', 'salary_min', 'salary_max',
 
-            # Deadlines (Added deadline_text)
+            # Deadlines
             'deadline_date', 'deadline_text', 'is_open_ended',
 
             # Challenge Mode (CoreLink Innovation)
@@ -47,6 +38,7 @@ class OpportunitySubmissionForm(forms.ModelForm):
             'is_external', 'external_url', 'external_company_name', 'external_company_logo',
         ]
         widgets = {
+            'level': forms.Select(attrs={'class': 'form-select'}),
             'description': forms.Textarea(attrs={
                 'rows': 5,
                 'placeholder': 'Describe the mission, requirements, and impact...',
@@ -89,7 +81,7 @@ class OpportunitySubmissionForm(forms.ModelForm):
             'cover_image', 'location', 'compensation_text', 'is_remote',
             'salary_min', 'salary_max', 'challenge_description',
             'external_url', 'external_company_name', 'external_company_logo',
-            'deadline_date', 'deadline_text' # Added here
+            'deadline_date', 'deadline_text'
         ]
         for field in optional_fields:
             self.fields[field].required = False
@@ -138,11 +130,7 @@ class OpportunitySubmissionForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
-        # 1. External Job Validation
-        is_external = cleaned_data.get('is_external')
-        external_url = cleaned_data.get('external_url')
-        if is_external and not external_url:
-            self.add_error('external_url', _("You must provide an External URL for external jobs."))
+        # 1. Removed External Job URL Validation to allow external posts without mandatory URLs
 
         # -----------------------------------------------------------------
         # 2. SMOOTH 3-WAY DEADLINE LOGIC (Zero-Friction Fix)
@@ -173,6 +161,8 @@ class OpportunitySubmissionForm(forms.ModelForm):
             self.add_error('salary_min', _("Minimum salary cannot be greater than maximum salary."))
 
         return cleaned_data
+
+
 class OpportunitySearchForm(forms.Form):
     """
     Smart, AI-ready search form used by the Feed View.
@@ -222,6 +212,15 @@ class OpportunitySearchForm(forms.Form):
 
     job_type = forms.ChoiceField(
         choices=[('', '💼 All Job Types')] + JobPost.JobType.choices,
+        required=False,
+        widget=forms.Select(attrs={
+            'class': 'form-select border-0 shadow-sm rounded-pill',
+            'style': 'background-color: #f8f9fa; cursor: pointer;'
+        })
+    )
+
+    level = forms.ChoiceField(
+        choices=[('', '🎓 All Levels')] + JobPost.ExperienceLevel.choices,
         required=False,
         widget=forms.Select(attrs={
             'class': 'form-select border-0 shadow-sm rounded-pill',
