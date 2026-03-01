@@ -43,6 +43,7 @@ class RapidJobPostAdminForm(forms.ModelForm):
             self.initial['status'] = JobPost.Status.ACTIVE  # Auto-publish!
             self.initial['source_name'] = 'Telegram / LinkedIn'
             self.initial['location'] = 'Addis Ababa'
+            self.initial['level'] = JobPost.ExperienceLevel.ANY # Default level
 
 
 # ==============================================================================
@@ -128,6 +129,7 @@ class JobPostAdmin(ModelAdmin):
         'company_or_user',
         'status_badge',
         'job_type_badge',
+        'level_badge',  # Added Level Badge
         'is_external',
         'views_count',
         'applications_count',
@@ -138,7 +140,7 @@ class JobPostAdmin(ModelAdmin):
     list_editable = ('is_external',)
 
     list_filter = (
-        'status', 'source_name', 'is_external', 'job_type', 'is_remote', 'requires_challenge'
+        'status', 'source_name', 'is_external', 'job_type', 'level', 'is_remote', 'requires_challenge'
     )
     search_fields = (
         'title', 'description', 'external_company_name', 'location'
@@ -154,7 +156,7 @@ class JobPostAdmin(ModelAdmin):
                 'status',
                 'title',
                 'description',
-                ('job_type', 'location', 'is_remote'),
+                ('job_type', 'level', 'location', 'is_remote'), # Added 'level' inline
             ),
             'description': "Set the primary job information and text payload here."
         }),
@@ -206,7 +208,7 @@ class JobPostAdmin(ModelAdmin):
     # Completely cleared readonly_fields so Admin can edit timestamps, counts, and slugs manually!
     readonly_fields = ()
 
-    actions = ['approve_jobs', 'reject_jobs', 'close_jobs', 'mark_as_telegram']
+    actions =['approve_jobs', 'reject_jobs', 'close_jobs', 'mark_as_telegram']
     actions_row = ['make_live_button', 'close_job_button']
 
     def save_model(self, request, obj, form, change):
@@ -239,6 +241,10 @@ class JobPostAdmin(ModelAdmin):
     @display(description=_("Job Type"), label=True)
     def job_type_badge(self, obj):
         return obj.job_type
+
+    @display(description=_("Level"), label=True)
+    def level_badge(self, obj):
+        return obj.level
 
     # =========================================================================
     # 🚀 1-CLICK ROW ACTION METHODS
