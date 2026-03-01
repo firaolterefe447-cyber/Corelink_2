@@ -105,7 +105,13 @@ class JobPost(TimeStampedModel):
 
     # --- 3. LOGIC & METADATA (Flexible Defaults) ---
     job_type = models.CharField(max_length=20, choices=JobType.choices, default=JobType.FULL_TIME)
-    level = models.CharField(max_length=20, choices=ExperienceLevel.choices, default=ExperienceLevel.ANY)
+    level = models.CharField(
+        max_length=20,
+        choices=ExperienceLevel.choices,
+        null=True,
+        blank=True,
+        help_text="Optional: Leave blank if not applicable or posting in bulk."
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     published_at = models.DateTimeField(null=True, blank=True)
 
