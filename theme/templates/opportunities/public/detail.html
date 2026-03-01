@@ -86,7 +86,8 @@
     <main class="max-w-[72rem] mx-auto px-0 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
 
         <!-- LEFT COLUMN: JOB DETAILS -->
-        <div class="lg:col-span-8 animate-fade-in-up delay-100">
+        <!-- Conditionally expand this to center if there's no apply block -->
+        <div class="{% if job.is_external and not job.external_link %}lg:col-span-10 lg:col-start-2{% else %}lg:col-span-8{% endif %} animate-fade-in-up delay-100">
             <div class="bg-white sm:border border-slate-200/70 sm:rounded-[24px] sm:shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden mb-8 relative z-10">
 
                 <div class="h-40 md:h-56 w-full relative sm:border-b border-slate-100">
@@ -130,7 +131,6 @@
                             </span>
                             <span class="text-slate-300 hidden md:inline">•</span>
                             <span class="flex items-center gap-1.5">
-                                <!-- CHANGED to published_at for accuracy -->
                                 <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i> {{ job.published_at|default:job.created_at|timesince }} ago
                             </span>
                         </div>
@@ -176,6 +176,8 @@
             </div>
         </div>
 
+        <!-- Render Right Column ONLY IF it is an internal job OR it has an external link -->
+        {% if not job.is_external or job.external_link %}
         <!-- RIGHT COLUMN: APPLICATION ACTION -->
         <div class="lg:col-span-4 animate-fade-in-up delay-200">
             <div class="bg-white sm:border border-slate-200/70 sm:rounded-[24px] shadow-[0_-4px_20px_rgb(0,0,0,0.03)] sm:shadow-[0_8px_30px_rgb(0,0,0,0.06)] p-6 md:p-8 sticky top-[140px] z-20">
@@ -220,7 +222,6 @@
 
                 {% else %}
                     <!-- INTERNAL APPLICATION FORM -->
-                    <!-- 🚀 FIXED: job.pk -> job.slug -->
                     <form action="{% url 'opportunities:apply' job.slug %}" method="POST" class="space-y-4 md:space-y-5">
                         {% csrf_token %}
 
@@ -262,6 +263,7 @@
 
             </div>
         </div>
+        {% endif %}
 
     </main>
 </div>
