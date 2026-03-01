@@ -426,8 +426,11 @@ class ExpertProjectAdmin(ModelAdmin):
 class VisionaryProjectAdmin(ModelAdmin):
     """
     Visionary Project Admin.
-    FIXED: Uses VisionaryProjectImageInline (Model: ProjectImage).
+    FIXED: Added search_fields to support JobApplicationAdmin.autocomplete_fields.
     """
+    # ADD THIS LINE:
+    search_fields = ('name',)
+
     list_display = ('name', 'profile_link', 'created_at')
     inlines = [VisionaryProjectImageInline]
 
@@ -435,8 +438,6 @@ class VisionaryProjectAdmin(ModelAdmin):
     def profile_link(self, obj):
         url = get_admin_url(obj.profile)
         return format_html(f'<a href="{url}" class="text-blue-600 hover:text-blue-900">View Profile</a>')
-
-
 @admin.register(CompanyMember)
 class CompanyMemberAdmin(ModelAdmin):
     # FIXED: 'role' added to list_display to support list_editable

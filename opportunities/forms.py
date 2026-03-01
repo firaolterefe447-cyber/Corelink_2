@@ -2,130 +2,183 @@
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
-from .models import JobPost, Skill
 
-from profiles.models import CompanyMember
-
-# opportunities/forms.py
-from django import forms
-from django.utils.translation import gettext_lazy as _
 from .models import JobPost
 from profiles.models import CompanyMember
 
-from django import forms
-from django.utils.translation import gettext_lazy as _
 
-
+# opportunities/forms.py
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-import uuid
+from .models import JobPost
+from profiles.models import CompanyMember
+
 
 class OpportunitySubmissionForm(forms.ModelForm):
+    """
+    The Master Form for creating Opportunities.
+    Handles: Internal Jobs, Challenges, and External Posts.
+    """
     post_as = forms.ChoiceField(
         label=_("Post As"),
-        required=True
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-select'})
     )
 
     class Meta:
         model = JobPost
-        fields = [
+        fields =[
+            # Core
             'title', 'job_type', 'cover_image', 'description',
-            'is_remote', 'location', 'compensation_text'
+            'is_remote', 'location', 'required_skills',
+
+            # Financials
+            'compensation_text', 'salary_min', 'salary_max',
+
+            # Deadlines (Added deadline_text)
+            'deadline_date', 'deadline_text', 'is_open_ended',
+
+            # Challenge Mode (CoreLink Innovation)
+            'requires_challenge', 'challenge_description',
+
+            # External Links
+            'is_external', 'external_url', 'external_company_name', 'external_company_logo',
         ]
         widgets = {
-            'description': forms.Textarea(
-                attrs={'rows': 5, 'placeholder': 'Describe the mission, requirements, and expectations...'}),
-            'compensation_text': forms.TextInput(
-                attrs={'placeholder': 'e.g., 15,000 ETB, Equity, or Unpaid (Optional)'}),
-            'location': forms.TextInput(attrs={'placeholder': 'e.g., Addis Ababa, or Remote (Optional)'}),
+            'description': forms.Textarea(attrs={
+                'rows': 5,
+                'placeholder': 'Describe the mission, requirements, and impact...',
+                'class': 'form-control'
+            }),
+            'challenge_description': forms.Textarea(attrs={
+                'rows': 3,
+                'placeholder': 'E.g. Attach a GitHub repo where you built a REST API or a Figma link to a landing page design...',
+                'class': 'form-control'
+            }),
+            # Deadline Widgets
+            'deadline_date': forms.DateInput(attrs={
+                'type': 'date',
+                'class': 'form-control'
+            }),
+            'deadline_text': forms.TextInput(attrs={
+                'placeholder': "e.g., 'Rolling basis', 'End of Month', 'Apply ASAP'",
+                'class': 'form-control'
+            }),
+            'required_skills': forms.SelectMultiple(attrs={
+                'class': 'select2-multiple form-control'
+            }),
+            'is_external': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_remote': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'is_open_ended': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'requires_challenge': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+        help_texts = {
+            'is_external': _('Check this if candidates should apply on an outside website (e.g., Google Forms, LinkedIn).'),
+            'is_open_ended': _('Check this if the role is open until filled.'),
+            'requires_challenge': _('Bypass resumes. Require candidates to attach a specific Project/Proof of Work to apply.'),
         }
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
 
-        # 1. Standard Field Requirements
-        self.fields['cover_image'].required = False
-        self.fields['location'].required = False
-        self.fields['compensation_text'].required = False
-        self.fields['is_remote'].required = False
+        # 1. Mark fields as optional in the UI (Django's clean() method will handle strict logic)
+        optional_fields =[
+            'cover_image', 'location', 'compensation_text', 'is_remote',
+            'salary_min', 'salary_max', 'challenge_description',
+            'external_url', 'external_company_name', 'external_company_logo',
+            'deadline_date', 'deadline_text' # Added here
+        ]
+        for field in optional_fields:
+            self.fields[field].required = False
 
-        # 2. Build Choices (Order: Company -> User -> Admin)
-        choices = []
-        valid_memberships = []
+        # 2. Build Attribution Choices dynamically based on user context
+        choices =[]
+        valid_memberships = None # Initialized as None to prevent list .exists() crash
 
         if self.user:
-            # Query for companies the user manages
             valid_memberships = CompanyMember.objects.filter(
                 user=self.user,
                 role__in=['OWNER', 'ADMIN'],
                 is_active=True
             ).select_related('company')
 
-            # PRIORITY 1: Companies (They appear at the top)
+            # PRIORITY 1: Companies (Top)
             for membership in valid_memberships:
-                choices.append((f"COMPANY_{membership.company.id}", f"{membership.company.name} (Company)"))
+                choices.append((f"COMPANY_{membership.company.id}", f"🏢 {membership.company.name}"))
 
             # PRIORITY 2: Personal Identity
-            choices.append(('USER', f'Myself ({self.user.full_name})'))
+            user_name = self.user.get_full_name() or self.user.username
+            choices.append(('USER', f'👤 Myself ({user_name})'))
 
             # PRIORITY 3: Admin Post
-            if getattr(self.user, 'role', None) == 'ADMIN' or self.user.is_staff:
-                choices.append(('OFFICIAL_ADMIN', '🌟 Official CoreLink Admin Post'))
+            is_admin = getattr(self.user, 'role', None) == 'ADMIN' or self.user.is_staff
+            if is_admin:
+                choices.append(('OFFICIAL_ADMIN', '🌟 Official Core Admin Post'))
 
-        # Assign choices to field
         self.fields['post_as'].choices = choices
 
-        # 3. Handle Initial Selection (The "Default" displayed value)
+        # 3. Set Initial Value Safely
         if self.instance and self.instance.pk:
-            # Edit Mode: Use existing data
             if self.instance.is_official_admin_post:
-                default_val = 'OFFICIAL_ADMIN'
+                self.initial['post_as'] = 'OFFICIAL_ADMIN'
             elif self.instance.company:
-                default_val = f"COMPANY_{self.instance.company.id}"
+                self.initial['post_as'] = f"COMPANY_{self.instance.company.id}"
             else:
-                default_val = 'USER'
+                self.initial['post_as'] = 'USER'
         else:
-            # Create Mode: Default to Company if available, else User
-            if valid_memberships:
-                default_val = f"COMPANY_{valid_memberships[0].company.id}"
+            # Safely check if valid_memberships is a QuerySet and exists
+            if valid_memberships and valid_memberships.exists():
+                self.initial['post_as'] = f"COMPANY_{valid_memberships.first().company.id}"
             else:
-                default_val = 'USER'
+                self.initial['post_as'] = 'USER'
 
-        # Set initial value in TWO places to ensure Django catches it
-        self.initial['post_as'] = default_val
-        self.fields['post_as'].initial = default_val
+    def clean(self):
+        cleaned_data = super().clean()
 
-    def clean_post_as(self):
-        """Security check: Ensure user actually belongs to the company they selected."""
-        data = self.cleaned_data.get('post_as')
-        if data.startswith('COMPANY_'):
-            company_id = data.replace('COMPANY_', '')
-            exists = CompanyMember.objects.filter(
-                user=self.user,
-                company_id=company_id,
-                role__in=['OWNER', 'ADMIN'],
-                is_active=True
-            ).exists()
-            if not exists:
-                raise forms.ValidationError("You do not have permission to post for this company.")
-        return data
-        # Otherwise, fall back to USER (Django default)
-# opportunities/forms.py
+        # 1. External Job Validation
+        is_external = cleaned_data.get('is_external')
+        external_url = cleaned_data.get('external_url')
+        if is_external and not external_url:
+            self.add_error('external_url', _("You must provide an External URL for external jobs."))
 
-from django import forms
-from django.utils.translation import gettext_lazy as _
-from .models import JobPost
+        # -----------------------------------------------------------------
+        # 2. SMOOTH 3-WAY DEADLINE LOGIC (Zero-Friction Fix)
+        # -----------------------------------------------------------------
+        is_open_ended = cleaned_data.get('is_open_ended')
+        deadline_date = cleaned_data.get('deadline_date')
+        deadline_text = cleaned_data.get('deadline_text')
 
+        # If they left Date and Text blank, and didn't check open-ended
+        if not deadline_date and not deadline_text and not is_open_ended:
+            # Silently auto-correct it to Open-Ended so they can keep moving.
+            cleaned_data['is_open_ended'] = True
 
+        # If they picked a date OR wrote custom text, ensure open-ended is strictly False
+        elif deadline_date or deadline_text:
+            cleaned_data['is_open_ended'] = False
+
+        # 3. Challenge Validation
+        requires_challenge = cleaned_data.get('requires_challenge')
+        challenge_description = cleaned_data.get('challenge_description')
+        if requires_challenge and not challenge_description:
+            self.add_error('challenge_description', _("Please describe the challenge requirements."))
+
+        # 4. Salary Bound Validation
+        salary_min = cleaned_data.get('salary_min')
+        salary_max = cleaned_data.get('salary_max')
+        if salary_min and salary_max and salary_min > salary_max:
+            self.add_error('salary_min', _("Minimum salary cannot be greater than maximum salary."))
+
+        return cleaned_data
 class OpportunitySearchForm(forms.Form):
     """
-    A smart, AI-ready search form that handles empty states and strict typing.
+    Smart, AI-ready search form used by the Feed View.
     """
-    DATE_CHOICES = [
-        ('', 'Any Time'),
+    DATE_CHOICES =[
+        ('', '📅 Any Time'),
         ('1', 'Last 24 Hours'),
         ('7', 'Last 7 Days'),
         ('30', 'Last 30 Days'),
@@ -150,8 +203,25 @@ class OpportunitySearchForm(forms.Form):
         })
     )
 
+    # CoreLink Innovation: Allow users to filter specifically for Challenge-based jobs!
+    requires_challenge = forms.BooleanField(
+        required=False,
+        label=_("🏆 Challenge Mode Only"),
+        widget=forms.CheckboxInput(attrs={
+            'class': 'form-check-input shadow-sm cursor-pointer'
+        })
+    )
+
+    is_remote = forms.BooleanField(
+        required=False,
+        label=_("🌐 Remote Only"),
+        widget=forms.CheckboxInput(attrs={
+            'class': 'form-check-input shadow-sm cursor-pointer'
+        })
+    )
+
     job_type = forms.ChoiceField(
-        choices=[('', '💼 All Types')] + JobPost.JobType.choices,
+        choices=[('', '💼 All Job Types')] + JobPost.JobType.choices,
         required=False,
         widget=forms.Select(attrs={
             'class': 'form-select border-0 shadow-sm rounded-pill',
@@ -169,5 +239,4 @@ class OpportunitySearchForm(forms.Form):
     )
 
     def clean_q(self):
-        # Auto-clean whitespace so " python " becomes "python"
-        return self.cleaned_data['q'].strip()
+        return self.cleaned_data.get('q', '').strip()

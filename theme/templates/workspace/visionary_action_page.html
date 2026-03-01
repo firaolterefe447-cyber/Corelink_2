@@ -520,7 +520,8 @@
                             </div>
                         </div>
 
-                        <a href="{% url 'opportunities:applicant_board' job.id %}" class="btn-secondary !py-2 !px-4 text-[13px] bg-white">
+                        <!-- FIXED REVIEW PIPELINE BUTTON -->
+                        <a href="{% if job.slug %}{% url 'opportunities:applicant_board' job.slug %}{% else %}{% url 'opportunities:applicant_board_pk' job.pk %}{% endif %}" class="btn-secondary !py-2 !px-4 text-[13px] bg-white">
                             <i data-lucide="rocket" class="w-3.5 h-3.5"></i> {% trans "Review Pipeline" %}
                         </a>
                     </div>
@@ -531,18 +532,21 @@
                         </div>
 
                         <div class="flex items-center justify-end gap-1.5">
-                            <a href="{% url 'opportunities:edit' job.id %}" class="p-2 text-[#94A3B8] hover:text-[#0A66C2] hover:bg-[#F0F6FF] rounded-full transition-colors" title="{% trans 'Edit Opportunity' %}">
+                            <!-- FIXED EDIT BUTTON -->
+                            <a href="{% if job.slug %}{% url 'opportunities:update' job.slug %}{% else %}{% url 'opportunities:update_pk' job.pk %}{% endif %}" class="p-2 text-[#94A3B8] hover:text-[#0A66C2] hover:bg-[#F0F6FF] rounded-full transition-colors" title="{% trans 'Edit Opportunity' %}">
                                 <i data-lucide="edit-2" class="w-4 h-4"></i>
                             </a>
 
-                            <a href="{% url 'opportunities:delete' job.id %}" class="p-2 text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors" title="{% trans 'Delete Opportunity' %}">
+                            <!-- FIXED DELETE BUTTON -->
+                            <a href="{% if job.slug %}{% url 'opportunities:delete' job.slug %}{% else %}{% url 'opportunities:delete_pk' job.pk %}{% endif %}" class="p-2 text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors" title="{% trans 'Delete Opportunity' %}">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </a>
 
                             <div class="w-px h-4 bg-[#E2E8F0] mx-1"></div>
 
                             {% if job.status == 'ACTIVE' %}
-                                <a href="{% url 'opportunities:detail' job.id %}" target="_blank" class="p-2 text-[#94A3B8] hover:text-[#0F172A] hover:bg-[#F8FAFC] rounded-full transition-colors" title="{% trans 'View Public Page' %}">
+                                <!-- FIXED PUBLIC PAGE BUTTON -->
+                                <a href="{% if job.slug %}{% url 'opportunities:detail' job.slug %}{% else %}{% url 'opportunities:detail_pk' job.pk %}{% endif %}" target="_blank" class="p-2 text-[#94A3B8] hover:text-[#0F172A] hover:bg-[#F8FAFC] rounded-full transition-colors" title="{% trans 'View Public Page' %}">
                                     <i data-lucide="external-link" class="w-4 h-4"></i>
                                 </a>
                             {% endif %}
