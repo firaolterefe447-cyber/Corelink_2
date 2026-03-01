@@ -34,6 +34,18 @@ class Skill(TimeStampedModel):
         return self.name
 
 
+import uuid
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
+from django.utils.text import slugify
+from django.core.exceptions import ValidationError
+from django.db.models import F
+from django.conf import settings
+
+# Make sure to import your Skill model here
+# from your_app.models import Skill
+
 class JobPost(TimeStampedModel):
     """
     The Master Opportunity Model.
@@ -58,6 +70,15 @@ class JobPost(TimeStampedModel):
         CLOSED = 'CLOSED', _('Closed')
         REJECTED = 'REJECTED', _('Rejected')
 
+    class ExperienceLevel(models.TextChoices):
+        STUDENT = 'STUDENT', _('Student / Intern')
+        ENTRY = 'ENTRY', _('Entry Level / Junior')
+        MID = 'MID', _('Mid Level')
+        SENIOR = 'SENIOR', _('Senior Level')
+        LEAD = 'LEAD', _('Lead / Manager')
+        EXECUTIVE = 'EXECUTIVE', _('Executive / Director')
+        ANY = 'ANY', _('Any Level / Not Applicable')
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
 
@@ -71,8 +92,8 @@ class JobPost(TimeStampedModel):
     is_official_admin_post = models.BooleanField(default=False)
 
     # EXTERNAL POST HANDLING (For Cold Start Seeding)
-    is_external = models.BooleanField(default=False, help_text="Is this a link to an outside application?")
-    external_url = models.URLField(max_length=500, blank=True, null=True)
+    is_external = models.BooleanField(default=False, help_text="Is this an outside application?")
+    external_url = models.URLField(max_length=500, blank=True, null=True, help_text="Optional link to external application.")
     external_company_name = models.CharField(max_length=200, blank=True)
     external_company_logo = models.ImageField(upload_to='opportunities/logos/', null=True, blank=True)
     source_name = models.CharField(max_length=100, blank=True, help_text="e.g. 'Telegram', 'EthioJobs'")
@@ -84,6 +105,7 @@ class JobPost(TimeStampedModel):
 
     # --- 3. LOGIC & METADATA (Flexible Defaults) ---
     job_type = models.CharField(max_length=20, choices=JobType.choices, default=JobType.FULL_TIME)
+    level = models.CharField(max_length=20, choices=ExperienceLevel.choices, default=ExperienceLevel.ANY)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     published_at = models.DateTimeField(null=True, blank=True)
 
@@ -111,14 +133,13 @@ class JobPost(TimeStampedModel):
         help_text="Check if this job has no deadline."
     )
 
-
     # --- 4. THE CORELINK INNOVATION (Challenge Mode) ---
     requires_challenge = models.BooleanField(default=False)
     challenge_description = models.TextField(blank=True,
                                              help_text="e.g. 'Attach a project where you used React hooks.'")
 
     # --- 5. SKILLS & METRICS ---
-    required_skills = models.ManyToManyField(Skill, blank=True, related_name='opportunities')
+    required_skills = models.ManyToManyField('Skill', blank=True, related_name='opportunities')
     views_count = models.PositiveIntegerField(default=0)
     applications_count = models.PositiveIntegerField(default=0)
 
@@ -133,6 +154,7 @@ class JobPost(TimeStampedModel):
         indexes = [
             models.Index(fields=['status', 'published_at']),
             models.Index(fields=['job_type', 'is_remote']),
+            models.Index(fields=['level']), # Added index for faster filtering by level
             models.Index(fields=['deadline_date']),
         ]
 
@@ -152,7 +174,7 @@ class JobPost(TimeStampedModel):
     def clean(self):
         """Smart validation with auto-correction for seamless UX."""
         super().clean()
-        errors = []
+        errors =[]
         row_id = self.title if self.title else "New Job"
 
         # ---------------------------------------------------------
@@ -170,8 +192,8 @@ class JobPost(TimeStampedModel):
         # ---------------------------------------------------------
         # Standard Validations
         # ---------------------------------------------------------
-        if self.is_external and not self.external_url:
-            errors.append(f"[{row_id}] External URL missing: External jobs must include a link.")
+        # Removed the external_url required validation block so URLs are now optional
+        # even when is_external=True
 
         if self.requires_challenge and not self.challenge_description:
             errors.append(f"[{row_id}] Challenge missing: Please describe the challenge requirements.")
@@ -182,6 +204,7 @@ class JobPost(TimeStampedModel):
         # Only raise errors if there are any left
         if errors:
             raise ValidationError(errors)
+
     def _smart_raise(self, field_name, message):
         """Internal helper to prevent ValueError in Admin partial updates (like list_editable)."""
         excluded = getattr(self, '_validation_exclusions', set())
@@ -215,8 +238,6 @@ class JobPost(TimeStampedModel):
         elif self.company:
             return "COMPANY"
         return "USER"
-
-
 class JobApplication(TimeStampedModel):
     """
     The Gravity Link. Connects a User to an Opportunity.
