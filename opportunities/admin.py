@@ -54,7 +54,9 @@ class SkillAdmin(ModelAdmin):
     list_filter = ('category',)
     search_fields = ('name', 'category', 'ai_aliases')
     ordering = ('name',)
-    readonly_fields = ('slug',)
+
+    # Removed slug from readonly_fields so admins can manually tweak URLs if desired
+    readonly_fields = ()
 
     fieldsets = (
         (None, {
@@ -63,7 +65,6 @@ class SkillAdmin(ModelAdmin):
         (_('🤖 AI Taxonomy'), {
             'fields': ('ai_aliases',),
             'description': "JSON list of synonyms (e.g. ['ReactJS', 'React.js']) so the AI knows they are the same.",
-            'classes': ('collapse',),
         }),
     )
 
@@ -86,7 +87,7 @@ class JobApplicationInline(TabularInline):
     show_change_link = True
 
     # Exposing the AI score and the CoreLink attached project
-    readonly_fields = ('applicant', 'match_score_display', 'status_badge', 'created_at', 'attached_project')
+    readonly_fields = ('applicant', 'match_score_display', 'status_badge', 'created_at')
     fields = ('applicant', 'status', 'status_badge', 'match_score_display', 'cover_note', 'attached_project',
               'created_at')
 
@@ -108,12 +109,13 @@ class JobApplicationInline(TabularInline):
 
 
 # ==============================================================================
-# 4. THE MASTER JOB ADMIN (OPTIMIZED FOR SPEED & FUTURE)
+# 4. THE MASTER JOB ADMIN (OPTIMIZED FOR SPEED & GOD-MODE)
 # ==============================================================================
 @admin.register(JobPost)
 class JobPostAdmin(ModelAdmin):
     """
     Highly optimized for Rapid-Posting and managing complex internal/external roles.
+    Fully un-restricted so Admins can manually edit metrics, timestamps, and slugs.
     """
     form = RapidJobPostAdminForm
     inlines = [JobApplicationInline]
@@ -127,6 +129,7 @@ class JobPostAdmin(ModelAdmin):
         'status_badge',
         'job_type_badge',
         'is_external',
+        'views_count',
         'applications_count',
         'published_at'
     )
@@ -144,66 +147,64 @@ class JobPostAdmin(ModelAdmin):
     autocomplete_fields = ('posted_by', 'company')
     filter_horizontal = ('required_skills',)
 
-    # --- THE FUTURISTIC & RAPID SEEDING FIELDSETS ---
+    # --- THE SIMPLIFIED & UNRESTRICTED FIELDSETS ---
     fieldsets = (
-        (_('⚡ 1. THE QUICK DROP (External Job)'), {
+        (_('⚡ 1. The Quick Drop (Job Core Info)'), {
             'fields': (
-                'status',  # <-- Moved to the very top for high visibility
+                'status',
                 'title',
-                ('external_company_name', 'external_url'),
                 'description',
-            ),
-            'description': "Set the status, paste the Link, Company Name, and Description here."
-        }),
-        (_('🏷️ 2. Details & Context'), {
-            'fields': (
                 ('job_type', 'location', 'is_remote'),
-                ('deadline_date', 'deadline_text', 'is_open_ended'),  # <-- Hybrid Deadline fields together
+            ),
+            'description': "Set the primary job information and text payload here."
+        }),
+        (_('🏢 2. External / Internal Attribution'), {
+            'fields': (
+                'is_external',
+                ('external_company_name', 'external_url'),
+                'external_company_logo',
+                ('company', 'posted_by', 'is_official_admin_post'),
                 'source_name',
             ),
+            'description': "Link external URLs or associate with registered platform Companies/Users."
         }),
-        (_('🏆 3. THE CORELINK INNOVATION (Challenge Mode)'), {
+        (_('⏳ 3. Timing & URLs'), {
             'fields': (
-                'requires_challenge',
-                'challenge_description',
+                ('deadline_date', 'deadline_text', 'is_open_ended'),
+                ('published_at', 'slug'),
             ),
-            'description': "Require candidates to attach a Proof of Work (Project) to apply.",
-            'classes': ('collapse',),
+            'description': "Control deadlines and exactly when the post went live. URL slug can be manually tweaked here."
         }),
         (_('💰 4. Financials (Optional)'), {
             'fields': (
                 'compensation_text',
                 ('salary_min', 'salary_max'),
             ),
-            'classes': ('collapse',),
         }),
         (_('🖼️ 5. Branding & Skills'), {
             'fields': (
-                'external_company_logo',
                 'cover_image',
                 'required_skills',
             ),
-            'classes': ('collapse',),
         }),
-        (_('🤖 6. AI & Future Readiness'), {
+        (_('🏆 6. CoreLink Innovation (Challenge Mode)'), {
             'fields': (
+                'requires_challenge',
+                'challenge_description',
+            ),
+        }),
+        (_('⚙️ 7. System, Metrics & AI (Fully Editable)'), {
+            'fields': (
+                ('views_count', 'applications_count'),
                 'ai_metadata',
             ),
-            'description': "System metadata. Used for Vector Embeddings, Auto-Summaries, and Semantic Matches.",
-            'classes': ('collapse',),
-        }),
-        (_('⚙️ 7. Internal Logic (System)'), {
-            'fields': (
-                'is_external',  # Status removed from here to prevent duplicate field errors
-                ('posted_by', 'company', 'is_official_admin_post'),
-                ('views_count', 'applications_count'),
-                ('published_at', 'slug')
-            ),
-            'classes': ('collapse',),
+            'description': "⚠️ GOD MODE: You can manually override views and application counts here to simulate platform traction.",
+            'classes': ('collapse',),  # Only collapse this highly-technical bottom section
         }),
     )
 
-    readonly_fields = ('views_count', 'applications_count', 'published_at', 'slug')
+    # Completely cleared readonly_fields so Admin can edit timestamps, counts, and slugs manually!
+    readonly_fields = ()
 
     actions = ['approve_jobs', 'reject_jobs', 'close_jobs', 'mark_as_telegram']
     actions_row = ['make_live_button', 'close_job_button']
@@ -289,12 +290,14 @@ class JobPostAdmin(ModelAdmin):
 class JobApplicationAdmin(ModelAdmin):
     """
     A master view of every Gravity Link created across the platform.
-    Highly useful for tracking platform engagement and AI match accuracy.
     """
     list_display = ('applicant', 'job', 'status_badge', 'match_score_display', 'has_project_attached', 'created_at')
     list_filter = ('status', 'created_at')
     search_fields = ('applicant__username', 'applicant__first_name', 'job__title', 'job__external_company_name')
     autocomplete_fields = ('job', 'applicant', 'attached_project')
+
+    # Completely editable, no restrictions!
+    readonly_fields = ()
 
     fieldsets = (
         (_('Applicant & Job'), {
@@ -303,9 +306,9 @@ class JobApplicationAdmin(ModelAdmin):
         (_('The Pitch & Proof'), {
             'fields': ('cover_note', 'attached_project')
         }),
-        (_('🤖 AI Insights'), {
+        (_('🤖 AI Insights (Editable)'), {
             'fields': (('match_score', 'ai_analysis'),),
-            'description': "AI-generated reasoning for why this candidate is a good/bad fit.",
+            'description': "AI-generated reasoning for candidate fit. Admins can manually override the score if needed.",
         }),
     )
 
