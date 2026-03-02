@@ -11,6 +11,7 @@ from django.contrib import messages
 
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display, action
+from unfold.contrib.forms.widgets import WysiwygWidget  # 👈 Added WYSIWYG Import
 
 from .models import Skill, JobPost, JobApplication
 
@@ -27,6 +28,11 @@ class RapidJobPostAdminForm(forms.ModelForm):
     class Meta:
         model = JobPost
         fields = '__all__'
+        # 👈 Added Unfold's rich text editor for beautiful formatting
+        widgets = {
+            'description': WysiwygWidget(),
+            'challenge_description': WysiwygWidget(),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -129,7 +135,7 @@ class JobPostAdmin(ModelAdmin):
         'company_or_user',
         'status_badge',
         'job_type_badge',
-        'level_badge',  # Added Level Badge
+        'level_badge',
         'is_external',
         'views_count',
         'applications_count',
@@ -156,7 +162,7 @@ class JobPostAdmin(ModelAdmin):
                 'status',
                 'title',
                 'description',
-                ('job_type', 'level', 'location', 'is_remote'), # Added 'level' inline
+                ('job_type', 'level', 'location', 'is_remote'),
             ),
             'description': "Set the primary job information and text payload here."
         }),
@@ -201,11 +207,10 @@ class JobPostAdmin(ModelAdmin):
                 'ai_metadata',
             ),
             'description': "⚠️ GOD MODE: You can manually override views and application counts here to simulate platform traction.",
-            'classes': ('collapse',),  # Only collapse this highly-technical bottom section
+            'classes': ('collapse',),
         }),
     )
 
-    # Completely cleared readonly_fields so Admin can edit timestamps, counts, and slugs manually!
     readonly_fields = ()
 
     actions =['approve_jobs', 'reject_jobs', 'close_jobs', 'mark_as_telegram']
@@ -246,9 +251,6 @@ class JobPostAdmin(ModelAdmin):
     def level_badge(self, obj):
         return obj.level
 
-    # =========================================================================
-    # 🚀 1-CLICK ROW ACTION METHODS
-    # =========================================================================
     @action(description="🟢 LIVE")
     def make_live_button(self, request, object_id):
         job = self.get_object(request, object_id)
@@ -269,9 +271,6 @@ class JobPostAdmin(ModelAdmin):
             messages.warning(request, f"🔒 '{job.title}' has been closed.")
         return redirect(request.META.get('HTTP_REFERER', 'admin:opportunities_jobpost_changelist'))
 
-    # =========================================================================
-    # 📦 BULK ACTION METHODS
-    # =========================================================================
     @action(description="🟢 Set Selected Live (Active)")
     def approve_jobs(self, request, queryset):
         queryset.update(status=JobPost.Status.ACTIVE, published_at=timezone.now())
@@ -294,15 +293,10 @@ class JobPostAdmin(ModelAdmin):
 # ==============================================================================
 @admin.register(JobApplication)
 class JobApplicationAdmin(ModelAdmin):
-    """
-    A master view of every Gravity Link created across the platform.
-    """
     list_display = ('applicant', 'job', 'status_badge', 'match_score_display', 'has_project_attached', 'created_at')
     list_filter = ('status', 'created_at')
     search_fields = ('applicant__username', 'applicant__first_name', 'job__title', 'job__external_company_name')
     autocomplete_fields = ('job', 'applicant', 'attached_project')
-
-    # Completely editable, no restrictions!
     readonly_fields = ()
 
     fieldsets = (
