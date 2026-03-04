@@ -235,40 +235,6 @@
     </nav>
 
     <!-- ==============================================
-         COMPANY ADMIN WIDGET (Soft Blue Identity)
-         ============================================== -->
-    {% if has_company_access %}
-    <div class="mb-16 w-full bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-[1.5rem] p-6 md:p-8 relative overflow-hidden shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-blue-100 group">
-        <!-- Subtle Pattern -->
-        <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-200/40 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
-
-        <div class="relative z-10 flex items-center gap-5">
-            <div class="w-14 h-14 bg-blue-100/80 border border-blue-200/50 rounded-2xl flex items-center justify-center shrink-0 shadow-sm text-[#0A66C2]">
-                <i data-lucide="shield-check" class="w-7 h-7"></i>
-            </div>
-            <div>
-                <h2 class="text-xl font-extrabold text-[#004182] nav-heading">{% trans "Company Workspace" %}</h2>
-                <p class="text-[14px] text-blue-700/80 font-semibold mt-1">{% trans "Manage your organization and teams" %}</p>
-            </div>
-        </div>
-
-        <div class="relative z-10 flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            {% for company in user_managed_companies %}
-            <a href="{% url 'company_admin_dashboard' slug=company.slug %}" class="flex items-center justify-between sm:justify-start gap-4 px-5 py-3.5 bg-white/80 backdrop-blur-md hover:bg-white border border-blue-200/60 hover:border-[#0A66C2] rounded-[1rem] transition-all group/btn w-full sm:w-auto shadow-sm hover:shadow-md active:scale-95">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0A66C2] text-xs font-extrabold overflow-hidden shrink-0">
-                        {% if company.logo %}<img src="{{ company.logo.url }}" class="w-full h-full object-cover">{% else %}{{ company.name|slice:":2"|upper }}{% endif %}
-                    </div>
-                    <span class="text-[14.5px] font-extrabold text-[#004182] group-hover/btn:text-[#0A66C2] transition-colors">{{ company.name }}</span>
-                </div>
-                <i data-lucide="arrow-right" class="w-4 h-4 text-blue-400 group-hover/btn:text-[#0A66C2] group-hover/btn:translate-x-0.5 transition-all sm:ml-2 shrink-0"></i>
-            </a>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- ==============================================
          SECTION 1: COMMUNITY POSTS (Unified Blue)
          ============================================== -->
     <section id="posts" class="mb-16 scroll-mt-[90px]">
@@ -586,15 +552,15 @@
     </a>
 
     <!-- Role-Based Workspace Navigation (Mobile) -->
-    <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
-        <i data-lucide="layers" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
-        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "My Workspace" %}</span>
+    <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2] px-1 relative">
+        <div class="absolute top-0 w-full h-[3px] bg-[#0A66C2] rounded-b-full"></div>
+        <i data-lucide="layers" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
+        <span class="text-[10px] font-semibold tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "My Workspace" %}</span>
     </a>
 
-    <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2] px-1 relative">
-        <div class="absolute top-0 w-full h-[3px] bg-[#0A66C2] rounded-b-full"></div>
-        <i data-lucide="users" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
-        <span class="text-[10px] font-semibold tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Network" %}</span>
+    <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
+        <i data-lucide="users" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Network" %}</span>
     </a>
 
     <a href="{% url 'opportunities:feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
