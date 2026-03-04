@@ -185,13 +185,18 @@
             <a href="{% url 'visionary_projects' %}" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-slate-50 border border-slate-200 text-slate-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all active:scale-95" aria-label="{% trans 'Back' %}">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
             </a>
-            <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight nav-heading">
-                {% if form.instance.pk %}
-                    {% trans "Update Project" %}
-                {% else %}
-                    {% trans "Publish a Project" %}
-                {% endif %}
-            </h1>
+            <div>
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight nav-heading">
+                    {% if form.instance.pk %}
+                        {% trans "Update Project" %}
+                    {% else %}
+                        {% trans "Share Your Work" %}
+                    {% endif %}
+                </h1>
+                <p class="text-[0.85rem] sm:text-[0.9rem] text-slate-500 font-medium mt-1">
+                    {% trans "Whether it's a weekend experiment, a university assignment, or a fully launched product, great documentation helps you stand out." %}
+                </p>
+            </div>
         </div>
 
         <!-- System Messages -->
@@ -217,39 +222,39 @@
                         <div class="label-text-wrapper"><i data-lucide="type" class="field-icon text-blue-600"></i> {% trans "Project Title" %}</div>
                     </label>
                     {{ form.name }}
-                    <p class="field-helper">{% trans "Give your work a clear, distinct, and memorable name." %}</p>
+                    <p class="field-helper">{% trans "What did you build? Give it a clear name." %}</p>
                     {% if form.name.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.name.errors.0 }}</p>{% endif %}
                 </div>
 
                 <div class="md:col-span-2">
                     <label class="field-label">
-                        <div class="label-text-wrapper"><i data-lucide="link" class="field-icon text-slate-500"></i> {% trans "Live Link / Repository" %}</div>
+                        <div class="label-text-wrapper"><i data-lucide="link" class="field-icon text-slate-500"></i> {% trans "Link to Project" %}</div>
                         <span class="badge-optional">{% trans "Optional" %}</span>
                     </label>
                     {{ form.link }}
-                    <p class="field-helper">{% trans "URL to the live application, GitHub repository, or presentation slide." %}</p>
+                    <p class="field-helper">{% trans "URL to the live demo, GitHub repository, Figma file, or presentation." %}</p>
                     {% if form.link.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.link.errors.0 }}</p>{% endif %}
                 </div>
             </div>
 
             <!-- SECTION 2: THE NARRATIVE -->
-            <div class="section-divider"><i data-lucide="book-open" class="w-4 h-4"></i> {% trans "The Narrative" %}</div>
+            <div class="section-divider"><i data-lucide="book-open" class="w-4 h-4"></i> {% trans "The Story" %}</div>
             <div class="space-y-8">
                 <div>
                     <label class="field-label text-[1.05rem]">
-                        <div class="label-text-wrapper"><i data-lucide="target" class="field-icon text-amber-500"></i> {% trans "The Problem & Context" %}</div>
+                        <div class="label-text-wrapper"><i data-lucide="target" class="field-icon text-amber-500"></i> {% trans "The Inspiration & Challenge" %}</div>
                     </label>
                     {{ form.problem }}
-                    <p class="field-helper mt-3">{% trans "What specific challenge did you identify? Describe the context, the core pain points, and why this needed to be solved. Take your time." %}</p>
+                    <p class="field-helper mt-3">{% trans "Why did you start this? Share the backstory, the academic prompt, or the real-world problem you wanted to solve. Take your time." %}</p>
                     {% if form.problem.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.problem.errors.0 }}</p>{% endif %}
                 </div>
 
                 <div>
                     <label class="field-label text-[1.05rem]">
-                        <div class="label-text-wrapper"><i data-lucide="zap" class="field-icon text-emerald-500"></i> {% trans "Your Solution & Execution" %}</div>
+                        <div class="label-text-wrapper"><i data-lucide="zap" class="field-icon text-emerald-500"></i> {% trans "The Process & Outcome" %}</div>
                     </label>
                     {{ form.solution }}
-                    <p class="field-helper mt-3">{% trans "How did you solve it? Walk us through your approach, the tools/technologies you used, key decisions made, and the final impact." %}</p>
+                    <p class="field-helper mt-3">{% trans "How did you bring this to life? Walk us through your approach, the tools you used, the hurdles you overcame, and what you learned." %}</p>
                     {% if form.solution.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.solution.errors.0 }}</p>{% endif %}
                 </div>
             </div>
@@ -259,11 +264,11 @@
 
             <div class="bg-slate-50/60 p-5 md:p-6 rounded-[1.25rem] border border-slate-200/80">
                 <label class="field-label mb-3">
-                    <div class="label-text-wrapper"><i data-lucide="images" class="field-icon text-slate-500"></i> {% trans "Upload Screenshots & Designs" %}</div>
+                    <div class="label-text-wrapper"><i data-lucide="images" class="field-icon text-slate-500"></i> {% trans "Upload Images" %}</div>
                     <span class="badge-optional bg-white border border-slate-200">{% trans "Optional" %}</span>
                 </label>
                 <input type="file" name="gallery_images" multiple accept="image/*" class="magic-input">
-                <p class="field-helper mt-3">{% trans "You can select multiple high-quality images to visually showcase your project." %}</p>
+                <p class="field-helper mt-3">{% trans "Select screenshots, diagrams, or photos to visually showcase your work." %}</p>
             </div>
 
             <!-- Existing Images Editing Panel (Only shows if editing and images exist) -->
@@ -290,7 +295,7 @@
             <div class="flex flex-col sm:flex-row items-center justify-end gap-3 sm:gap-4 pt-10 mt-6 border-t border-slate-100">
                 <a href="{% url 'visionary_projects' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1">{% trans "Cancel" %}</a>
                 <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2">
-                    {% trans "Publish Project" %} <i data-lucide="check" class="w-4 h-4 ml-1"></i>
+                    {% trans "Save Project" %} <i data-lucide="check" class="w-4 h-4 ml-1"></i>
                 </button>
             </div>
         </form>
@@ -333,18 +338,18 @@
             input.classList.add('magic-input');
         });
 
-        // Contextual, highly helpful placeholders
+        // Contextual, inclusive placeholders
         const nameInput = document.querySelector('[name="name"]');
-        if(nameInput && !nameInput.placeholder) nameInput.placeholder = "{% trans 'e.g., Nexus Social Networking Platform' %}";
+        if(nameInput && !nameInput.placeholder) nameInput.placeholder = "{% trans 'e.g., Personal Portfolio, Weather App, Final Year Thesis' %}";
 
         const linkInput = document.querySelector('[name="link"]');
-        if(linkInput && !linkInput.placeholder) linkInput.placeholder = "https://github.com/yourusername/project";
+        if(linkInput && !linkInput.placeholder) linkInput.placeholder = "https://github.com/... or https://figma.com/...";
 
         const problemInput = document.querySelector('[name="problem"]');
-        if(problemInput && !problemInput.placeholder) problemInput.placeholder = "{% trans 'The primary issue we observed in the market was that users struggled to... This led to a massive drop in retention because...' %}";
+        if(problemInput && !problemInput.placeholder) problemInput.placeholder = "{% trans 'I wanted to learn React, so I decided to build... / For my final semester project, we were tasked with...' %}";
 
         const solutionInput = document.querySelector('[name="solution"]');
-        if(solutionInput && !solutionInput.placeholder) solutionInput.placeholder = "{% trans 'To solve this, I architected a highly scalable backend using Node.js and Redis for caching. The frontend was built with React to ensure a snappy user experience...' %}";
+        if(solutionInput && !solutionInput.placeholder) solutionInput.placeholder = "{% trans 'I started by sketching the UI, then built the frontend using... The hardest part was figuring out how to...' %}";
 
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
