@@ -31,7 +31,7 @@
 
 <!-- MOBILE TOP ACTIONS -->
 <div class="fixed top-4 left-4 z-50 flex items-center md:hidden pointer-events-none animate-fade-in-down pt-safe">
-    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-11 h-11 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.06)] text-slate-700 hover:bg-slate-50 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-90 group">
+    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-11 h-11 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.06)] text-slate-700 hover:bg-slate-50 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-90 group" aria-label="{% trans 'Back to Dashboard' %}">
         <i data-lucide="arrow-left" class="w-5 h-5 group-hover:-translate-x-0.5 transition-transform"></i>
     </a>
 </div>
@@ -40,119 +40,142 @@
 {% block content %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
 <style>
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    body {
+        font-family: var(--font-body);
+        background-color: #F8FAFC;
+        color: #0F172A;
+        -webkit-font-smoothing: antialiased;
+    }
     h1, h2, h3, h4, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.5s var(--ease-smooth) forwards; }
 
-    .structural-card {
-        background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.02);
+    .clean-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: clamp(1rem, 4vw, 1.5rem);
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.05), 0 4px 6px -4px rgba(15, 23, 42, 0.02);
     }
 
+    /* SUPREME UX INPUTS */
     .magic-input {
-        width: 100%; background-color: #F8FAFC; border: 1px solid #E2E8F0;
-        border-radius: 1rem; padding: 1.125rem 1.25rem; font-size: 1rem; font-weight: 600;
-        color: #0F172A; outline: none; transition: all 0.3s var(--ease-magic); box-shadow: inset 0 2px 4px rgba(15,23,42,0.01);
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.875rem;
+        padding: 0.875rem 1rem;
+        font-size: 16px; /* 16px EXACT to prevent iOS Safari auto-zoom */
+        font-weight: 500;
+        color: #0F172A;
+        outline: none;
+        transition: all 0.2s var(--ease-smooth);
     }
+    @media (min-width: 768px) {
+        .magic-input { padding: 1rem 1.25rem; font-size: 0.95rem; }
+    }
+    .magic-input::placeholder { color: #94A3B8; font-weight: 400; }
     .magic-input:hover { border-color: #CBD5E1; background-color: #F1F5F9; }
-    .magic-input:focus { background-color: #FFFFFF; border-color: #0A66C2; box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.12); }
-
-    /* Padding adjustments for icons */
-    .magic-input-icon-left { padding-left: 3rem !important; }
-    select.magic-input { appearance: none; cursor: pointer; }
-
-    .select-wrapper::after {
-        content: ''; position: absolute; top: 50%; right: 1.25rem; transform: translateY(-50%);
-        width: 1.25rem; height: 1.25rem; pointer-events: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat;
+    .magic-input:focus {
+        border-color: #0A66C2;
+        background-color: #FFFFFF;
+        box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.1);
     }
 
+    /* CUSTOM SELECT DROPDOWN */
+    select.magic-input {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1.25rem center;
+        background-size: 1.2rem;
+        padding-right: 2.5rem;
+        cursor: pointer;
+    }
+
+    /* BUTTONS */
     .btn-primary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 800;
-        background-color: #0A66C2; color: #FFFFFF; min-height: 52px; padding: 0.75rem 2rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
-        box-shadow: 0 8px 20px -4px rgba(10, 102, 194, 0.3);
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 700;
+        background-color: #0A66C2; color: #FFFFFF; min-height: 50px; padding: 0.75rem 2.25rem; font-size: 1rem; transition: all 0.2s var(--ease-smooth);
+        box-shadow: 0 4px 12px -2px rgba(10, 102, 194, 0.25);
     }
-    .btn-primary:hover { background-color: #004182; box-shadow: 0 12px 28px -6px rgba(10, 102, 194, 0.4); transform: translateY(-2px); }
-    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { background-color: #004182; box-shadow: 0 6px 16px -4px rgba(10, 102, 194, 0.3); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 700;
-        background-color: #FFFFFF; color: #64748B; border: 1px solid #E2E8F0; min-height: 52px; padding: 0.75rem 2rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600;
+        background-color: #FFFFFF; color: #64748B; border: 1px solid #E2E8F0; min-height: 50px; padding: 0.75rem 2.25rem; font-size: 1rem; transition: all 0.2s var(--ease-smooth);
     }
-    .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; transform: translateY(-1px); }
-    .btn-secondary:active { transform: scale(0.97); }
+    .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; }
+    .btn-secondary:active { transform: scale(0.98); }
 
-    .premium-label { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 0.6rem; display: block; }
+    /* PURE TYPOGRAPHY FOR LABELS */
+    .field-label {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 0.4rem;
+        display: block;
+    }
+    .field-helper { font-size: 0.85rem; color: #64748B; margin-top: 0.4rem; font-weight: 400; line-height: 1.5;}
 </style>
 
-<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 min-h-screen max-w-[56rem] mx-auto animate-fade-in-up">
+<div class="relative z-10 pt-20 md:pt-32 pb-safe px-3 sm:px-4 min-h-screen max-w-[48rem] mx-auto animate-fade-in-up">
 
-    <!-- PAGE HEADER -->
-    <div class="mb-10 md:mb-12 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-        <div class="flex items-start gap-5">
-            <a href="{% url 'dashboard' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Dashboard' %}">
-                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
+    <!-- MAIN FORM CARD -->
+    <div class="clean-card flex flex-col mb-16 overflow-hidden">
+
+        <!-- Elegant Header -->
+        <div class="px-5 sm:px-8 md:px-10 py-6 border-b border-slate-100 bg-white flex items-center gap-4 sm:gap-5">
+            <a href="{% url 'visionary_network' %}" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-slate-50 border border-slate-200 text-slate-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all active:scale-95" aria-label="{% trans 'Back' %}">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
             </a>
-
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100/60 text-[#0A66C2] text-[12px] font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i> {% trans "Network Builder" %}
-                </div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
-                    {% if form.instance.pk %}{% trans "Edit Contact" %}{% else %}{% trans "Add Contact" %}{% endif %}
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight nav-heading">
+                    {% if form.instance.pk %}
+                        {% trans "Update Contact Method" %}
+                    {% else %}
+                        {% trans "Add Contact Method" %}
+                    {% endif %}
                 </h1>
-                <p class="text-[15.5px] text-slate-500 mt-3 font-medium max-w-lg leading-relaxed">
+                <p class="text-[0.85rem] sm:text-[0.9rem] text-slate-500 font-medium mt-1">
                     {% trans "Provide ways for the community and potential collaborators to reach out." %}
                 </p>
             </div>
         </div>
-    </div>
 
-    <!-- MAIN FORM CARD -->
-    <div class="structural-card flex flex-col mb-16 overflow-hidden">
-        <form method="post" class="p-6 md:p-10 space-y-8">
+        <form method="post" class="p-5 sm:p-8 md:p-10 space-y-7 md:space-y-8">
             {% csrf_token %}
 
             <div>
-                <label class="premium-label">{% trans "Method / Platform" %}</label>
-                <div class="relative group select-wrapper">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
-                        <i data-lucide="tag" class="w-5 h-5 text-slate-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                    </div>
-                    {{ form.type }}
-                </div>
+                <label class="field-label">{% trans "Method / Platform" %}</label>
+                {{ form.type }}
+                <p class="field-helper">{% trans "How would you like people to contact you?" %}</p>
                 {% if form.type.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.type.errors.0 }}</p>{% endif %}
             </div>
 
             <div>
-                <label class="premium-label">{% trans "Value / Number / Link" %}</label>
-                <div class="relative group">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
-                        <i data-lucide="link" class="w-5 h-5 text-slate-400 group-focus-within:text-[#0A66C2] transition-colors"></i>
-                    </div>
-                    {{ form.value }}
-                </div>
+                <label class="field-label">{% trans "Contact Value" %}</label>
+                {{ form.value }}
+                <p class="field-helper">{% trans "Provide your email address, phone number, or direct link." %}</p>
                 {% if form.value.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.value.errors.0 }}</p>{% endif %}
             </div>
 
-            <!-- ACTIONS -->
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-8 border-t border-slate-100">
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 sm:gap-4 pt-6 border-t border-slate-100">
                 <a href="{% url 'visionary_network' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1">{% trans "Cancel" %}</a>
                 <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2">
-                    {% trans "Save Contact" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                    {% trans "Save Contact" %} <i data-lucide="check" class="w-4 h-4 ml-1"></i>
                 </button>
             </div>
         </form>
@@ -191,14 +214,13 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        const formFields = document.querySelectorAll('input:not([type="hidden"]), select, textarea');
+        const formFields = document.querySelectorAll('input:not([type="hidden"]), select');
         formFields.forEach(field => {
-            field.classList.add('magic-input', 'magic-input-icon-left');
-            // Remove padding class if it's not wrapped in our specific icon container
-            if (!field.parentElement.classList.contains('group')) {
-                field.classList.remove('magic-input-icon-left');
-            }
+            field.classList.add('magic-input');
         });
+
+        const valueInput = document.querySelector('[name="value"]');
+        if(valueInput && !valueInput.placeholder) valueInput.placeholder = "{% trans 'e.g., hello@example.com, or +1 234 567 8900' %}";
 
         if (typeof lucide !== 'undefined') lucide.createIcons();
     });
