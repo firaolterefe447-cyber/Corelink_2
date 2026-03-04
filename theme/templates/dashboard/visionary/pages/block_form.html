@@ -29,9 +29,9 @@
     </div>
 </div>
 
-<!-- MOBILE TOP ACTIONS (CLEAN BACK BUTTON) -->
+<!-- MOBILE TOP ACTIONS -->
 <div class="fixed top-4 left-4 z-50 flex items-center md:hidden pointer-events-none animate-fade-in-down pt-safe">
-    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-11 h-11 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.06)] text-slate-700 hover:bg-slate-50 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-90 group" aria-label="{% trans 'Back to Dashboard' %}">
+    <a href="{% url 'visionary_blocks' %}" class="pointer-events-auto w-11 h-11 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.06)] text-slate-700 hover:bg-slate-50 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-90 group" aria-label="{% trans 'Back' %}">
         <i data-lucide="arrow-left" class="w-5 h-5 group-hover:-translate-x-0.5 transition-transform"></i>
     </a>
 </div>
@@ -54,9 +54,7 @@
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
-    .animate-fade-in-down { animation: fadeInDown 0.7s var(--ease-magic) forwards; }
 
     .structural-card {
         background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8);
@@ -71,11 +69,20 @@
     }
     .magic-input:hover { border-color: #CBD5E1; background-color: #F1F5F9; }
     .magic-input:focus { background-color: #FFFFFF; border-color: #0A66C2; box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.12); }
-    textarea.magic-input { min-height: 280px; resize: vertical; line-height: 1.6; }
+
+    /* MASSIVE PUBLISHER GRADE TEXTAREA */
+    textarea.magic-input {
+        min-height: 400px;
+        resize: vertical;
+        line-height: 1.8;
+        font-size: 1.05rem;
+        background-color: #FDFDFD;
+    }
+    textarea.magic-input:focus { background-color: #FFFFFF; }
 
     .btn-primary {
         display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 800;
-        background-color: #0A66C2; color: #FFFFFF; min-height: 52px; padding: 0.75rem 2rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
+        background-color: #0A66C2; color: #FFFFFF; min-height: 52px; padding: 0.75rem 2.5rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
         box-shadow: 0 8px 20px -4px rgba(10, 102, 194, 0.3);
     }
     .btn-primary:hover { background-color: #004182; box-shadow: 0 12px 28px -6px rgba(10, 102, 194, 0.4); transform: translateY(-2px); }
@@ -83,33 +90,30 @@
 
     .btn-secondary {
         display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 700;
-        background-color: #FFFFFF; color: #64748B; border: 1px solid #E2E8F0; min-height: 52px; padding: 0.75rem 2rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
+        background-color: #FFFFFF; color: #475569; border: 1px solid #E2E8F0; min-height: 52px; padding: 0.75rem 2.5rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
     }
     .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; transform: translateY(-1px); }
     .btn-secondary:active { transform: scale(0.97); }
 
-    .premium-label { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 0.6rem; display: block; }
+    .premium-label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B; margin-bottom: 0.6rem; display: block; }
 </style>
 
 <div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 min-h-screen max-w-[56rem] mx-auto animate-fade-in-up">
 
     <!-- PAGE HEADER -->
-    <div class="mb-10 md:mb-12 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+    <div class="mb-10 md:mb-14 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
         <div class="flex items-start gap-5">
             <!-- Desktop Back Button -->
-            <a href="{% url 'dashboard' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Dashboard' %}">
+            <a href="{% url 'visionary_blocks' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back' %}">
                 <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
             </a>
 
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100/60 text-[#0A66C2] text-[12px] font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-                    <i data-lucide="target" class="w-3.5 h-3.5"></i> {% trans "Manifesto Editor" %}
-                </div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
-                    {% if form.instance.pk %}{% trans "Edit Vision" %}{% else %}{% trans "Write Vision" %}{% endif %}
+                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading mb-3">
+                    {% if form.instance.pk %}{% trans "Edit Vision" %}{% else %}{% trans "The Manifesto Canvas" %}{% endif %}
                 </h1>
-                <p class="text-[15.5px] text-slate-500 mt-3 font-medium max-w-lg leading-relaxed">
-                    {% trans "Define your worldview, share your deepest ideas, and set the long-term goals that drive you forward." %}
+                <p class="text-[15.5px] text-slate-500 font-medium max-w-xl leading-relaxed">
+                    {% trans "Define your worldview, share your deepest ideas, and set the long-term goals that drive you forward. A strong vision attracts the right opportunities." %}
                 </p>
             </div>
         </div>
@@ -117,21 +121,21 @@
 
     <!-- MAIN FORM CARD -->
     <div class="structural-card flex flex-col mb-16 overflow-hidden">
-        <form method="post" class="p-6 md:p-10 space-y-8">
+        <form method="post" class="p-6 md:p-10 space-y-12">
             {% csrf_token %}
 
             <div>
-                <label class="premium-label">{% trans "Title" %}</label>
+                <label class="premium-label text-slate-900">{% trans "Title / Headline" %}</label>
+                <p class="text-[14px] text-slate-500 font-medium mb-3">{% trans "What is the core theme of this vision?" %}</p>
                 {{ form.title }}
                 {% if form.title.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.title.errors.0 }}</p>{% endif %}
             </div>
 
-            <div class="bg-slate-50/50 p-5 rounded-2xl border border-slate-100">
-                <label class="premium-label flex justify-between items-center">
-                    <span>{% trans "Content" %}</span>
-                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            <div>
+                <label class="premium-label text-slate-900 flex justify-between items-center mb-1">
+                    <span>{% trans "The Narrative" %}</span>
                 </label>
-                <p class="text-[13.5px] text-slate-500 font-medium mb-3">{% trans "Explain your idea, goal, and vision in detail..." %}</p>
+                <p class="text-[14px] text-slate-500 font-medium mb-4">{% trans "Write extensively about your ideas, goals, and philosophies. This space is designed for deep, uninterrupted writing." %}</p>
                 {{ form.content }}
                 {% if form.content.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.content.errors.0 }}</p>{% endif %}
             </div>
@@ -139,10 +143,10 @@
             <div class="hidden">{{ form.order }}</div>
 
             <!-- Actions -->
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-8 border-t border-slate-100">
-                <a href="{% url 'visionary_blocks' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1">{% trans "Cancel" %}</a>
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-10 border-t border-slate-100">
+                <a href="{% url 'visionary_blocks' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1 hover:text-rose-600 hover:border-rose-200">{% trans "Discard" %}</a>
                 <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2">
-                    {% trans "Save Manifesto" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                    <i data-lucide="check" class="w-4 h-4 mr-1"></i> {% trans "Publish Manifesto" %}
                 </button>
             </div>
         </form>
@@ -182,8 +186,11 @@
 <script>
     if (typeof lucide !== 'undefined') lucide.createIcons();
     document.addEventListener("DOMContentLoaded", function() {
-        const inputs = document.querySelectorAll('input:not([type="hidden"]), select, textarea');
-        inputs.forEach(input => input.classList.add('magic-input'));
+        const textInputs = document.querySelectorAll('input[type="text"]');
+        textInputs.forEach(input => input.classList.add('magic-input'));
+
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(txt => txt.classList.add('magic-input'));
     });
 </script>
 {% endblock %}
