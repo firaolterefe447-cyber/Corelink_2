@@ -2,7 +2,7 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!-- Navigation hidden for brevity (Same as your original code) -->
+<!-- Navigation hidden for brevity -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 transition-all duration-300 animate-fade-in-down">
     {% if not is_inspector %}
     <div class="pointer-events-auto flex items-center p-1.5 bg-white/70 backdrop-blur-xl border border-slate-200/50 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-full gap-1">
@@ -195,12 +195,8 @@
                              {{ job.compensation_text|default:"Negotiable" }}
                         </span>
 
-                        <!-- Deadline Badge -->
-                        {% if job.is_open_ended %}
-                        <span class="inline-flex items-center gap-1.5 px-3 md:px-4 py-1.5 md:py-2 bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-[11px] md:text-[12px] font-bold uppercase tracking-wider">
-                             <i data-lucide="infinity" class="w-3.5 h-3.5"></i> {% trans "Open Ended" %}
-                        </span>
-                        {% elif job.deadline_date or job.deadline_text %}
+                        <!-- ✅ Deadline Badge (Only shows if a specific deadline is given; hides "Open Ended") -->
+                        {% if job.deadline_date or job.deadline_text %}
                         <span class="inline-flex items-center gap-1.5 px-3 md:px-4 py-1.5 md:py-2 bg-rose-50 text-rose-700 border border-rose-100 rounded-lg text-[11px] md:text-[12px] font-bold uppercase tracking-wider">
                              <i data-lucide="timer" class="w-3.5 h-3.5"></i> Deadline: {{ job.deadline_date|default:job.deadline_text }}
                         </span>
