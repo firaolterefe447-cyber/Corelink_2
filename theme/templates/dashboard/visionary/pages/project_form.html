@@ -2,35 +2,21 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!--
-    ==============================================
-    DESKTOP NAVIGATION (Premium Floating Pill)
-    ==============================================
--->
+<!-- DESKTOP NAVIGATION (Premium Floating Pill) -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
     <div class="pointer-events-auto flex items-center p-1.5 px-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
-
-        <!-- 1. Dashboard -->
         <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2" aria-current="page">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
         </a>
-
-        <!-- 2. My Workspace -->
         <a href="{% url 'visionary_action_page' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
             <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Workspace" %}
         </a>
-
-        <!-- 3. Network -->
         <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
-
-        <!-- 4. Opportunities -->
         <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
             <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Opportunities" %}
         </a>
-
-        <!-- 5. My Profile -->
         <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2 group">
             <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Profile" %}
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
@@ -49,289 +35,286 @@
 {% block content %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
 <style>
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-
     body {
         font-family: var(--font-body);
         background-color: #F8FAFC;
-        background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%);
         color: #0F172A;
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
     }
-
-    h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
-
+    h1, h2, h3, h4, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    /* Animations */
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
-    .animate-fade-in-down { animation: fadeInDown 0.7s var(--ease-magic) forwards; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.5s var(--ease-smooth) forwards; }
 
-    /* CARD PHYSICS */
-    .structural-card {
+    .clean-card {
         background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.02);
+        border: 1px solid #E2E8F0;
+        border-radius: clamp(1rem, 4vw, 1.5rem);
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.05), 0 4px 6px -4px rgba(15, 23, 42, 0.02);
     }
 
-    /* PREMIUM FORM INPUTS */
+    /* SUPREME UX INPUTS - HIGHLY OPTIMIZED FOR MOBILE & PC */
     .magic-input {
         width: 100%;
         background-color: #F8FAFC;
         border: 1px solid #E2E8F0;
-        border-radius: 1rem;
-        padding: 1.125rem 1.25rem;
-        font-size: 1rem;
-        font-weight: 600;
+        border-radius: 0.875rem;
+        padding: 0.875rem 1rem;
+        font-size: 16px; /* 16px EXACT to prevent iOS Safari auto-zoom */
+        font-weight: 500;
         color: #0F172A;
         outline: none;
-        transition: all 0.3s var(--ease-magic);
-        appearance: none;
-        box-shadow: inset 0 2px 4px rgba(15,23,42,0.01);
+        transition: all 0.2s var(--ease-smooth);
     }
-    .magic-input::placeholder { color: #94A3B8; font-weight: 500; }
+    @media (min-width: 768px) {
+        .magic-input { padding: 1rem 1.25rem; font-size: 0.95rem; }
+    }
+    .magic-input::placeholder { color: #94A3B8; font-weight: 400; }
     .magic-input:hover { border-color: #CBD5E1; background-color: #F1F5F9; }
     .magic-input:focus {
-        background-color: #FFFFFF;
         border-color: #0A66C2;
-        box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.12);
-    }
-
-    /* MOTIVATIONAL TEXTAREAS (Massive, inviting workspace) */
-    textarea.magic-input {
-        min-height: 280px;
-        resize: vertical;
-        line-height: 1.8;
-        font-size: 1.05rem;
-        background-color: #FDFDFD;
-    }
-    textarea.magic-input:focus {
         background-color: #FFFFFF;
+        box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.1);
     }
 
-    /* Custom File Input Upload Styling */
-    input[type="file"].magic-input { padding: 0.8rem; cursor: pointer; }
-    input[type="file"].magic-input::file-selector-button {
-        background-color: #0A66C2;
-        color: white;
-        border: none;
-        border-radius: 999px;
-        padding: 0.5rem 1.25rem;
-        margin-right: 1.25rem;
-        font-size: 0.85rem;
-        font-weight: 800;
-        cursor: pointer;
-        transition: all 0.3s var(--ease-magic);
-        box-shadow: 0 4px 12px rgba(10, 102, 194, 0.2);
+    /* ENORMOUS, CLEAN TEXT AREA */
+    textarea.magic-input {
+        min-height: 200px; /* Shorter on mobile so action buttons are reachable */
+        resize: vertical;
+        line-height: 1.6;
     }
-    input[type="file"].magic-input::file-selector-button:hover {
-        background-color: #004182;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(10, 102, 194, 0.3);
+    @media (min-width: 768px) {
+        textarea.magic-input { min-height: 280px; } /* Deep focus mode on PC */
+    }
+
+    /* MULTI-FILE UPLOAD - RESPONSIVE */
+    input[type="file"].magic-input {
+        padding: 0.5rem;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #64748B;
+        background: #FFFFFF;
+    }
+    @media (min-width: 640px) {
+        input[type="file"].magic-input { flex-direction: row; align-items: center; padding: 0.6rem; }
+    }
+    input[type="file"]::file-selector-button {
+        background-color: #F8FAFC;
+        color: #0F172A;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.6rem;
+        padding: 0.5rem 1rem;
+        margin-right: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    input[type="file"]::file-selector-button:hover {
+        background-color: #0A66C2;
+        color: #FFFFFF;
+        border-color: #0A66C2;
     }
 
     /* BUTTONS */
     .btn-primary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-        border-radius: 9999px; font-weight: 800; background-color: #0A66C2; color: #FFFFFF;
-        min-height: 52px; padding: 0.75rem 2.5rem; font-size: 15.5px;
-        transition: all 0.3s var(--ease-magic);
-        box-shadow: 0 8px 20px -4px rgba(10, 102, 194, 0.3);
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 700;
+        background-color: #0A66C2; color: #FFFFFF; min-height: 50px; padding: 0.75rem 2.25rem; font-size: 1rem; transition: all 0.2s var(--ease-smooth);
+        box-shadow: 0 4px 12px -2px rgba(10, 102, 194, 0.25);
     }
-    .btn-primary:hover { background-color: #004182; box-shadow: 0 12px 28px -6px rgba(10, 102, 194, 0.4); transform: translateY(-2px); }
-    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { background-color: #004182; box-shadow: 0 6px 16px -4px rgba(10, 102, 194, 0.3); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-        border-radius: 9999px; font-weight: 700; background-color: #FFFFFF;
-        color: #475569; border: 1px solid #E2E8F0;
-        min-height: 52px; padding: 0.75rem 2.5rem; font-size: 15.5px;
-        transition: all 0.3s var(--ease-magic);
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600;
+        background-color: #FFFFFF; color: #64748B; border: 1px solid #E2E8F0; min-height: 50px; padding: 0.75rem 2.25rem; font-size: 1rem; transition: all 0.2s var(--ease-smooth);
     }
-    .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; transform: translateY(-1px); }
-    .btn-secondary:active { transform: scale(0.97); }
+    .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; }
+    .btn-secondary:active { transform: scale(0.98); }
 
-    /* Elegant Label */
-    .premium-label {
-        font-size: 12px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #64748B;
-        margin-bottom: 0.6rem;
-        display: block;
+    /* CLEAN TYPOGRAPHY FOR LABELS */
+    .field-label {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #1E293B;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+    .label-text-wrapper { display: flex; align-items: center; gap: 0.4rem; }
+    .field-icon { width: 1.125rem; height: 1.125rem; }
+    .field-helper { font-size: 0.85rem; color: #64748B; margin-top: 0.4rem; font-weight: 400; line-height: 1.5;}
+
+    /* MINIMAL SECTION HEADERS */
+    .section-divider {
+        font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+        color: #94A3B8; margin-top: 2.5rem; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;
+        display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    /* SLEEK OPTIONAL BADGE */
+    .badge-optional {
+        background-color: #F1F5F9; color: #64748B; font-size: 0.65rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.05em; padding: 0.25rem 0.6rem; border-radius: 9999px;
     }
 </style>
 
-<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 min-h-screen max-w-[56rem] mx-auto animate-fade-in-up">
-
-    <!-- PAGE HEADER -->
-    <div class="mb-10 md:mb-14 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-        <div class="flex items-start gap-5">
-            <!-- Desktop Back Button -->
-            <a href="{% url 'visionary_projects' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Projects' %}">
-                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
-            </a>
-
-            <div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading mb-3">
-                    {% if form.instance.pk %}{% trans "Edit Project" %}{% else %}{% trans "Publish Work" %}{% endif %}
-                </h1>
-                <p class="text-[15.5px] text-slate-500 font-medium max-w-xl leading-relaxed">
-                    {% trans "Showcase the problems you've solved and the solutions you've built. High-quality project narratives severely increase your chances of being noticed by the community." %}
-                </p>
-            </div>
-        </div>
-    </div>
+<div class="relative z-10 pt-20 md:pt-32 pb-safe px-3 sm:px-4 min-h-screen max-w-[54rem] mx-auto animate-fade-in-up">
 
     <!-- MAIN FORM CARD -->
-    <div class="structural-card flex flex-col mb-16 overflow-hidden">
+    <div class="clean-card flex flex-col mb-16 overflow-hidden">
+
+        <!-- Elegant Header -->
+        <div class="px-5 sm:px-8 md:px-10 py-6 border-b border-slate-100 bg-white flex items-center gap-4 sm:gap-5">
+            <a href="{% url 'visionary_projects' %}" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-slate-50 border border-slate-200 text-slate-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all active:scale-95" aria-label="{% trans 'Back' %}">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight nav-heading">
+                {% if form.instance.pk %}
+                    {% trans "Update Project" %}
+                {% else %}
+                    {% trans "Publish a Project" %}
+                {% endif %}
+            </h1>
+        </div>
 
         <!-- System Messages -->
         {% if messages %}
-            <div class="px-6 pt-6 md:px-10 md:pt-10 pb-0 space-y-3">
+            <div class="px-5 sm:px-8 md:px-10 pt-6 pb-0 space-y-3">
                 {% for message in messages %}
-                    <div class="px-5 py-4 rounded-xl text-[14.5px] font-bold flex items-start gap-3 bg-[#0A66C2]/10 text-[#004182] border border-blue-200/60 shadow-sm animate-fade-in-down">
-                        <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 text-[#0A66C2]"></i>
+                    <div class="px-4 py-3 rounded-xl text-[0.9rem] font-semibold flex items-start gap-3 bg-blue-50/80 text-blue-800 border border-blue-100 shadow-sm animate-fade-in-down">
+                        <i data-lucide="info" class="w-5 h-5 shrink-0 text-blue-600"></i>
                         <span class="leading-relaxed">{{ message }}</span>
                     </div>
                 {% endfor %}
             </div>
         {% endif %}
 
-        <form method="post" enctype="multipart/form-data" class="p-6 md:p-10 space-y-12">
+        <form method="post" enctype="multipart/form-data" class="p-5 sm:p-8 md:p-10 space-y-2">
             {% csrf_token %}
 
-            <!-- SECTION 1: IDENTITY & LINKS -->
-            <div class="relative">
-                <h2 class="text-[clamp(1.5rem,2vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-8 pb-4 border-b border-slate-100 flex items-center gap-3">
-                    {% trans "Project Identity" %}
-                </h2>
+            <!-- SECTION 1: IDENTITY -->
+            <div class="section-divider mt-0"><i data-lucide="folder-kanban" class="w-4 h-4"></i> {% trans "Project Identity" %}</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-7 pb-2">
+                <div class="md:col-span-2">
+                    <label class="field-label">
+                        <div class="label-text-wrapper"><i data-lucide="type" class="field-icon text-blue-600"></i> {% trans "Project Title" %}</div>
+                    </label>
+                    {{ form.name }}
+                    <p class="field-helper">{% trans "Give your work a clear, distinct, and memorable name." %}</p>
+                    {% if form.name.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.name.errors.0 }}</p>{% endif %}
+                </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-7">
-                    <div class="md:col-span-2">
-                        <label class="premium-label">{% trans "Project Title" %}</label>
-                        <p class="text-[14px] text-slate-500 font-medium mb-3">{% trans "Give your project a distinct, memorable name." %}</p>
-                        {{ form.name }}
-                        {% if form.name.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.name.errors.0 }}</p>{% endif %}
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label class="premium-label">{% trans "Live Link (Optional)" %}</label>
-                        <p class="text-[14px] text-slate-500 font-medium mb-3">{% trans "Provide a URL to the live demo, GitHub repository, or presentation." %}</p>
-                        {{ form.link }}
-                        {% if form.link.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.link.errors.0 }}</p>{% endif %}
-                    </div>
+                <div class="md:col-span-2">
+                    <label class="field-label">
+                        <div class="label-text-wrapper"><i data-lucide="link" class="field-icon text-slate-500"></i> {% trans "Live Link / Repository" %}</div>
+                        <span class="badge-optional">{% trans "Optional" %}</span>
+                    </label>
+                    {{ form.link }}
+                    <p class="field-helper">{% trans "URL to the live application, GitHub repository, or presentation slide." %}</p>
+                    {% if form.link.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.link.errors.0 }}</p>{% endif %}
                 </div>
             </div>
 
-            <!-- SECTION 2: THE NARRATIVE (Massive Inputs) -->
-            <div class="relative">
-                <h2 class="text-[clamp(1.5rem,2vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-8 pb-4 border-b border-slate-100 flex items-center gap-3">
-                    {% trans "The Narrative" %}
-                </h2>
+            <!-- SECTION 2: THE NARRATIVE -->
+            <div class="section-divider"><i data-lucide="book-open" class="w-4 h-4"></i> {% trans "The Narrative" %}</div>
+            <div class="space-y-8">
+                <div>
+                    <label class="field-label text-[1.05rem]">
+                        <div class="label-text-wrapper"><i data-lucide="target" class="field-icon text-amber-500"></i> {% trans "The Problem & Context" %}</div>
+                    </label>
+                    {{ form.problem }}
+                    <p class="field-helper mt-3">{% trans "What specific challenge did you identify? Describe the context, the core pain points, and why this needed to be solved. Take your time." %}</p>
+                    {% if form.problem.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.problem.errors.0 }}</p>{% endif %}
+                </div>
 
-                <div class="space-y-10">
-                    <div>
-                        <label class="premium-label text-slate-900">{% trans "The Problem & Opportunity" %}</label>
-                        <p class="text-[14px] text-slate-500 font-medium mb-4">{% trans "What specific challenge did you identify? Describe the context, the pain points, and why solving this was important." %}</p>
-                        {{ form.problem }}
-                        {% if form.problem.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.problem.errors.0 }}</p>{% endif %}
-                    </div>
-
-                    <div>
-                        <label class="premium-label text-slate-900">{% trans "The Solution & Execution" %}</label>
-                        <p class="text-[14px] text-slate-500 font-medium mb-4">{% trans "How did you fix it? Walk us through your approach, the technologies used, architecture decisions, and the ultimate outcome." %}</p>
-                        {{ form.solution }}
-                        {% if form.solution.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.solution.errors.0 }}</p>{% endif %}
-                    </div>
+                <div>
+                    <label class="field-label text-[1.05rem]">
+                        <div class="label-text-wrapper"><i data-lucide="zap" class="field-icon text-emerald-500"></i> {% trans "Your Solution & Execution" %}</div>
+                    </label>
+                    {{ form.solution }}
+                    <p class="field-helper mt-3">{% trans "How did you solve it? Walk us through your approach, the tools/technologies you used, key decisions made, and the final impact." %}</p>
+                    {% if form.solution.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.solution.errors.0 }}</p>{% endif %}
                 </div>
             </div>
 
             <!-- SECTION 3: VISUAL ASSETS -->
-            <div class="relative">
-                <h2 class="text-[clamp(1.5rem,2vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-8 pb-4 border-b border-slate-100 flex items-center gap-3">
-                    {% trans "Visual Gallery" %}
-                </h2>
+            <div class="section-divider"><i data-lucide="image" class="w-4 h-4"></i> {% trans "Visual Gallery" %}</div>
 
-                <div>
-                    <label class="premium-label">{% trans "Upload Project Images" %}</label>
-                    <p class="text-[14px] text-slate-500 font-medium mb-4">{% trans "You can select multiple high-quality screenshots or designs to visually represent your work." %}</p>
-                    <input type="file" name="gallery_images" multiple accept="image/*" class="magic-input">
-                </div>
-
-                <!-- Existing Images Editing Panel -->
-                {% if form.instance.pk and form.instance.gallery.exists %}
-                <div class="mt-8 bg-slate-50/50 p-6 rounded-2xl border border-slate-100">
-                    <label class="premium-label mb-4">{% trans "Manage Current Gallery" %}</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        {% for img in form.instance.gallery.all %}
-                        <div class="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
-                            <img src="{{ img.file.url }}" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center duration-300">
-                                <label class="cursor-pointer flex flex-col items-center gap-2 text-white p-4">
-                                    <input type="checkbox" name="delete_images" value="{{ img.id }}" class="accent-rose-500 w-5 h-5 rounded cursor-pointer">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider">{% trans "Delete" %}</span>
-                                </label>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
+            <div class="bg-slate-50/60 p-5 md:p-6 rounded-[1.25rem] border border-slate-200/80">
+                <label class="field-label mb-3">
+                    <div class="label-text-wrapper"><i data-lucide="images" class="field-icon text-slate-500"></i> {% trans "Upload Screenshots & Designs" %}</div>
+                    <span class="badge-optional bg-white border border-slate-200">{% trans "Optional" %}</span>
+                </label>
+                <input type="file" name="gallery_images" multiple accept="image/*" class="magic-input">
+                <p class="field-helper mt-3">{% trans "You can select multiple high-quality images to visually showcase your project." %}</p>
             </div>
 
+            <!-- Existing Images Editing Panel (Only shows if editing and images exist) -->
+            {% if form.instance.pk and form.instance.gallery.exists %}
+            <div class="mt-6">
+                <label class="field-label mb-3 text-sm text-slate-500">{% trans "Manage Current Images" %}</label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    {% for img in form.instance.gallery.all %}
+                    <div class="relative group aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">
+                        <img src="{{ img.file.url }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-rose-900/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center duration-300">
+                            <label class="cursor-pointer flex flex-col items-center gap-2 text-white p-2 w-full h-full justify-center">
+                                <input type="checkbox" name="delete_images" value="{{ img.id }}" class="w-5 h-5 accent-rose-500 rounded cursor-pointer shadow-sm">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-center">{% trans "Select to Delete" %}</span>
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
             <!-- ACTIONS -->
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-10 border-t border-slate-100">
-                <a href="{% url 'visionary_projects' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1 hover:text-rose-600 hover:border-rose-200">{% trans "Discard Changes" %}</a>
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 sm:gap-4 pt-10 mt-6 border-t border-slate-100">
+                <a href="{% url 'visionary_projects' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1">{% trans "Cancel" %}</a>
                 <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2">
-                    <i data-lucide="check" class="w-4 h-4 mr-1"></i> {% trans "Publish Project" %}
+                    {% trans "Publish Project" %} <i data-lucide="check" class="w-4 h-4 ml-1"></i>
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- EXACT MOBILE BOTTOM NAV (Dashboard Matching) -->
+<!-- EXACT MOBILE BOTTOM NAV -->
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-
-    <!-- 1. Dashboard -->
     <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2]">
         <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
         <span class="text-[10px] font-semibold tracking-tight text-center w-full truncate px-1">{% trans "Dashboard" %}</span>
     </a>
-
-    <!-- 2. My Workspace -->
     <a href="{% url 'visionary_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
         <i data-lucide="layers" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
         <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "My Workspace" %}</span>
     </a>
-
-    <!-- 3. Network -->
     <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
         <i data-lucide="users" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
         <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Network" %}</span>
     </a>
-
-    <!-- 4. Opportunities -->
     <a href="{% url 'opportunities:feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
         <i data-lucide="briefcase" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
         <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Opportunities" %}</span>
     </a>
-
-    <!-- 5. My Profile -->
     <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
         {% if user.avatar %}
             <img src="{{ user.get_avatar_url }}" alt="Profile Picture" class="w-6 h-6 mb-0.5 rounded-full object-cover border border-slate-200">
@@ -344,16 +327,24 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // Automatically inject premium CSS classes into Django generated form fields
-        const textInputs = document.querySelectorAll('input[type="text"], input[type="url"]');
-        textInputs.forEach(input => {
+        // Apply pristine UX styling to Django generated inputs
+        const inputs = document.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]), textarea');
+        inputs.forEach(input => {
             input.classList.add('magic-input');
         });
 
-        const textareas = document.querySelectorAll('textarea');
-        textareas.forEach(txt => {
-            txt.classList.add('magic-input');
-        });
+        // Contextual, highly helpful placeholders
+        const nameInput = document.querySelector('[name="name"]');
+        if(nameInput && !nameInput.placeholder) nameInput.placeholder = "{% trans 'e.g., Nexus Social Networking Platform' %}";
+
+        const linkInput = document.querySelector('[name="link"]');
+        if(linkInput && !linkInput.placeholder) linkInput.placeholder = "https://github.com/yourusername/project";
+
+        const problemInput = document.querySelector('[name="problem"]');
+        if(problemInput && !problemInput.placeholder) problemInput.placeholder = "{% trans 'The primary issue we observed in the market was that users struggled to... This led to a massive drop in retention because...' %}";
+
+        const solutionInput = document.querySelector('[name="solution"]');
+        if(solutionInput && !solutionInput.placeholder) solutionInput.placeholder = "{% trans 'To solve this, I architected a highly scalable backend using Node.js and Redis for caching. The frontend was built with React to ensure a snappy user experience...' %}";
 
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
