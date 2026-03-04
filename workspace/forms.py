@@ -88,10 +88,10 @@ class TeamProposalForm(TailwindFormMixin, forms.ModelForm):
         model = Team
         fields = ['name', 'team_type', 'mission', 'roles_needed', 'telegram_link', 'is_recruiting']
         widgets = {
-            'name': forms.TextInput(attrs={'placeholder': 'e.g. Fana Start up, AI learning group'}),
+            'name': forms.TextInput(attrs={'placeholder': ''}),
             'team_type': forms.Select(),
-            'mission': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Describe the objective clearly...'}),
-            'roles_needed': forms.Textarea(attrs={'rows': 3, 'placeholder': 'This team need people with..... '}),
+            'mission': forms.Textarea(attrs={'rows': 4, 'placeholder': ''}),
+            'roles_needed': forms.Textarea(attrs={'rows': 3, 'placeholder': ''}),
             'telegram_link': forms.URLInput(attrs={'placeholder': 'https://t.me/...'}),
             'is_recruiting': forms.CheckboxInput(),
         }

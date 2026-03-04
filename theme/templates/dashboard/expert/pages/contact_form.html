@@ -2,25 +2,37 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!-- EXACT DESKTOP NAVIGATION -->
-<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
-        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm flex items-center gap-2 hover:bg-[#004182] transition-colors">
+<!-- DESKTOP NAVIGATION -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
         </a>
-        <a href="{% url 'expert_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+        <a href="{% url 'expert_action_page' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Workspace" %}
         </a>
-        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+        <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
-        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
+        <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Opportunities" %}
         </a>
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Profile" %}
+        <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2 group">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Profile" %}
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
         </a>
     </div>
+</div>
+
+<!-- MOBILE TOP ACTIONS -->
+<div class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-16 md:hidden pointer-events-none bg-white/80 backdrop-blur-xl border-b border-slate-200/50 shadow-sm pt-safe transition-all">
+    <a href="{% url 'visionary_network' %}" class="pointer-events-auto w-10 h-10 bg-slate-50 text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50 active:scale-95 rounded-full flex items-center justify-center transition-all border border-slate-200/80">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </a>
+    <span class="font-extrabold text-[15px] text-slate-900 nav-heading tracking-tight pointer-events-auto">
+        {% if form.instance.pk %}{% trans "Edit Contact" %}{% else %}{% trans "Add Contact" %}{% endif %}
+    </span>
+    <div class="w-10"></div>
 </div>
 {% endblock navbar %}
 
@@ -30,86 +42,97 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-    :root {
-        --font-heading: 'Plus Jakarta Sans', sans-serif;
-        --font-body: 'Inter', sans-serif;
-        --bg-color: #F3F2EF; --surface: #FFFFFF; --text-dark: rgba(0, 0, 0, 0.9); --text-muted: rgba(0, 0, 0, 0.6);
-        --primary: #0A66C2; --primary-hover: #004182; --border-hard: #CDD2D7; --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
-    }
-    body { font-family: var(--font-body); background: var(--bg-color); color: var(--text-dark); -webkit-font-smoothing: antialiased; }
-    h1, h2, h3, h4 { font-family: var(--font-heading); }
+    :root { --font-heading: 'Plus Jakarta Sans', sans-serif; --font-body: 'Inter', sans-serif; --ease-magic: cubic-bezier(0.16, 1, 0.3, 1); }
+    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
 
-    .structural-card { background: var(--surface); border: 1px solid var(--border-hard); border-radius: 0.75rem; box-shadow: 0 0 0 1px rgba(0,0,0,0.015); overflow: hidden; }
+    .structural-card { background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8); border-radius: clamp(1.25rem, 3vw, 1.5rem); box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03); }
+    .magic-input { width: 100%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 1rem; padding: 0.875rem 1.25rem; font-size: 0.95rem; font-weight: 600; color: #0F172A; outline: none; transition: all 0.3s var(--ease-magic); appearance: none; }
+    .magic-input:focus { background-color: #FFFFFF; border-color: #0A66C2; box-shadow: 0 4px 12px rgba(10, 102, 194, 0.08), 0 0 0 4px rgba(10, 102, 194, 0.1); }
 
-    .magic-input { width: 100%; background-color: #F8FAFC; border: 1px solid var(--border-hard); border-radius: 0.5rem; padding: 0.875rem 1rem; font-size: 0.95rem; font-weight: 500; color: var(--text-dark); outline: none; transition: all 0.2s var(--ease-smooth); appearance: none; }
-    .magic-input:focus { border-color: var(--primary); background-color: var(--surface); box-shadow: 0 0 0 1px var(--primary); }
-
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: var(--primary); color: #FFFFFF; padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
-    .btn-primary:hover { background-color: var(--primary-hover); }
-    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: transparent; color: var(--text-muted); border: 1px solid var(--text-muted); padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
-    .btn-secondary:hover { color: var(--text-dark); border-color: var(--text-dark); background-color: rgba(0,0,0,0.04); }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 700; background-color: #0A66C2; color: #FFFFFF; padding: 0.875rem 2rem; transition: all 0.3s var(--ease-magic); box-shadow: 0 4px 12px rgba(10, 102, 194, 0.15); }
+    .btn-primary:hover { background-color: #004182; box-shadow: 0 8px 24px rgba(10, 102, 194, 0.25); transform: translateY(-2px); }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 700; background-color: #FFFFFF; color: #475569; border: 1px solid #E2E8F0; padding: 0.875rem 2rem; transition: all 0.3s var(--ease-magic); }
+    .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; transform: translateY(-2px); }
+    .btn-secondary:active { transform: scale(0.98); }
 </style>
 
-<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 min-h-screen">
-    <div class="structural-card w-full max-w-lg mx-auto flex flex-col mb-12 h-fit">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 min-h-[100dvh] max-w-[48rem] mx-auto animate-fade-in-up w-full">
 
-        <div class="p-6 md:p-8 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-            <div>
-                <h2 class="text-[22px] font-bold text-gray-900 leading-tight">{% trans "Direct Contact" %}</h2>
-                <p class="text-[14px] text-gray-600 mt-1">{% trans "Provide ways for enterprises to reach you." %}</p>
-            </div>
-            <a href="{% url 'visionary_network' %}" class="w-10 h-10 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors shrink-0">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </a>
+    <!-- DESKTOP HEADER -->
+    <div class="hidden md:flex mb-10 items-start gap-5">
+        <a href="{% url 'visionary_network' %}" class="w-12 h-12 flex-shrink-0 flex items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200 shadow-sm hover:text-[#0A66C2] hover:bg-blue-50 hover:border-blue-100 transition-all hover:scale-105 active:scale-95 mt-1" title="{% trans 'Back to Network Hub' %}">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <div>
+            <h1 class="text-[clamp(2rem,3vw,2.5rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
+                {% if form.instance.pk %}{% trans "Edit Contact Method" %}{% else %}{% trans "Add Contact Method" %}{% endif %}
+            </h1>
+            <p class="text-[15.5px] text-slate-500 mt-2.5 font-medium leading-relaxed max-w-lg">
+                {% trans "Provide reliable ways for enterprises and peers to reach you directly." %}
+            </p>
         </div>
+    </div>
 
-        <div class="p-6 md:p-8">
-            <form method="post" class="space-y-6">
-                {% csrf_token %}
+    <!-- MAIN FORM CARD -->
+    <div class="structural-card flex flex-col mb-12 overflow-hidden w-full">
+        <form method="post" class="p-6 sm:p-8 md:p-10 space-y-8">
+            {% csrf_token %}
+
+            <div class="space-y-6">
                 <div>
-                    <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Contact Method" %}</label>
+                    <label class="text-[13px] font-extrabold text-slate-700 mb-2 block ml-1">{% trans "Contact Method" %}</label>
                     {{ form.type }}
+                    {% if form.type.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.type.errors.0 }}</p>{% endif %}
                 </div>
                 <div>
-                    <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Value / Number" %}</label>
+                    <label class="text-[13px] font-extrabold text-slate-700 mb-2 block ml-1">{% trans "Value / Number" %}</label>
                     {{ form.value }}
+                    {% if form.value.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.value.errors.0 }}</p>{% endif %}
                 </div>
+            </div>
 
-                <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-gray-100">
-                    <a href="{% url 'visionary_network' %}" class="btn-secondary w-full sm:w-auto">{% trans "Cancel" %}</a>
-                    <button type="submit" class="btn-primary w-full sm:w-auto">
-                        <i data-lucide="save" class="w-4 h-4"></i> {% trans "Save Contact" %}
-                    </button>
-                </div>
-            </form>
-        </div>
+            <!-- ACTIONS -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-8 border-t border-slate-100">
+                <a href="{% url 'visionary_network' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1 active:scale-95">{% trans "Cancel" %}</a>
+                <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2 active:scale-95">
+                    {% trans "Save Contact" %} <i data-lucide="check" class="w-4 h-4 ml-1"></i>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
-<!-- EXACT MOBILE BOTTOM NAV -->
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
-    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
-        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
-        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
+<!-- MOBILE BOTTOM NAV -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2]">
+        <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
+        <span class="text-[10px] font-semibold tracking-tight text-center w-full truncate px-1">{% trans "Dashboard" %}</span>
     </a>
-    <a href="{% url 'expert_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="layers" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+    <a href="{% url 'expert_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="layers" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "My Workspace" %}</span>
     </a>
-    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="users" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
+    <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="users" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Network" %}</span>
     </a>
-    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="briefcase" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
+    <a href="{% url 'opportunities:feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="briefcase" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Opportunities" %}</span>
     </a>
-    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="user-circle" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
+    <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        {% if user.avatar %}
+            <img src="{{ user.get_avatar_url }}" alt="{% trans 'Profile Picture' %}" class="w-6 h-6 mb-0.5 rounded-full object-cover border border-slate-200">
+        {% else %}
+            <i data-lucide="user-circle" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        {% endif %}
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "My Profile" %}</span>
     </a>
 </nav>
 

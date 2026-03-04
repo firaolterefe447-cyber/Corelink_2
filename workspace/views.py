@@ -23,6 +23,8 @@ from django.db.models.functions import Coalesce
 from django.core.exceptions import PermissionDenied
 from django.views.generic import ListView, UpdateView, DeleteView
 # Unified Local Models
+from profiles.models import Company, CompanyMember,CompanyService,CompanyNews,CompanyMilestone,CompanySocialLink, CompanyContactMethod,FounderProfile
+
 from .models import (
     BusinessChallenge, CompanyNeed, Team, TeamMembership,
     JoinRequest, PreferenceApplication, ConnectionRequest,
@@ -152,38 +154,33 @@ class WorkspaceDashboardView(LoginRequiredMixin, TemplateView):
 # 2. FOUNDER WORKSPACE VIEW
 # ==========================================
 class FounderWorkspaceView(LoginRequiredMixin, TemplateView):
-    """Primary operational console for Founders."""
+    """Company Profile and Brand Management for Founders."""
     template_name = 'workspace/founder_workspace.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
+
+        p, _ = FounderProfile.objects.get_or_create(user=user)
+
+        # [FIXED LOGIC]: Get the company from the new CompanyMember table
         membership = user.company_memberships.filter(is_active=True).first()
+        company = membership.company if membership else None
 
-        if membership and membership.company:
-            company = membership.company
-            context['challenges'] = company.challenges.all().order_by('-created_at')[:5]
-            context['needs'] = company.needs.all().order_by('-created_at')[:5]
-            context['company_name'] = company.name
-        else:
-            context['challenges'] = []
-            context['needs'] = []
-            context['company_name'] = "My Enterprise"
+        services_qs = CompanyService.objects.none()
+        milestones_qs = CompanyMilestone.objects.none()
 
-        context['my_teams'] = Team.objects.filter(memberships__user=user).distinct()
+        if company:
+            # Query against the company, not the founder
+            services_qs = CompanyService.objects.filter(company=company).prefetch_related('gallery').order_by('order')
+            milestones_qs = CompanyMilestone.objects.filter(company=company).order_by('-year')
 
-        # 🔥 FIX: Fetching opportunities with Company data to prevent UI blanking
-        context['my_opportunities'] = JobPost.objects.filter(
-            posted_by=user
-        ).select_related('company', 'posted_by').order_by('-created_at')
-
-        # 🔥 FIX: Tracking applications
-        context['my_applications'] = JobApplication.objects.filter(
-            applicant=user
-        ).select_related('job', 'job__company', 'job__posted_by').order_by('-created_at')
+        context['profile'] = p
+        context['company'] = company  # Passed so workspace can display company info
+        context['services'] = services_qs
+        context['milestones'] = milestones_qs
 
         return context
-
 
 # ==========================================
 # 3. VISIONARY ACTION PAGE
@@ -338,35 +335,7 @@ from django.db.models.functions import Coalesce
 from django.shortcuts import render
 # Assuming you have imported your User and ChatMessage models
 
-def nexus_feed(request):
-    """Global feed observing platform-wide updates and signals."""
 
-    # 1. Fetch network users with profile optimization and signal ordering
-    network_users = User.objects.filter(is_active=True).select_related(
-        'visionary_profile', 'founder_profile', 'expert_profile'
-    ).annotate(
-        latest_signal=Coalesce(
-            'visionary_profile__last_signal_update',
-            'founder_profile__last_signal_update',
-            'expert_profile__last_signal_update'
-        )
-    ).order_by('-latest_signal', '-date_joined')
-
-    # 2. Calculate unread messages for the logged-in user
-    unread_count = 0
-    if request.user.is_authenticated:
-        unread_count = ChatMessage.objects.filter(
-            receiver=request.user,  # Changed from 'recipient' to 'receiver'
-            is_read=False
-        ).count()
-
-    # 3. Combine everything into the context
-    context = {
-        'network_users': network_users,
-        'unread_msg_count': unread_count,
-    }
-
-    return render(request, 'workspace/nexus_feed.html', context)
 # ==============================================================================================================
 # ████████████████████████████████  5. WORKSPACE ACTIONS (CREATION)  ███████████████████████████████████████████
 # ==============================================================================================================

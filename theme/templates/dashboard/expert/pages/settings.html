@@ -2,25 +2,51 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!-- EXACT DESKTOP NAVIGATION -->
-<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
-        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm flex items-center gap-2 hover:bg-[#004182] transition-colors">
+<!--
+    ==============================================
+    DESKTOP NAVIGATION (Premium Floating Pill - Simplified)
+    ==============================================
+-->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
+
+        <!-- 1. Dashboard (ACTIVE STATE - CLICKABLE) -->
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
         </a>
-        <a href="{% url 'expert_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+
+        <!-- 2. My Workspace -->
+        <a href="{% url 'expert_action_page' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Workspace" %}
         </a>
-        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+
+        <!-- 3. Network -->
+        <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
-        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
+
+        <!-- 4. Opportunities -->
+        <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Opportunities" %}
         </a>
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Profile" %}
+
+        <!-- 5. My Profile -->
+        <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2 group">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Profile" %}
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
         </a>
     </div>
+</div>
+
+<!-- MOBILE TOP ACTIONS (NATIVE APP FEEL) -->
+<div class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-16 md:hidden pointer-events-none bg-white/80 backdrop-blur-xl border-b border-slate-200/50 shadow-sm pt-safe transition-all">
+    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-10 h-10 bg-slate-50 text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50 active:scale-95 rounded-full flex items-center justify-center transition-all border border-slate-200/80">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </a>
+    <span class="font-extrabold text-[15px] text-slate-900 nav-heading tracking-tight pointer-events-auto">
+        {% trans "Identity Settings" %}
+    </span>
+    <div class="w-10"></div> <!-- Spacer for perfect centering -->
 </div>
 {% endblock navbar %}
 
@@ -33,253 +59,309 @@
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --bg-color: #F3F2EF; --surface: #FFFFFF; --text-dark: rgba(0, 0, 0, 0.9); --text-muted: rgba(0, 0, 0, 0.6);
-        --primary: #0A66C2; --primary-hover: #004182; --border-hard: #CDD2D7; --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
+        --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    body { font-family: var(--font-body); background: var(--bg-color); color: var(--text-dark); -webkit-font-smoothing: antialiased; }
-    h1, h2, h3, h4 { font-family: var(--font-heading); }
+
+    body {
+        font-family: var(--font-body);
+        background-color: #F8FAFC;
+        background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%);
+        color: #0F172A;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
+
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    .structural-card { background: var(--surface); border: 1px solid var(--border-hard); border-radius: 0.75rem; box-shadow: 0 0 0 1px rgba(0,0,0,0.015); overflow: hidden; }
+    /* Keyframe Animations */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
 
-    .magic-input { width: 100%; background-color: #F8FAFC; border: 1px solid var(--border-hard); border-radius: 0.5rem; padding: 0.875rem 1rem; font-size: 0.95rem; font-weight: 500; color: var(--text-dark); outline: none; transition: all 0.2s var(--ease-smooth); appearance: none; }
-    .magic-input:focus { border-color: var(--primary); background-color: var(--surface); box-shadow: 0 0 0 1px var(--primary); }
-
-    /* Default for all text areas */
-    textarea.magic-input { min-height: 120px; resize: vertical; line-height: 1.5; }
-
-    /* INCREASE HEIGHT SPECIFICALLY FOR BIO NARRATIVE */
-    #id_bio_narrative {
-        min-height: 280px; /* Adjust this value if you want it even bigger */
+    /* UNIFIED CLEAN INPUTS */
+    .magic-input {
+        width: 100%;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 1rem; /* 16px */
+        padding: 0.875rem 1.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #0F172A;
+        outline: none;
+        transition: all 0.3s var(--ease-magic);
+        appearance: none;
+    }
+    .magic-input::placeholder { color: #94A3B8; font-weight: 500; }
+    .magic-input:hover { border-color: #CBD5E1; background-color: #F1F5F9; }
+    .magic-input:focus {
+        background-color: #FFFFFF;
+        border-color: #0A66C2;
+        box-shadow: 0 4px 12px rgba(10, 102, 194, 0.08), 0 0 0 4px rgba(10, 102, 194, 0.1);
     }
 
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: var(--primary); color: #FFFFFF; padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
-    .btn-primary:hover { background-color: var(--primary-hover); }
-    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: transparent; color: var(--text-muted); border: 1px solid var(--text-muted); padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
-    .btn-secondary:hover { color: var(--text-dark); border-color: var(--text-dark); background-color: rgba(0,0,0,0.04); }
+    /* MASSIVE BIO TEXTAREA */
+    #id_bio_narrative { min-height: 400px; resize: vertical; line-height: 1.7; font-size: 1rem; }
+
+    /* CARD PHYSICS */
+    .structural-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: clamp(1.25rem, 3vw, 1.5rem);
+        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 2px 6px -2px rgba(15, 23, 42, 0.02);
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 9999px; font-weight: 700; background-color: #0A66C2; color: #FFFFFF;
+        padding: 0.875rem 2rem; font-size: 1rem; transition: all 0.3s var(--ease-magic);
+        box-shadow: 0 4px 12px rgba(10, 102, 194, 0.15);
+    }
+    .btn-primary:hover { background-color: #004182; box-shadow: 0 8px 24px rgba(10, 102, 194, 0.25); transform: translateY(-2px); }
+    .btn-primary:active { transform: translateY(0) scale(0.98); box-shadow: 0 2px 8px rgba(10,102,194,0.15); }
+
+    .btn-secondary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 9999px; font-weight: 700; background-color: #FFFFFF;
+        color: #475569; border: 1px solid #E2E8F0;
+        padding: 0.875rem 2rem; font-size: 1rem; transition: all 0.3s var(--ease-magic);
+    }
+    .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
+    .btn-secondary:active { transform: scale(0.98); }
 </style>
 
-<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 min-h-screen">
-    <div class="structural-card w-full max-w-3xl mx-auto flex flex-col mb-12 h-fit">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 min-h-[100dvh] max-w-[48rem] mx-auto animate-fade-in-up w-full">
 
-        <!-- Header -->
-        <div class="p-6 md:p-8 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-            <div>
-                <h2 class="text-[22px] font-bold text-gray-900 leading-tight">{% trans "Expert Settings" %}</h2>
-                <p class="text-[14px] text-gray-600 mt-1">{% trans "Update your core profile details and current focus." %}</p>
-            </div>
-            <a href="{% url 'dashboard' %}" class="w-10 h-10 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors shrink-0">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </a>
+    <!-- RESTRUCTURED DESKTOP HEADER -->
+    <div class="hidden md:flex mb-10 items-start gap-5">
+        <a href="{% url 'dashboard' %}" class="w-12 h-12 flex-shrink-0 flex items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200 shadow-sm hover:text-[#0A66C2] hover:bg-blue-50 hover:border-blue-100 transition-all hover:scale-105 active:scale-95 mt-1" title="{% trans 'Back to Dashboard' %}">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </a>
+        <div>
+            <h1 class="text-[clamp(2rem,3vw,2.5rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
+                {% trans "Identity Settings" %}
+            </h1>
+            <p class="text-[15.5px] text-slate-500 mt-2.5 font-medium leading-relaxed max-w-lg">
+                {% trans "Update your core profile details, manage your resume, and refine the narrative that represents you." %}
+            </p>
         </div>
+    </div>
 
-        <!-- Form Body -->
-        <div class="p-6 md:p-8">
+    <!-- MAIN FORM CARD -->
+    <div class="structural-card flex flex-col mb-12 overflow-hidden w-full">
 
-            <!-- System Messages -->
-            {% if messages %}
-                <div class="mb-6 space-y-2">
-                    {% for message in messages %}
-                        <div class="px-4 py-3 rounded-lg text-[13px] font-semibold flex items-center gap-2 bg-blue-50 text-[#0A66C2] border border-[#DCE6F1]">
-                            <i data-lucide="info" class="w-4 h-4"></i> {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
+        <!-- System Messages -->
+        {% if messages %}
+            <div class="px-5 pt-5 md:px-8 md:pt-8 pb-0 space-y-3">
+                {% for message in messages %}
+                    <div class="px-5 py-4 rounded-xl text-[14.5px] font-bold flex items-start gap-3 bg-emerald-50 text-emerald-700 border border-emerald-100/60 shadow-sm">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                        <span class="leading-relaxed">{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-            <!-- Media Manager Callout -->
-            <div class="p-5 mb-8 bg-[#F8FAFC] border border-[#DCE6F1] rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-white shadow-sm border border-[#DCE6F1] flex items-center justify-center shrink-0">
-                        <i data-lucide="image" class="w-4 h-4 text-[#0A66C2]"></i>
+        <form method="post" enctype="multipart/form-data" class="p-5 sm:p-8 md:p-10 space-y-10 md:space-y-12">
+            {% csrf_token %}
+
+            <!-- UPDATE MEDIA SECTION -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-[20px] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 transition-colors hover:border-slate-300 group">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center shrink-0 group-hover:text-[#0A66C2] transition-colors">
+                        <i data-lucide="image" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h4 class="text-[14px] font-bold text-gray-900">{% trans "Profile Media" %}</h4>
-                        <p class="text-[13px] text-gray-500 mt-0.5">{% trans "Update your avatar and background cover image." %}</p>
+                        <h4 class="text-[17px] font-extrabold text-slate-900 nav-heading tracking-tight">{% trans "Profile Media" %}</h4>
+                        <p class="text-[14px] text-slate-500 mt-1 leading-relaxed font-medium">{% trans "Update your profile picture and cover image to build a strong visual identity." %}</p>
                     </div>
                 </div>
-                <a href="{% url 'media_manager' %}" class="btn-secondary w-full sm:w-auto bg-white text-[13px]">
-                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> {% trans "Update Media" %}
+                <a href="{% url 'media_manager' %}" class="btn-secondary bg-white shrink-0 whitespace-nowrap active:scale-95 text-[14px] px-5 py-2.5 w-full sm:w-auto">
+                    {% trans "Manage Images" %}
                 </a>
             </div>
 
-            <form method="post" enctype="multipart/form-data" class="space-y-10">
-                {% csrf_token %}
+            <!-- SECTION 1: CORE DETAILS -->
+            <div class="space-y-6 md:space-y-8">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-[#0A66C2]">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-[18px] font-extrabold text-slate-900 tracking-tight nav-heading">
+                        {% trans "Core Details" %}
+                    </h3>
+                </div>
 
-                <!-- SECTION 1: Core Details -->
-                <div>
-                    <div class="flex items-center gap-2 border-b border-gray-100 pb-2 mb-5">
-                        <span class="w-5 h-5 rounded-full bg-[#EBF4FD] text-[#0A66C2] border border-[#DCE6F1] flex items-center justify-center text-[10px] font-bold">1</span>
-                        <h3 class="text-[14px] font-bold text-gray-900 uppercase tracking-wider">{% trans "Core Details" %}</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
+                    <div>
+                        <label class="text-[13px] font-extrabold text-slate-700 mb-2 block ml-1">{% trans "Location" %}</label>
+                        {{ form.location }}
+                        {% if form.location.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.location.errors.0 }}</p>{% endif %}
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Location" %}</label>
-                            {{ form.location }}
-                            {% if form.location.errors %}<p class="text-red-500 text-xs mt-1">{{ form.location.errors.0 }}</p>{% endif %}
-                        </div>
-
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Years of Experience" %}</label>
-                            {{ form.years_experience }}
-                            {% if form.years_experience.errors %}<p class="text-red-500 text-xs mt-1">{{ form.years_experience.errors.0 }}</p>{% endif %}
-                        </div>
+                    <div>
+                        <label class="text-[13px] font-extrabold text-slate-700 mb-2 block ml-1">{% trans "Years of Experience" %}</label>
+                        {{ form.years_experience }}
+                        {% if form.years_experience.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.years_experience.errors.0 }}</p>{% endif %}
                     </div>
+                </div>
 
-                    <!-- REBUILT CV UPLOAD SECTION -->
-                    <div class="mb-5">
-                        <label class="text-[14px] font-semibold text-gray-800 mb-1 block">{% trans "Resume / CV (PDF)" %}</label>
-                        <p class="text-[13px] text-gray-500 mb-4">{% trans "Upload your latest resume. This gives recruiters a detailed view of your history." %}</p>
+                <!-- RESUME / CV UPLOAD SECTION -->
+                <div class="pt-4">
+                    <label class="text-[13px] font-extrabold text-slate-700 mb-1 block ml-1">{% trans "Resume / CV Document" %}</label>
+                    <p class="text-[14px] text-slate-500 font-medium mb-4 ml-1">{% trans "Upload your latest resume (PDF or Word) to give clients a detailed view of your professional history." %}</p>
 
-                        {% if form.instance.cv_file %}
-                            <!-- Current File Display Card -->
-                            <div id="cv-current-card" class="relative bg-white border border-[#DCE6F1] rounded-xl p-4 flex items-center justify-between mb-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-all duration-300">
-                                <div class="flex items-center gap-4 overflow-hidden pr-4 w-full">
-                                    <div class="w-10 h-10 rounded-full bg-[#EBF4FD] flex items-center justify-center shrink-0 border border-[#DCE6F1]">
-                                        <i data-lucide="file-text" class="w-5 h-5 text-[#0A66C2]"></i>
-                                    </div>
-                                    <div class="flex flex-col min-w-0 flex-1">
-                                        <!-- Javascript strips the long path to just the filename below -->
-                                        <span id="current-file-name" class="text-[14px] font-bold text-gray-900 truncate block w-full" title="{{ form.instance.cv_file.name }}">
-                                            {{ form.instance.cv_file.name }}
-                                        </span>
-                                        <div class="flex items-center gap-3 mt-0.5">
-                                            <a href="{{ form.instance.cv_file.url }}" target="_blank" class="text-[12px] font-bold text-[#0A66C2] hover:underline flex items-center gap-1">
-                                                <i data-lucide="external-link" class="w-3 h-3"></i> {% trans "View Document" %}
-                                            </a>
-                                        </div>
+                    {% if form.instance.cv_file %}
+                        <!-- Current File Display Card -->
+                        <div id="cv-current-card" class="relative bg-white border border-slate-200/80 rounded-[18px] p-4 flex items-center justify-between mb-5 shadow-sm transition-all duration-300 hover:border-slate-300">
+                            <div class="flex items-center gap-4 overflow-hidden pr-4 w-full">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0 border border-blue-100">
+                                    <i data-lucide="file-text" class="w-5 h-5 text-[#0A66C2]"></i>
+                                </div>
+                                <div class="flex flex-col min-w-0 flex-1">
+                                    <span id="current-file-name" class="text-[15px] font-extrabold text-slate-900 truncate block w-full" title="{{ form.instance.cv_file.name }}">
+                                        {{ form.instance.cv_file.name }}
+                                    </span>
+                                    <div class="flex items-center gap-3 mt-0.5">
+                                        <a href="{{ form.instance.cv_file.url }}" target="_blank" rel="noopener noreferrer" class="text-[13px] font-bold text-[#0A66C2] hover:text-[#004182] flex items-center gap-1 transition-colors">
+                                            {% trans "Open Document" %} <i data-lucide="external-link" class="w-3 h-3"></i>
+                                        </a>
                                     </div>
                                 </div>
-
-                                <!-- Custom Clear Checkbox (Mapped directly to Django's native clear action) -->
-                                <div class="shrink-0 pl-3 border-l border-gray-100">
-                                    <label class="flex flex-col items-center justify-center cursor-pointer group" title="{% trans 'Remove File' %}">
-                                        <input type="checkbox" name="cv_file-clear" id="cv_file-clear_id" class="hidden peer">
-                                        <div class="w-8 h-8 rounded-full bg-gray-50 group-hover:bg-red-50 flex items-center justify-center transition-colors peer-checked:bg-red-100 peer-checked:text-red-600 text-gray-400 group-hover:text-red-500">
-                                            <i data-lucide="trash-2" class="w-4 h-4 peer-checked:hidden"></i>
-                                            <i data-lucide="x" class="w-4 h-4 hidden peer-checked:block"></i>
-                                        </div>
-                                        <span class="text-[10px] font-semibold text-gray-400 mt-1 peer-checked:text-red-600 group-hover:text-red-500 transition-colors">{% trans "Remove" %}</span>
-                                    </label>
-                                </div>
                             </div>
-                        {% endif %}
 
-                        <!-- Custom Drag & Drop / Browse Upload Area -->
-                        <label for="id_cv_file" class="relative flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-[#CDD2D7] rounded-xl bg-[#F8FAFC] hover:bg-[#EBF4FD] hover:border-[#0A66C2] transition-all duration-300 cursor-pointer group">
-                            <div class="w-12 h-12 rounded-full bg-white shadow-sm border border-[#DCE6F1] flex items-center justify-center mb-3 group-hover:scale-110 group-hover:shadow-md transition-all duration-300">
-                                <i data-lucide="cloud-upload" class="w-5 h-5 text-[#0A66C2]"></i>
+                            <!-- Custom Clear Checkbox -->
+                            <div class="shrink-0 pl-4 border-l border-slate-100">
+                                <label class="flex flex-col items-center justify-center cursor-pointer group" title="{% trans 'Remove File' %}">
+                                    <input type="checkbox" name="cv_file-clear" id="cv_file-clear_id" class="hidden peer">
+                                    <div class="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 group-hover:bg-rose-50 flex items-center justify-center transition-all peer-checked:bg-rose-500 peer-checked:border-rose-600 peer-checked:text-white text-slate-400 group-hover:text-rose-500 active:scale-95">
+                                        <i data-lucide="trash-2" class="w-4 h-4 peer-checked:hidden"></i>
+                                        <i data-lucide="x" class="w-4 h-4 hidden peer-checked:block"></i>
+                                    </div>
+                                </label>
                             </div>
-                            <span class="text-[14px] font-bold text-gray-900 mb-1">
-                                {% if form.instance.cv_file %}{% trans "Upload Replacement Resume" %}{% else %}{% trans "Upload Resume" %}{% endif %}
-                            </span>
-                            <span id="cv-file-name" class="text-[13px] text-gray-500 text-center max-w-xs transition-colors duration-200">
-                                {% trans "Click to browse. PDF, DOC, or DOCX allowed." %}
-                            </span>
+                        </div>
+                    {% endif %}
 
-                            <!-- Bypassing Default Widget by using the exact expected Name and ID -->
-                            <input type="file" name="cv_file" id="id_cv_file" accept=".pdf,.doc,.docx" style="display: none;">
-                        </label>
+                    <!-- Custom Drag & Drop / Browse Upload Area -->
+                    <label for="id_cv_file" class="relative flex flex-col items-center justify-center w-full p-8 sm:p-10 border-2 border-dashed border-slate-300 rounded-[20px] bg-slate-50/50 hover:bg-blue-50/50 hover:border-[#0A66C2] active:scale-[0.99] transition-all duration-300 cursor-pointer group">
+                        <div class="w-14 h-14 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-[#0A66C2] group-hover:border-[#0A66C2] transition-all duration-300">
+                            <i data-lucide="upload-cloud" class="w-6 h-6 text-slate-400 group-hover:text-white transition-colors"></i>
+                        </div>
+                        <span class="text-[16px] font-extrabold text-slate-900 mb-1.5 text-center">
+                            {% if form.instance.cv_file %}{% trans "Upload Replacement Resume" %}{% else %}{% trans "Click to upload a new resume" %}{% endif %}
+                        </span>
+                        <span id="cv-file-name" class="text-[14px] font-medium text-slate-500 text-center max-w-xs transition-colors duration-200">
+                            {% trans "PDF, DOC, or DOCX up to 10MB." %}
+                        </span>
 
-                        {% if form.cv_file.errors %}
-                            <div class="mt-2 p-3 bg-red-50 border border-red-100 rounded-lg flex items-center gap-2 text-red-600 text-[13px] font-semibold">
-                                <i data-lucide="alert-circle" class="w-4 h-4"></i>
-                                {{ form.cv_file.errors.0 }}
-                            </div>
-                        {% endif %}
+                        <input type="file" name="cv_file" id="id_cv_file" accept=".pdf,.doc,.docx" class="hidden">
+                    </label>
+
+                    {% if form.cv_file.errors %}
+                        <div class="mt-3 p-4 bg-rose-50 border border-rose-100 rounded-xl flex items-center gap-2 text-rose-700 text-[14px] font-bold shadow-sm">
+                            <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
+                            {{ form.cv_file.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- SECTION 2: PROFESSIONAL NARRATIVE -->
+            <div class="space-y-6 pt-4">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                    <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
+                        <i data-lucide="align-left" class="w-4 h-4"></i>
                     </div>
+                    <h3 class="text-[18px] font-extrabold text-slate-900 tracking-tight nav-heading">
+                        {% trans "Professional Narrative" %}
+                    </h3>
                 </div>
 
-                <!-- SECTION 2: Current Focus -->
                 <div>
-                    <div class="flex items-center gap-2 border-b border-gray-100 pb-2 mb-5">
-                        <span class="w-5 h-5 rounded-full bg-[#EBF4FD] text-[#0A66C2] border border-[#DCE6F1] flex items-center justify-center text-[10px] font-bold">2</span>
-                        <h3 class="text-[14px] font-bold text-gray-900 uppercase tracking-wider">{% trans "Current Focus" %}</h3>
-                    </div>
+                    <label class="text-[13px] font-extrabold text-slate-700 mb-1 block ml-1">{% trans "My Story (Bio)" %}</label>
+                    <p class="text-[14px] text-slate-500 font-medium mb-4 ml-1">{% trans "Provide a brief overview of your background, specializations, and professional goals." %}</p>
 
-                    <div class="space-y-5">
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-1 block">{% trans "Current Initiative" %}</label>
-                            <p class="text-[13px] text-gray-500 mb-2">{% trans "Describe what you are building or learning right now." %}</p>
-                            {{ form.right_now }}
-                            {% if form.right_now.errors %}<p class="text-red-500 text-xs mt-1">{{ form.right_now.errors.0 }}</p>{% endif %}
-                        </div>
+                    {{ form.bio_narrative }}
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Primary Objective" %}</label>
-                                {{ form.current_search }}
-                                {% if form.current_search.errors %}<p class="text-red-500 text-xs mt-1">{{ form.current_search.errors.0 }}</p>{% endif %}
-                            </div>
-
-                            <div>
-                                <label class="text-[14px] font-semibold text-gray-800 mb-2 block">{% trans "Availability Status" %}</label>
-                                {{ form.collaboration_status }}
-                                {% if form.collaboration_status.errors %}<p class="text-red-500 text-xs mt-1">{{ form.collaboration_status.errors.0 }}</p>{% endif %}
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="text-[14px] font-semibold text-gray-800 mb-1 block">{% trans "Professional Narrative (Bio)" %}</label>
-                            <p class="text-[13px] text-gray-500 mb-2">{% trans "Share your career background and what drives your professional journey." %}</p>
-                            <!-- Narrative area uses our new CSS height extension (#id_bio_narrative) -->
-                            {{ form.bio_narrative }}
-                            {% if form.bio_narrative.errors %}<p class="text-red-500 text-xs mt-1">{{ form.bio_narrative.errors.0 }}</p>{% endif %}
-                        </div>
-                    </div>
+                    {% if form.bio_narrative.errors %}
+                        <p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.bio_narrative.errors.0 }}</p>
+                    {% endif %}
                 </div>
+            </div>
 
-                <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-gray-100">
-                    <a href="{% url 'dashboard' %}" class="btn-secondary w-full sm:w-auto">{% trans "Cancel" %}</a>
-                    <button type="submit" class="btn-primary w-full sm:w-auto">
-                        <i data-lucide="save" class="w-4 h-4"></i> {% trans "Save Settings" %}
-                    </button>
-                </div>
-            </form>
-        </div>
+            <!-- ACTIONS -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 sm:pt-10 border-t border-slate-100">
+                <a href="{% url 'dashboard' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1 active:scale-95">{% trans "Cancel" %}</a>
+                <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2 active:scale-95">
+                    {% trans "Save Identity Settings" %} <i data-lucide="check" class="w-4 h-4 ml-1"></i>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
-<!-- EXACT MOBILE BOTTOM NAV -->
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
-    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
-        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
-        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
+<!-- ==============================================
+     CLEAN NATIVE BOTTOM NAVIGATION (LINKEDIN STYLE)
+     ============================================== -->
+{% if not is_inspector %}
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+
+    <!-- 1. Dashboard (ACTIVE STATE - CLICKABLE) -->
+    <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2]">
+        <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
+        <span class="text-[10px] font-semibold tracking-tight text-center w-full truncate px-1">{% trans "Dashboard" %}</span>
     </a>
-    <a href="{% url 'expert_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="layers" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+
+    <!-- 2. My Workspace -->
+    <a href="{% url 'expert_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="layers" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "My Workspace" %}</span>
     </a>
-    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="users" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
+
+    <!-- 3. Network -->
+    <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="users" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Network" %}</span>
     </a>
-    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="briefcase" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
+
+    <!-- 4. Opportunities -->
+    <a href="{% url 'opportunities:feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="briefcase" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Opportunities" %}</span>
     </a>
-    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="user-circle" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
+
+    <!-- 5. My Profile (INACTIVE STATE) -->
+    <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        {% if user.avatar %}
+            <img src="{{ user.get_avatar_url }}" alt="{% trans 'Profile Picture' %}" class="w-6 h-6 mb-0.5 rounded-full object-cover border border-slate-200">
+        {% else %}
+            <i data-lucide="user-circle" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        {% endif %}
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "My Profile" %}</span>
     </a>
 </nav>
+{% endif %}
 
+<!-- ==============================================
+     JAVASCRIPT LOGIC
+     ============================================== -->
 <script>
-    if (typeof lucide !== 'undefined') lucide.createIcons();
-
     document.addEventListener("DOMContentLoaded", function() {
         // Apply magic-input to normal inputs, specifically excluding our new custom id_cv_file
         const inputs = document.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not(#id_cv_file), select, textarea');
         inputs.forEach(input => input.classList.add('magic-input'));
 
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
         // ==========================================
         // CUSTOM CV FILE UPLOAD LOGIC
         // ==========================================
 
-        // 1. Clean up long file paths (e.g. resumes/user/123/file.pdf -> file.pdf)
+        // 1. Clean up long file paths
         const currentFileNameSpan = document.getElementById('current-file-name');
         if (currentFileNameSpan) {
             const fullPath = currentFileNameSpan.textContent.trim();
@@ -297,16 +379,19 @@
             cvInput.addEventListener('change', function(e) {
                 if (e.target.files && e.target.files.length > 0) {
                     cvFileNameDisplay.textContent = e.target.files[0].name;
-                    cvFileNameDisplay.classList.add('text-[#0A66C2]', 'font-bold');
-                    cvFileNameDisplay.classList.remove('text-gray-500');
+                    cvFileNameDisplay.classList.add('text-[#0A66C2]', 'font-extrabold');
+                    cvFileNameDisplay.classList.remove('text-slate-500', 'font-medium');
 
                     // Uncheck 'remove' and restore card view if a new file is provided
-                    if (cvClearCheckbox) cvClearCheckbox.checked = false;
-                    if (cvCurrentCard) cvCurrentCard.classList.remove('opacity-40', 'grayscale');
+                    if (cvClearCheckbox) {
+                        cvClearCheckbox.checked = false;
+                        // trigger change event to update UI
+                        cvClearCheckbox.dispatchEvent(new Event('change'));
+                    }
                 } else {
-                    cvFileNameDisplay.textContent = '{% trans "Click to browse. PDF, DOC, or DOCX allowed." %}';
-                    cvFileNameDisplay.classList.remove('text-[#0A66C2]', 'font-bold');
-                    cvFileNameDisplay.classList.add('text-gray-500');
+                    cvFileNameDisplay.textContent = '{% trans "PDF, DOC, or DOCX up to 10MB." %}';
+                    cvFileNameDisplay.classList.remove('text-[#0A66C2]', 'font-extrabold');
+                    cvFileNameDisplay.classList.add('text-slate-500', 'font-medium');
                 }
             });
         }
@@ -315,13 +400,13 @@
         if (cvClearCheckbox && cvCurrentCard) {
             cvClearCheckbox.addEventListener('change', function() {
                 if (this.checked) {
-                    cvCurrentCard.classList.add('opacity-40', 'grayscale'); // Dim to indicate removal
-                    cvInput.value = ''; // Clear selected new file if they hit remove
-                    cvFileNameDisplay.textContent = '{% trans "Click to browse. PDF, DOC, or DOCX allowed." %}';
-                    cvFileNameDisplay.classList.remove('text-[#0A66C2]', 'font-bold');
-                    cvFileNameDisplay.classList.add('text-gray-500');
+                    cvCurrentCard.classList.add('opacity-40', 'grayscale', 'border-rose-200');
+                    cvInput.value = ''; // Clear selected new file
+                    cvFileNameDisplay.textContent = '{% trans "PDF, DOC, or DOCX up to 10MB." %}';
+                    cvFileNameDisplay.classList.remove('text-[#0A66C2]', 'font-extrabold');
+                    cvFileNameDisplay.classList.add('text-slate-500', 'font-medium');
                 } else {
-                    cvCurrentCard.classList.remove('opacity-40', 'grayscale');
+                    cvCurrentCard.classList.remove('opacity-40', 'grayscale', 'border-rose-200');
                 }
             });
         }

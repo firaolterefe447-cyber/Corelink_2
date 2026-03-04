@@ -1,11 +1,12 @@
 import logging
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
-from django.db import transaction, IntegrityError
+from django.db import transaction
 from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.contrib.auth.forms import AuthenticationForm
+from django.conf import settings
+
 # IMPORT FORMS
 from .forms import (
     UserLoginForm,
@@ -17,6 +18,7 @@ from .forms import (
 
 # Setup Logger for Production Debugging
 logger = logging.getLogger(__name__)
+
 
 # ==============================================================================
 # ONBOARDING CONTROLLERS (The Application Flow)
@@ -90,21 +92,20 @@ def apply_visionary_view(request):
 
 
 @transaction.atomic
-@transaction.atomic
 def apply_founder_view(request):
+    """
+    Handles Founder Registration.
+    Initializes User, Founder Profile, Company, and Company Membership.
+    """
     if request.method == 'POST':
         form = FounderApplicationForm(request.POST)
         if form.is_valid():
             try:
                 # The form.save() now handles User + Profile + Company + Membership
                 user = form.save()
-
-                # Success! The Snapshot is also created inside form.save()
                 messages.success(request, "Application submitted! Your company and profile have been initialized.")
                 return redirect('application_success')
             except Exception as e:
-                # This will catch the 'AttributeError' if something
-                # inside form.save() is still looking for old fields
                 logger.error(f"Founder Application Critical Failure: {str(e)}")
                 messages.error(request, f"Error: {str(e)}")
         else:
@@ -113,11 +114,11 @@ def apply_founder_view(request):
         form = FounderApplicationForm()
 
     return render(request, 'auth/apply_founder.html', {'form': form})
+
+
 def apply_contributor_view(request):
     """
-    Handles Volunteer Registration.
-    Note: Usually doesn't create a User account, so atomic might not be strictly necessary
-    unless the form is complex, but good practice to keep logic consistent.
+    Handles Volunteer/Contributor Registration.
     """
     if request.method == 'POST':
         form = CommunityContributorForm(request.POST)
@@ -148,6 +149,9 @@ def login_view(request):
     Verifies the Ethiopian phone format and 4-digit PIN against
     the verified status of the user profile.
     """
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
     if request.method == 'POST':
         form = UserLoginForm(request.POST)
         if form.is_valid():
@@ -162,11 +166,18 @@ def login_view(request):
                 # Admission review check
                 if not user.is_verified:
                     messages.error(request,
-                                   "your profile is under review our admisison team will reachout you soon for acceptce meesage then you can login")
+                                   "Your profile is currently under review. Our admission team will reach out to you soon with an acceptance message, after which you can log in.")
                     return render(request, 'auth/login.html', {'login_form': form})
 
+                # Log the user in
                 login(request, user)
                 messages.info(request, f"Welcome back, {user.full_name or phone_number}.")
+
+                # Smart Redirect (Sends them to the page they were trying to access before logging in)
+                next_url = request.POST.get('next') or request.GET.get('next')
+                if next_url and url_has_allowed_host_and_scheme(url=next_url, allowed_hosts={request.get_host()}):
+                    return redirect(next_url)
+
                 return redirect('dashboard')
             else:
                 # This triggers if the PIN is wrong or user doesn't exist
@@ -177,10 +188,12 @@ def login_view(request):
         form = UserLoginForm()
 
     return render(request, 'auth/login.html', {'login_form': form})
+
+
 def logout_view(request):
     """
     Terminates session and redirects to home.
     """
     logout(request)
-    messages.info(request, "You have been logged out.")
+    messages.info(request, "You have been securely logged out.")
     return redirect('home')

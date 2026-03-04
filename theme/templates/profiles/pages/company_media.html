@@ -5,90 +5,90 @@
 {% with target_company=company|default:user.company_memberships.first.company %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (Professional & Clean)
+    DESKTOP NAVIGATION (Premium Floating Pill)
     ==============================================
 -->
-<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_16px_rgba(0,0,0,0.06)] rounded-full transition-all duration-300 gap-1">
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-50 justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
 
-        <!-- 1. Dashboard (Clickable to return/refresh) -->
-        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm flex items-center gap-2 hover:bg-[#004182] transition-colors cursor-pointer">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
+        <!-- 1. Dashboard -->
+        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2 cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Dashboard" %}
         </a>
 
-        <!-- 2. My Workspace -->
-        <a href="{% url 'founder_workspace' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+        <!-- 2. My Company (ACTIVE STATE & CLICKABLE REFRESH) -->
+        <a href="{% url 'founder_workspace' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 flex items-center gap-2 transition-all hover:bg-[#004182]">
+            <i data-lucide="layers" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "My Company" %}</span>
         </a>
 
-        <!-- 3. The Pool -->
-        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+        <!-- 3. Network -->
+        <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
 
         <!-- 4. Jobs -->
-        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+        <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
             <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
         </a>
 
         <!-- 5. Public Site -->
         {% if target_company.slug %}
-        <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2 group">
-            <i data-lucide="globe" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Public Site" %} <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+        <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2 group">
+            <i data-lucide="globe" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Public Site" %}
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
         </a>
         {% else %}
-        <span class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-300 cursor-not-allowed flex items-center gap-2">
+        <span class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-400 cursor-not-allowed flex items-center gap-2">
             <i data-lucide="globe" class="w-4 h-4 hidden lg:block opacity-50"></i> {% trans "Public Site" %}
         </span>
         {% endif %}
 
-        <div class="w-px h-5 bg-gray-200 mx-1"></div>
+        <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
         <!-- Language Switcher -->
-        <div class="relative group">
-            <button class="p-2.5 px-3 rounded-full text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-1.5" title="{% trans 'Change Language' %}">
-                <i data-lucide="globe" class="w-4 h-4"></i>
-                <span class="text-[12px] font-bold uppercase tracking-wider hidden lg:block text-gray-500 group-hover:text-[#0A66C2]">EN</span>
+        <div class="relative group pointer-events-auto">
+            <button class="p-2.5 px-3 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all flex items-center gap-1.5" title="{% trans 'Change Language' %}">
+                <span class="text-[12px] font-bold uppercase tracking-wider hidden lg:block">{{ request.LANGUAGE_CODE|upper }}</span>
             </button>
-
-            <!-- Dropdown -->
             <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
-                <div class="bg-white border border-gray-100 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.1)] rounded-2xl p-2 flex flex-col gap-1 relative">
-                    <div class="absolute -top-2 right-[18px] w-4 h-4 bg-white border-t border-l border-gray-100 transform rotate-45"></div>
-                    <a href="?lang=en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#0A66C2] bg-blue-50 transition-colors">
-                        English <i data-lucide="check" class="w-4 h-4"></i>
-                    </a>
-                </div>
+                <form action="{% url 'set_language' %}" method="post" class="bg-white border border-slate-200/80 shadow-[0_12px_40px_rgba(0,0,0,0.08)] rounded-2xl p-2 flex flex-col gap-1 relative">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" name="language" value="en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] transition-colors w-full text-left {% if request.LANGUAGE_CODE == 'en' %}font-bold text-[#0A66C2] bg-blue-50/80{% else %}font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                        {% trans "English" %} {% if request.LANGUAGE_CODE == 'en' %}<span class="text-[10px] font-bold text-blue-500 bg-blue-100 px-1.5 py-0.5 rounded">EN</span>{% endif %}
+                    </button>
+                    <button type="submit" name="language" value="am" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] transition-colors w-full text-left {% if request.LANGUAGE_CODE == 'am' %}font-bold text-[#0A66C2] bg-blue-50/80{% else %}font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                        {% trans "Amharic" %} {% if request.LANGUAGE_CODE == 'am' %}<span class="text-[10px] font-bold text-blue-500 bg-blue-100 px-1.5 py-0.5 rounded">AM</span>{% endif %}
+                    </button>
+                    <button type="submit" name="language" value="om" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] transition-colors w-full text-left {% if request.LANGUAGE_CODE == 'om' %}font-bold text-[#0A66C2] bg-blue-50/80{% else %}font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                        {% trans "Afaan Oromoo" %} {% if request.LANGUAGE_CODE == 'om' %}<span class="text-[10px] font-bold text-blue-500 bg-blue-100 px-1.5 py-0.5 rounded">OM</span>{% endif %}
+                    </button>
+                </form>
             </div>
         </div>
 
-        <div class="w-px h-5 bg-gray-200 mx-1"></div>
+        <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
-        <!-- Fixed Copy Link -->
         {% if target_company.slug %}
-        <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="p-2.5 rounded-full text-gray-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2" title="{% trans 'Share Public Site' %}">
-            <i data-lucide="share-2" class="w-4 h-4"></i>
+        <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="p-2.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all flex items-center gap-2" title="{% trans 'Share Public Site' %}">
+            <span class="text-[13px] font-bold px-1">{% trans "Share" %}</span>
         </button>
         {% endif %}
-
-        <a href="{% url 'logout' %}" class="p-2.5 rounded-full text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all flex items-center gap-2" title="{% trans 'Logout' %}">
-            <i data-lucide="power" class="w-4 h-4"></i>
-        </a>
     </div>
 </div>
 
 <!-- MOBILE TOP ACTIONS -->
-<div class="fixed top-4 left-0 right-0 z-50 flex justify-between px-4 md:hidden pointer-events-none pt-safe gap-2">
-    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-4 py-2.5 bg-white border border-gray-200 shadow-sm text-gray-700 hover:bg-gray-50 rounded-full text-[13px] font-bold flex items-center gap-2 transition-colors">
-        <i data-lucide="globe" class="w-4 h-4 text-[#0A66C2]"></i> EN
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between items-center px-4 md:hidden pointer-events-none gap-2 animate-fade-in-down">
+    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-5 py-2.5 bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 rounded-full text-[12px] font-extrabold tracking-wider flex items-center gap-2 transition-colors">
+        {{ request.LANGUAGE_CODE|upper }}
     </button>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 pointer-events-auto">
         {% if target_company.slug %}
-        <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full flex items-center justify-center transition-colors">
+        <button onclick="copyExactProfileLink('{% url 'company_public_profile' target_company.slug %}')" class="w-10 h-10 bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-600 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-colors">
             <i data-lucide="share-2" class="w-4 h-4"></i>
         </button>
         {% endif %}
-        <a href="{% url 'logout' %}" class="pointer-events-auto w-10 h-10 bg-white border border-gray-200 shadow-sm text-gray-700 hover:text-rose-600 hover:bg-rose-50 rounded-full flex items-center justify-center transition-colors">
+        <a href="{% url 'logout' %}" class="w-10 h-10 bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-600 hover:text-rose-600 rounded-full flex items-center justify-center transition-colors">
             <i data-lucide="power" class="w-4 h-4"></i>
         </a>
     </div>
@@ -103,7 +103,7 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
-<!-- TYPOGRAPHY & DESIGN SYSTEM -->
+<!-- TYPOGRAPHY & PREMIUM STYLES -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -112,105 +112,70 @@
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --bg-color: #F8FAFC;
-        --surface: #FFFFFF;
-        --text-dark: #0F172A;
-        --text-muted: #64748B;
-        --primary: #0A66C2;
-        --primary-hover: #004182;
-        --border-hard: #E2E8F0;
-        --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
     }
 
     body {
         font-family: var(--font-body);
-        background: var(--bg-color);
-        color: var(--text-dark);
+        background-color: #F8FAFC;
+        background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%);
+        color: #0F172A;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
-    h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); letter-spacing: -0.02em; }
+    h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
 
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    .custom-scroll::-webkit-scrollbar { display: none; }
-    .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Page Load Animation */
-    .animate-fade-up { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
-    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+    /* Animations */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .animate-fade-in-up { animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in-down { animation: fadeInDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .delay-100 { animation-delay: 100ms; }
 
-    /* Structural Card matching Dashboard */
+    /* Ultra-Clean Structural Card */
     .structural-card {
-        background: var(--surface);
-        border: 1px solid var(--border-hard);
-        border-radius: 1.25rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 24px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02), 0 1px 3px rgba(0,0,0,0.01);
         overflow: hidden;
-        transition: all 0.3s var(--ease-smooth);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .structural-card:hover {
-        border-color: var(--primary);
-        box-shadow: 0 12px 24px -8px rgba(10, 102, 194, 0.15);
+        border-color: rgba(203, 213, 225, 0.8);
+        box-shadow: 0 20px 40px -8px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.02);
         transform: translateY(-2px);
     }
 
     /* Standardized Buttons */
     .btn-primary {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        border-radius: 9999px;
-        font-family: var(--font-body);
-        font-size: 0.95rem;
-        font-weight: 600;
-        background-color: var(--primary);
-        color: #FFFFFF;
-        border: 1px solid transparent;
-        transition: all 0.2s ease;
-        padding: 0.7rem 1.5rem;
-        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 12px;
+        font-family: var(--font-body); font-size: 0.95rem; font-weight: 700; background-color: #0A66C2;
+        color: #FFFFFF; transition: all 0.3s ease; padding: 0.75rem 1.5rem; cursor: pointer;
+        box-shadow: 0 4px 12px rgba(10,102,194,0.15); border: none;
     }
-    .btn-primary:hover { background-color: var(--primary-hover); box-shadow: 0 4px 12px rgba(10, 102, 194, 0.2); }
+    .btn-primary:hover { background-color: #004182; box-shadow: 0 8px 24px rgba(10,102,194,0.3); transform: translateY(-1px); }
     .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        border-radius: 9999px;
-        font-family: var(--font-body);
-        font-size: 0.95rem;
-        font-weight: 600;
-        background-color: var(--surface);
-        color: var(--text-dark);
-        border: 1px solid var(--border-hard);
-        transition: all 0.2s ease;
-        padding: 0.7rem 1.5rem;
-        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 12px;
+        font-family: var(--font-body); font-size: 0.95rem; font-weight: 700; background-color: #FFFFFF;
+        color: #0F172A; border: 1px solid #E2E8F0; transition: all 0.3s ease; padding: 0.75rem 1.5rem; cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
     }
-    .btn-secondary:hover { border-color: #CBD5E1; background-color: #F8FAFC; }
+    .btn-secondary:hover { border-color: #CBD5E1; background-color: #F8FAFC; box-shadow: 0 4px 12px rgba(0,0,0,0.04); color: #0A66C2; }
     .btn-secondary:active { transform: scale(0.98); }
 
     /* Delete Button Specific */
     .btn-danger {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        border-radius: 9999px;
-        font-family: var(--font-body);
-        font-size: 0.95rem;
-        font-weight: 600;
-        background-color: #FFF1F2;
-        color: #E11D48;
-        border: 1px solid #FFE4E6;
-        transition: all 0.2s ease;
-        padding: 0.7rem 1.5rem;
-        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 12px;
+        font-family: var(--font-body); font-size: 0.95rem; font-weight: 700; background-color: #FFF1F2;
+        color: #E11D48; border: 1px solid #FFE4E6; transition: all 0.3s ease; padding: 0.75rem 1.5rem; cursor: pointer;
     }
     .btn-danger:hover { background-color: #FFE4E6; border-color: #FECDD3; color: #BE123C; }
     .btn-danger:active { transform: scale(0.98); }
@@ -245,49 +210,49 @@
     .cropper-circle .cropper-face { border-radius: 50% !important; }
 
     /* JS Toast Animation */
-    #js-toast { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); transform: translateY(100%); opacity: 0; }
+    #js-toast { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); transform: translateY(150%); opacity: 0; }
     #js-toast.show { transform: translateY(0); opacity: 1; }
 </style>
 
-<div class="relative z-10 pt-20 md:pt-28 pb-safe px-4 md:px-8 max-w-[64rem] mx-auto min-h-screen">
+<div class="relative z-10 min-h-screen pb-safe pt-24 md:pt-[120px] max-w-[64rem] mx-auto px-4 md:px-8">
 
     <!-- ==============================================
          HEADER
          ============================================== -->
-    <div class="mb-8 md:mb-12 animate-fade-up flex flex-col items-start gap-4">
-        <a href="{% url 'company_edit_profile' target_company.slug %}" class="inline-flex items-center gap-2 text-[13px] font-bold text-gray-500 hover:text-[#0A66C2] transition-colors mb-2">
+    <div class="mb-8 md:mb-10 animate-fade-in-up flex flex-col items-start gap-4">
+        <a href="{% url 'company_edit_profile' target_company.slug %}" class="inline-flex items-center gap-2 text-[13px] font-bold text-slate-500 hover:text-[#0A66C2] transition-colors mb-2">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> {% trans "Back to Edit Details" %}
         </a>
         <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-white border border-gray-200 shadow-sm text-[#0A66C2] rounded-xl flex items-center justify-center shrink-0">
+            <div class="w-14 h-14 bg-white border border-slate-200/80 shadow-sm text-[#0A66C2] rounded-[18px] flex items-center justify-center shrink-0">
                 <i data-lucide="image" class="w-6 h-6"></i>
             </div>
             <div>
-                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">{% trans "Corporate Visuals" %}</h1>
-                <p class="text-[14px] text-gray-500 mt-1">{% trans "Manage the brand identity. High-quality visuals establish immediate trust." %}</p>
+                <h1 class="text-3xl sm:text-[2rem] font-extrabold text-slate-900 tracking-tight nav-heading leading-tight">{% trans "Corporate Visuals" %}</h1>
+                <p class="text-[14.5px] text-slate-500 mt-1 font-medium">{% trans "Manage the brand identity. High-quality visuals establish immediate trust." %}</p>
             </div>
         </div>
     </div>
 
     <!-- CARDS CONTAINER -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 animate-fade-up delay-100 mb-12">
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 animate-fade-in-up delay-100 mb-12">
 
         <!-- COMPANY LOGO CARD -->
         <div class="structural-card p-8 md:p-10 flex flex-col items-center text-center relative group">
-            <div class="w-12 h-12 bg-blue-50 text-[#0A66C2] rounded-xl flex items-center justify-center mb-5">
+            <div class="w-14 h-14 bg-blue-50/80 text-[#0A66C2] rounded-2xl flex items-center justify-center mb-5">
                 <i data-lucide="hexagon" class="w-6 h-6"></i>
             </div>
 
-            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">{% trans "Company Logo" %}</h2>
-            <p class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-8">{% trans "Circular • 800x800px" %}</p>
+            <h2 class="text-[20px] font-extrabold text-slate-900 mb-1 nav-heading">{% trans "Company Logo" %}</h2>
+            <p class="text-[12px] font-bold text-slate-400 uppercase tracking-widest mb-8">{% trans "Circular • 800x800px" %}</p>
 
             <div class="relative mb-10 w-44 h-44 md:w-52 md:h-52">
                 <!-- Image Wrapper -->
-                <div class="w-full h-full rounded-full p-1.5 transition-all overflow-hidden {% if not target_company.logo %}dashed-border-animate-circle{% else %}bg-white shadow-sm border border-gray-100{% endif %}">
+                <div class="w-full h-full rounded-full p-1.5 transition-all overflow-hidden {% if not target_company.logo %}dashed-border-animate-circle{% else %}bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-slate-100{% endif %}">
                     {% if target_company.logo %}
                         <img src="{{ target_company.logo.url }}" class="w-full h-full rounded-full object-cover bg-white" alt="Logo">
                     {% else %}
-                        <div class="w-full h-full rounded-full bg-gray-50 flex items-center justify-center text-5xl font-black text-gray-300">
+                        <div class="w-full h-full rounded-full bg-slate-50 flex items-center justify-center text-5xl font-black text-slate-300">
                             {{ target_company.name|first }}
                         </div>
                     {% endif %}
@@ -295,7 +260,7 @@
 
                 <!-- Status Badge -->
                 {% if target_company.logo %}
-                <div class="absolute bottom-1 right-1 bg-green-500 text-white p-2.5 rounded-full border-4 border-white shadow-md transform group-hover:scale-110 transition-transform">
+                <div class="absolute bottom-1 right-1 bg-emerald-500 text-white p-2.5 rounded-full border-4 border-white shadow-md transform group-hover:scale-110 transition-transform">
                     <i data-lucide="check" class="w-4 h-4"></i>
                 </div>
                 {% endif %}
@@ -319,20 +284,20 @@
 
         <!-- COVER IMAGE CARD -->
         <div class="structural-card p-8 md:p-10 flex flex-col items-center text-center relative group">
-            <div class="w-12 h-12 bg-blue-50 text-[#0A66C2] rounded-xl flex items-center justify-center mb-5">
+            <div class="w-14 h-14 bg-blue-50/80 text-[#0A66C2] rounded-2xl flex items-center justify-center mb-5">
                 <i data-lucide="image" class="w-6 h-6"></i>
             </div>
 
-            <h2 class="text-[20px] font-extrabold text-gray-900 mb-1">{% trans "Cover Banner" %}</h2>
-            <p class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-8">{% trans "Panoramic • 1200x400px" %}</p>
+            <h2 class="text-[20px] font-extrabold text-slate-900 mb-1 nav-heading">{% trans "Cover Banner" %}</h2>
+            <p class="text-[12px] font-bold text-slate-400 uppercase tracking-widest mb-8">{% trans "Panoramic • 1200x400px" %}</p>
 
             <div class="relative mb-10 w-full max-w-sm">
                 <!-- Image Wrapper -->
-                <div class="w-full h-40 md:h-48 rounded-[1.25rem] p-1.5 transition-all overflow-hidden {% if not target_company.cover_image %}dashed-border-animate{% else %}bg-white shadow-sm border border-gray-100{% endif %}">
+                <div class="w-full h-40 md:h-48 rounded-[1.25rem] p-1.5 transition-all overflow-hidden {% if not target_company.cover_image %}dashed-border-animate{% else %}bg-white shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-slate-100{% endif %}">
                     {% if target_company.cover_image %}
-                        <img src="{{ target_company.cover_image.url }}" class="w-full h-full rounded-[1rem] object-cover bg-gray-50" alt="Cover">
+                        <img src="{{ target_company.cover_image.url }}" class="w-full h-full rounded-[1rem] object-cover bg-slate-50" alt="Cover">
                     {% else %}
-                        <div class="w-full h-full rounded-[1rem] bg-gray-50 flex items-center justify-center text-gray-300">
+                        <div class="w-full h-full rounded-[1rem] bg-slate-50 flex items-center justify-center text-slate-300">
                             <i data-lucide="image-plus" class="w-10 h-10 opacity-50"></i>
                         </div>
                     {% endif %}
@@ -340,7 +305,7 @@
 
                 <!-- Status Badge -->
                 {% if target_company.cover_image %}
-                <div class="absolute -top-3 -right-3 bg-green-500 text-white p-2.5 rounded-full border-4 border-white shadow-md transform group-hover:scale-110 transition-transform z-10">
+                <div class="absolute -top-3 -right-3 bg-emerald-500 text-white p-2.5 rounded-full border-4 border-white shadow-md transform group-hover:scale-110 transition-transform z-10">
                     <i data-lucide="check" class="w-4 h-4"></i>
                 </div>
                 {% endif %}
@@ -368,17 +333,17 @@
 <!-- PROFESSIONAL CROPPER MODAL -->
 <div id="cropper-modal" class="fixed inset-0 z-[150] hidden items-center justify-center p-0 md:p-6 opacity-0 transition-opacity duration-300">
     <!-- Dark transparent backdrop -->
-    <div class="absolute inset-0 bg-gray-900/90 backdrop-blur-sm transition-opacity"></div>
+    <div class="absolute inset-0 bg-slate-900/95 backdrop-blur-md transition-opacity"></div>
 
-    <div class="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl bg-gray-900 md:rounded-[1.5rem] shadow-2xl overflow-hidden flex flex-col border border-gray-700 scale-95 transition-transform duration-300" id="cropper-content">
+    <div class="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl bg-slate-900 md:rounded-[24px] shadow-2xl overflow-hidden flex flex-col border border-slate-700/50 scale-95 transition-transform duration-300" id="cropper-content">
 
         <!-- Header -->
-        <div class="flex justify-between items-center px-6 py-5 border-b border-gray-800 shrink-0">
+        <div class="flex justify-between items-center px-6 py-5 border-b border-slate-800 shrink-0 bg-slate-900/50">
             <div>
-                <h3 class="text-[18px] font-extrabold text-white tracking-tight" id="cropper-title">{% trans "Adjust Visual" %}</h3>
-                <p class="text-[12px] font-bold text-gray-400 uppercase tracking-widest mt-1">{% trans "Pinch & Drag to position perfectly" %}</p>
+                <h3 class="text-[18px] font-extrabold text-white tracking-tight nav-heading" id="cropper-title">{% trans "Adjust Visual" %}</h3>
+                <p class="text-[12px] font-bold text-slate-400 uppercase tracking-widest mt-1">{% trans "Pinch & Drag to position perfectly" %}</p>
             </div>
-            <button onclick="closeProCropper()" class="w-10 h-10 flex items-center justify-center bg-gray-800 hover:bg-gray-700 rounded-full transition-colors text-gray-400 hover:text-white">
+            <button onclick="closeProCropper()" class="w-10 h-10 flex items-center justify-center bg-slate-800 hover:bg-slate-700 rounded-full transition-colors text-slate-400 hover:text-white">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
@@ -387,25 +352,25 @@
         <div class="flex-1 bg-black flex items-center justify-center overflow-hidden relative min-h-[50vh]">
             <img id="cropper-image" src="" class="max-w-full max-h-full block opacity-0 transition-opacity duration-500">
             <div id="cropper-loader" class="absolute inset-0 flex items-center justify-center bg-black">
-                <i data-lucide="loader-2" class="w-8 h-8 text-white animate-spin"></i>
+                <i data-lucide="loader-2" class="w-8 h-8 text-[#0A66C2] animate-spin"></i>
             </div>
         </div>
 
         <!-- Controls -->
-        <div class="bg-gray-900 border-t border-gray-800 p-6 shrink-0">
+        <div class="bg-slate-900 border-t border-slate-800 p-6 shrink-0">
             <div class="max-w-md mx-auto space-y-6">
                 <!-- Zoom/Rotate Tools -->
                 <div class="flex justify-center gap-3">
-                    <button onclick="cropper.zoom(0.1)" class="p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
-                    <button onclick="cropper.zoom(-0.1)" class="p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
-                    <button onclick="cropper.rotate(90)" class="p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="rotate-cw" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.zoom(0.1)" class="p-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.zoom(-0.1)" class="p-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
+                    <button onclick="cropper.rotate(90)" class="p-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-colors active:scale-95"><i data-lucide="rotate-cw" class="w-5 h-5"></i></button>
                 </div>
 
                 <!-- Action Buttons -->
                 <div class="grid grid-cols-2 gap-4">
-                    <button onclick="closeProCropper()" class="btn-secondary w-full bg-transparent border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white hover:border-gray-600">{% trans "Cancel" %}</button>
-                    <button id="save-crop-btn" class="btn-primary w-full bg-white text-gray-900 hover:bg-gray-100 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)] border-none">
-                        <i data-lucide="check" class="w-4 h-4"></i> {% trans "Apply Crop" %}
+                    <button onclick="closeProCropper()" class="btn-secondary w-full bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-600">{% trans "Cancel" %}</button>
+                    <button id="save-crop-btn" class="btn-primary w-full bg-white text-slate-900 hover:bg-slate-50 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)] border-none">
+                        <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> {% trans "Apply Crop" %}
                     </button>
                 </div>
             </div>
@@ -413,59 +378,77 @@
     </div>
 </div>
 
-<!-- JS TOAST NOTIFICATIONS (Matches Dashboard style) -->
-<div id="js-toast" class="fixed top-24 right-4 md:right-8 z-[200] flex items-center gap-3 px-5 py-4 rounded-xl shadow-lg border backdrop-blur-md pointer-events-none bg-white text-gray-900 border-gray-200">
+<!-- JS TOAST NOTIFICATIONS (Matches Premium Alert Style) -->
+<div id="js-toast" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 md:left-auto md:-translate-x-0 md:top-24 md:right-8 md:bottom-auto z-[200] flex items-center gap-3 px-6 py-4 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border backdrop-blur-md pointer-events-none bg-white/95 text-slate-900 border-slate-200 min-w-[300px] justify-center md:justify-start">
     <i id="toast-icon" data-lucide="info" class="w-5 h-5 text-[#0A66C2]"></i>
-    <span id="toast-message" class="text-[13px] font-bold">Processing...</span>
+    <span id="toast-message" class="text-[13.5px] font-bold">Processing...</span>
 </div>
 
 <!-- MOBILE MENUS & DRAWERS -->
-<div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out"></div>
-<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh]">
-    <div class="w-full pt-4 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()"><div class="w-12 h-1.5 bg-gray-200 rounded-full"></div></div>
-    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-gray-100">
-        <h3 class="font-bold text-[18px] text-gray-900 flex items-center gap-2"><i data-lucide="globe" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Select Language" %}</h3>
-        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-500 hover:text-gray-900 rounded-full transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+<div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-slate-900/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out backdrop-blur-sm"></div>
+<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-[28px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh] w-full">
+    <div class="w-full pt-5 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()">
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full"></div>
     </div>
-    <div class="px-4 py-4 overflow-y-auto custom-scroll space-y-2">
-        <a href="?lang=en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-[#0A66C2] bg-blue-50 border border-blue-100"><span class="font-bold text-[15px]">English</span><i data-lucide="check-circle-2" class="w-5 h-5"></i></a>
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-slate-100 w-full">
+        <h3 class="font-extrabold text-[19px] text-slate-900 nav-heading">{% trans "Select Language" %}</h3>
+        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-slate-50 text-slate-500 rounded-full active:scale-95 transition-transform border border-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
     </div>
+    <form action="{% url 'set_language' %}" method="post" class="px-5 py-5 overflow-y-auto custom-scroll space-y-2.5 w-full">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="en" class="w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all {% if request.LANGUAGE_CODE == 'en' %}text-[#0A66C2] bg-blue-50/80 border border-blue-100 shadow-sm{% else %}hover:bg-slate-50 border border-transparent{% endif %}">
+            <span class="{% if request.LANGUAGE_CODE == 'en' %}font-extrabold{% else %}font-bold text-slate-700{% endif %} text-[16px]">{% trans "English" %}</span>
+        </button>
+        <button type="submit" name="language" value="am" class="w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all {% if request.LANGUAGE_CODE == 'am' %}text-[#0A66C2] bg-blue-50/80 border border-blue-100 shadow-sm{% else %}hover:bg-slate-50 border border-transparent{% endif %}">
+            <span class="{% if request.LANGUAGE_CODE == 'am' %}font-extrabold{% else %}font-bold text-slate-700{% endif %} text-[16px]">{% trans "Amharic" %}</span>
+        </button>
+        <button type="submit" name="language" value="om" class="w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all {% if request.LANGUAGE_CODE == 'om' %}text-[#0A66C2] bg-blue-50/80 border border-blue-100 shadow-sm{% else %}hover:bg-slate-50 border border-transparent{% endif %}">
+            <span class="{% if request.LANGUAGE_CODE == 'om' %}font-extrabold{% else %}font-bold text-slate-700{% endif %} text-[16px]">{% trans "Afaan Oromo" %}</span>
+        </button>
+    </form>
     <div class="h-6"></div>
 </div>
 
 <!-- ==============================================
-     MOBILE BOTTOM NAVIGATION (Matches Dashboard)
+     MOBILE BOTTOM NAVIGATION
      ============================================== -->
 {% if not is_inspector %}
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-100 flex justify-between items-center w-full h-[65px] shadow-[0_-4px_24px_rgba(0,0,0,0.02)]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
-    <!-- Active Dashboard Link -->
-    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
-        <div class="absolute top-0 w-8 h-[3px] bg-[#0A66C2] rounded-b-full"></div>
-        <i data-lucide="layout-dashboard" class="w-[22px] h-[22px]"></i>
-        <span class="text-[10px] font-bold mt-1 tracking-wide">{% trans "Home" %}</span>
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 flex justify-between items-center w-full h-[65px] px-2 shadow-[0_-8px_30px_rgba(0,0,0,0.04)]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+    <!-- Dashboard -->
+    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-slate-500 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="layout-dashboard" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">{% trans "Dashboard" %}</span>
     </a>
-    <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="layers" class="w-[22px] h-[22px]"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+    <!-- Workspace (Active) -->
+    <a href="{% url 'founder_workspace' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
+        <div class="absolute top-0 w-10 h-[3px] bg-[#0A66C2] rounded-b-full"></div>
+        <i data-lucide="layers" class="w-5 h-5 mb-1 fill-blue-50"></i>
+        <span class="text-[10px] font-extrabold">{% trans "My Company" %}</span>
     </a>
-    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="users" class="w-[22px] h-[22px]"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
+    <!-- Network -->
+    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-slate-500 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="users" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">{% trans "Network" %}</span>
     </a>
-    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="briefcase" class="w-[22px] h-[22px]"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
+    <!-- Jobs -->
+    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-slate-500 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="briefcase" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">{% trans "Jobs" %}</span>
     </a>
+    <!-- Public Site -->
     {% if target_company.slug %}
-    <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-400 hover:text-[#0A66C2] transition-colors">
-        <i data-lucide="globe" class="w-[22px] h-[22px]"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Public" %}</span>
+    <a href="{% url 'company_public_profile' target_company.slug %}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-slate-500 hover:text-[#0A66C2] transition-colors">
+        <i data-lucide="globe" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">{% trans "Public Site" %}</span>
     </a>
     {% else %}
-    <div class="flex flex-col items-center justify-center w-1/5 h-full text-gray-300 cursor-not-allowed">
-        <i data-lucide="globe" class="w-[22px] h-[22px]"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Public" %}</span>
-    </div>
+    <span class="flex flex-col items-center justify-center w-1/5 h-full text-slate-300 cursor-not-allowed">
+        <i data-lucide="globe" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">{% trans "Public Site" %}</span>
+    </span>
     {% endif %}
 </nav>
 {% endif %}
@@ -479,7 +462,7 @@
     let currentMode = 'logo';
     let currentInput = null;
 
-    // Custom Toast Notification Function (Matches new UI)
+    // Custom Toast Notification Function (Matches premium style)
     function showToast(message, type = 'success') {
         const toast = document.getElementById('js-toast');
         const toastMessage = document.getElementById('toast-message');
@@ -487,19 +470,19 @@
 
         toastMessage.innerText = message;
 
-        // Reset classes
-        toast.className = 'fixed top-24 right-4 md:right-8 z-[200] flex items-center gap-3 px-5 py-4 rounded-xl shadow-lg border backdrop-blur-md pointer-events-none text-gray-900 bg-white transition-all duration-400 transform translate-y-full opacity-0';
+        // Reset dynamic classes
+        toast.classList.remove('border-emerald-200', 'border-rose-200', 'border-slate-200', 'translate-y-150', 'opacity-0');
 
         if (type === 'success') {
-            toast.classList.add('border-green-200');
+            toast.classList.add('border-emerald-200');
             toastIcon.setAttribute('data-lucide', 'check-circle-2');
-            toastIcon.className = 'w-5 h-5 text-green-500';
+            toastIcon.className = 'w-5 h-5 text-emerald-500';
         } else if (type === 'error') {
             toast.classList.add('border-rose-200');
             toastIcon.setAttribute('data-lucide', 'alert-circle');
             toastIcon.className = 'w-5 h-5 text-rose-500';
         } else {
-            toast.classList.add('border-gray-200');
+            toast.classList.add('border-blue-200');
             toastIcon.setAttribute('data-lucide', 'loader-2');
             toastIcon.className = 'w-5 h-5 text-[#0A66C2] animate-spin';
         }
@@ -507,15 +490,11 @@
         lucide.createIcons();
 
         // Trigger show animation
-        setTimeout(() => {
-            toast.classList.remove('translate-y-full', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-        }, 10);
+        toast.classList.add('show');
 
         if (type !== 'loading') {
             setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-full', 'opacity-0');
+                toast.classList.remove('show');
             }, 3000);
         }
     }
@@ -625,7 +604,7 @@
         if (!cropper) return;
         const btn = this;
         btn.disabled = true;
-        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> {% trans "Processing..." %}';
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin text-emerald-600"></i> {% trans "Processing..." %}';
         lucide.createIcons();
 
         showToast("{% trans 'Uploading image...' %}", 'loading');
@@ -663,33 +642,30 @@
 
     function resetCropButton(btn) {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> {% trans "Apply Crop" %}';
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> {% trans "Apply Crop" %}';
         lucide.createIcons();
     }
 
-    // Drawers
+    // Drawers & Clipboard
     function toggleMobileLangDrawer() {
-        const backdrop = document.getElementById('mobile-lang-backdrop');
-        const drawer = document.getElementById('mobile-lang-drawer');
-        const isClosed = drawer.classList.contains('translate-y-full');
-        if (isClosed) {
-            backdrop.classList.remove('opacity-0', 'pointer-events-none');
-            backdrop.classList.add('opacity-100', 'pointer-events-auto');
-            drawer.classList.remove('translate-y-full');
+        const bd = document.getElementById('mobile-lang-backdrop');
+        const dw = document.getElementById('mobile-lang-drawer');
+        if (dw.classList.contains('translate-y-full')) {
+            bd.classList.remove('opacity-0', 'pointer-events-none');
+            bd.classList.add('opacity-100', 'pointer-events-auto');
+            dw.classList.remove('translate-y-full');
             document.body.style.overflow = 'hidden';
         } else {
-            backdrop.classList.add('opacity-0', 'pointer-events-none');
-            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
-            drawer.classList.add('translate-y-full');
+            bd.classList.add('opacity-0', 'pointer-events-none');
+            bd.classList.remove('opacity-100', 'pointer-events-auto');
+            dw.classList.add('translate-y-full');
             document.body.style.overflow = '';
         }
     }
 
-    let shareToastTimeout;
     function copyExactProfileLink(djangoUrlPath) {
         const fullUrl = window.location.origin + djangoUrlPath;
         navigator.clipboard.writeText(fullUrl).then(() => {
-            // Note: Since we are using the js-toast for actions, we can just use showToast here too
             showToast("{% trans 'Link Copied to Clipboard' %}", 'success');
         });
     }

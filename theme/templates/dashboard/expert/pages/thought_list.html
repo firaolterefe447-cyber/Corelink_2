@@ -2,25 +2,37 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!-- EXACT DESKTOP NAVIGATION -->
-<div class="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center pointer-events-none px-4 pt-safe">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.05)] rounded-full transition-all duration-300 gap-1">
-        <a href="{% url 'dashboard' %}" class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm flex items-center gap-2 hover:bg-[#004182] transition-colors">
+<!-- DESKTOP NAVIGATION -->
+<div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
+        <a href="{% url 'dashboard' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "Dashboard" %}</span>
         </a>
-        <a href="{% url 'expert_action_page' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Workspace" %}
+        <a href="{% url 'expert_action_page' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Workspace" %}
         </a>
-        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
+        <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
         </a>
-        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Jobs" %}
+        <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Opportunities" %}
         </a>
-        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-gray-600 hover:text-[#0A66C2] hover:bg-blue-50 transition-all flex items-center gap-2">
-            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Profile" %}
+        <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 active:scale-95 transition-all flex items-center gap-2 group">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Profile" %}
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
         </a>
     </div>
+</div>
+
+<!-- MOBILE TOP ACTIONS -->
+<div class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-16 md:hidden pointer-events-none bg-white/80 backdrop-blur-xl border-b border-slate-200/50 shadow-sm pt-safe transition-all">
+    <a href="{% url 'dashboard' %}" class="pointer-events-auto w-10 h-10 bg-slate-50 text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50 active:scale-95 rounded-full flex items-center justify-center transition-all border border-slate-200/80">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </a>
+    <span class="font-extrabold text-[15px] text-slate-900 nav-heading tracking-tight pointer-events-auto">
+        {% trans "Expert Thoughts" %}
+    </span>
+    <div class="w-10"></div>
 </div>
 {% endblock navbar %}
 
@@ -30,109 +42,125 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-    :root {
-        --font-heading: 'Plus Jakarta Sans', sans-serif;
-        --font-body: 'Inter', sans-serif;
-        --bg-color: #F3F2EF; --surface: #FFFFFF; --text-dark: rgba(0, 0, 0, 0.9); --text-muted: rgba(0, 0, 0, 0.6);
-        --primary: #0A66C2; --primary-hover: #004182; --border-hard: #CDD2D7;
-    }
-    body { font-family: var(--font-body); background: var(--bg-color); color: var(--text-dark); -webkit-font-smoothing: antialiased; }
-    h1, h2, h3, h4 { font-family: var(--font-heading); }
+    :root { --font-heading: 'Plus Jakarta Sans', sans-serif; --font-body: 'Inter', sans-serif; --ease-magic: cubic-bezier(0.16, 1, 0.3, 1); }
+    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
 
-    .structural-card { background: var(--surface); border: 1px solid var(--border-hard); border-radius: 0.75rem; box-shadow: 0 0 0 1px rgba(0,0,0,0.015); overflow: hidden; }
+    .structural-card { background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8); border-radius: clamp(1.25rem, 3vw, 1.5rem); box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03); transition: transform 0.4s var(--ease-magic), box-shadow 0.4s var(--ease-magic), border-color 0.3s ease; }
+    .structural-card:hover { border-color: #CBD5E1; box-shadow: 0 12px 20px -5px rgba(15, 23, 42, 0.05); transform: translateY(-3px); }
 
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 600; background-color: var(--primary); color: #FFFFFF; padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
-    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 700; background-color: #0A66C2; color: #FFFFFF; padding: 0.875rem 2rem; transition: all 0.3s var(--ease-magic); box-shadow: 0 4px 12px rgba(10, 102, 194, 0.15); }
+    .btn-primary:hover { background-color: #004182; box-shadow: 0 8px 24px rgba(10, 102, 194, 0.25); transform: translateY(-2px); }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
 </style>
 
-<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 max-w-5xl mx-auto min-h-screen">
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 sm:px-6 md:px-8 max-w-[64rem] mx-auto min-h-[100dvh] w-full animate-fade-in-up">
 
-    <!-- Header -->
-    <div class="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight mb-1">{% trans "Expert Thoughts" %}</h1>
-            <p class="text-[14px] text-gray-600">{% trans "Micro-blog and professional insights." %}</p>
+    <!-- DESKTOP HEADER -->
+    <div class="hidden md:flex mb-12 items-start justify-between gap-5">
+        <div class="flex items-start gap-5">
+            <a href="{% url 'dashboard' %}" class="w-12 h-12 flex-shrink-0 flex items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200 shadow-sm hover:text-[#0A66C2] hover:bg-blue-50 hover:border-blue-100 transition-all hover:scale-105 active:scale-95 mt-1" title="{% trans 'Back to Dashboard' %}">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <div>
+                <h1 class="text-[clamp(2rem,3vw,2.5rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
+                    {% trans "Expert Thoughts" %}
+                </h1>
+                <p class="text-[15.5px] text-slate-500 mt-2 font-medium leading-relaxed">
+                    {% trans "Micro-blog and professional insights." %}
+                </p>
+            </div>
         </div>
-        <a href="{% url 'thought_create' %}" class="btn-primary w-full md:w-auto shrink-0">
+        <a href="{% url 'thought_create' %}" class="btn-primary shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Write Thought" %}
         </a>
     </div>
 
-    <!-- Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {% for thought in thoughts %}
-        <div class="structural-card p-6 flex flex-col justify-between hover:border-[#0A66C2] transition-colors h-full">
+    <!-- MOBILE ADD BUTTON -->
+    <div class="md:hidden mb-8 flex justify-end">
+        <a href="{% url 'thought_create' %}" class="btn-primary w-full text-[15px]">
+            <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Write Thought" %}
+        </a>
+    </div>
 
+    <!-- GRID SECTION -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 w-full">
+        {% for thought in thoughts %}
+        <div class="structural-card p-6 sm:p-8 flex flex-col justify-between h-full bg-white group border-l-[4px] border-l-emerald-500">
             <div class="flex-1">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2">
-                        <div class="w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-500 shrink-0">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                             <i data-lucide="message-square" class="w-4 h-4"></i>
                         </div>
-                        <span class="text-[12px] font-bold text-gray-500">{{ thought.created_at|date:"M d, Y" }}</span>
+                        <span class="text-[13px] font-extrabold text-slate-500">{{ thought.created_at|date:"M d, Y" }}</span>
                     </div>
 
                     {% if thought.visibility == 'PUBLIC' %}
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded">{% trans "Public" %}</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-md">{% trans "Public" %}</span>
                     {% else %}
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded">{% trans "Private" %}</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-md">{% trans "Private" %}</span>
                     {% endif %}
                 </div>
 
-                <h3 class="font-bold text-gray-900 text-[18px] mb-2">{{ thought.title }}</h3>
-                <p class="text-[14px] text-gray-600 leading-relaxed line-clamp-4 mb-4 whitespace-pre-line">{{ thought.content }}</p>
+                <h3 class="font-extrabold text-slate-900 text-[19px] mb-3 leading-tight">{{ thought.title }}</h3>
+                <p class="text-[15px] text-slate-600 font-medium leading-relaxed line-clamp-4 mb-6 whitespace-pre-line">{{ thought.content }}</p>
             </div>
 
             <!-- Footer Actions -->
-            <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-2 mt-auto">
-                <a href="{% url 'thought_edit' thought.id %}" class="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors">
+            <div class="pt-5 border-t border-slate-100 flex items-center justify-end gap-2 mt-auto">
+                <a href="{% url 'thought_edit' thought.id %}" class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 hover:border-blue-100 rounded-full transition-all border border-transparent">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                 </a>
-                <a href="{% url 'thought_delete' thought.id %}" class="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors">
+                <a href="{% url 'thought_delete' thought.id %}" class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-100 rounded-full transition-all border border-transparent">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </a>
             </div>
         </div>
         {% empty %}
-        <div class="col-span-full structural-card p-12 flex flex-col items-center justify-center text-center min-h-[250px]">
-            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                <i data-lucide="feather" class="w-6 h-6 text-gray-400"></i>
+        <div class="col-span-full structural-card p-12 sm:p-16 flex flex-col items-center justify-center text-center bg-slate-50/50 border-2 border-dashed border-slate-200 min-h-[300px]">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-5 shadow-sm border border-slate-100">
+                <i data-lucide="feather" class="w-8 h-8 text-slate-300"></i>
             </div>
-            <p class="text-[17px] font-bold text-gray-900 mb-1">{% trans "No Thoughts Yet" %}</p>
-            <p class="text-[14px] text-gray-500 max-w-sm mb-6">{% trans "Start documenting your professional journey and insights." %}</p>
+            <p class="text-[20px] font-extrabold text-slate-900 mb-2 nav-heading">{% trans "No Thoughts Yet" %}</p>
+            <p class="text-[15px] text-slate-500 font-medium max-w-sm mb-8">{% trans "Start documenting your professional journey, ideas, and insights." %}</p>
             <a href="{% url 'thought_create' %}" class="btn-primary">
                 <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Write First Thought" %}
             </a>
         </div>
         {% endfor %}
     </div>
-
 </div>
 
-<!-- EXACT MOBILE BOTTOM NAV -->
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-200 flex justify-between items-center w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
-    <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-[#0A66C2] relative">
-        <div class="absolute top-0 w-full h-[2px] bg-[#0A66C2]"></div>
-        <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Dashboard" %}</span>
+<!-- MOBILE BOTTOM NAV -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2]">
+        <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
+        <span class="text-[10px] font-semibold tracking-tight text-center w-full truncate px-1">{% trans "Dashboard" %}</span>
     </a>
-    <a href="{% url 'expert_action_page' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="layers" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Workspace" %}</span>
+    <a href="{% url 'expert_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="layers" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "My Workspace" %}</span>
     </a>
-    <a href="{% url 'nexus_feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="users" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Network" %}</span>
+    <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="users" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Network" %}</span>
     </a>
-    <a href="{% url 'opportunities:feed' %}" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="briefcase" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Jobs" %}</span>
+    <a href="{% url 'opportunities:feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        <i data-lucide="briefcase" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "Opportunities" %}</span>
     </a>
-    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex flex-col items-center justify-center w-1/5 h-full text-gray-500 hover:text-[#0A66C2]">
-        <i data-lucide="user-circle" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium mt-1">{% trans "Profile" %}</span>
+    <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors">
+        {% if user.avatar %}
+            <img src="{{ user.get_avatar_url }}" alt="{% trans 'Profile Picture' %}" class="w-6 h-6 mb-0.5 rounded-full object-cover border border-slate-200">
+        {% else %}
+            <i data-lucide="user-circle" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        {% endif %}
+        <span class="text-[10px] font-medium tracking-tight text-center w-full truncate px-1">{% trans "My Profile" %}</span>
     </a>
 </nav>
 

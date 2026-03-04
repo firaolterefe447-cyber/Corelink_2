@@ -36,7 +36,8 @@ from profiles.models import (
 )
 # Retaining relative model imports strictly as found in original code to preserve non-interference rule
 from .models import Company, CompanyMember, CompanyService
-
+from workspace.models import Team
+from opportunities.models import JobPost,JobApplication
 # Unified Forms Imports
 from profiles.forms import (
     CompanyProfileUpdateForm, FounderPersonalUpdateForm, CompanyServiceForm,
@@ -139,30 +140,74 @@ def dashboard_view(request):
         }
         return render(request, 'dashboard/visionary_main.html', context)
 
+
     elif user.role == 'FOUNDER':
+
         p, _ = FounderProfile.objects.get_or_create(user=user)
 
-        # [FIXED LOGIC]: Get the company from the new CompanyMember table
         membership = user.company_memberships.filter(is_active=True).first()
-        company = membership.company if membership else None
 
-        services_qs = CompanyService.objects.none()
-        milestones_qs = CompanyMilestone.objects.none()
+        if membership and membership.company:
 
-        if company:
-            # Query against the company, not the founder
-            services_qs = CompanyService.objects.filter(company=company).prefetch_related('gallery').order_by('order')
-            milestones_qs = CompanyMilestone.objects.filter(company=company).order_by('-year')
+            company = membership.company
+
+            challenges = company.challenges.all().order_by('-created_at')[:5]
+
+            needs = company.needs.all().order_by('-created_at')[:5]
+
+            company_name = company.name
+
+        else:
+
+            company = None
+
+            challenges = []
+
+            needs = []
+
+            company_name = "My Enterprise"
+
+        my_teams = Team.objects.filter(memberships__user=user).distinct()
+
+        # 🔥 FIX: Fetching opportunities with Company data to prevent UI blanking
+
+        my_opportunities = JobPost.objects.filter(
+
+            posted_by=user
+
+        ).select_related('company', 'posted_by').order_by('-created_at')
+
+        # 🔥 FIX: Tracking applications
+
+        my_applications = JobApplication.objects.filter(
+
+            applicant=user
+
+        ).select_related('job', 'job__company', 'job__posted_by').order_by('-created_at')
 
         context = {
-            'profile': p,
-            'company': company,  # Passed so dashboard can display company info
-            'services': services_qs,
-            'milestones': milestones_qs,
-            **common_context
-        }
-        return render(request, 'dashboard/founder_main.html', context)
 
+            'profile': p,
+
+            'company': company,
+
+            'company_name': company_name,
+
+            'challenges': challenges,
+
+            'needs': needs,
+
+            'my_teams': my_teams,
+
+            'my_opportunities': my_opportunities,
+
+            'my_applications': my_applications,
+
+            **common_context
+
+        }
+
+        return render(request, 'dashboard/founder_main.html', context)
     return redirect('/admin/')
 
 
