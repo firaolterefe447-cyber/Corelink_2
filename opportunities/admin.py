@@ -1,9 +1,8 @@
-# opportunities/admin.py
-
 from django.contrib import admin
 from django import forms
 from django.utils import timezone
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Count
 from django.shortcuts import redirect
@@ -11,7 +10,6 @@ from django.contrib import messages
 
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display, action
-from unfold.contrib.forms.widgets import WysiwygWidget  # 👈 Added WYSIWYG Import
 
 from .models import Skill, JobPost, JobApplication
 
@@ -21,36 +19,83 @@ from .models import Skill, JobPost, JobApplication
 # ==============================================================================
 class RapidJobPostAdminForm(forms.ModelForm):
     """
-    Custom form designed to pre-fill data for Admins doing massive copy-paste
-    sessions from Telegram and LinkedIn to solve the Cold Start problem.
+    NO MORE WYSIWYG! Pure raw text area to preserve exact Telegram/LinkedIn spacing.
     """
 
     class Meta:
         model = JobPost
         fields = '__all__'
-        # 👈 Added Unfold's rich text editor for beautiful formatting
+        # ✅ PURE TEXTAREA: Forces the browser to keep 100% of your pasted structure.
         widgets = {
-            'description': WysiwygWidget(),
-            'challenge_description': WysiwygWidget(),
+            'description': forms.Textarea(attrs={
+                'id': 'custom_desc',
+                'rows': 25,
+                'style': 'width: 100%; max-width: 100%; font-size: 15px; padding: 16px; line-height: 1.8; border-radius: 8px; border: 1px solid #cbd5e1; background-color: #f8fafc; font-family: inherit;'
+            }),
+            'challenge_description': forms.Textarea(attrs={
+                'id': 'custom_chall',
+                'rows': 12,
+                'style': 'width: 100%; max-width: 100%; font-size: 15px; padding: 16px; line-height: 1.8; border-radius: 8px; border: 1px solid #cbd5e1; background-color: #f8fafc; font-family: inherit;'
+            }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Make internal relations optional so they don't block saving
         if 'posted_by' in self.fields: self.fields['posted_by'].required = False
         if 'company' in self.fields: self.fields['company'].required = False
 
+        # ✅ MAGIC JAVASCRIPT: Custom formatting toolbar that doesn't ruin your text!
+        toolbar_script = """
+            <script>
+                function formatText(id, openTag, closeTag) {
+                    var el = document.getElementById(id);
+                    if (!el) return;
+                    var start = el.selectionStart;
+                    var end = el.selectionEnd;
+                    var text = el.value;
+                    var before = text.substring(0, start);
+                    var selected = text.substring(start, end);
+                    var after = text.substring(end, text.length);
+                    el.value = before + openTag + selected + closeTag + after;
+                    el.focus();
+                    el.setSelectionRange(start + openTag.length, end + openTag.length);
+                }
+            </script>
+        """
+
+        if 'description' in self.fields:
+            self.fields['description'].help_text = mark_safe(
+                toolbar_script + """
+                <div style="margin-bottom: 10px; display: flex; gap: 8px; background: #e2e8f0; padding: 8px; border-radius: 6px; align-items: center;">
+                    <span style="font-size: 13px; font-weight: bold; color: #475569; margin-right: 10px;">Format:</span>
+                    <button type="button" onclick="formatText('custom_desc', '<b>', '</b>')" style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 900; cursor: pointer; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">B</button>
+                    <button type="button" onclick="formatText('custom_desc', '<i>', '</i>')" style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; font-style: italic; cursor: pointer; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">I</button>
+                    <button type="button" onclick="formatText('custom_desc', '• ', '')" style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Bullet Point</button>
+                </div>
+                <div style="color: #16a34a; font-size: 14px; margin-top: 5px;">
+                    ✅ <b>Freedom Mode:</b> Paste anything from Telegram or LinkedIn here. It will keep <b>100% of your exact line breaks and spaces</b>. Highlight text and click 'B' to bold.
+                </div>
+                """
+            )
+
+        if 'challenge_description' in self.fields:
+            self.fields['challenge_description'].help_text = mark_safe("""
+                <div style="margin-bottom: 10px; display: flex; gap: 8px; background: #e2e8f0; padding: 8px; border-radius: 6px; align-items: center;">
+                    <span style="font-size: 13px; font-weight: bold; color: #475569; margin-right: 10px;">Format:</span>
+                    <button type="button" onclick="formatText('custom_chall', '<b>', '</b>')" style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 900; cursor: pointer; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">B</button>
+                    <button type="button" onclick="formatText('custom_chall', '• ', '')" style="padding: 6px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Bullet Point</button>
+                </div>
+            """)
+
         # IF CREATING A NEW JOB (Not editing an existing one)
         if not self.instance.pk:
-            # Assume it's an external job by default to save clicks
             self.initial['is_external'] = True
             self.initial['is_open_ended'] = True
             self.initial['status'] = JobPost.Status.ACTIVE  # Auto-publish!
             self.initial['source_name'] = 'Telegram / LinkedIn'
             self.initial['location'] = 'Addis Ababa'
             self.initial['level'] = JobPost.ExperienceLevel.ANY # Default level
-
 
 # ==============================================================================
 # 2. SKILL TAXONOMY & AI ALIASES
@@ -62,7 +107,6 @@ class SkillAdmin(ModelAdmin):
     search_fields = ('name', 'category', 'ai_aliases')
     ordering = ('name',)
 
-    # Removed slug from readonly_fields so admins can manually tweak URLs if desired
     readonly_fields = ()
 
     fieldsets = (
@@ -71,7 +115,7 @@ class SkillAdmin(ModelAdmin):
         }),
         (_('🤖 AI Taxonomy'), {
             'fields': ('ai_aliases',),
-            'description': "JSON list of synonyms (e.g. ['ReactJS', 'React.js']) so the AI knows they are the same.",
+            'description': "JSON list of synonyms (e.g.['ReactJS', 'React.js']) so the AI knows they are the same.",
         }),
     )
 
@@ -93,12 +137,10 @@ class JobApplicationInline(TabularInline):
     can_delete = False
     show_change_link = True
 
-    # Exposing the AI score and the CoreLink attached project
     readonly_fields = ('applicant', 'match_score_display', 'status_badge', 'created_at')
     fields = ('applicant', 'status', 'status_badge', 'match_score_display', 'cover_note', 'attached_project',
               'created_at')
 
-    # Expands the cover_note input to a readable text box
     formfield_overrides = {
         forms.CharField: {'widget': forms.Textarea(attrs={'rows': 2, 'cols': 40})},
     }
@@ -120,14 +162,9 @@ class JobApplicationInline(TabularInline):
 # ==============================================================================
 @admin.register(JobPost)
 class JobPostAdmin(ModelAdmin):
-    """
-    Highly optimized for Rapid-Posting and managing complex internal/external roles.
-    Fully un-restricted so Admins can manually edit metrics, timestamps, and slugs.
-    """
     form = RapidJobPostAdminForm
     inlines = [JobApplicationInline]
 
-    # 🚀 MAGIC FEATURE: "Save as New" button for ultra-fast data entry
     save_as = True
 
     list_display = (
@@ -138,11 +175,11 @@ class JobPostAdmin(ModelAdmin):
         'level_badge',
         'is_external',
         'views_count',
+        'viewers_list_short',  # 🆕 Displays viewers in the main table list view!
         'applications_count',
         'published_at'
     )
 
-    # Allow instant toggling of external/remote status from the list
     list_editable = ('is_external',)
 
     list_filter = (
@@ -155,7 +192,9 @@ class JobPostAdmin(ModelAdmin):
     autocomplete_fields = ('posted_by', 'company')
     filter_horizontal = ('required_skills',)
 
-    # --- THE SIMPLIFIED & UNRESTRICTED FIELDSETS ---
+    # 🆕 Readonly field for the detailed view inside the job
+    readonly_fields = ('viewers_list',)
+
     fieldsets = (
         (_('⚡ 1. The Quick Drop (Job Core Info)'), {
             'fields': (
@@ -204,6 +243,7 @@ class JobPostAdmin(ModelAdmin):
         (_('⚙️ 7. System, Metrics & AI (Fully Editable)'), {
             'fields': (
                 ('views_count', 'applications_count'),
+                'viewers_list', # 🆕 Inserted it right alongside views_count
                 'ai_metadata',
             ),
             'description': "⚠️ GOD MODE: You can manually override views and application counts here to simulate platform traction.",
@@ -211,16 +251,14 @@ class JobPostAdmin(ModelAdmin):
         }),
     )
 
-    readonly_fields = ()
-
     actions =['approve_jobs', 'reject_jobs', 'close_jobs', 'mark_as_telegram']
-    actions_row = ['make_live_button', 'close_job_button']
+    actions_row =['make_live_button', 'close_job_button']
 
     def save_model(self, request, obj, form, change):
         if getattr(obj, 'posted_by_id', None) is None:
             obj.posted_by = request.user
 
-        if not change:  # If NEW
+        if not change:
             if not obj.company and not obj.is_external:
                 obj.is_official_admin_post = True
 
@@ -286,6 +324,49 @@ class JobPostAdmin(ModelAdmin):
     @action(description="📱 Mark Source as Telegram")
     def mark_as_telegram(self, request, queryset):
         queryset.update(source_name="Telegram")
+
+    # =========================================================================
+    # 🆕 NEW: Shows a short list of names on the main table (List View)
+    # =========================================================================
+    @display(description="👀 Viewers")
+    def viewers_list_short(self, obj):
+        if not obj.pk:
+            return "-"
+        try:
+            count = obj.viewers.count()
+            if count == 0:
+                return "-"
+            # Get up to 3 viewers for the table view to keep it clean
+            viewers = obj.viewers.all()[:3]
+            names =[v.get_full_name() or v.username for v in viewers]
+            text = ", ".join(names)
+            if count > 3:
+                text += f" (+{count - 3})"
+            return text
+        except Exception:
+            # Prevents the 500 error if you haven't run migrations yet!
+            return "⚠️ Run Migrations"
+
+    # =========================================================================
+    # 🆕 NEW: Shows the full 50 names inside the job detail edit page
+    # =========================================================================
+    @display(description="👀 Users Who Viewed")
+    def viewers_list(self, obj):
+        if not obj.pk:
+            return "Save the job post first to track viewers."
+        try:
+            viewers = obj.viewers.all()[:50]
+            if not viewers:
+                return "No registered users have viewed this yet."
+            names =[v.get_full_name() or v.username for v in viewers]
+            display_text = ", ".join(names)
+            total_viewers = obj.viewers.count()
+            if total_viewers > 50:
+                display_text += f" ... (+{total_viewers - 50} more)"
+            return display_text
+        except Exception:
+            # Prevents the 500 error if you haven't run migrations yet!
+            return "⚠️ Database table missing! Please run: python manage.py makemigrations && python manage.py migrate"
 
 
 # ==============================================================================
