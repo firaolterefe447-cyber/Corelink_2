@@ -4,53 +4,117 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (Premium Floating Pill)
+    DESKTOP NAVIGATION (Professional & Clean)
     ==============================================
 -->
-<div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
+<div class="hidden md:flex fixed top-4 left-0 right-0 z-[60] justify-center pointer-events-none px-4 pt-safe transition-all duration-300">
+
+    {% if not is_inspector %}
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-[#E2E8F0] shadow-sm rounded-full transition-all duration-300 gap-1">
+
+        <!-- 1. Dashboard -->
+        <a href="{% url 'dashboard' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Dashboard" %}
+        </a>
+
+        <!-- 2. My Workspace (Role-Based Navigation - ACTIVE) -->
+        {% if user.role == 'FOUNDER' %}
+            <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2" aria-current="page">
+                <i data-lucide="layers" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "My Workspace" %}</span>
+            </div>
+        {% elif user.role == 'EXPERT' %}
+            <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2" aria-current="page">
+                <i data-lucide="layers" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "My Workspace" %}</span>
+            </div>
+        {% else %}
+            <!-- Default to Visionary or Admin -->
+            <div class="px-5 py-2 rounded-full text-[13px] font-semibold bg-[#0A66C2] text-white shadow-sm cursor-default flex items-center gap-2" aria-current="page">
+                <i data-lucide="layers" class="w-4 h-4"></i> <span class="hidden lg:inline">{% trans "My Workspace" %}</span>
+            </div>
+        {% endif %}
+
+        <!-- 3. The Pool -->
+        <a href="{% url 'nexus_feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Network" %}
+        </a>
+
+        <!-- 4. Jobs -->
+        <a href="{% url 'opportunities:feed' %}" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "Opportunities" %}
+        </a>
+
+        <!-- 5. Profile -->
+        <a href="{{ user.get_absolute_url }}" target="_blank" class="px-4 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2 group">
+            <i data-lucide="user-circle" class="w-4 h-4 hidden lg:block opacity-70"></i> {% trans "My Profile" %} <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+        </a>
+
+        <div class="w-px h-5 bg-[#E2E8F0] mx-1"></div>
+
+        <!-- Language Switcher -->
+        <div class="relative group pointer-events-auto">
+            <button class="p-2.5 px-3 rounded-full text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-all flex items-center gap-1.5" title="{% trans 'Change Language' %}">
+                <span class="text-[12px] font-semibold uppercase tracking-wider hidden lg:block">{{ request.LANGUAGE_CODE|upper }}</span>
+            </button>
+            <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
+                <form action="{% url 'set_language' %}" method="post" class="bg-white border border-[#E2E8F0] shadow-lg rounded-xl p-2 flex flex-col gap-1 relative">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" name="language" value="en" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] transition-colors w-full text-left {% if request.LANGUAGE_CODE == 'en' %}font-medium text-[#0A66C2] bg-[#F0F6FF]{% else %}text-[#4B5563] hover:bg-[#F8FAFC] hover:text-[#0F172A]{% endif %}">
+                        {% trans "English" %} {% if request.LANGUAGE_CODE == 'en' %}<span class="text-[10px] font-bold text-[#94A3B8]">EN</span>{% endif %}
+                    </button>
+                    <button type="submit" name="language" value="am" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] transition-colors w-full text-left {% if request.LANGUAGE_CODE == 'am' %}font-medium text-[#0A66C2] bg-[#F0F6FF]{% else %}text-[#4B5563] hover:bg-[#F8FAFC] hover:text-[#0F172A]{% endif %}">
+                        {% trans "አማርኛ" %} {% if request.LANGUAGE_CODE == 'am' %}<span class="text-[10px] font-bold text-[#94A3B8]">AM</span>{% endif %}
+                    </button>
+                    <button type="submit" name="language" value="om" class="relative z-10 flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] transition-colors w-full text-left {% if request.LANGUAGE_CODE == 'om' %}font-medium text-[#0A66C2] bg-[#F0F6FF]{% else %}text-[#4B5563] hover:bg-[#F8FAFC] hover:text-[#0F172A]{% endif %}">
+                        {% trans "Afaan Oromoo" %} {% if request.LANGUAGE_CODE == 'om' %}<span class="text-[10px] font-bold text-[#94A3B8]">OM</span>{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="w-px h-5 bg-[#E2E8F0] mx-1"></div>
+
+        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="p-2.5 rounded-full text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-all flex items-center gap-2" title="{% trans 'Share Profile' %}">
+            <span class="text-[13px] font-semibold px-1">{% trans "Share" %}</span>
+        </button>
+    </div>
+    {% else %}
+    <!-- Inspector Back Button -->
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white border border-[#E2E8F0] shadow-sm rounded-full transition-all duration-300 gap-1">
+        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2 rounded-full text-[13px] font-semibold text-[#64748B] hover:text-[#0A66C2] hover:bg-[#F0F6FF] transition-all flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> {% trans "Pool Browser" %}
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!--
+    ==============================================
+    MOBILE TOP ACTIONS (High-End & Balanced)
+    ==============================================
+-->
+<div class="fixed top-4 left-0 right-0 z-50 flex justify-between items-center px-4 md:hidden pointer-events-none pt-safe gap-2 animate-fade-in-down">
+
+    <!-- LEFT SIDE: Sleek Language Toggle -->
+    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-4 py-2.5 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm text-[#334155] hover:bg-[#F8FAFC] rounded-full text-[13px] font-semibold flex items-center gap-2 transition-colors">
+        {{ request.LANGUAGE_CODE|upper }}
+    </button>
+
+    <!-- RIGHT SIDE: Actions -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+        {% if is_inspector %}
+        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="w-10 h-10 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm text-[#475569] hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        {% endif %}
 
         {% if not is_inspector %}
-            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="layout-dashboard" class="w-4 h-4 opacity-70"></i> {% trans "Dashboard" %}
-            </a>
-
-            <!-- ACTIVE: Workspace -->
-            <a href="{% url 'visionary_action_page' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:-translate-y-0.5 transition-all flex items-center gap-2" aria-current="page">
-                <i data-lucide="layers" class="w-4 h-4"></i> {% trans "My Workspace" %}
-            </a>
-
-            <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="users" class="w-4 h-4 opacity-70"></i> {% trans "Network" %}
-            </a>
-
-            <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="briefcase" class="w-4 h-4 opacity-70"></i> {% trans "Opportunities" %}
-            </a>
-
-            <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2 group">
-                <i data-lucide="user-circle" class="w-4 h-4 opacity-70"></i> {% trans "My Profile" %}
-            </a>
-        {% else %}
-            <!-- Inspector Nav -->
-            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="px-5 py-2.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all flex items-center gap-2">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i> {% trans "Pool Browser" %}
-            </a>
-            <div class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-default">
-                <i data-lucide="layers" class="w-4 h-4"></i> {% trans "My Workspace" %}
-            </div>
+        <a href="{% url 'chat_hub' %}" class="relative px-4 py-2.5 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm text-[#0F172A] hover:text-[#0A66C2] rounded-full text-[13px] font-bold transition-all flex items-center gap-2">
+            <i data-lucide="inbox" class="w-4 h-4"></i> {% trans "Inbox" %}
+        </a>
         {% endif %}
     </div>
 </div>
-
-<!-- MOBILE TOP ACTIONS -->
-{% if is_inspector %}
-<div class="fixed top-4 left-0 right-0 z-50 flex justify-end px-4 md:hidden pointer-events-none gap-2 animate-fade-in-down pt-safe">
-    <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="pointer-events-auto w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 rounded-full flex items-center justify-center transition-colors active:scale-95">
-        <i data-lucide="arrow-left" class="w-5 h-5"></i>
-    </a>
-</div>
-{% endif %}
 {% endblock navbar %}
 
 {% block content %}
@@ -161,11 +225,11 @@
          MOBILE IN-PAGE NAVIGATION (Scrollable Tabs)
          ============================================== -->
     <nav class="md:hidden sticky top-[calc(env(safe-area-inset-top,0px)+0.5rem)] z-[45] -mx-4 px-4 py-3 bg-[#F8FAFC]/95 backdrop-blur-xl border-b border-slate-200/60 overflow-x-auto hide-scrollbar flex items-center gap-2.5 mb-8 shadow-sm transition-all">
-        <a href="#posts" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">Posts</a>
-        <a href="#teams" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">Teams</a>
-        <a href="#opportunities" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">Jobs</a>
-        <a href="#preferences" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">Preferences</a>
-        <a href="#requests" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">Requests</a>
+        <a href="#posts" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Posts" %}</a>
+        <a href="#teams" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Teams" %}</a>
+        <a href="#opportunities" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Jobs" %}</a>
+        <a href="#preferences" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Preferences" %}</a>
+        <a href="#requests" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Requests" %}</a>
         <!-- Buffer space to ensure last item is clickable despite any floating buttons -->
         <div class="w-4 shrink-0"></div>
     </nav>
@@ -257,7 +321,7 @@
                     <i data-lucide="message-square" class="w-6 h-6 text-blue-400"></i>
                 </div>
                 <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Active Posts" %}</h4>
-                <p class="text-[14px] text-slate-500 font-medium max-w-sm">{% trans "If you are seriously working on a new business, a startup, or a project you’ve validated, this is the place to share it. Your post will go into our community pool so the right people can find you. Whether you need a co-founder, a partner, an advisor, or a teammate to help you succeed, sharing your details here is the best way to get that support. You can then choose to work with them if it feels like a good fit. Share what you’re building and what you’re looking for with the community" %}</p>
+                <p class="text-[14.5px] text-slate-500 font-medium max-w-md leading-relaxed">{% trans "If you are seriously working on a new business, a startup, or a project you’ve validated, this is the place to share it. Your post will go into our community pool so the right people can find you. Whether you need a co-founder, a partner, an advisor, or a teammate to help you succeed, sharing your details here is the best way to get that support. You can then choose to work with them if it feels like a good fit. Share what you’re building and what you’re looking for with the community" %}</p>
             </div>
         {% endif %}
     </section>
@@ -319,7 +383,7 @@
                     <i data-lucide="boxes" class="w-6 h-6 text-blue-400"></i>
                 </div>
                 <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Teams Yet" %}</h4>
-                <p class="text-[14px] text-slate-500 font-medium max-w-sm">{% trans "Build your team here by gathering the exact people you need, whether you want to learn together, launch a startup, or collaborate on a project that meets our community standards. Simply create your team and submit the details for our admin team to review and validate for the community pool. Once your post is live, interested members can request to join, and you can review their profiles to accept the specific partners you want to work with to build something great" %}</p>
+                <p class="text-[14.5px] text-slate-500 font-medium max-w-md leading-relaxed">{% trans "Build your team here by gathering the exact people you need, whether you want to learn together, launch a startup, or collaborate on a project that meets our community standards. Simply create your team and submit the details for our admin team to review and validate for the community pool. Once your post is live, interested members can request to join, and you can review their profiles to accept the specific partners you want to work with to build something great" %}</p>
             </div>
         {% endif %}
     </section>
@@ -399,7 +463,7 @@
                     <i data-lucide="briefcase" class="w-6 h-6 text-blue-400"></i>
                 </div>
                 <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Opportunities Posted" %}</h4>
-                <p class="text-[14px] text-slate-500 font-medium max-w-sm">{% trans "Use this space to share any great opportunities you’ve come across, like a job lead from Telegram, a LinkedIn post, or a project you found online. Simply submit the link and a few details for our admin team to review. Once validated, it will be posted in the community pool for everyone to see. It is a simple way to help the community stay connected and find new roles or resources together" %}</p>
+                <p class="text-[14.5px] text-slate-500 font-medium max-w-md leading-relaxed">{% trans "Use this space to share any great opportunities you’ve come across, like a job lead from Telegram, a LinkedIn post, or a project you found online. Simply submit the link and a few details for our admin team to review. Once validated, it will be posted in the community pool for everyone to see. It is a simple way to help the community stay connected and find new roles or resources together" %}</p>
             </div>
         {% endif %}
     </section>
@@ -455,7 +519,7 @@
                     <i data-lucide="sliders" class="w-6 h-6 text-blue-400"></i>
                 </div>
                 <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Preferences Set" %}</h4>
-                <p class="text-[14px] text-slate-500 font-medium max-w-sm">{% trans "Use this space to list your career preferences and the type of work you are looking for right now or in the future. Whether you are already working or still a student, writing down these details helps us connect you with valid options like internships, company roles, and other opportunities that fit your goals. Simply submit your preferences for our admin team to review. Once validated, your profile will be visible so that the right companies and partners can find you and reach out with the support you need to reach your career goals." %}</p>
+                <p class="text-[14.5px] text-slate-500 font-medium max-w-md leading-relaxed">{% trans "Use this space to list your career preferences and the type of work you are looking for right now or in the future. Whether you are already working or still a student, writing down these details helps us connect you with valid options like internships, company roles, and other opportunities that fit your goals. Simply submit your preferences for our admin team to review. Once validated, your profile will be visible so that the right companies and partners can find you and reach out with the support you need to reach your career goals." %}</p>
             </div>
         {% endif %}
     </section>
@@ -504,7 +568,7 @@
                     <i data-lucide="network" class="w-6 h-6 text-blue-400"></i>
                 </div>
                 <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Network Requests" %}</h4>
-                <p class="text-[14px] text-slate-500 font-medium max-w-sm">{% trans "Use this space to list the types of people you want to meet, whether you are looking for peers, mentors, or specific industry experts. Whatever professional connections you want to make, writing them down helps us connect you with the right professionals who can help you grow. Simply submit your request for our admin team to review and validate. Once approved, it will be shared so the right people can find you and reach out, making it easier for you to build a circle that supports your career." %}</p>
+                <p class="text-[14.5px] text-slate-500 font-medium max-w-md leading-relaxed">{% trans "Use this space to list the types of people you want to meet, whether you are looking for peers, mentors, or specific industry experts. Whatever professional connections you want to make, writing them down helps us connect you with the right professionals who can help you grow. Simply submit your request for our admin team to review and validate. Once approved, it will be shared so the right people can find you and reach out, making it easier for you to build a circle that supports your career." %}</p>
             </div>
         {% endif %}
     </section>
@@ -521,37 +585,106 @@
         <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Dashboard" %}</span>
     </a>
 
-    <!-- ACTIVE -->
-    <a href="{% url 'visionary_action_page' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2] px-1">
-        <i data-lucide="layers" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
-        <span class="text-[10px] font-semibold tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Workspace" %}</span>
+    <!-- Role-Based Workspace Navigation (Mobile) -->
+    <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
+        <i data-lucide="layers" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
+        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Workspace" %}</span>
     </a>
 
-    <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
-        <i data-lucide="users" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
-        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Network" %}</span>
+    <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2] px-1 relative">
+        <div class="absolute top-0 w-full h-[3px] bg-[#0A66C2] rounded-b-full"></div>
+        <i data-lucide="users" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
+        <span class="text-[10px] font-semibold tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Network" %}</span>
     </a>
 
     <a href="{% url 'opportunities:feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
         <i data-lucide="briefcase" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
-        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Jobs" %}</span>
+        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Opportunities" %}</span>
     </a>
 
-    <a href="{{ user.get_absolute_url }}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
+    <a href="{{ user.get_absolute_url }}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
         {% if user.avatar %}
             <img src="{{ user.get_avatar_url }}" alt="Profile" class="w-6 h-6 mb-0.5 rounded-full object-cover border border-slate-200">
         {% else %}
             <i data-lucide="user-circle" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
         {% endif %}
-        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Profile" %}</span>
+        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "My Profile" %}</span>
     </a>
 </nav>
 {% endif %}
 
-<!-- ==============================================
-     JAVASCRIPT LOGIC
-     ============================================== -->
+<!-- MOBILE LANGUAGE DRAWER -->
+<div id="mobile-lang-backdrop" onclick="toggleMobileLangDrawer()" class="md:hidden fixed inset-0 bg-slate-900/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300 ease-out backdrop-blur-sm"></div>
+
+<div id="mobile-lang-drawer" class="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-[28px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-[120] transform translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] flex flex-col max-h-[85vh] w-full">
+    <div class="w-full pt-5 pb-2 flex justify-center shrink-0 cursor-pointer" onclick="toggleMobileLangDrawer()">
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full"></div>
+    </div>
+    <div class="px-6 pb-4 shrink-0 flex items-center justify-between border-b border-slate-100 w-full">
+        <h3 class="font-extrabold text-[18px] text-slate-900 flex items-center gap-2 nav-heading tracking-tight">
+            <i data-lucide="globe" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Select Language" %}
+        </h3>
+        <button onclick="toggleMobileLangDrawer()" class="w-8 h-8 flex items-center justify-center bg-slate-50 text-slate-500 hover:bg-slate-100 rounded-full active:scale-95 transition-all border border-slate-200/60">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    <form action="{% url 'set_language' %}" method="post" class="px-4 py-4 overflow-y-auto custom-scroll space-y-2 w-full mb-safe">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="en" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'en' %}text-[#0A66C2] bg-blue-50/80 border border-blue-100 shadow-sm font-extrabold{% else %}hover:bg-slate-50 border border-transparent font-bold text-slate-700{% endif %}">
+            <span class="text-[15px]">{% trans "English" %}</span>
+        </button>
+        <button type="submit" name="language" value="am" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'am' %}text-[#0A66C2] bg-blue-50/80 border border-blue-100 shadow-sm font-extrabold{% else %}hover:bg-slate-50 border border-transparent font-bold text-slate-700{% endif %}">
+            <span class="text-[15px]">{% trans "አማርኛ" %}</span>
+        </button>
+        <button type="submit" name="language" value="om" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors {% if request.LANGUAGE_CODE == 'om' %}text-[#0A66C2] bg-blue-50/80 border border-blue-100 shadow-sm font-extrabold{% else %}hover:bg-slate-50 border border-transparent font-bold text-slate-700{% endif %}">
+            <span class="text-[15px]">{% trans "Afaan Oromoo" %}</span>
+        </button>
+    </form>
+</div>
+
+<!-- TOASTS -->
+<div id="share-toast" class="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-md text-white px-6 py-4 rounded-full shadow-[0_24px_48px_rgba(0,0,0,0.25)] transition-all duration-500 var(--ease-magic) transform translate-y-20 opacity-0 z-[150] text-[14.5px] font-bold flex items-center gap-3 pointer-events-none w-max max-w-[90vw]">
+    <div class="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+        <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+    </div>
+    <span>{% trans "Link Copied to Clipboard" %}</span>
+</div>
+
 <script>
-    if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    function toggleMobileLangDrawer() {
+        const bd = document.getElementById('mobile-lang-backdrop');
+        const dw = document.getElementById('mobile-lang-drawer');
+        if (dw.classList.contains('translate-y-full')) {
+            bd.classList.remove('opacity-0', 'pointer-events-none');
+            bd.classList.add('opacity-100', 'pointer-events-auto');
+            dw.classList.remove('translate-y-full');
+            document.body.style.overflow = 'hidden';
+        } else {
+            bd.classList.add('opacity-0', 'pointer-events-none');
+            bd.classList.remove('opacity-100', 'pointer-events-auto');
+            dw.classList.add('translate-y-full');
+            document.body.style.overflow = '';
+        }
+    }
+
+    // Exact Slug Sharing Logic with Elegant Toast
+    let shareToastTimeout;
+    function copyExactProfileLink(djangoUrlPath) {
+        const fullUrl = window.location.origin + djangoUrlPath;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            const toast = document.getElementById('share-toast');
+            clearTimeout(shareToastTimeout);
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (navigator.vibrate) navigator.vibrate([20, 30, 20]);
+            shareToastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        });
+    }
 </script>
-{% endblock content %}
+{% endblock %}
