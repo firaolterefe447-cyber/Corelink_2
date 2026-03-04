@@ -64,22 +64,25 @@
     .clean-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.04), 0 4px 6px -4px rgba(15, 23, 42, 0.02);
+        border-radius: clamp(1rem, 4vw, 1.5rem);
+        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.05), 0 4px 6px -4px rgba(15, 23, 42, 0.02);
     }
 
-    /* SUPREME UX INPUTS */
+    /* SUPREME UX INPUTS - HIGHLY OPTIMIZED FOR MOBILE & PC */
     .magic-input {
         width: 100%;
         background-color: #F8FAFC;
         border: 1px solid #E2E8F0;
         border-radius: 0.875rem;
-        padding: 1rem 1.25rem;
-        font-size: 1rem;
+        padding: 0.875rem 1rem;
+        font-size: 16px; /* 16px EXACT to prevent iOS Safari auto-zoom */
         font-weight: 500;
         color: #0F172A;
         outline: none;
         transition: all 0.2s var(--ease-smooth);
+    }
+    @media (min-width: 768px) {
+        .magic-input { padding: 1rem 1.25rem; font-size: 0.95rem; }
     }
     .magic-input::placeholder { color: #94A3B8; font-weight: 400; }
     .magic-input:hover { border-color: #CBD5E1; background-color: #F1F5F9; }
@@ -91,30 +94,36 @@
 
     /* ENORMOUS, CLEAN TEXT AREA */
     textarea.magic-input {
-        min-height: 280px;
+        min-height: 200px; /* shorter on mobile so save button is visible */
         resize: vertical;
         line-height: 1.6;
-        font-size: 1rem;
-        padding: 1.25rem;
+    }
+    @media (min-width: 768px) {
+        textarea.magic-input { min-height: 280px; } /* taller on PC */
     }
 
-    /* FILE UPLOAD */
+    /* FILE UPLOAD - RESPONSIVE */
     input[type="file"].magic-input {
-        padding: 0.6rem;
+        padding: 0.5rem;
         cursor: pointer;
         display: flex;
-        align-items: center;
-        font-size: 0.9rem;
-        color: #475569;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #64748B;
         background: #FFFFFF;
+    }
+    @media (min-width: 640px) {
+        input[type="file"].magic-input { flex-direction: row; align-items: center; padding: 0.6rem; }
     }
     input[type="file"]::file-selector-button {
         background-color: #F8FAFC;
         color: #0F172A;
         border: 1px solid #E2E8F0;
         border-radius: 0.6rem;
-        padding: 0.5rem 1.25rem;
-        margin-right: 1rem;
+        padding: 0.5rem 1rem;
+        margin-right: 0.5rem;
         font-size: 0.875rem;
         font-weight: 600;
         cursor: pointer;
@@ -147,54 +156,56 @@
         font-size: 0.95rem;
         font-weight: 700;
         color: #1E293B;
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.5rem;
         display: flex;
         align-items: center;
+        justify-content: space-between; /* pushes optional badge to the right */
+        width: 100%;
     }
-    .field-icon { width: 1.125rem; height: 1.125rem; margin-right: 0.5rem; }
-    .field-helper { font-size: 0.875rem; color: #64748B; margin-top: 0.4rem; font-weight: 400; line-height: 1.5;}
+    .label-text-wrapper { display: flex; align-items: center; gap: 0.4rem; }
+    .field-icon { width: 1.125rem; height: 1.125rem; }
+    .field-helper { font-size: 0.85rem; color: #64748B; margin-top: 0.4rem; font-weight: 400; line-height: 1.5;}
 
-    /* SLEEK OPTIONAL BADGE */
+    /* SLEEK OPTIONAL BADGE - CLEAN AND SIMPLE */
     .badge-optional {
         background-color: #F1F5F9;
         color: #64748B;
         font-size: 0.65rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        padding: 0.2rem 0.6rem;
+        letter-spacing: 0.05em;
+        padding: 0.25rem 0.6rem;
         border-radius: 9999px;
-        margin-left: auto;
     }
 </style>
 
-<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 min-h-screen max-w-[48rem] mx-auto animate-fade-in-up">
+<div class="relative z-10 pt-20 md:pt-32 pb-safe px-3 sm:px-4 min-h-screen max-w-[50rem] mx-auto animate-fade-in-up">
 
     <!-- MAIN FORM CARD -->
     <div class="clean-card flex flex-col mb-16 overflow-hidden">
 
         <!-- Elegant Header -->
-        <div class="px-6 md:px-10 py-7 border-b border-slate-100 bg-white flex items-center gap-5">
+        <div class="px-5 sm:px-8 py-6 border-b border-slate-100 bg-white flex items-center gap-4 sm:gap-5">
             <a href="{% url 'visionary_certs' %}" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-slate-50 border border-slate-200 text-slate-500 hover:text-[#0A66C2] hover:bg-blue-50 transition-all active:scale-95" aria-label="{% trans 'Back' %}">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
             </a>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight nav-heading">
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight nav-heading">
                 {% if form.instance.pk %}
-                    {% trans "Update Your Certification" %}
+                    {% trans "Update Certification" %}
                 {% else %}
-                    {% trans "Add a New Certification" %}
+                    {% trans "Add a Certification" %}
                 {% endif %}
             </h1>
         </div>
 
-        <form method="post" enctype="multipart/form-data" class="p-6 md:p-10 space-y-8">
+        <form method="post" enctype="multipart/form-data" class="p-5 sm:p-8 md:p-10 space-y-7 md:space-y-8">
             {% csrf_token %}
 
             <!-- Core Info Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-7">
                 <div>
                     <label class="field-label">
-                        <i data-lucide="award" class="field-icon text-blue-500"></i> {% trans "Certificate Title" %}
+                        <div class="label-text-wrapper"><i data-lucide="award" class="field-icon text-blue-600"></i> {% trans "Certificate Title" %}</div>
                     </label>
                     {{ form.name }}
                     <p class="field-helper">{% trans "What is the official name of the certification?" %}</p>
@@ -203,7 +214,7 @@
 
                 <div>
                     <label class="field-label">
-                        <i data-lucide="building-2" class="field-icon text-slate-400"></i> {% trans "Issuing Organization" %}
+                        <div class="label-text-wrapper"><i data-lucide="building-2" class="field-icon text-slate-500"></i> {% trans "Issuing Organization" %}</div>
                     </label>
                     {{ form.issuing_organization }}
                     <p class="field-helper">{% trans "Who granted this? e.g., Microsoft, AWS" %}</p>
@@ -212,13 +223,13 @@
             </div>
 
             <!-- Divider -->
-            <div class="h-px w-full bg-slate-100 my-2"></div>
+            <div class="hidden md:block h-px w-full bg-slate-100 my-1"></div>
 
             <!-- Validation Details Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-7">
                 <div>
                     <label class="field-label">
-                        <i data-lucide="calendar" class="field-icon text-slate-400"></i> {% trans "Date Achieved" %}
+                        <div class="label-text-wrapper"><i data-lucide="calendar" class="field-icon text-slate-500"></i> {% trans "Date Achieved" %}</div>
                         <span class="badge-optional">{% trans "Optional" %}</span>
                     </label>
                     {{ form.issue_date }}
@@ -228,7 +239,7 @@
 
                 <div>
                     <label class="field-label">
-                        <i data-lucide="link" class="field-icon text-slate-400"></i> {% trans "Credential URL" %}
+                        <div class="label-text-wrapper"><i data-lucide="link" class="field-icon text-slate-500"></i> {% trans "Credential URL" %}</div>
                         <span class="badge-optional">{% trans "Optional" %}</span>
                     </label>
                     {{ form.certificate_link }}
@@ -239,8 +250,8 @@
 
             <!-- Deep Reflection Area -->
             <div class="pt-2">
-                <label class="field-label text-[1.1rem]">
-                    <i data-lucide="lightbulb" class="field-icon text-amber-500"></i> {% trans "Reflect on What You Learned" %}
+                <label class="field-label text-[1.05rem] md:text-[1.1rem]">
+                    <div class="label-text-wrapper"><i data-lucide="lightbulb" class="field-icon text-amber-500"></i> {% trans "Reflect on What You Learned" %}</div>
                 </label>
                 {{ form.learning_reflection }}
                 <p class="field-helper mt-3">{% trans "Take your time. Reflect deeply on what you learned, the challenges you successfully overcame, and how this empowers your future. Write as much as you can." %}</p>
@@ -248,10 +259,10 @@
             </div>
 
             <!-- Clean Document Upload Box -->
-            <div class="bg-slate-50/50 p-6 rounded-2xl border border-slate-100">
+            <div class="bg-slate-50/60 p-5 md:p-6 rounded-[1.25rem] border border-slate-200/80">
                 <label class="field-label mb-3">
-                    <i data-lucide="file-badge" class="field-icon text-slate-500"></i> {% trans "Upload Certificate File" %}
-                    <span class="badge-optional">{% trans "Optional" %}</span>
+                    <div class="label-text-wrapper"><i data-lucide="file-badge" class="field-icon text-slate-500"></i> {% trans "Upload Certificate File" %}</div>
+                    <span class="badge-optional bg-white border border-slate-200">{% trans "Optional" %}</span>
                 </label>
                 <input type="file" name="certificate_file" accept="image/*,application/pdf" class="magic-input">
                 <p class="field-helper mt-3">{% trans "Have a PDF or image of your certificate? You can attach it here." %}</p>
@@ -259,7 +270,7 @@
             </div>
 
             <!-- Actions -->
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-slate-100">
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 sm:gap-4 pt-6 md:pt-8 border-t border-slate-100">
                 <a href="{% url 'visionary_certs' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1">{% trans "Cancel" %}</a>
                 <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2">
                     {% trans "Save Certification" %} <i data-lucide="check" class="w-4 h-4 ml-1"></i>
