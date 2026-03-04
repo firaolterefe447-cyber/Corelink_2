@@ -48,108 +48,99 @@
         --font-body: 'Inter', sans-serif;
         --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-body); background-color: #FAFCFF; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
     h1, h2, h3, h4, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
+    @keyframes fadeUpMagic {
+        from { opacity: 0; transform: translateY(30px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .magic-grid-item { animation: fadeUpMagic 0.8s var(--ease-magic) backwards; }
+    .magic-grid-item:nth-child(1) { animation-delay: 0.05s; }
+    .magic-grid-item:nth-child(2) { animation-delay: 0.1s; }
+    .magic-grid-item:nth-child(3) { animation-delay: 0.15s; }
+    .magic-grid-item:nth-child(4) { animation-delay: 0.2s; }
+    .magic-grid-item:nth-child(5) { animation-delay: 0.25s; }
+    .magic-grid-item:nth-child(6) { animation-delay: 0.3s; }
 
-    .structural-card {
-        background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.02);
-        transition: transform 0.4s var(--ease-magic), box-shadow 0.4s var(--ease-magic), border-color 0.3s ease;
+    /* Glass Action Buttons for Images */
+    .glass-btn {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
     }
-    .structural-card:hover {
-        border-color: #CBD5E1; box-shadow: 0 20px 40px -8px rgba(15, 23, 42, 0.08); transform: translateY(-4px);
-    }
-
-    .btn-primary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 800;
-        background-color: #0A66C2; color: #FFFFFF; min-height: 52px; padding: 0.75rem 2rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
-        box-shadow: 0 8px 20px -4px rgba(10, 102, 194, 0.3);
-    }
-    .btn-primary:hover { background-color: #004182; box-shadow: 0 12px 28px -6px rgba(10, 102, 194, 0.4); transform: translateY(-2px); }
-    .btn-primary:active { transform: scale(0.97); }
 </style>
 
-<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen animate-fade-in-up">
+<!-- Ambient Glows -->
+<div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-emerald-400/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-teal-400/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
 
-    <!-- HEADER SECTION -->
-    <div class="mb-10 md:mb-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-start gap-5">
-            <a href="{% url 'dashboard' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Dashboard' %}">
-                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
-            </a>
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100/60 text-emerald-600 text-[12px] font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i> {% trans "Progress Diary" %}
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 max-w-[76rem] mx-auto min-h-screen">
+
+    <!-- LOGS GRID (Header entirely removed) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+
+        <!-- MAGIC "NEW ENTRY" CARD -->
+        <a href="{% url 'log_create' %}" class="magic-grid-item group relative min-h-[300px] md:h-[400px] bg-white/40 backdrop-blur-xl rounded-[2rem] border border-white hover:border-emerald-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_40px_-10px_rgba(16,185,129,0.15)] flex flex-col items-center justify-center p-8 transition-all duration-500 hover:-translate-y-1.5 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-50/0 to-teal-50/0 group-hover:from-emerald-50/80 group-hover:to-teal-50/80 transition-all duration-700 ease-out z-0"></div>
+
+            <div class="relative z-10 w-20 h-20 md:w-24 md:h-24 bg-white shadow-sm group-hover:shadow-emerald-500/20 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-all duration-500 ease-out">
+                <i data-lucide="plus" class="w-8 h-8 md:w-10 md:h-10 text-slate-300 group-hover:text-emerald-600 transition-colors duration-500"></i>
+            </div>
+
+            <h3 class="relative z-10 text-[20px] md:text-[22px] font-extrabold text-slate-800 group-hover:text-emerald-600 nav-heading mb-2 transition-colors duration-300">
+                {% trans "Log Progress" %}
+            </h3>
+            <p class="relative z-10 text-[14.5px] text-slate-400 font-medium text-center max-w-[200px] group-hover:text-slate-600 transition-colors duration-300">
+                {% trans "Write a new entry in your daily diary." %}
+            </p>
+        </a>
+
+        <!-- LOG CARDS -->
+        {% for log in logs %}
+        <div class="magic-grid-item group relative min-h-[300px] md:h-[400px] bg-white/80 backdrop-blur-xl rounded-[2rem] border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_24px_48px_-12px_rgba(16,185,129,0.15)] p-2.5 transition-all duration-500 ease-out hover:-translate-y-1.5 flex flex-col">
+
+            <!-- Image / Top Area -->
+            <div class="relative h-[160px] md:h-[200px] w-full rounded-[1.5rem] overflow-hidden {% if not log.daily_photo %}bg-gradient-to-br from-slate-50 to-emerald-50/30{% endif %} shrink-0 border border-slate-100/50">
+                {% if log.daily_photo %}
+                    <img src="{{ log.daily_photo.url }}" alt="{{ log.title|default:'Progress Image' }}" class="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-[1.5s] ease-out">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent opacity-0 md:group-hover:opacity-100 transition-opacity duration-500 z-10"></div>
+                {% endif %}
+
+                <!-- Category Pill -->
+                <div class="absolute top-4 left-4 z-20 px-3.5 py-1.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[10.5px] md:text-[11px] font-extrabold uppercase tracking-wider text-slate-900">{{ log.get_category_display }}</span>
                 </div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
-                    {% trans "My Daily Progress" %}
-                </h1>
-                <p class="text-[15.5px] text-slate-500 mt-3 font-medium max-w-lg leading-relaxed">
-                    {% trans "Track your journey, log your daily wins, and keep your community updated." %}
+
+                <!-- Floating Edit/Delete Actions -->
+                <!-- Note: opacity-100 by default so mobile users can tap them. Hidden by default on md+, visible on hover. -->
+                <div class="absolute top-4 right-4 flex gap-2 z-20 transition-all duration-400 ease-out opacity-100 translate-y-0 md:opacity-0 md:-translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0">
+                    <a href="{% url 'log_edit' log.id %}" class="glass-btn w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-slate-700 hover:bg-white hover:text-[#0A66C2] transition-colors shadow-lg" aria-label="{% trans 'Edit' %}">
+                        <i data-lucide="edit-2" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </a>
+                    <a href="{% url 'log_delete' log.id %}" class="glass-btn w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-slate-700 hover:bg-white hover:text-red-500 transition-colors shadow-lg" aria-label="{% trans 'Delete' %}">
+                        <i data-lucide="trash-2" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-4 md:p-5 flex flex-col flex-grow">
+                <div class="flex items-center gap-1.5 mb-2.5 text-slate-400">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    <span class="text-[11.5px] font-extrabold uppercase tracking-wider">{{ log.date|date:"M d, Y" }}</span>
+                </div>
+
+                <h3 class="text-[18px] md:text-[19px] font-extrabold text-slate-900 leading-tight nav-heading line-clamp-1 group-hover:text-emerald-600 transition-colors mb-2">
+                    {{ log.title }}
+                </h3>
+
+                <p class="text-[14px] md:text-[14.5px] text-slate-500 font-medium line-clamp-3 leading-relaxed flex-grow">
+                    {{ log.narrative }}
                 </p>
             </div>
-        </div>
-
-        <a href="{% url 'log_create' %}" class="btn-primary w-full md:w-auto shrink-0 shadow-sm mt-2 md:mt-0 bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/30">
-            <i data-lucide="plus" class="w-4 h-4"></i> {% trans "New Entry" %}
-        </a>
-    </div>
-
-    <!-- LOGS GRID -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        {% for log in logs %}
-        <div class="structural-card h-full flex flex-col overflow-hidden group">
-            {% if log.daily_photo %}
-            <div class="h-48 bg-slate-100 relative overflow-hidden border-b border-slate-100 shrink-0">
-                <img src="{{ log.daily_photo.url }}" alt="{{ log.title|default:'Progress Image' }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.2s] var(--ease-magic)">
-                <div class="absolute top-3 left-3 px-3 py-1 bg-white/95 backdrop-blur-md rounded-lg shadow-sm border border-slate-200">
-                    <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-900">{{ log.get_category_display }}</span>
-                </div>
-            </div>
-            {% else %}
-            <div class="h-20 bg-gradient-to-br from-slate-50 to-white border-b border-slate-100 flex items-center px-6 shrink-0">
-                 <span class="px-3.5 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-900">
-                    {{ log.get_category_display }}
-                 </span>
-            </div>
-            {% endif %}
-
-            <div class="p-6 md:p-8 flex flex-col flex-grow bg-white">
-                <div class="flex items-center gap-2 mb-3 text-slate-400">
-                    <i data-lucide="calendar" class="w-4 h-4"></i>
-                    <span class="text-[12px] font-extrabold uppercase tracking-wider">{{ log.date|date:"M d, Y" }}</span>
-                </div>
-                <h3 class="text-[19px] font-extrabold text-slate-900 mb-2 leading-tight nav-heading">{{ log.title }}</h3>
-                <div class="text-[14.5px] text-slate-600 line-clamp-4 mb-6 flex-grow leading-relaxed font-medium">{{ log.narrative|truncatewords:20 }}</div>
-
-                <div class="flex items-center justify-between pt-5 border-t border-slate-100 mt-auto">
-                    <a href="{% url 'log_edit' log.id %}" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-[#0A66C2] transition-colors">
-                        <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors"><i data-lucide="edit-2" class="w-4 h-4"></i></div> {% trans "Edit" %}
-                    </a>
-                    <a href="{% url 'log_delete' log.id %}" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-rose-600 transition-colors">
-                        <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-rose-50 transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></div> {% trans "Delete" %}
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <div class="col-span-full structural-card p-12 md:p-20 text-center flex flex-col items-center justify-center min-h-[400px] bg-slate-50/50 border-dashed border-2">
-            <div class="w-20 h-20 bg-white border border-slate-200 rounded-[1.5rem] flex items-center justify-center mb-6 shadow-sm">
-                <i data-lucide="pen-tool" class="w-10 h-10 text-emerald-500/60"></i>
-            </div>
-            <h3 class="text-[22px] font-extrabold text-slate-900 mb-3 nav-heading">{% trans "No Entries Yet" %}</h3>
-            <p class="text-[15.5px] text-slate-500 max-w-md mx-auto mb-8 font-medium leading-relaxed">
-                {% trans "Start building your habit by logging your first daily progress and showing your consistency." %}
-            </p>
-            <a href="{% url 'log_create' %}" class="btn-primary shadow-sm bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/30">
-                {% trans "Write First Entry" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
-            </a>
         </div>
         {% endfor %}
     </div>

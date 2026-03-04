@@ -48,119 +48,109 @@
         --font-body: 'Inter', sans-serif;
         --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    body {
+        font-family: var(--font-body);
+        background-color: #FAFCFF;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+    }
     h1, h2, h3, h4, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
+    /* Staggered Magic Animations */
+    @keyframes fadeUpMagic {
+        from { opacity: 0; transform: translateY(30px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .magic-grid-item { animation: fadeUpMagic 0.8s var(--ease-magic) backwards; }
+    .magic-grid-item:nth-child(1) { animation-delay: 0.05s; }
+    .magic-grid-item:nth-child(2) { animation-delay: 0.1s; }
+    .magic-grid-item:nth-child(3) { animation-delay: 0.15s; }
+    .magic-grid-item:nth-child(4) { animation-delay: 0.2s; }
+    .magic-grid-item:nth-child(5) { animation-delay: 0.25s; }
+    .magic-grid-item:nth-child(6) { animation-delay: 0.3s; }
 
-    .structural-card {
-        background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.02);
-        transition: transform 0.4s var(--ease-magic), box-shadow 0.4s var(--ease-magic), border-color 0.3s ease;
+    /* Glass Actions */
+    .glass-btn {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
     }
-    .structural-card:hover {
-        border-color: #CBD5E1; box-shadow: 0 20px 40px -8px rgba(15, 23, 42, 0.08); transform: translateY(-4px);
-    }
-
-    .btn-primary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 800;
-        background-color: #0A66C2; color: #FFFFFF; min-height: 52px; padding: 0.75rem 2rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
-        box-shadow: 0 8px 20px -4px rgba(10, 102, 194, 0.3);
-    }
-    .btn-primary:hover { background-color: #004182; box-shadow: 0 12px 28px -6px rgba(10, 102, 194, 0.4); transform: translateY(-2px); }
-    .btn-primary:active { transform: scale(0.97); }
 </style>
 
-<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen animate-fade-in-up">
+<!-- Ambient Indigo Background Glows -->
+<div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-indigo-400/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-purple-400/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
 
-    <!-- HEADER SECTION -->
-    <div class="mb-10 md:mb-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-start gap-5">
-            <a href="{% url 'dashboard' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Dashboard' %}">
-                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
-            </a>
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-100/60 text-indigo-600 text-[12px] font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-                    <i data-lucide="cpu" class="w-3.5 h-3.5"></i> {% trans "Learning Matrix" %}
-                </div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
-                    {% trans "My Skills" %}
-                </h1>
-                <p class="text-[15.5px] text-slate-500 mt-3 font-medium max-w-lg leading-relaxed">
-                    {% trans "The tools, concepts, and abilities you are currently mastering." %}
-                </p>
-            </div>
-        </div>
+<div class="relative z-10 pt-28 md:pt-32 pb-safe px-4 md:px-8 max-w-[76rem] mx-auto min-h-screen">
 
-        <a href="{% url 'target_create' %}" class="btn-primary w-full md:w-auto shrink-0 shadow-sm mt-2 md:mt-0 bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30">
-            <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Skill" %}
-        </a>
-    </div>
-
-    <!-- SKILLS GRID -->
+    <!-- SKILLS GRID (Header entirely removed) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+
+        <!-- MAGIC "ADD SKILL" CARD -->
+        <a href="{% url 'target_create' %}" class="magic-grid-item group relative h-[300px] bg-white/40 backdrop-blur-xl rounded-[2rem] border border-white hover:border-indigo-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_40px_-10px_rgba(99,102,241,0.15)] flex flex-col items-center justify-center p-8 transition-all duration-500 hover:-translate-y-1.5 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-50/0 to-purple-50/0 group-hover:from-indigo-50/80 group-hover:to-purple-50/80 transition-all duration-700 ease-out z-0"></div>
+
+            <div class="relative z-10 w-20 h-20 bg-white shadow-sm group-hover:shadow-indigo-500/20 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-all duration-500 ease-out">
+                <i data-lucide="plus" class="w-8 h-8 text-slate-300 group-hover:text-indigo-600 transition-colors duration-500"></i>
+            </div>
+
+            <h3 class="relative z-10 text-[20px] font-extrabold text-slate-800 group-hover:text-indigo-600 nav-heading mb-2 transition-colors duration-300">
+                {% trans "Track New Skill" %}
+            </h3>
+            <p class="relative z-10 text-[14.5px] text-slate-400 font-medium text-center max-w-[200px] group-hover:text-slate-600 transition-colors duration-300">
+                {% trans "Add tools or concepts you are mastering." %}
+            </p>
+        </a>
+
+        <!-- SKILL CARDS -->
         {% for target in targets %}
-        <div class="structural-card p-6 md:p-8 flex flex-col justify-between group relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-50/50 rounded-bl-full -z-10 transition-transform duration-500 group-hover:scale-110"></div>
+        <div class="magic-grid-item group relative h-[300px] bg-white/80 backdrop-blur-xl rounded-[2rem] border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_24px_48px_-12px_rgba(99,102,241,0.15)] p-8 transition-all duration-500 ease-out hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden">
 
-            <div>
-                <div class="flex justify-between items-start mb-6">
-                    <h3 class="text-[19px] font-extrabold text-slate-900 tracking-tight leading-tight pr-2 nav-heading">{{ target.skill_name }}</h3>
-                    <span class="px-3 py-1.5 bg-indigo-50 rounded-xl text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 border border-indigo-100/50 shrink-0 shadow-sm group-hover:bg-indigo-100 transition-colors">
-                        {{ target.get_status_display }}
-                    </span>
+            <!-- Floating Edit/Delete Actions (Shows on Hover) -->
+            <div class="absolute top-6 right-6 flex gap-2 z-20 opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-400 ease-out">
+                <a href="{% url 'target_edit' target.id %}" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-indigo-600 shadow-sm transition-colors" aria-label="{% trans 'Edit' %}">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </a>
+                <a href="{% url 'target_delete' target.id %}" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-500 shadow-sm transition-colors" aria-label="{% trans 'Delete' %}">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <!-- Top Content -->
+            <div class="relative z-10 pr-16">
+                <div class="inline-flex px-3 py-1 mb-4 bg-indigo-50/80 rounded-xl text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-600 border border-indigo-100/50">
+                    {{ target.get_status_display }}
                 </div>
+                <h3 class="text-[22px] font-extrabold text-slate-900 tracking-tight leading-tight nav-heading group-hover:text-indigo-600 transition-colors">
+                    {{ target.skill_name }}
+                </h3>
+            </div>
 
+            <!-- Bottom Content: Progress & Motivation -->
+            <div class="relative z-10 mt-auto">
                 <div class="flex items-end gap-1 mb-3">
-                    <span class="text-4xl font-extrabold text-slate-900 nav-heading">{{ target.progress_bar }}</span>
-                    <span class="text-[15px] font-extrabold text-slate-400 mb-1.5">%</span>
+                    <span class="text-5xl font-extrabold text-slate-900 nav-heading tracking-tighter">{{ target.progress_bar }}</span>
+                    <span class="text-[16px] font-extrabold text-slate-400 mb-2">%</span>
                 </div>
 
-                <!-- Progress Bar -->
-                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden shadow-inner border border-slate-200/50">
-                    <div class="bg-indigo-500 h-full rounded-full transition-all duration-1000 ease-out shadow-[inset_0_-2px_4px_rgba(0,0,0,0.1)] relative overflow-hidden" style="width: {{ target.progress_bar }}%">
-                        <div class="absolute inset-0 bg-white/20 w-full h-full transform -skew-x-12 animate-pulse"></div>
+                <!-- Sleek Progress Bar -->
+                <div class="w-full bg-slate-100/80 rounded-full h-2.5 overflow-hidden mb-5">
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden group-hover:shadow-[0_0_12px_rgba(99,102,241,0.5)]" style="width: {{ target.progress_bar }}%">
+                        <div class="absolute inset-0 bg-white/20 w-full h-full transform -skew-x-12 animate-[pulse_2s_infinite]"></div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Actions -->
-            <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-[13.5px] font-bold text-slate-500 flex items-center gap-2 truncate pr-4">
-                    <i data-lucide="zap" class="w-4 h-4 text-indigo-500 shrink-0"></i>
-                    <span class="truncate">{{ target.learning_motivation }}</span>
-                </span>
-                <div class="flex items-center gap-2 shrink-0">
-                    <a href="{% url 'target_edit' target.id %}" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full transition-colors" title="{% trans 'Edit' %}">
-                        <i data-lucide="edit-2" class="w-4 h-4"></i>
-                    </a>
-                    <a href="{% url 'target_delete' target.id %}" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors" title="{% trans 'Delete' %}">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </a>
+                <!-- Motivation -->
+                <div class="flex items-start gap-2 text-[13px] font-medium text-slate-500">
+                    <i data-lucide="zap" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                    <p class="line-clamp-2 leading-relaxed">{{ target.learning_motivation }}</p>
                 </div>
             </div>
-        </div>
-        {% empty %}
-        <!-- Empty State -->
-        <div class="col-span-full structural-card p-12 md:p-20 text-center flex flex-col items-center justify-center min-h-[400px] bg-slate-50/50 border-dashed border-2">
-            <div class="w-20 h-20 bg-white border border-slate-200 rounded-[1.5rem] flex items-center justify-center mb-6 shadow-sm">
-                <i data-lucide="target" class="w-10 h-10 text-indigo-500/60"></i>
-            </div>
-            <h3 class="text-[22px] font-extrabold text-slate-900 mb-3 nav-heading">{% trans "No Skills Tracked" %}</h3>
-            <p class="text-[15.5px] text-slate-500 max-w-md mx-auto mb-8 font-medium leading-relaxed">
-                {% trans "Start tracking the technical tools, concepts, and soft skills you are currently focusing on." %}
-            </p>
-            <a href="{% url 'target_create' %}" class="btn-primary shadow-sm bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30">
-                {% trans "Add First Skill" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
-            </a>
         </div>
         {% endfor %}
     </div>
-
 </div>
 
 <!-- EXACT MOBILE BOTTOM NAV -->

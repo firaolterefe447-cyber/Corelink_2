@@ -2,7 +2,7 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!-- DESKTOP NAVIGATION -->
+<!-- EXACT DESKTOP NAVIGATION -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
     <div class="pointer-events-auto flex items-center p-1.5 px-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
         {% if not is_inspector %}
@@ -48,96 +48,99 @@
         --font-body: 'Inter', sans-serif;
         --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    body {
+        font-family: var(--font-body);
+        background-color: #FAFCFF;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+    }
     h1, h2, h3, h4, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
+    /* Staggered Magic Animations */
+    @keyframes fadeUpMagic {
+        from { opacity: 0; transform: translateY(30px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .magic-grid-item { animation: fadeUpMagic 0.8s var(--ease-magic) backwards; }
+    .magic-grid-item:nth-child(1) { animation-delay: 0.05s; }
+    .magic-grid-item:nth-child(2) { animation-delay: 0.1s; }
+    .magic-grid-item:nth-child(3) { animation-delay: 0.15s; }
+    .magic-grid-item:nth-child(4) { animation-delay: 0.2s; }
+    .magic-grid-item:nth-child(5) { animation-delay: 0.25s; }
+    .magic-grid-item:nth-child(6) { animation-delay: 0.3s; }
 
-    .structural-card {
-        background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 2px 6px -2px rgba(15, 23, 42, 0.02);
-        transition: transform 0.4s var(--ease-magic), box-shadow 0.4s var(--ease-magic), border-color 0.3s ease;
-        will-change: transform;
+    /* Glass Actions */
+    .glass-btn {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
     }
-    .structural-card:hover {
-        border-color: #0A66C2;
-        box-shadow: 0 20px 25px -5px rgba(10, 102, 194, 0.08), 0 8px 10px -6px rgba(10, 102, 194, 0.04);
-        transform: translateY(-4px);
-    }
-
-    .btn-primary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 800;
-        background-color: #0A66C2; color: #FFFFFF; min-height: 52px; padding: 0.75rem 2.5rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
-        box-shadow: 0 8px 20px -4px rgba(10, 102, 194, 0.3);
-    }
-    .btn-primary:hover { background-color: #004182; box-shadow: 0 12px 28px -6px rgba(10, 102, 194, 0.4); transform: translateY(-2px); }
-    .btn-primary:active { transform: scale(0.97); }
 </style>
 
-<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen animate-fade-in-up">
+<!-- Ambient Cyan/Blue Background Glows -->
+<div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-blue-400/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-cyan-400/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
 
-    <!-- HEADER SECTION -->
-    <div class="mb-10 md:mb-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-start gap-5">
-            <!-- Desktop Back Button -->
-            <a href="{% url 'dashboard' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Dashboard' %}">
-                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
-            </a>
+<div class="relative z-10 pt-28 md:pt-32 pb-safe px-4 md:px-8 max-w-[76rem] mx-auto min-h-screen">
 
-            <div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading mb-3">
-                    {% trans "My Vision & Goals" %}
-                </h1>
-                <p class="text-[15.5px] text-slate-500 font-medium max-w-xl leading-relaxed">
-                    {% trans "Your professional manifesto. These are the core ideas and long-term goals that define your trajectory in the community." %}
-                </p>
-            </div>
-        </div>
-        <a href="{% url 'block_create' %}" class="btn-primary w-full md:w-auto shrink-0 shadow-sm mt-2 md:mt-0">
-            <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Write New Vision" %}
-        </a>
-    </div>
+    <!-- VISION GRID (Header entirely removed) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 items-start">
 
-    <!-- Vision Blocks Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-        {% for block in blocks %}
-        <div class="structural-card h-full flex flex-col p-6 md:p-8 relative group overflow-hidden bg-white">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50/50 rounded-bl-full -z-10 transition-transform duration-500 group-hover:scale-110"></div>
+        <!-- MAGIC "WRITE NEW VISION" CARD -->
+        <a href="{% url 'block_create' %}" class="magic-grid-item group relative h-[380px] bg-white/40 backdrop-blur-xl rounded-[2rem] border border-white hover:border-blue-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_40px_-10px_rgba(10,102,194,0.15)] flex flex-col items-center justify-center p-8 transition-all duration-500 hover:-translate-y-1.5 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-50/0 to-cyan-50/0 group-hover:from-blue-50/80 group-hover:to-cyan-50/80 transition-all duration-700 ease-out z-0"></div>
 
-            <h2 class="text-[20px] font-extrabold text-slate-900 mb-4 leading-tight nav-heading group-hover:text-[#0A66C2] transition-colors">{{ block.title }}</h2>
-
-            <div class="text-[15px] text-slate-600 font-medium leading-relaxed flex-grow mb-8 line-clamp-4 md:line-clamp-none">
-                {{ block.content|linebreaks|truncatewords:50 }}
+            <div class="relative z-10 w-20 h-20 bg-white shadow-sm group-hover:shadow-blue-500/20 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-all duration-500 ease-out">
+                <i data-lucide="plus" class="w-8 h-8 text-slate-300 group-hover:text-[#0A66C2] transition-colors duration-500"></i>
             </div>
 
-            <!-- Action Footer -->
-            <div class="flex items-center justify-between border-t border-slate-100 pt-5 mt-auto">
-                <a href="{% url 'block_edit' block.id %}" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-[#0A66C2] transition-colors px-4 py-2 bg-slate-50 hover:bg-blue-50 rounded-lg">
-                    <i data-lucide="edit-2" class="w-4 h-4"></i> {% trans "Edit" %}
-                </a>
-
-                <a href="{% url 'block_delete' block.id %}" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-slate-400 hover:text-rose-600 transition-colors px-4 py-2 hover:bg-rose-50 rounded-lg">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i> {% trans "Delete" %}
-                </a>
-            </div>
-        </div>
-        {% empty %}
-        <!-- PREMIUM EMPTY STATE -->
-        <div class="col-span-full border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-[24px] p-12 md:p-20 text-center flex flex-col items-center justify-center min-h-[400px]">
-            <div class="w-20 h-20 bg-white border border-slate-200 rounded-[1.5rem] flex items-center justify-center mb-6 shadow-sm">
-                <i data-lucide="layout-template" class="w-10 h-10 text-[#0A66C2]"></i>
-            </div>
-            <h3 class="text-[22px] font-extrabold text-slate-900 mb-3 nav-heading">{% trans "The Canvas is Blank" %}</h3>
-            <p class="text-[15.5px] text-slate-500 max-w-md mx-auto mb-8 font-medium leading-relaxed">
-                {% trans "Start defining your worldview. This is where you articulate your deepest ideas and manifestos to the community." %}
+            <h3 class="relative z-10 text-[20px] font-extrabold text-slate-800 group-hover:text-[#0A66C2] nav-heading mb-2 transition-colors duration-300">
+                {% trans "New Manifesto" %}
+            </h3>
+            <p class="relative z-10 text-[14.5px] text-slate-400 font-medium text-center max-w-[200px] group-hover:text-slate-600 transition-colors duration-300">
+                {% trans "Draft a new long-term goal or vision." %}
             </p>
-            <a href="{% url 'block_create' %}" class="btn-primary shadow-sm">
-                {% trans "Write First Vision" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
-            </a>
+        </a>
+
+        <!-- VISION CARDS -->
+        {% for block in blocks %}
+        <div class="magic-grid-item group relative h-[380px] bg-white/80 backdrop-blur-xl rounded-[2rem] border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_24px_48px_-12px_rgba(10,102,194,0.15)] p-8 transition-all duration-500 ease-out hover:-translate-y-1.5 flex flex-col overflow-hidden">
+
+            <!-- Abstract decorative element top right -->
+            <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-50/80 to-transparent rounded-bl-full opacity-50 group-hover:scale-110 transition-transform duration-700 pointer-events-none"></div>
+
+            <!-- Floating Edit/Delete Actions (Shows on Hover) -->
+            <div class="absolute top-6 right-6 flex gap-2 z-20 opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-400 ease-out">
+                <a href="{% url 'block_edit' block.id %}" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-[#0A66C2] shadow-sm transition-colors" aria-label="{% trans 'Edit' %}">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </a>
+                <a href="{% url 'block_delete' block.id %}" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-500 shadow-sm transition-colors" aria-label="{% trans 'Delete' %}">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <!-- Content Area -->
+            <div class="relative z-10 flex flex-col h-full">
+                <!-- Icon to give it a manifesto feel -->
+                <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100/50 flex items-center justify-center mb-5 shrink-0">
+                    <i data-lucide="quote" class="w-4 h-4 text-[#0A66C2] fill-blue-100"></i>
+                </div>
+
+                <h2 class="text-[20px] font-extrabold text-slate-900 leading-tight nav-heading mb-4 pr-12 group-hover:text-[#0A66C2] transition-colors line-clamp-2">
+                    {{ block.title }}
+                </h2>
+
+                <!-- Text with fancy fade-out at the bottom so it never overflows ugly -->
+                <div class="relative flex-grow overflow-hidden">
+                    <div class="text-[15px] text-slate-500 font-medium leading-relaxed pb-4">
+                        {{ block.content|linebreaks }}
+                    </div>
+                    <!-- Gradient Fade Bottom -->
+                    <div class="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white via-white/80 to-transparent z-10"></div>
+                </div>
+            </div>
         </div>
         {% endfor %}
     </div>

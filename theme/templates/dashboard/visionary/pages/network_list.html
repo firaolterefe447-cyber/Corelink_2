@@ -48,124 +48,124 @@
         --font-body: 'Inter', sans-serif;
         --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-body); background-color: #FAFCFF; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
     h1, h2, h3, h4, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
-
-    .structural-card {
-        background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.02);
+    @keyframes fadeUpMagic {
+        from { opacity: 0; transform: translateY(30px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    .magic-grid-item { animation: fadeUpMagic 0.8s var(--ease-magic) backwards; }
+    .magic-grid-item:nth-child(1) { animation-delay: 0.05s; }
+    .magic-grid-item:nth-child(2) { animation-delay: 0.15s; }
 </style>
 
-<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen animate-fade-in-up">
+<!-- Ambient Glows -->
+<div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-blue-400/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-emerald-400/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
 
-    <!-- HEADER SECTION -->
-    <div class="mb-10 md:mb-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-start gap-5">
-            <a href="{% url 'dashboard' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Dashboard' %}">
-                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
-            </a>
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100/60 text-[#0A66C2] text-[12px] font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-                    <i data-lucide="link-2" class="w-3.5 h-3.5"></i> {% trans "Reachability" %}
-                </div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
-                    {% trans "Network Hub" %}
-                </h1>
-                <p class="text-[15.5px] text-slate-500 mt-3 font-medium max-w-lg leading-relaxed">
-                    {% trans "Manage your public presence and private reachability so opportunities can find you." %}
-                </p>
-            </div>
-        </div>
-    </div>
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 max-w-[76rem] mx-auto min-h-screen">
 
-    <!-- 2-COLUMN GRID -->
+    <!-- 2-COLUMN BENTO GRID (Header removed) -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-        <!-- SOCIAL PROFILES -->
-        <div class="structural-card p-6 md:p-8 h-full flex flex-col relative overflow-hidden group">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50/50 rounded-bl-full -z-10 transition-transform duration-500 group-hover:scale-110"></div>
 
-            <div class="flex justify-between items-center mb-6">
+        <!-- SOCIAL PROFILES PANEL -->
+        <div class="magic-grid-item relative flex flex-col min-h-[400px] bg-white/70 backdrop-blur-xl rounded-[2rem] border border-white hover:border-blue-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 md:p-8 transition-all duration-500 overflow-hidden group">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-blue-50/50 rounded-bl-[100px] -z-10 transition-transform duration-700 group-hover:scale-125"></div>
+
+            <!-- Panel Header -->
+            <div class="flex justify-between items-start mb-8 z-10">
                 <div>
-                    <h2 class="text-[20px] font-extrabold text-slate-900 nav-heading">{% trans "Social Profiles" %}</h2>
-                    <p class="text-[12.5px] text-slate-400 font-extrabold uppercase tracking-wider mt-1">{% trans "Public Links" %}</p>
+                    <h2 class="text-[22px] md:text-[24px] font-extrabold text-slate-900 nav-heading tracking-tight group-hover:text-[#0A66C2] transition-colors">{% trans "Social Profiles" %}</h2>
+                    <p class="text-[13px] text-slate-400 font-extrabold uppercase tracking-wider mt-1.5">{% trans "Public Links" %}</p>
                 </div>
-                <a href="{% url 'vis_social_create' %}" class="w-12 h-12 bg-[#0A66C2] text-white rounded-full flex items-center justify-center hover:bg-[#004182] hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 transition-all shadow-md">
-                    <i data-lucide="plus" class="w-5 h-5"></i>
+                <!-- Add Button -->
+                <a href="{% url 'vis_social_create' %}" class="w-12 h-12 md:w-14 md:h-14 bg-white shadow-[0_4px_20px_rgba(10,102,194,0.15)] text-[#0A66C2] rounded-full flex items-center justify-center hover:bg-[#0A66C2] hover:text-white hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
                 </a>
             </div>
 
-            <div class="space-y-3 flex-grow z-10">
+            <!-- List Items -->
+            <div class="space-y-3 md:space-y-4 flex-grow z-10">
                 {% for social in socials %}
-                <div class="flex items-center justify-between p-4 bg-white/60 backdrop-blur-sm rounded-2xl border border-slate-200 hover:border-[#0A66C2]/30 hover:shadow-md transition-all">
-                    <div class="flex items-center gap-4 overflow-hidden">
-                        <div class="w-12 h-12 shrink-0 rounded-[14px] bg-blue-50 flex items-center justify-center text-[#0A66C2] border border-blue-100/50">
-                            <i data-lucide="{{ social.icon_slug|default:'link' }}" class="w-5 h-5"></i>
+                <!-- Glass Row -->
+                <div class="group/row flex flex-col sm:flex-row sm:items-center justify-between p-4 md:p-5 bg-white/80 backdrop-blur-md rounded-2xl border border-slate-100 hover:border-blue-200 hover:shadow-[0_8px_20px_rgba(10,102,194,0.06)] transition-all duration-300 gap-4">
+                    <div class="flex items-center gap-4 overflow-hidden w-full">
+                        <div class="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-[1rem] bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center text-[#0A66C2] border border-blue-100/50">
+                            <i data-lucide="{{ social.icon_slug|default:'link' }}" class="w-5 h-5 md:w-6 md:h-6"></i>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="font-extrabold text-slate-900 text-[15px] tracking-tight truncate">{{ social.platform_name }}</div>
-                            <a href="{{ social.url }}" target="_blank" class="text-[13.5px] text-[#0A66C2] hover:text-[#004182] hover:underline truncate block font-semibold mt-0.5">{{ social.url|truncatechars:35 }}</a>
+                            <div class="font-extrabold text-slate-900 text-[15.5px] md:text-[16.5px] tracking-tight truncate">{{ social.platform_name }}</div>
+                            <a href="{{ social.url }}" target="_blank" class="text-[13.5px] md:text-[14px] text-[#0A66C2] hover:text-[#004182] hover:underline truncate block font-semibold mt-0.5">{{ social.url|truncatechars:35 }}</a>
                         </div>
                     </div>
-                    <div class="flex gap-2">
-                        <a href="{% url 'vis_social_edit' social.id %}" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full transition-colors"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
-                        <a href="{% url 'vis_social_delete' social.id %}" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+                    <!-- Actions: Always visible on mobile, fade on hover for desktop -->
+                    <div class="flex items-center gap-2 self-end sm:self-auto sm:opacity-100 lg:opacity-0 lg:group-hover/row:opacity-100 transition-opacity duration-300 shrink-0">
+                        <a href="{% url 'vis_social_edit' social.id %}" class="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center text-slate-400 bg-slate-50 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full transition-colors"><i data-lucide="edit-2" class="w-4 h-4 md:w-5 md:h-5"></i></a>
+                        <a href="{% url 'vis_social_delete' social.id %}" class="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center text-slate-400 bg-slate-50 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"><i data-lucide="trash-2" class="w-4 h-4 md:w-5 md:h-5"></i></a>
                     </div>
                 </div>
                 {% empty %}
-                <div class="text-center py-12 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50 flex flex-col items-center">
-                    <i data-lucide="globe" class="w-8 h-8 text-slate-300 mb-3"></i>
-                    <span class="text-[14.5px] text-slate-500 font-bold">{% trans "No links added yet." %}</span>
+                <div class="h-full flex flex-col items-center justify-center py-12 px-6 border-2 border-dashed border-blue-100 rounded-[1.5rem] bg-blue-50/30 text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
+                        <i data-lucide="globe" class="w-8 h-8 text-blue-300"></i>
+                    </div>
+                    <span class="text-[15px] text-slate-500 font-bold mb-1">{% trans "No public links yet" %}</span>
+                    <span class="text-[13px] text-slate-400 font-medium">{% trans "Add your LinkedIn, GitHub, etc." %}</span>
                 </div>
                 {% endfor %}
             </div>
         </div>
 
-        <!-- DIRECT CONTACT -->
-        <div class="structural-card p-6 md:p-8 h-full flex flex-col relative overflow-hidden group">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50/50 rounded-bl-full -z-10 transition-transform duration-500 group-hover:scale-110"></div>
+        <!-- DIRECT CONTACT PANEL -->
+        <div class="magic-grid-item relative flex flex-col min-h-[400px] bg-white/70 backdrop-blur-xl rounded-[2rem] border border-white hover:border-emerald-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 md:p-8 transition-all duration-500 overflow-hidden group">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-emerald-50/50 rounded-bl-[100px] -z-10 transition-transform duration-700 group-hover:scale-125"></div>
 
-            <div class="flex justify-between items-center mb-6">
+            <!-- Panel Header -->
+            <div class="flex justify-between items-start mb-8 z-10">
                 <div>
-                    <h2 class="text-[20px] font-extrabold text-slate-900 nav-heading">{% trans "Direct Contact" %}</h2>
-                    <p class="text-[12.5px] text-slate-400 font-extrabold uppercase tracking-wider mt-1">{% trans "Private Info" %}</p>
+                    <h2 class="text-[22px] md:text-[24px] font-extrabold text-slate-900 nav-heading tracking-tight group-hover:text-emerald-600 transition-colors">{% trans "Direct Contact" %}</h2>
+                    <p class="text-[13px] text-slate-400 font-extrabold uppercase tracking-wider mt-1.5">{% trans "Private Info" %}</p>
                 </div>
-                <a href="{% url 'vis_contact_create' %}" class="w-12 h-12 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full flex items-center justify-center hover:bg-emerald-100 hover:shadow-lg hover:shadow-emerald-500/20 hover:-translate-y-0.5 transition-all shadow-sm">
-                    <i data-lucide="plus" class="w-5 h-5"></i>
+                <!-- Add Button -->
+                <a href="{% url 'vis_contact_create' %}" class="w-12 h-12 md:w-14 md:h-14 bg-white shadow-[0_4px_20px_rgba(16,185,129,0.15)] text-emerald-600 rounded-full flex items-center justify-center hover:bg-emerald-500 hover:text-white hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
                 </a>
             </div>
 
-            <div class="space-y-3 flex-grow z-10">
+            <!-- List Items -->
+            <div class="space-y-3 md:space-y-4 flex-grow z-10">
                 {% for contact in contacts %}
-                <div class="flex items-center justify-between p-4 bg-white/60 backdrop-blur-sm rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition-all">
-                    <div class="flex items-center gap-4 overflow-hidden">
-                        <div class="w-12 h-12 shrink-0 rounded-[14px] bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100/50">
-                            <i data-lucide="{{ contact.icon_name|default:'phone' }}" class="w-5 h-5"></i>
+                <!-- Glass Row -->
+                <div class="group/row flex flex-col sm:flex-row sm:items-center justify-between p-4 md:p-5 bg-white/80 backdrop-blur-md rounded-2xl border border-slate-100 hover:border-emerald-200 hover:shadow-[0_8px_20px_rgba(16,185,129,0.06)] transition-all duration-300 gap-4">
+                    <div class="flex items-center gap-4 overflow-hidden w-full">
+                        <div class="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-[1rem] bg-gradient-to-br from-emerald-50 to-teal-50 flex items-center justify-center text-emerald-600 border border-emerald-100/50">
+                            <i data-lucide="{{ contact.icon_name|default:'phone' }}" class="w-5 h-5 md:w-6 md:h-6"></i>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="font-extrabold text-slate-900 text-[15px] tracking-tight truncate">{{ contact.type }}</div>
-                            <div class="text-[14px] text-slate-600 font-medium truncate block mt-0.5">{{ contact.value|truncatechars:35 }}</div>
+                            <div class="font-extrabold text-slate-900 text-[15.5px] md:text-[16.5px] tracking-tight truncate">{{ contact.type }}</div>
+                            <div class="text-[14px] md:text-[14.5px] text-slate-600 font-medium truncate block mt-0.5">{{ contact.value|truncatechars:35 }}</div>
                         </div>
                     </div>
-                    <div class="flex gap-2">
-                        <a href="{% url 'vis_contact_edit' contact.id %}" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full transition-colors"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
-                        <a href="{% url 'vis_contact_delete' contact.id %}" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></a>
+                    <!-- Actions: Always visible on mobile, fade on hover for desktop -->
+                    <div class="flex items-center gap-2 self-end sm:self-auto sm:opacity-100 lg:opacity-0 lg:group-hover/row:opacity-100 transition-opacity duration-300 shrink-0">
+                        <a href="{% url 'vis_contact_edit' contact.id %}" class="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center text-slate-400 bg-slate-50 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors"><i data-lucide="edit-2" class="w-4 h-4 md:w-5 md:h-5"></i></a>
+                        <a href="{% url 'vis_contact_delete' contact.id %}" class="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center text-slate-400 bg-slate-50 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"><i data-lucide="trash-2" class="w-4 h-4 md:w-5 md:h-5"></i></a>
                     </div>
                 </div>
                 {% empty %}
-                <div class="text-center py-12 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50 flex flex-col items-center">
-                    <i data-lucide="phone" class="w-8 h-8 text-slate-300 mb-3"></i>
-                    <span class="text-[14.5px] text-slate-500 font-bold">{% trans "No contact details added." %}</span>
+                <div class="h-full flex flex-col items-center justify-center py-12 px-6 border-2 border-dashed border-emerald-100 rounded-[1.5rem] bg-emerald-50/30 text-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
+                        <i data-lucide="phone" class="w-8 h-8 text-emerald-300"></i>
+                    </div>
+                    <span class="text-[15px] text-slate-500 font-bold mb-1">{% trans "No contact info yet" %}</span>
+                    <span class="text-[13px] text-slate-400 font-medium">{% trans "Add your email or phone." %}</span>
                 </div>
                 {% endfor %}
             </div>
         </div>
+
     </div>
 </div>
 

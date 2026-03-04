@@ -2,7 +2,7 @@
 {% load static i18n %}
 
 {% block navbar %}
-<!-- DESKTOP NAVIGATION -->
+<!-- EXACT DESKTOP NAVIGATION -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
     <div class="pointer-events-auto flex items-center p-1.5 px-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
         {% if not is_inspector %}
@@ -48,129 +48,120 @@
         --font-body: 'Inter', sans-serif;
         --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    body { font-family: var(--font-body); background-color: #F8FAFC; background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-body); background-color: #FAFCFF; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
     h1, h2, h3, h4, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.7s var(--ease-magic) forwards; }
-
-    .structural-card {
-        background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem);
-        box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.02);
-        transition: transform 0.4s var(--ease-magic), box-shadow 0.4s var(--ease-magic), border-color 0.3s ease;
+    @keyframes fadeUpMagic {
+        from { opacity: 0; transform: translateY(30px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .structural-card:hover {
-        border-color: #CBD5E1; box-shadow: 0 20px 40px -8px rgba(15, 23, 42, 0.08); transform: translateY(-4px);
-    }
-
-    .btn-primary {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 9999px; font-weight: 800;
-        background-color: #0A66C2; color: #FFFFFF; min-height: 52px; padding: 0.75rem 2rem; font-size: 15.5px; transition: all 0.3s var(--ease-magic);
-        box-shadow: 0 8px 20px -4px rgba(10, 102, 194, 0.3);
-    }
-    .btn-primary:hover { background-color: #004182; box-shadow: 0 12px 28px -6px rgba(10, 102, 194, 0.4); transform: translateY(-2px); }
-    .btn-primary:active { transform: scale(0.97); }
+    .magic-grid-item { animation: fadeUpMagic 0.8s var(--ease-magic) backwards; }
+    .magic-grid-item:nth-child(1) { animation-delay: 0.05s; }
+    .magic-grid-item:nth-child(2) { animation-delay: 0.1s; }
+    .magic-grid-item:nth-child(3) { animation-delay: 0.15s; }
+    .magic-grid-item:nth-child(4) { animation-delay: 0.2s; }
+    .magic-grid-item:nth-child(5) { animation-delay: 0.25s; }
 </style>
 
-<div class="relative z-10 pt-28 md:pt-36 pb-safe px-4 md:px-8 max-w-[72rem] mx-auto min-h-screen animate-fade-in-up">
+<!-- Ambient Glows -->
+<div class="fixed top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-blue-400/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<div class="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-indigo-400/10 rounded-full blur-[100px] pointer-events-none z-0"></div>
 
-    <!-- HEADER SECTION -->
-    <div class="mb-10 md:mb-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-start gap-5">
-            <!-- Desktop Back Button -->
-            <a href="{% url 'dashboard' %}" class="hidden md:flex w-14 h-14 shrink-0 items-center justify-center rounded-full text-slate-500 bg-white border border-slate-200/80 shadow-[0_4px_16px_rgba(0,0,0,0.03)] hover:text-[#0A66C2] hover:border-blue-200 hover:bg-blue-50/50 transition-all active:scale-95 group mt-1" aria-label="{% trans 'Back to Dashboard' %}">
-                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
-            </a>
+<div class="relative z-10 pt-24 md:pt-32 pb-safe px-4 md:px-8 max-w-[76rem] mx-auto min-h-screen">
 
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100/60 text-[#0A66C2] text-[12px] font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-                    <i data-lucide="award" class="w-3.5 h-3.5"></i> {% trans "Overview" %}
-                </div>
-                <h1 class="text-[clamp(2rem,4vw,2.75rem)] font-extrabold text-slate-900 tracking-tight leading-[1.1] nav-heading">
-                    {% trans "Certifications" %}
-                </h1>
-                <p class="text-[15.5px] text-slate-500 mt-3 font-medium max-w-lg leading-relaxed">
-                    {% trans "Verified achievements and credentials that prove your formal training and expertise." %}
-                </p>
+    <!-- CERTS GRID (Header entirely removed) -->
+    <!-- Using a 2-column layout on large screens because Certs have a lot of text (reflection) -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-8">
+
+        <!-- MAGIC "ADD CERT" CARD -->
+        <a href="{% url 'cert_create' %}" class="magic-grid-item group relative min-h-[220px] md:h-[260px] bg-white/40 backdrop-blur-xl rounded-[2rem] border border-white hover:border-blue-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_40px_-10px_rgba(10,102,194,0.15)] flex flex-col items-center justify-center p-8 transition-all duration-500 hover:-translate-y-1.5 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-50/0 to-indigo-50/0 group-hover:from-blue-50/80 group-hover:to-indigo-50/80 transition-all duration-700 ease-out z-0"></div>
+
+            <div class="relative z-10 w-20 h-20 md:w-24 md:h-24 bg-white shadow-sm group-hover:shadow-blue-500/20 rounded-[1.5rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-all duration-500 ease-out">
+                <i data-lucide="plus" class="w-8 h-8 md:w-10 md:h-10 text-slate-300 group-hover:text-[#0A66C2] transition-colors duration-500"></i>
             </div>
-        </div>
-        <a href="{% url 'cert_create' %}" class="btn-primary w-full md:w-auto shrink-0 shadow-sm mt-2 md:mt-0">
-            <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Cert" %}
+
+            <h3 class="relative z-10 text-[20px] md:text-[22px] font-extrabold text-slate-800 group-hover:text-[#0A66C2] nav-heading mb-2 transition-colors duration-300">
+                {% trans "Add Certification" %}
+            </h3>
+            <p class="relative z-10 text-[14.5px] text-slate-400 font-medium text-center max-w-[240px] group-hover:text-slate-600 transition-colors duration-300">
+                {% trans "Upload verified achievements, diplomas, and credentials." %}
+            </p>
         </a>
-    </div>
 
-    <!-- CERTIFICATIONS LIST -->
-    <div class="space-y-6">
+        <!-- CERT CARDS -->
         {% for cert in certs %}
-        <div class="structural-card p-6 md:p-8 flex flex-col md:flex-row gap-6 group">
+        <div class="magic-grid-item group relative bg-white/80 backdrop-blur-xl rounded-[2rem] border border-white/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_24px_48px_-12px_rgba(10,102,194,0.15)] p-6 md:p-8 transition-all duration-500 ease-out hover:-translate-y-1.5 flex flex-col md:flex-row gap-5 md:gap-7 overflow-hidden">
 
-            <!-- Icon -->
-            <div class="w-16 h-16 rounded-[1rem] bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0 group-hover:text-[#0A66C2] group-hover:bg-blue-50 group-hover:border-blue-100 transition-colors shadow-sm">
-                <i data-lucide="award" class="w-8 h-8"></i>
+            <!-- Icon/Logo -->
+            <div class="w-16 h-16 md:w-20 md:h-20 rounded-[1.25rem] bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100/50 text-[#0A66C2] flex items-center justify-center shrink-0 shadow-sm relative z-10">
+                <i data-lucide="award" class="w-8 h-8 md:w-10 md:h-10"></i>
             </div>
 
-            <!-- Content -->
-            <div class="flex-1 flex flex-col justify-center">
-                <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-2">
-                    <div>
-                        <h3 class="text-[19px] font-extrabold text-slate-900 leading-tight nav-heading">{{ cert.name }}</h3>
+            <!-- Content Area -->
+            <div class="flex-1 flex flex-col relative z-10">
+
+                <!-- Title & Date -->
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-2">
+                    <div class="pr-10 sm:pr-0">
+                        <h3 class="text-[19px] md:text-[21px] font-extrabold text-slate-900 leading-tight nav-heading group-hover:text-[#0A66C2] transition-colors">{{ cert.name }}</h3>
                         <p class="text-[14.5px] font-bold text-slate-500 mt-2 flex items-center gap-2">
-                            <i data-lucide="building" class="w-4 h-4 text-slate-400"></i> {{ cert.issuing_organization }}
+                            <i data-lucide="building" class="w-4 h-4 text-[#0A66C2]/70"></i> {{ cert.issuing_organization }}
                         </p>
                     </div>
-                    <span class="text-[12px] font-extrabold text-slate-600 bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200 uppercase tracking-wider whitespace-nowrap self-start shadow-sm group-hover:border-slate-300 transition-colors">
+                    <span class="text-[11.5px] md:text-[12px] font-extrabold text-slate-500 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 uppercase tracking-wider whitespace-nowrap self-start shadow-sm">
                         {{ cert.issue_date|date:"M Y" }}
                     </span>
                 </div>
 
+                <!-- Reflection Box -->
                 {% if cert.learning_reflection %}
-                <div class="mt-4 mb-2 p-5 bg-slate-50/50 rounded-2xl border border-slate-100 text-[14.5px] font-medium text-slate-600 leading-relaxed">
+                <div class="mt-4 mb-5 p-4 md:p-5 bg-white/60 backdrop-blur-sm rounded-2xl border border-slate-100 text-[14px] md:text-[14.5px] font-medium text-slate-600 leading-relaxed shadow-[inset_0_2px_10px_rgba(0,0,0,0.01)]">
                     {{ cert.learning_reflection }}
                 </div>
+                {% else %}
+                <div class="mt-4 mb-5"></div>
                 {% endif %}
 
-                <!-- Action Footer -->
-                <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <!-- Footer Actions -->
+                <div class="mt-auto flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100/80">
+
                     {% if cert.certificate_file %}
-                    <a href="{{ cert.certificate_file.url }}" target="_blank" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-[#0A66C2] hover:text-[#004182] hover:underline transition-colors bg-blue-50/50 px-3 py-1.5 rounded-lg border border-blue-100/50">
-                        <i data-lucide="file-badge" class="w-4 h-4"></i> {% trans "View Certificate" %}
+                    <a href="{{ cert.certificate_file.url }}" target="_blank" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-white hover:bg-[#004182] bg-[#0A66C2] transition-colors px-4 py-2 rounded-xl shadow-md shadow-blue-500/20">
+                        <i data-lucide="file-badge" class="w-4 h-4"></i> {% trans "View File" %}
                     </a>
                     {% elif cert.certificate_link %}
-                    <a href="{{ cert.certificate_link }}" target="_blank" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-[#0A66C2] hover:text-[#004182] hover:underline transition-colors bg-blue-50/50 px-3 py-1.5 rounded-lg border border-blue-100/50">
+                    <a href="{{ cert.certificate_link }}" target="_blank" class="flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wider text-[#0A66C2] hover:text-white hover:bg-[#0A66C2] bg-blue-50 transition-colors px-4 py-2 rounded-xl border border-blue-100/50 hover:border-transparent">
                         <i data-lucide="external-link" class="w-4 h-4"></i> {% trans "Verify Link" %}
                     </a>
                     {% else %}
-                    <span class="text-[12px] font-extrabold text-slate-400 uppercase tracking-wider">{% trans "No File/Link" %}</span>
+                    <span class="text-[12px] font-extrabold text-slate-400 uppercase tracking-wider">{% trans "No Document" %}</span>
                     {% endif %}
 
-                    <div class="flex items-center gap-4 ml-auto">
-                        <a href="{% url 'cert_edit' cert.id %}" class="flex items-center gap-1.5 text-[14px] font-bold text-slate-500 hover:text-[#0A66C2] transition-colors">
-                            <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors"><i data-lucide="edit-2" class="w-4 h-4"></i></div> <span class="hidden sm:inline">{% trans "Edit" %}</span>
+                    <!-- Edit/Delete Buttons: Large touch targets for mobile -->
+                    <div class="flex items-center gap-2 ml-auto">
+                        <a href="{% url 'cert_edit' cert.id %}" class="w-10 h-10 md:w-11 md:h-11 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 transition-colors">
+                            <i data-lucide="edit-2" class="w-4 h-4 md:w-5 md:h-5"></i>
                         </a>
-                        <span class="text-slate-200">|</span>
-                        <a href="{% url 'cert_delete' cert.id %}" class="flex items-center gap-1.5 text-[14px] font-bold text-slate-500 hover:text-rose-600 transition-colors">
-                            <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-rose-50 transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></div> <span class="hidden sm:inline">{% trans "Delete" %}</span>
+                        <a href="{% url 'cert_delete' cert.id %}" class="w-10 h-10 md:w-11 md:h-11 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4 md:w-5 md:h-5"></i>
                         </a>
                     </div>
                 </div>
             </div>
-        </div>
-        {% empty %}
-        <!-- Empty State -->
-        <div class="structural-card p-12 md:p-20 text-center flex flex-col items-center justify-center min-h-[400px] bg-slate-50/50 border-dashed border-2">
-            <div class="w-20 h-20 bg-white border border-slate-200 rounded-[1.5rem] flex items-center justify-center mb-6 shadow-sm">
-                <i data-lucide="award" class="w-10 h-10 text-[#0A66C2]/60"></i>
+
+            <!-- Floating Edit/Delete Top Right strictly for large desktop (Mobile uses bottom buttons) -->
+            <!-- We hide the top ones on mobile to avoid layout crowding, and use the bottom ones instead -->
+            <div class="absolute top-6 right-6 gap-2 z-20 transition-all duration-400 ease-out opacity-0 translate-y-2 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 hidden lg:flex">
+                <a href="{% url 'cert_edit' cert.id %}" class="w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center text-slate-400 hover:text-[#0A66C2] shadow-sm border border-slate-100 transition-colors" aria-label="{% trans 'Edit' %}">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                </a>
+                <a href="{% url 'cert_delete' cert.id %}" class="w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center text-slate-400 hover:text-rose-500 shadow-sm border border-slate-100 transition-colors" aria-label="{% trans 'Delete' %}">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </a>
             </div>
-            <h3 class="text-[22px] font-extrabold text-slate-900 mb-3 nav-heading">{% trans "No Certifications Yet" %}</h3>
-            <p class="text-[15.5px] text-slate-500 max-w-md mx-auto mb-8 font-medium leading-relaxed">
-                {% trans "Upload your verified achievements, diplomas, and industry certificates to stand out in the community." %}
-            </p>
-            <a href="{% url 'cert_create' %}" class="btn-primary shadow-sm">
-                {% trans "Add First Cert" %} <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
-            </a>
+
         </div>
         {% endfor %}
     </div>
