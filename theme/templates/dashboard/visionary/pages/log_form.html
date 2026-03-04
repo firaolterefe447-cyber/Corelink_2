@@ -162,26 +162,24 @@
     .btn-secondary:hover { color: #0F172A; border-color: #CBD5E1; background-color: #F8FAFC; }
     .btn-secondary:active { transform: scale(0.98); }
 
-    /* CLEAN TYPOGRAPHY FOR LABELS */
+    /* PURE TYPOGRAPHY FOR LABELS */
     .field-label {
         font-size: 0.95rem;
         font-weight: 700;
-        color: #1E293B;
-        margin-bottom: 0.5rem;
+        color: #0F172A;
+        margin-bottom: 0.4rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
         width: 100%;
     }
-    .label-text-wrapper { display: flex; align-items: center; gap: 0.4rem; }
-    .field-icon { width: 1.125rem; height: 1.125rem; }
     .field-helper { font-size: 0.85rem; color: #64748B; margin-top: 0.4rem; font-weight: 400; line-height: 1.5;}
 
-    /* MINIMAL SECTION HEADERS */
+    /* MINIMAL SECTION HEADERS - TEXT ONLY */
     .section-divider {
         font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
         color: #94A3B8; margin-top: 2rem; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;
-        display: flex; align-items: center; gap: 0.5rem;
+        display: block;
     }
 
     /* SLEEK OPTIONAL BADGE */
@@ -218,41 +216,35 @@
         <form method="post" enctype="multipart/form-data" class="p-5 sm:p-8 md:p-10 space-y-2">
             {% csrf_token %}
 
-            <div class="section-divider mt-0"><i data-lucide="book" class="w-4 h-4"></i> {% trans "Core Details" %}</div>
+            <div class="section-divider mt-0">{% trans "Core Details" %}</div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-7 pb-2">
                 <div class="md:col-span-1">
-                    <label class="field-label">
-                        <div class="label-text-wrapper"><i data-lucide="tag" class="field-icon text-blue-600"></i> {% trans "Category" %}</div>
-                    </label>
+                    <label class="field-label">{% trans "Category" %}</label>
                     {{ form.category }}
                     <p class="field-helper">{% trans "What area of your life does this fall under?" %}</p>
                     {% if form.category.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.category.errors.0 }}</p>{% endif %}
                 </div>
 
                 <div class="md:col-span-2">
-                    <label class="field-label">
-                        <div class="label-text-wrapper"><i data-lucide="type" class="field-icon text-slate-500"></i> {% trans "Entry Title" %}</div>
-                    </label>
+                    <label class="field-label">{% trans "Entry Title" %}</label>
                     {{ form.title }}
                     <p class="field-helper">{% trans "Give your entry a short, descriptive headline." %}</p>
                     {% if form.title.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.title.errors.0 }}</p>{% endif %}
                 </div>
             </div>
 
-            <div class="section-divider"><i data-lucide="pen-tool" class="w-4 h-4"></i> {% trans "Journal Entry" %}</div>
+            <div class="section-divider">{% trans "Journal Entry" %}</div>
             <div class="pt-2">
-                <label class="field-label text-[1.05rem]">
-                    <div class="label-text-wrapper"><i data-lucide="feather" class="field-icon text-amber-500"></i> {% trans "Narrative" %}</div>
-                </label>
+                <label class="field-label text-[1.05rem]">{% trans "Narrative" %}</label>
                 {{ form.narrative }}
                 <p class="field-helper mt-3">{% trans "What did you accomplish today? What challenges did you face? Take your time to reflect." %}</p>
                 {% if form.narrative.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.narrative.errors.0 }}</p>{% endif %}
             </div>
 
-            <div class="section-divider"><i data-lucide="camera" class="w-4 h-4"></i> {% trans "Evidence" %}</div>
+            <div class="section-divider">{% trans "Evidence" %}</div>
             <div class="bg-slate-50/60 p-5 md:p-6 rounded-[1.25rem] border border-slate-200/80">
                 <label class="field-label mb-3">
-                    <div class="label-text-wrapper"><i data-lucide="image" class="field-icon text-slate-500"></i> {% trans "Daily Photo" %}</div>
+                    <span>{% trans "Daily Photo" %}</span>
                     <span class="badge-optional bg-white border border-slate-200">{% trans "Optional" %}</span>
                 </label>
                 <input type="file" id="id_daily_photo" name="daily_photo" accept="image/*" class="magic-input">
