@@ -19,61 +19,61 @@
 
 {% block navbar %}
 <!-- MOBILE ONLY NAVBAR (Editorial Minimalist) -->
-<nav class="lg:hidden sticky top-0 z-[100] bg-[#FAFAFA]/95 backdrop-blur-md border-b border-zinc-200 transition-all duration-300 h-16 print:hidden">
+<nav class="lg:hidden sticky top-0 z-[100] bg-white/70 backdrop-blur-2xl border-b border-zinc-200/50 transition-all duration-500 h-16 print:hidden">
     <div class="px-5 w-full h-full relative flex justify-between items-center">
         <!-- LEFT: Mobile Brand -->
         <div class="flex items-center">
-            <a href="#" onclick="window.scrollTo(0,0); return false;" class="group flex items-center gap-2">
-                <span class="font-serif-pc font-bold text-xl tracking-tight text-zinc-900">
+            <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="group flex items-center gap-2">
+                <span class="font-serif-pc font-bold text-[22px] tracking-tight text-zinc-900 transition-opacity group-hover:opacity-70">
                     {{ user.full_name }}
                 </span>
             </a>
         </div>
         <!-- RIGHT: Actions -->
-        <div class="flex items-center gap-4 ml-auto">
-            <button onclick="copyProfileLink()" class="text-zinc-500 hover:text-black transition-colors">
-                <i data-lucide="share-2" class="w-5 h-5"></i>
+        <div class="flex items-center gap-5 ml-auto">
+            <button onclick="copyProfileLink()" class="text-zinc-500 hover:text-black transition-colors transform active:scale-90">
+                <i data-lucide="share-2" class="w-[18px] h-[18px]"></i>
             </button>
             {% if request.user.is_authenticated %}
-            <a href="{% url 'dashboard' %}" class="text-[10px] font-bold text-white bg-zinc-900 px-5 py-2 rounded-full hover:bg-black transition-all uppercase tracking-widest">
+            <a href="{% url 'dashboard' %}" class="text-[10px] font-extrabold text-white bg-zinc-900 px-5 py-2.5 rounded-full hover:bg-black shadow-[0_4px_14px_0_rgba(0,0,0,0.15)] transition-all transform active:scale-95 uppercase tracking-[0.2em]">
                 Dashboard
             </a>
             {% else %}
-            <a href="{% url 'login' %}" class="text-[10px] font-bold text-zinc-500 hover:text-black uppercase tracking-widest transition-colors">Log In</a>
+            <a href="{% url 'login' %}" class="text-[10px] font-extrabold text-zinc-600 hover:text-black uppercase tracking-[0.2em] transition-colors">Log In</a>
             {% endif %}
         </div>
     </div>
 </nav>
 
-<!-- PC ONLY: FLOATING PILL NAV (Monochrome) -->
-<nav class="hidden lg:flex fixed top-6 left-0 right-0 z-[100] justify-center px-4 pointer-events-none">
-    <div class="pointer-events-auto bg-white/80 backdrop-blur-xl border border-white/20 shadow-xl shadow-black/5 rounded-full px-8 py-3 flex items-center gap-8 transition-all hover:scale-[1.01] hover:shadow-2xl">
+<!-- PC ONLY: FLOATING PILL NAV (Monochrome & Glassmorphic) -->
+<nav class="hidden lg:flex fixed top-8 left-0 right-0 z-[100] justify-center px-4 pointer-events-none animate-fade-down">
+    <div class="pointer-events-auto bg-white/60 backdrop-blur-3xl border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-full px-8 py-3 flex items-center gap-8 transition-all duration-500 hover:shadow-[0_8px_40px_rgb(0,0,0,0.12)] hover:bg-white/90 group">
         <!-- Brand -->
-        <a href="#" onclick="window.location.reload(); return false;" class="font-bold text-lg tracking-tight font-sans text-black">
+        <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="font-bold text-lg tracking-tight font-sans text-black hover:opacity-70 transition-opacity">
             CoreLink
         </a>
 
         <!-- Nav Links -->
-        <div class="flex items-center gap-6 text-sm font-medium text-gray-500 font-sans nav-scroll-link">
-            <a href="#about-pc" class="hover:text-black transition-colors">About Me</a>
-            {% if skills %}<a href="#skills-pc" class="hover:text-black transition-colors">Core Skills</a>{% endif %}
-            {% if experiences %}<a href="#exp-pc" class="hover:text-black transition-colors">History</a>{% endif %}
-            {% if projects %}<a href="#works-pc" class="hover:text-black transition-colors">Selected Works</a>{% endif %}
-            {% if profile.cv_file or credentials %}<a href="#certs-pc" class="hover:text-black transition-colors">Credentials</a>{% endif %}
-            {% if thoughts %}<a href="#thoughts-pc" class="hover:text-black transition-colors">Articles</a>{% endif %}
+        <div class="flex items-center gap-8 text-[13px] font-bold text-gray-500 font-sans nav-scroll-link">
+            <a href="#about-pc" class="hover:text-black transition-colors relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-0 after:h-0.5 after:bg-black after:transition-all hover:after:w-full">About Me</a>
+            {% if skills %}<a href="#skills-pc" class="hover:text-black transition-colors relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-0 after:h-0.5 after:bg-black after:transition-all hover:after:w-full">Core Skills</a>{% endif %}
+            {% if experiences %}<a href="#exp-pc" class="hover:text-black transition-colors relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-0 after:h-0.5 after:bg-black after:transition-all hover:after:w-full">History</a>{% endif %}
+            {% if projects %}<a href="#works-pc" class="hover:text-black transition-colors relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-0 after:h-0.5 after:bg-black after:transition-all hover:after:w-full">Selected Works</a>{% endif %}
+            {% if profile.cv_file or credentials %}<a href="#certs-pc" class="hover:text-black transition-colors relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-0 after:h-0.5 after:bg-black after:transition-all hover:after:w-full">Credentials</a>{% endif %}
+            {% if thoughts %}<a href="#thoughts-pc" class="hover:text-black transition-colors relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-0 after:h-0.5 after:bg-black after:transition-all hover:after:w-full">Articles</a>{% endif %}
         </div>
 
-        <div class="pl-4 border-l border-gray-200 flex items-center gap-4">
+        <div class="pl-6 border-l border-gray-200 flex items-center gap-6">
             {% if request.user.is_authenticated %}
-                <button onclick="copyProfileLink()" class="text-gray-400 hover:text-black transition-colors">
-                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                <button onclick="copyProfileLink()" class="magnetic-btn text-gray-400 hover:text-black transition-colors transform active:scale-90">
+                    <i data-lucide="share-2" class="w-[18px] h-[18px]"></i>
                 </button>
-                <a href="{% url 'dashboard' %}" class="bg-black text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 transition-transform active:scale-95 uppercase tracking-wider">
+                <a href="{% url 'dashboard' %}" class="bg-zinc-900 text-white text-[11px] font-extrabold px-6 py-2.5 rounded-full hover:bg-black shadow-[0_4px_14px_0_rgba(0,0,0,0.15)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.2)] transition-all transform active:scale-95 uppercase tracking-[0.2em]">
                     Dashboard
                 </a>
             {% else %}
-                <a href="{% url 'login' %}" class="text-xs font-bold text-gray-500 hover:text-black uppercase tracking-wider">Log In</a>
-                <a href="/#join" class="bg-black text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 transition-transform active:scale-95 uppercase tracking-wider">
+                <a href="{% url 'login' %}" class="text-[11px] font-extrabold text-gray-500 hover:text-black uppercase tracking-[0.2em] transition-colors">Log In</a>
+                <a href="/#join" class="bg-zinc-900 text-white text-[11px] font-extrabold px-6 py-2.5 rounded-full hover:bg-black shadow-[0_4px_14px_0_rgba(0,0,0,0.15)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.2)] transition-all transform active:scale-95 uppercase tracking-[0.2em]">
                     Join
                 </a>
             {% endif %}
@@ -86,185 +86,233 @@
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
 
 <style>
-    /* Mobile Defaults */
+    /* Mobile Defaults & Core Setup */
     :root { --font-main: 'Inter', sans-serif; }
     html { scroll-behavior: smooth; }
     body {
         font-family: var(--font-main);
         -webkit-font-smoothing: antialiased;
-        background-color: #FAFAFA; /* Soft editorial off-white */
-        color: #18181B; /* Zinc 900 */
+        background-color: #FAFAFA;
+        color: #18181B;
+        overflow-x: hidden;
     }
 
     /* Cross-platform Serif */
     .font-serif-pc { font-family: 'Playfair Display', serif; }
 
-    /* Custom Scrollbar for Galleries */
+    /* Custom Scrollbar */
     .gallery-scroll::-webkit-scrollbar { display: none; }
-    .gallery-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .gallery-scroll { -ms-overflow-style: none; scrollbar-width: none; scroll-snap-type: x mandatory; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Magic Hover Enhancements */
+    .img-hover-zoom { transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    .group:hover .img-hover-zoom { transform: scale(1.05); }
+
+    /* Editorial Shine Effect on Cards */
+    .card-hover-magic {
+        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .card-hover-magic::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 50%; height: 100%;
+        background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+        transform: skewX(-25deg);
+        transition: 0.75s;
+        z-index: 10;
+        pointer-events: none;
+    }
+    .card-hover-magic:hover::after {
+        left: 200%;
+    }
+    .card-hover-magic:hover {
+        transform: translateY(-4px) scale(1.005);
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08);
+        border-color: rgba(0,0,0,0.15);
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+    }
+    .reveal-on-scroll.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Fade Animations */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .animate-fade-up { animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-down { animation: fadeDown 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fadeIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
     /* PC Specific Styles (Scoped) */
     @media (min-width: 1024px) {
         .font-sans-pc { font-family: 'Manrope', sans-serif; }
 
         .pc-bg-mesh {
-            background-color: #fafafa;
+            background-color: #FAFAFA;
             background-image:
-                radial-gradient(at 0% 0%, hsla(253,16%,7%,0.03) 0, transparent 50%),
-                radial-gradient(at 50% 100%, hsla(0,0%,0%,0.03) 0, transparent 50%);
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,0.015) 0, transparent 40%),
+                radial-gradient(at 100% 100%, hsla(0,0%,0%,0.015) 0, transparent 40%);
+            background-attachment: fixed;
         }
 
         .twin-scroll-wrapper {
             height: 100vh;
             overflow: hidden;
-            padding-top: 6rem;
+            padding-top: 6.5rem;
         }
 
         .scroll-panel {
             height: 100%;
             overflow-y: auto;
             scroll-behavior: smooth;
-            padding-bottom: 4rem;
+            padding-bottom: 6rem;
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
         .scroll-panel::-webkit-scrollbar { display: none; }
-    }
 
-    /* Utilities */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .magnetic-btn { transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    }
 </style>
 
 <!-- =========================================================================
      PART 1: MOBILE VIEW (EDITORIAL LUXE PORTFOLIO)
 ========================================================================== -->
-<div class="lg:hidden w-full bg-[#FAFAFA] pb-24">
+<div class="lg:hidden w-full bg-[#FAFAFA] pb-24 relative overflow-hidden">
     <!-- HERO HEADER (Clear, Vibrant, Unhidden) -->
-    <div class="relative w-full h-[35vh] min-h-[280px] bg-zinc-100 overflow-hidden">
+    <div class="relative w-full h-[38vh] min-h-[300px] bg-zinc-100 overflow-hidden animate-fade-in">
         {% if user.get_cover_image_url %}
-            <img src="{{ user.get_cover_image_url }}?v={% now 'U' %}" class="absolute inset-0 z-10 w-full h-full object-cover" alt="Cover">
+            <img src="{{ user.get_cover_image_url }}?v={% now 'U' %}" class="parallax-cover absolute inset-0 z-10 w-full h-[120%] object-cover object-center" alt="Cover" style="transform-origin: top;">
         {% else %}
             <!-- Elegant Fallback Pattern if no cover -->
             <div class="absolute inset-0 z-10 opacity-20" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 24px 24px;"></div>
         {% endif %}
         <!-- Stark Fade into background color -->
-        <div class="absolute inset-x-0 bottom-0 z-30 h-32 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/70 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 z-30 h-48 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent"></div>
     </div>
 
     <!-- MAIN CONTENT -->
-    <div class="px-5 relative z-40">
+    <div class="px-5 relative z-40 opacity-0 animate-fade-up">
         <!-- IDENTITY CARD (Flush Editorial Style) -->
         <div class="text-center mb-10">
-            <!-- Premium Square Avatar (Overlapping cover perfectly) -->
-            <div class="relative inline-block mb-5 -mt-20">
-                <div class="h-36 w-36 rounded-[1.5rem] p-1.5 bg-[#FAFAFA] border border-zinc-200 shadow-md mx-auto relative z-40">
-                    <div class="w-full h-full rounded-[1.1rem] overflow-hidden bg-zinc-100">
+            <!-- Premium Square Avatar (No Verified Icon) -->
+            <div class="relative inline-block mb-6 -mt-28">
+                <div class="h-44 w-44 rounded-[2rem] p-1.5 bg-white/50 backdrop-blur-md border border-white shadow-[0_15px_35px_rgb(0,0,0,0.08)] mx-auto relative z-40">
+                    <div class="w-full h-full rounded-[1.6rem] overflow-hidden bg-zinc-100">
                         {% if user.avatar %}
                             <img src="{{ user.avatar.url }}" class="h-full w-full object-cover">
                         {% else %}
-                            <div class="w-full h-full flex items-center justify-center text-zinc-400 text-5xl font-serif-pc">{{ user.full_name|slice:":1" }}</div>
+                            <div class="w-full h-full flex items-center justify-center text-zinc-300 text-6xl font-serif-pc">{{ user.full_name|slice:":1" }}</div>
                         {% endif %}
                     </div>
-                    {% if user.is_verified or profile.admin_rating >= 3 %}
-                    <div class="absolute -bottom-2 -right-2 bg-zinc-900 text-white p-2 rounded-xl border-[3px] border-[#FAFAFA] flex items-center justify-center shadow-sm" title="Verified Expert">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
 
             <!-- Title & Field -->
-            <h1 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-2">{{ user.full_name }}</h1>
+            <h1 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-2 tracking-tight leading-tight">{{ user.full_name }}</h1>
 
-            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-[0.2em] mb-4 flex flex-col items-center gap-1.5">
+            <p class="text-[11px] font-extrabold text-zinc-500 uppercase tracking-[0.2em] mb-6 flex flex-col items-center gap-2">
                 <span>{% for h in headlines %}{% if h.is_primary %}{{ h.title }}{% endif %}{% endfor %}</span>
             </p>
 
-            <!-- Status Badges -->
-            <div class="mb-5 flex flex-wrap justify-center gap-2">
+            <!-- Status Badges (Pure Elegant Typography, No Dots/Icons) -->
+            <div class="mb-8 flex flex-wrap justify-center gap-3">
                 {% if profile.years_experience %}
-                <span class="inline-block border border-zinc-300 text-zinc-700 text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full bg-white shadow-sm">
+                <span class="inline-flex items-center justify-center border border-zinc-200/80 text-zinc-800 text-[10px] font-extrabold uppercase tracking-[0.2em] px-5 py-2.5 rounded-full bg-white shadow-sm transition-shadow hover:shadow-md">
                     {{ profile.years_experience }}+ Years Exp
                 </span>
                 {% endif %}
 
-                {% if profile.current_search %}
-                <span class="inline-block border border-zinc-300 text-zinc-700 text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full bg-white shadow-sm">
+                {% if profile.current_search and profile.get_current_search_display|lower != 'just focusing on studying' %}
+                <span class="inline-flex items-center justify-center border border-zinc-200/80 text-zinc-800 text-[10px] font-extrabold uppercase tracking-[0.2em] px-5 py-2.5 rounded-full bg-white shadow-sm transition-shadow hover:shadow-md">
                     Focus: {{ profile.get_current_search_display }}
                 </span>
                 {% endif %}
 
                 {% if profile.collaboration_status %}
-                <span class="inline-block border border-zinc-300 text-zinc-600 text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full bg-zinc-50">
-                    <span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 {% if profile.collaboration_status == 'OPEN' %}bg-green-500{% elif profile.collaboration_status == 'BUSY' %}bg-yellow-500{% else %}bg-red-500{% endif %}"></span>
+                <span class="inline-flex items-center justify-center border border-zinc-200/80 text-zinc-900 text-[10px] font-extrabold uppercase tracking-[0.2em] px-5 py-2.5 rounded-full bg-white shadow-sm transition-shadow hover:shadow-md">
                     {{ profile.get_collaboration_status_display }}
                 </span>
                 {% endif %}
             </div>
 
             {% if profile.right_now %}
-            <div class="mt-4 max-w-sm mx-auto">
-                <p class="text-[15px] font-serif-pc text-zinc-700 italic leading-relaxed font-semibold">"{{ profile.right_now }}"</p>
+            <div class="mt-4 max-w-[280px] mx-auto relative mb-6">
+                <p class="text-[16px] font-serif-pc text-zinc-700 italic leading-relaxed font-medium">"{{ profile.right_now }}"</p>
             </div>
             {% endif %}
 
-            <div class="mt-6 pt-6 border-t border-zinc-200 flex justify-center gap-6 text-[11px] font-bold text-zinc-400 uppercase tracking-widest">
-                {% if profile.location %}<span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> {{ profile.location }}</span>{% endif %}
+            <div class="pt-8 border-t border-zinc-200/60 flex justify-center gap-8 text-[11px] font-extrabold text-zinc-400 uppercase tracking-[0.2em]">
+                {% if profile.location %}<span class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-zinc-300"></i> {{ profile.location }}</span>{% endif %}
             </div>
         </div>
 
-        <!-- MOBILE NAVIGATION (Minimalist Outline Pills) -->
-        <div class="sticky top-16 z-50 mb-10 bg-[#FAFAFA]/95 backdrop-blur-md py-3 -mx-5 px-5 border-y border-zinc-200">
-            <nav class="overflow-x-auto no-scrollbar flex gap-2">
-                <a href="#about-mobile" class="shrink-0 px-5 py-2 rounded-full bg-zinc-900 text-white text-[10px] font-bold uppercase tracking-widest">About Me</a>
+        <!-- MOBILE NAVIGATION (Glass Pill Scroll) -->
+        <div class="sticky top-16 z-50 mb-12 bg-[#FAFAFA]/80 backdrop-blur-xl py-4 -mx-5 px-5 border-b border-zinc-200/50 shadow-[0_10px_30px_rgb(0,0,0,0.02)]">
+            <nav class="overflow-x-auto no-scrollbar flex gap-3 pb-1">
+                <a href="#about-mobile" class="shrink-0 px-6 py-2.5 rounded-full bg-zinc-900 text-white text-[10px] font-extrabold uppercase tracking-[0.2em] shadow-md">About</a>
                 {% if skills %}
-                <a href="#skills-mobile" class="shrink-0 px-5 py-2 rounded-full border border-zinc-300 text-zinc-600 hover:text-black text-[10px] font-bold uppercase tracking-widest">Skills</a>
+                <a href="#skills-mobile" class="shrink-0 px-6 py-2.5 rounded-full border border-zinc-200 bg-white text-zinc-600 text-[10px] font-extrabold uppercase tracking-[0.2em]">Skills</a>
                 {% endif %}
                 {% if experiences %}
-                <a href="#exp-mobile" class="shrink-0 px-5 py-2 rounded-full border border-zinc-300 text-zinc-600 hover:text-black text-[10px] font-bold uppercase tracking-widest">History</a>
+                <a href="#exp-mobile" class="shrink-0 px-6 py-2.5 rounded-full border border-zinc-200 bg-white text-zinc-600 text-[10px] font-extrabold uppercase tracking-[0.2em]">History</a>
                 {% endif %}
                 {% if projects %}
-                <a href="#works-mobile" class="shrink-0 px-5 py-2 rounded-full border border-zinc-300 text-zinc-600 hover:text-black text-[10px] font-bold uppercase tracking-widest">Works</a>
+                <a href="#works-mobile" class="shrink-0 px-6 py-2.5 rounded-full border border-zinc-200 bg-white text-zinc-600 text-[10px] font-extrabold uppercase tracking-[0.2em]">Works</a>
                 {% endif %}
                 {% if profile.cv_file or credentials %}
-                <a href="#certs-mobile" class="shrink-0 px-5 py-2 rounded-full border border-zinc-300 text-zinc-600 hover:text-black text-[10px] font-bold uppercase tracking-widest">Certs</a>
+                <a href="#certs-mobile" class="shrink-0 px-6 py-2.5 rounded-full border border-zinc-200 bg-white text-zinc-600 text-[10px] font-extrabold uppercase tracking-[0.2em]">Certs</a>
                 {% endif %}
                 {% if thoughts %}
-                <a href="#thoughts-mobile" class="shrink-0 px-5 py-2 rounded-full border border-zinc-300 text-zinc-600 hover:text-black text-[10px] font-bold uppercase tracking-widest">Articles</a>
+                <a href="#thoughts-mobile" class="shrink-0 px-6 py-2.5 rounded-full border border-zinc-200 bg-white text-zinc-600 text-[10px] font-extrabold uppercase tracking-[0.2em]">Articles</a>
                 {% endif %}
-                <a href="#contact-mobile" class="shrink-0 px-5 py-2 rounded-full border border-zinc-300 text-zinc-600 hover:text-black text-[10px] font-bold uppercase tracking-widest">Contact</a>
+                <a href="#contact-mobile" class="shrink-0 px-6 py-2.5 rounded-full border border-zinc-200 bg-white text-zinc-600 text-[10px] font-extrabold uppercase tracking-[0.2em]">Contact</a>
             </nav>
         </div>
 
-        <!-- SECTIONS (Flat, high-contrast typography) -->
-        <div class="space-y-12">
+        <!-- SECTIONS (High-End Editorial) -->
+        <div class="space-y-20">
 
             <!-- 1. ABOUT ME -->
             {% if profile.bio_narrative %}
-            <div id="about-mobile" class="scroll-mt-36">
-                <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-6">About Me</h2>
-                <div class="text-[15px] text-zinc-700 leading-loose text-justify whitespace-pre-line">{{ profile.bio_narrative }}</div>
+            <div id="about-mobile" class="scroll-mt-36 reveal-on-scroll">
+                <h2 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-6 tracking-tight">About Me</h2>
+                <div class="text-[16px] text-zinc-700 leading-[1.8] text-justify whitespace-pre-line font-medium">{{ profile.bio_narrative }}</div>
             </div>
             {% endif %}
 
             <!-- 2. CORE SKILLS -->
             {% if skills %}
-            <div id="skills-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Core Skills</h2>
-                <div class="space-y-6">
+            <div id="skills-mobile" class="scroll-mt-36 pt-10 border-t border-zinc-200/60 reveal-on-scroll">
+                <h2 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-10 tracking-tight">Core Skills</h2>
+                <div class="space-y-8">
                     {% for skill in skills %}
-                    <div class="p-6 bg-white border border-zinc-200 rounded-2xl shadow-sm">
-                        <div class="flex items-center justify-between gap-4 mb-3">
-                            <span class="text-[16px] font-bold text-zinc-900">{{ skill.name }}</span>
-                            <span class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest px-2 py-1 bg-zinc-100 rounded">{{ skill.get_level_display }}</span>
+                    <div class="p-8 bg-white border border-zinc-200/80 rounded-[2rem] shadow-sm card-hover-magic">
+                        <div class="relative z-20">
+                            <div class="flex items-center justify-between gap-4 mb-4">
+                                <span class="text-[18px] font-bold text-zinc-900">{{ skill.name }}</span>
+                                <span class="text-[9px] font-extrabold text-zinc-500 uppercase tracking-[0.2em] px-3 py-1.5 bg-zinc-100 rounded-lg">{{ skill.get_level_display }}</span>
+                            </div>
+                            {% if skill.description %}
+                            <p class="text-[15px] text-zinc-600 leading-[1.8]">{{ skill.description }}</p>
+                            {% endif %}
                         </div>
-                        {% if skill.description %}
-                        <p class="text-[14px] text-zinc-600 leading-relaxed">{{ skill.description }}</p>
-                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>
@@ -273,26 +321,26 @@
 
             <!-- 3. PROFESSIONAL HISTORY -->
             {% if experiences %}
-            <div id="exp-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Professional History</h2>
-                <div class="space-y-10 border-l-[2px] border-zinc-200 ml-2 pl-6">
+            <div id="exp-mobile" class="scroll-mt-36 pt-10 border-t border-zinc-200/60 reveal-on-scroll">
+                <h2 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-10 tracking-tight">Professional History</h2>
+                <div class="space-y-14 border-l-[3px] border-zinc-200 ml-3 pl-8">
                     {% for exp in experiences %}
                     <div class="relative">
                         <!-- Node -->
-                        <div class="absolute -left-[31px] top-1.5 w-3 h-3 bg-zinc-900 rounded-full ring-4 ring-[#FAFAFA]"></div>
+                        <div class="absolute -left-[45px] top-1.5 w-5 h-5 bg-white border-[4px] {% if exp.is_current %}border-zinc-900{% else %}border-zinc-300{% endif %} rounded-full ring-4 ring-[#FAFAFA]"></div>
 
-                        <div class="flex flex-wrap items-center gap-3 mb-2">
-                            <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-                                {{ exp.start_date|date:"M Y" }} — {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <span class="text-[11px] font-bold text-zinc-500 tracking-[0.1em] uppercase">
+                                {{ exp.start_date|date:"M Y" }} — {% if exp.is_current %}<span class="text-zinc-900 font-black">Present</span>{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
                             </span>
-                            <span class="px-2 py-0.5 border border-zinc-200 text-zinc-400 text-[8px] font-bold uppercase tracking-widest rounded bg-white">{{ exp.get_location_type_display }}</span>
+                            <span class="px-3 py-1 border border-zinc-200 text-zinc-500 text-[8px] font-extrabold uppercase tracking-[0.2em] rounded-md bg-white shadow-sm">{{ exp.get_location_type_display }}</span>
                         </div>
 
-                        <h4 class="text-[18px] font-bold text-zinc-900 mb-1">{{ exp.role_title }}</h4>
-                        <p class="text-[12px] font-bold text-zinc-900 uppercase tracking-widest mb-3">{{ exp.company_name }}</p>
+                        <h4 class="text-[20px] font-bold text-zinc-900 mb-2">{{ exp.role_title }}</h4>
+                        <p class="text-[12px] font-black text-zinc-900 uppercase tracking-[0.2em] mb-4">{{ exp.company_name }}</p>
 
                         {% if exp.description %}
-                        <p class="text-[14px] text-zinc-600 leading-relaxed whitespace-pre-line">{{ exp.description }}</p>
+                        <p class="text-[15px] text-zinc-600 leading-[1.8] whitespace-pre-line text-justify">{{ exp.description }}</p>
                         {% endif %}
                     </div>
                     {% endfor %}
@@ -300,40 +348,37 @@
             </div>
             {% endif %}
 
-            <!-- 4. SELECTED WORKS (Smart Logic: 0, 1, or Many Images) -->
+            <!-- 4. SELECTED WORKS -->
             {% if projects %}
-            <div id="works-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Selected Works</h2>
-                <div class="space-y-12">
+            <div id="works-mobile" class="scroll-mt-36 pt-10 border-t border-zinc-200/60 reveal-on-scroll">
+                <h2 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-10 tracking-tight">Selected Works</h2>
+                <div class="space-y-16">
                     {% for project in projects %}
                     <div class="group">
 
                         {% if project.gallery.count == 0 %}
-                            <!-- No Images: Structural Content Block -->
-                            <div class="w-full bg-zinc-50 border border-zinc-200 rounded-2xl p-6 mb-5">
-                                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center border border-zinc-200 shadow-sm mb-4">
-                                    <i data-lucide="layout" class="w-5 h-5 text-zinc-400"></i>
+                            <div class="w-full bg-white border border-zinc-200 rounded-3xl p-8 mb-6 shadow-sm card-hover-magic">
+                                <div class="w-14 h-14 bg-zinc-50 rounded-full flex items-center justify-center border border-zinc-200 mb-5 relative z-20">
+                                    <i data-lucide="layout" class="w-6 h-6 text-zinc-400"></i>
                                 </div>
-                                <h3 class="text-xl font-bold text-zinc-900">{{ project.title }}</h3>
+                                <h3 class="text-[22px] font-bold text-zinc-900 relative z-20">{{ project.title }}</h3>
                             </div>
                         {% elif project.gallery.count == 1 %}
-                            <!-- Single Image: Stunning Cover -->
-                            <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden mb-6 relative bg-zinc-100 shadow-sm border border-zinc-200">
-                                <img src="{{ project.gallery.first.image.url }}" class="absolute inset-0 w-full h-full object-cover">
+                            <div class="w-full aspect-[4/3] rounded-[2rem] overflow-hidden mb-6 relative bg-zinc-100 shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-zinc-200/50">
+                                <img src="{{ project.gallery.first.image.url }}" class="absolute inset-0 w-full h-full object-cover img-hover-zoom">
                                 {% if project.gallery.first.caption %}
-                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] p-4 pt-8 truncate font-medium">
+                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent text-white text-[12px] p-6 pt-16 truncate font-medium tracking-wide">
                                     {{ project.gallery.first.caption }}
                                 </div>
                                 {% endif %}
                             </div>
                         {% else %}
-                            <!-- Multiple Images: Beautiful Horizontal Snap Gallery -->
-                            <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-3 mb-5 -mx-5 px-5 pb-2">
+                            <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-4 mb-6 -mx-5 px-5 pb-4">
                                 {% for img in project.gallery.all %}
-                                <div class="shrink-0 w-[85%] sm:w-[70%] aspect-[4/3] rounded-2xl overflow-hidden snap-center relative bg-zinc-100 shadow-sm border border-zinc-200">
-                                    <img src="{{ img.image.url }}" class="absolute inset-0 w-full h-full object-cover">
+                                <div class="shrink-0 w-[85%] sm:w-[70%] aspect-[4/3] rounded-[2rem] overflow-hidden snap-center relative bg-zinc-100 shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-zinc-200/50 group/img">
+                                    <img src="{{ img.image.url }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1s] group-hover/img:scale-105">
                                     {% if img.caption %}
-                                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] p-4 pt-8 truncate font-medium">
+                                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent text-white text-[12px] p-6 pt-16 truncate font-medium tracking-wide">
                                         {{ img.caption }}
                                     </div>
                                     {% endif %}
@@ -342,22 +387,27 @@
                             </div>
                         {% endif %}
 
-                        <!-- Story Flow Content -->
                         <div>
                             {% if project.gallery.count > 0 %}
-                            <h3 class="text-xl font-bold text-zinc-900 mb-2">{{ project.title }}</h3>
+                            <h3 class="text-[24px] font-bold text-zinc-900 mb-4">{{ project.title }}</h3>
                             {% endif %}
 
-                            <div class="flex flex-wrap gap-2 mb-4">
-                                <span class="px-2.5 py-1 bg-zinc-100 text-zinc-600 text-[9px] font-bold uppercase tracking-widest rounded">{{ project.role }}</span>
+                            <div class="flex flex-wrap gap-3 mb-5">
+                                <span class="px-3 py-1.5 bg-zinc-100 text-zinc-700 text-[9px] font-extrabold uppercase tracking-[0.2em] rounded-md">{{ project.role }}</span>
                                 {% if project.client_name %}
-                                <span class="px-2.5 py-1 border border-zinc-200 text-zinc-500 text-[9px] font-bold uppercase tracking-widest rounded">For {{ project.client_name }}</span>
+                                <span class="px-3 py-1.5 border border-zinc-200 text-zinc-600 text-[9px] font-extrabold uppercase tracking-[0.2em] rounded-md">For {{ project.client_name }}</span>
                                 {% endif %}
                             </div>
 
-                            <div class="text-[15px] text-zinc-700 leading-relaxed text-justify">
+                            <div class="text-[15px] text-zinc-700 leading-[1.8] text-justify mb-6">
                                 {{ project.description|linebreaks }}
                             </div>
+
+                            {% if project.link %}
+                            <a href="{{ project.link }}" target="_blank" class="inline-flex items-center gap-2 text-[10px] font-extrabold text-zinc-900 uppercase tracking-[0.2em] border-b-2 border-zinc-900 pb-1.5 transition-all active:opacity-50">
+                                View Full Project <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                            {% endif %}
                         </div>
                     </div>
                     {% endfor %}
@@ -367,38 +417,40 @@
 
             <!-- 5. CREDENTIALS & CV -->
             {% if profile.cv_file or credentials %}
-            <div id="certs-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Credentials</h2>
+            <div id="certs-mobile" class="scroll-mt-36 pt-10 border-t border-zinc-200/60 reveal-on-scroll">
+                <h2 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-10 tracking-tight">Credentials</h2>
 
                 {% if profile.cv_file %}
-                <a href="{{ profile.cv_file.url }}" target="_blank" class="block w-full bg-zinc-900 text-white rounded-2xl p-6 mb-8 text-center shadow-md active:scale-95 transition-transform">
-                    <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <a href="{{ profile.cv_file.url }}" target="_blank" class="block w-full bg-zinc-900 text-white rounded-[2rem] p-8 mb-10 text-center shadow-[0_15px_30px_rgba(0,0,0,0.15)] active:scale-95 transition-transform group">
+                    <div class="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-5 group-hover:scale-110 transition-transform">
                         <i data-lucide="download" class="w-6 h-6 text-white"></i>
                     </div>
-                    <h3 class="text-[17px] font-bold mb-1">Download Resume / CV</h3>
-                    <p class="text-[11px] text-zinc-400 font-medium uppercase tracking-widest">Official Verified Artifact</p>
+                    <h3 class="text-[20px] font-bold mb-2">Download Resume / CV</h3>
+                    <p class="text-[10px] text-zinc-400 font-extrabold uppercase tracking-[0.2em]">Official Verified Artifact</p>
                 </a>
                 {% endif %}
 
                 {% if credentials %}
-                <div class="space-y-5">
+                <div class="space-y-8">
                     {% for cred in credentials %}
-                    <div class="p-6 bg-white border border-zinc-200 rounded-2xl shadow-sm">
-                        <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block mb-2">{{ cred.year }}</span>
-                        <h4 class="text-[16px] font-bold text-zinc-900 mb-1">{{ cred.degree_title }}</h4>
-                        <p class="text-[14px] text-zinc-600 {% if not cred.personal_reflection %}mb-4{% else %}mb-3{% endif %}">{{ cred.institution }}</p>
+                    <div class="p-8 bg-white border border-zinc-200/80 rounded-[2rem] shadow-[0_4px_20px_rgb(0,0,0,0.03)] card-hover-magic">
+                        <div class="relative z-20">
+                            <span class="text-[10px] font-extrabold text-zinc-400 uppercase tracking-[0.2em] block mb-3">{{ cred.year }}</span>
+                            <h4 class="text-[18px] font-bold text-zinc-900 mb-2">{{ cred.degree_title }}</h4>
+                            <p class="text-[15px] text-zinc-600 {% if not cred.personal_reflection %}mb-5{% else %}mb-4{% endif %}">{{ cred.institution }}</p>
 
-                        {% if cred.personal_reflection %}
-                        <div class="text-[14px] text-zinc-600 leading-relaxed whitespace-pre-line mb-5 border-l-2 border-zinc-200 pl-3">
-                            {{ cred.personal_reflection }}
+                            {% if cred.personal_reflection %}
+                            <div class="text-[14px] text-zinc-600 leading-[1.8] whitespace-pre-line mb-6 border-l-[3px] border-zinc-200 pl-4 text-justify">
+                                {{ cred.personal_reflection }}
+                            </div>
+                            {% endif %}
+
+                            {% if cred.verification_file %}
+                            <a href="{{ cred.verification_file.url }}" target="_blank" class="inline-flex items-center gap-2 text-[10px] font-extrabold text-zinc-900 uppercase tracking-[0.2em] border-b border-zinc-300 hover:border-zinc-900 pb-1.5 transition-all">
+                                View Proof <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                            {% endif %}
                         </div>
-                        {% endif %}
-
-                        {% if cred.verification_file %}
-                        <a href="{{ cred.verification_file.url }}" target="_blank" class="inline-flex items-center gap-2 text-[10px] font-bold text-zinc-900 uppercase tracking-widest border-b border-zinc-300 hover:border-zinc-900 pb-1 transition-all">
-                            View Proof <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        </a>
-                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>
@@ -408,14 +460,14 @@
 
             <!-- 6. ARTICLES & THOUGHTS -->
             {% if thoughts %}
-            <div id="thoughts-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Articles & Thoughts</h2>
-                <div class="space-y-10">
+            <div id="thoughts-mobile" class="scroll-mt-36 pt-10 border-t border-zinc-200/60 reveal-on-scroll">
+                <h2 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-10 tracking-tight">Articles & Thoughts</h2>
+                <div class="space-y-12">
                     {% for thought in thoughts %}
-                    <article class="border-b border-zinc-200 pb-8 last:border-0 last:pb-0">
-                        <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block mb-3">{{ thought.created_at|date:"F d, Y" }}</span>
-                        <h3 class="text-[20px] font-bold text-zinc-900 mb-4">{{ thought.title }}</h3>
-                        <div class="text-[15px] text-zinc-700 leading-loose text-justify">
+                    <article class="border-b border-zinc-200/80 pb-10 last:border-0 last:pb-0">
+                        <span class="text-[10px] font-extrabold text-zinc-400 uppercase tracking-[0.2em] block mb-4">{{ thought.created_at|date:"F d, Y" }}</span>
+                        <h3 class="text-[22px] font-bold text-zinc-900 mb-5 leading-snug">{{ thought.title }}</h3>
+                        <div class="text-[15px] text-zinc-700 leading-[1.8] text-justify">
                             {{ thought.content|truncatewords:40|linebreaks }}
                         </div>
                     </article>
@@ -425,17 +477,19 @@
             {% endif %}
 
             <!-- 7. CONTACT & CONNECT -->
-            <div id="contact-mobile" class="scroll-mt-36 pt-8 border-t border-zinc-200">
-                <h2 class="text-3xl font-serif-pc font-bold text-zinc-900 mb-8">Contact & Connect</h2>
+            <div id="contact-mobile" class="scroll-mt-36 pt-10 border-t border-zinc-200/60 reveal-on-scroll">
+                <h2 class="text-[32px] font-serif-pc font-bold text-zinc-900 mb-10 tracking-tight">Connect</h2>
 
                 {% if request.user.is_authenticated %}
-                    <div class="space-y-8">
+                    <div class="space-y-12">
                         {% if contact_methods %}
                         <div class="grid gap-4">
                             {% for method in contact_methods %}
-                            <div class="flex items-center gap-4 py-3 border-b border-zinc-200 text-[15px] font-medium text-zinc-800">
-                                <i data-lucide="{{ method.icon_name }}" class="w-5 h-5 text-zinc-400"></i>
-                                <span>{{ method.value }}</span>
+                            <div class="flex items-center gap-5 py-4 px-4 bg-white border border-zinc-200/80 rounded-[1.5rem] shadow-sm text-[15px] font-medium text-zinc-800 card-hover-magic">
+                                <div class="w-10 h-10 rounded-full bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 relative z-20">
+                                    <i data-lucide="{{ method.icon_name }}" class="w-5 h-5 text-zinc-600"></i>
+                                </div>
+                                <span class="break-all relative z-20">{{ method.value }}</span>
                             </div>
                             {% endfor %}
                         </div>
@@ -443,15 +497,16 @@
 
                         {% if social_links %}
                         <div>
-                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-4 block">Professional Presence</span>
-                            <div class="flex flex-col gap-3">
+                            <span class="text-[10px] font-extrabold text-zinc-400 uppercase tracking-[0.2em] mb-5 block">Digital Presence</span>
+                            <div class="flex flex-col gap-4">
                                 {% for link in social_links %}
-                                <a href="{{ link.url }}" target="_blank" class="flex items-center justify-between p-4 bg-white border border-zinc-200 rounded-xl hover:border-black transition-colors">
-                                    <div class="flex items-center gap-3">
-                                        <i data-lucide="{{ link.icon_slug }}" class="w-5 h-5 text-zinc-900"></i>
-                                        <span class="text-[14px] font-bold text-zinc-900">{{ link.platform_name }}</span>
+                                <a href="{{ link.url }}" target="_blank" class="flex items-center justify-between p-5 bg-zinc-900 rounded-[1.5rem] shadow-[0_10px_30px_rgb(0,0,0,0.15)] transition-all active:scale-95 group overflow-hidden relative">
+                                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                                    <div class="flex items-center gap-4 relative z-10">
+                                        <i data-lucide="{{ link.icon_slug }}" class="w-5 h-5 text-white"></i>
+                                        <span class="text-[15px] font-bold text-white">{{ link.platform_name }}</span>
                                     </div>
-                                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400"></i>
+                                    <i data-lucide="arrow-up-right" class="w-5 h-5 text-zinc-400 relative z-10"></i>
                                 </a>
                                 {% endfor %}
                             </div>
@@ -459,19 +514,20 @@
                         {% endif %}
                     </div>
                 {% else %}
-                    <div class="p-8 bg-white border border-zinc-200 rounded-2xl text-center shadow-sm">
-                        <i data-lucide="lock" class="w-6 h-6 text-zinc-400 mx-auto mb-3"></i>
-                        <p class="text-[14px] text-zinc-600 mb-5">You must be logged into the platform to view direct contact details.</p>
-                        <a href="{% url 'login' %}" class="inline-block w-full py-4 bg-zinc-900 hover:bg-black text-white font-bold rounded-full text-[11px] uppercase tracking-widest transition-colors">Log In To Connect</a>
+                    <div class="p-10 bg-white border border-zinc-200/80 rounded-[2.5rem] text-center shadow-[0_15px_40px_rgb(0,0,0,0.04)]">
+                        <div class="w-16 h-16 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-6 border border-zinc-200">
+                            <i data-lucide="lock" class="w-7 h-7 text-zinc-400"></i>
+                        </div>
+                        <p class="text-[16px] text-zinc-600 mb-8 leading-[1.8]">You must be logged into the platform to view direct contact details.</p>
+                        <a href="{% url 'login' %}" class="inline-block w-full py-4.5 bg-zinc-900 text-white font-extrabold rounded-full text-[11px] uppercase tracking-[0.2em] shadow-[0_8px_25px_rgb(0,0,0,0.2)] transition-all transform active:scale-95">Log In To Connect</a>
                     </div>
                 {% endif %}
             </div>
 
             <!-- Mobile Footer -->
-            <div class="text-center pt-12 pb-8 border-t border-zinc-200">
-                <p class="text-[10px] font-black text-zinc-900 uppercase tracking-[0.2em] mb-2">CoreLink Professionals.</p>
-                <p class="text-[11px] font-bold text-zinc-500 tracking-wide">
-                    Official Profile for <span class="text-zinc-900 font-extrabold">{{ user.full_name }}</span>
+            <div class="text-center pt-16 pb-12 border-t border-zinc-200/60 reveal-on-scroll">
+                <p class="text-[10px] font-extrabold text-zinc-400 tracking-[0.2em] uppercase">
+                    CoreLink Profile <br><span class="text-zinc-900 text-[12px] mt-2 block">{{ user.full_name }}</span>
                 </p>
             </div>
         </div>
@@ -482,92 +538,87 @@
      PART 2: PC VIEW (TWIN-SCROLL INDEPENDENT ARCHITECTURE)
      (High-Contrast Personal Portfolio Style)
 ========================================================================== -->
-<div class="hidden lg:block min-h-screen pc-bg-mesh text-charcoal font-sans-pc selection:bg-black selection:text-white twin-scroll-wrapper">
-    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-12 h-full w-full">
+<div class="hidden lg:block min-h-screen pc-bg-mesh text-charcoal font-sans-pc selection:bg-black selection:text-white twin-scroll-wrapper opacity-0 animate-fade-in">
+    <div class="max-w-[1700px] mx-auto px-6 sm:px-10 lg:px-16 h-full w-full">
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-24 h-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 xl:gap-24 h-full">
 
             <!-- LEFT COLUMN: IDENTITY SCROLL -->
-            <aside class="lg:col-span-5 xl:col-span-4 scroll-panel pr-2" id="left-panel-scroll">
-                <div class="flex flex-col gap-8 pb-24 pt-4">
-                    <!-- Profile Card (Premium Square) -->
-                    <div class="group relative bg-white border border-gray-100 p-2.5 rounded-[1.5rem] shadow-xl shadow-gray-200/40 flex-shrink-0">
-                        <div class="relative w-full aspect-square rounded-[1rem] overflow-hidden bg-gray-100">
+            <aside class="lg:col-span-5 xl:col-span-4 scroll-panel pr-4" id="left-panel-scroll">
+                <div class="flex flex-col gap-12 pb-24 pt-6 opacity-0 animate-fade-up">
+                    <!-- Profile Card (No Verified Icon) -->
+                    <div class="relative bg-white/60 backdrop-blur-sm border border-gray-200/80 p-3 rounded-[2.5rem] shadow-[0_30px_60px_rgb(0,0,0,0.05)] flex-shrink-0 transition-all duration-[1s] hover:-translate-y-2 hover:shadow-[0_40px_80px_rgb(0,0,0,0.1)] group overflow-hidden">
+                        <!-- Subtle background gradient bloom behind image -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-gray-100 to-white opacity-50 z-0"></div>
+                        <div class="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-gray-100 z-10 border border-gray-100/50 shadow-inner">
                             {% if user.avatar %}
-                            <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover">
+                            <img src="{{ user.avatar.url }}" alt="{{ user.full_name }}" class="w-full h-full object-cover img-hover-zoom">
                             {% else %}
-                            <div class="w-full h-full flex items-center justify-center text-gray-300 text-6xl font-serif-pc font-bold bg-gray-50 uppercase">
+                            <div class="w-full h-full flex items-center justify-center text-gray-300 text-[5rem] font-serif-pc font-bold bg-gray-50">
                                 {{ user.full_name|slice:":1" }}
                             </div>
                             {% endif %}
                         </div>
-                        {% if user.is_verified or profile.admin_rating >= 3 %}
-                        <div class="absolute -bottom-3 -right-3 bg-black text-white p-2.5 rounded-xl border-[4px] border-white shadow-lg flex items-center justify-center z-20" title="Verified Expert">
-                            <i data-lucide="shield-check" class="w-5 h-5"></i>
-                        </div>
-                        {% endif %}
                     </div>
 
                     <!-- Identity Details -->
                     <div class="px-2">
-                        <h1 class="text-5xl font-extrabold tracking-tighter text-black mb-2">{{ user.full_name }}</h1>
-                        <p class="text-lg text-gray-500 font-medium mb-6">
-                            {% for h in headlines %}{% if h.is_primary %}{{ h.title }}{% endif %}{% endfor %}
+                        <h1 class="text-[3.5rem] leading-[1.1] font-extrabold tracking-tight text-black mb-4">{{ user.full_name }}</h1>
+                        <p class="text-[19px] text-gray-500 font-medium mb-8 flex flex-wrap items-center gap-4">
+                            <span>{% for h in headlines %}{% if h.is_primary %}{{ h.title }}{% endif %}{% endfor %}</span>
                         </p>
 
-                        <!-- Operational Status -->
-                        <div class="mb-6 flex flex-wrap gap-3">
+                        <!-- Operational Status (Badges stripped of generic icons & dots) -->
+                        <div class="mb-10 flex flex-wrap gap-4">
                              {% if profile.years_experience %}
-                             <div class="inline-flex items-center px-4 py-2 bg-gray-50 rounded-full border border-gray-200">
-                                <span class="text-xs font-bold text-black uppercase tracking-widest">{{ profile.years_experience }}+ Years Exp</span>
+                             <div class="inline-flex items-center px-6 py-3 bg-white rounded-full border border-gray-200 shadow-[0_4px_20px_rgb(0,0,0,0.03)] cursor-default transition-all duration-300 hover:border-black hover:shadow-md transform hover:-translate-y-0.5">
+                                <span class="text-[11px] font-extrabold text-black uppercase tracking-[0.2em]">{{ profile.years_experience }}+ Years Exp</span>
                              </div>
                              {% endif %}
 
-                             {% if profile.current_search %}
-                             <div class="inline-flex items-center px-4 py-2 bg-gray-50 rounded-full border border-gray-200">
-                                <span class="text-xs font-bold text-black uppercase tracking-widest">Focus: {{ profile.get_current_search_display }}</span>
+                             {% if profile.current_search and profile.get_current_search_display|lower != 'just focusing on studying' %}
+                             <div class="inline-flex items-center px-6 py-3 bg-white rounded-full border border-gray-200 shadow-[0_4px_20px_rgb(0,0,0,0.03)] cursor-default transition-all duration-300 hover:border-black hover:shadow-md transform hover:-translate-y-0.5">
+                                <span class="text-[11px] font-extrabold text-black uppercase tracking-[0.2em]">{{ profile.get_current_search_display }}</span>
                              </div>
                              {% endif %}
 
                              {% if profile.collaboration_status %}
-                             <div class="inline-flex items-center px-4 py-2 bg-gray-50 rounded-full border border-gray-200 gap-2">
-                                <span class="w-2 h-2 rounded-full {% if profile.collaboration_status == 'OPEN' %}bg-green-500{% elif profile.collaboration_status == 'BUSY' %}bg-yellow-500{% else %}bg-red-500{% endif %}"></span>
-                                <span class="text-xs font-bold text-gray-600 uppercase tracking-widest">{{ profile.get_collaboration_status_display }}</span>
+                             <div class="inline-flex items-center px-6 py-3 bg-white rounded-full border border-gray-200 shadow-[0_4px_20px_rgb(0,0,0,0.03)] cursor-default transition-all duration-300 hover:border-black hover:shadow-md transform hover:-translate-y-0.5">
+                                <span class="text-[11px] font-extrabold text-gray-900 uppercase tracking-[0.2em]">{{ profile.get_collaboration_status_display }}</span>
                              </div>
                              {% endif %}
                         </div>
 
                         <!-- Right Now -->
                         {% if profile.right_now %}
-                        <div class="mb-8">
-                             <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">Current Focus</span>
-                             <p class="text-[15px] font-serif-pc text-gray-600 italic border-l-[3px] border-black pl-5 py-1">"{{ profile.right_now }}"</p>
+                        <div class="mb-12 group cursor-default">
+                             <span class="text-[10px] font-extrabold text-gray-400 uppercase tracking-[0.2em] block mb-4 transition-colors group-hover:text-black">Current Focus</span>
+                             <p class="text-[18px] font-serif-pc text-gray-700 italic border-l-[4px] border-black pl-6 py-1 leading-[1.7] transition-all group-hover:border-gray-500">"{{ profile.right_now }}"</p>
                              {% if profile.location %}
-                             <div class="mt-4 flex items-center gap-2 pl-5">
-                                  <div class="h-1.5 w-1.5 rounded-full bg-black"></div>
-                                  <span class="text-xs font-semibold text-black">{{ profile.location }}</span>
+                             <div class="mt-6 flex items-center gap-3 pl-6">
+                                  <div class="h-2 w-2 rounded-full bg-black"></div>
+                                  <span class="text-[14px] font-bold text-gray-800">{{ profile.location }}</span>
                              </div>
                              {% endif %}
                         </div>
                         {% endif %}
 
                         <!-- Socials & Contact -->
-                        <div class="space-y-6 pt-6 border-t border-gray-100">
+                        <div class="space-y-10 pt-10 border-t border-gray-200/80">
                             {% if social_links %}
                             <div>
-                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">Online Presence</span>
-                                <div class="flex flex-col gap-2">
+                                <span class="text-[10px] font-extrabold text-gray-400 uppercase tracking-[0.2em] mb-5 block">Digital Presence</span>
+                                <div class="flex flex-col gap-4">
                                     {% for link in social_links %}
-                                    <a href="{{ link.url }}" target="_blank" class="flex items-center justify-between p-3 rounded-xl border border-gray-200 bg-white hover:border-black hover:shadow-sm transition-all group">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 group-hover:bg-black group-hover:text-white transition-colors">
-                                                <i data-lucide="{{ link.icon_slug }}" class="w-4 h-4"></i>
+                                    <a href="{{ link.url }}" target="_blank" class="magnetic-btn flex items-center justify-between p-5 rounded-[1.5rem] border border-gray-200 bg-white hover:border-black hover:shadow-[0_15px_30px_rgb(0,0,0,0.08)] transition-all duration-300 group">
+                                        <div class="flex items-center gap-5 relative z-10">
+                                            <div class="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 group-hover:bg-black group-hover:text-white transition-colors duration-300">
+                                                <i data-lucide="{{ link.icon_slug }}" class="w-5 h-5"></i>
                                             </div>
-                                            <span class="text-sm font-bold text-gray-700 group-hover:text-black">{{ link.platform_name }}</span>
+                                            <span class="text-[16px] font-bold text-gray-800 group-hover:text-black transition-colors">{{ link.platform_name }}</span>
                                         </div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="text-[10px] font-bold text-gray-300 group-hover:text-black transition-colors uppercase">Visit</span>
-                                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gray-300 group-hover:text-black transition-colors"></i>
+                                        <div class="flex items-center gap-2 relative z-10">
+                                            <i data-lucide="arrow-up-right" class="w-6 h-6 text-gray-300 group-hover:text-black transition-all group-hover:-translate-y-1 group-hover:translate-x-1"></i>
                                         </div>
                                     </a>
                                     {% endfor %}
@@ -577,24 +628,29 @@
 
                             {% if request.user.is_authenticated %}
                                 {% if contact_methods %}
-                                <div class="pb-4">
-                                     <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">Direct Contact</span>
-                                     <div class="flex flex-col gap-2">
+                                <div class="pb-8">
+                                     <span class="text-[10px] font-extrabold text-gray-400 uppercase tracking-[0.2em] mb-5 block">Direct Contact</span>
+                                     <div class="flex flex-col gap-4">
                                         {% for method in contact_methods %}
-                                        <div class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white hover:border-black transition-all">
-                                            <div class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-black">
-                                                <i data-lucide="{{ method.icon_name }}" class="w-4 h-4"></i>
+                                        <div class="magnetic-btn flex items-center gap-5 p-5 rounded-[1.5rem] border border-gray-200 bg-white hover:border-black hover:shadow-sm transition-all duration-300 group cursor-default">
+                                            <div class="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center text-black group-hover:bg-black group-hover:text-white transition-colors">
+                                                <i data-lucide="{{ method.icon_name }}" class="w-5 h-5"></i>
                                             </div>
-                                            <span class="text-sm font-medium text-gray-700 truncate">{{ method.value }}</span>
+                                            <span class="text-[16px] font-medium text-gray-700 truncate group-hover:text-black">{{ method.value }}</span>
                                         </div>
                                         {% endfor %}
                                      </div>
                                 </div>
                                 {% endif %}
                             {% else %}
-                                <div class="p-5 bg-gray-50 border border-gray-200 rounded-2xl text-center">
-                                    <p class="text-xs text-gray-500 mb-3">Log in to view contact details.</p>
-                                    <a href="{% url 'login' %}" class="inline-block px-5 py-2.5 bg-black text-white font-bold rounded-full text-[10px] uppercase tracking-widest hover:bg-gray-800 transition-colors">Log In</a>
+                                <div class="p-10 bg-white border border-gray-200 shadow-[0_10px_30px_rgb(0,0,0,0.04)] rounded-[2.5rem] text-center card-hover-magic">
+                                    <div class="relative z-20">
+                                        <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 border border-gray-200">
+                                            <i data-lucide="lock" class="w-6 h-6 text-gray-400"></i>
+                                        </div>
+                                        <p class="text-[15px] text-gray-600 mb-8 leading-[1.8]">Log in to view direct contact details.</p>
+                                        <a href="{% url 'login' %}" class="inline-block px-10 py-4 bg-black text-white font-extrabold rounded-full text-[11px] uppercase tracking-[0.2em] shadow-[0_10px_20px_rgb(0,0,0,0.15)] hover:bg-gray-800 hover:shadow-[0_15px_30px_rgb(0,0,0,0.2)] transition-all transform hover:-translate-y-1 active:scale-95">Log In</a>
+                                    </div>
                                 </div>
                             {% endif %}
                         </div>
@@ -604,14 +660,14 @@
 
             <!-- RIGHT COLUMN: NARRATIVE SCROLL -->
             <section class="lg:col-span-7 xl:col-span-8 scroll-panel" id="right-panel-scroll">
-                <div class="flex flex-col gap-24 pt-4 pb-24">
+                <div class="flex flex-col gap-32 pt-6 pb-40">
 
                     <!-- 1. ABOUT ME -->
                     {% if profile.bio_narrative %}
-                    <div id="about-pc" class="relative scroll-mt-24">
-                        <h2 class="text-3xl font-serif-pc font-bold text-black mb-8">About Me</h2>
-                        <div class="prose prose-lg prose-gray max-w-none">
-                            <p class="text-[17px] leading-loose text-gray-700 font-medium whitespace-pre-line text-justify">
+                    <div id="about-pc" class="relative scroll-mt-32 reveal-on-scroll">
+                        <h2 class="text-[44px] font-serif-pc font-bold text-black mb-10 tracking-tight">About Me</h2>
+                        <div class="prose prose-lg prose-gray max-w-[85%]">
+                            <p class="text-[19px] leading-[2] text-gray-700 font-medium whitespace-pre-line text-justify">
                                 {{ profile.bio_narrative }}
                             </p>
                         </div>
@@ -620,19 +676,21 @@
 
                     <!-- 2. CORE SKILLS -->
                     {% if skills %}
-                    <div id="skills-pc" class="relative scroll-mt-24">
-                        <h2 class="text-3xl font-serif-pc font-bold text-black mb-10">Core Skills</h2>
+                    <div id="skills-pc" class="relative scroll-mt-32 reveal-on-scroll">
+                        <h2 class="text-[44px] font-serif-pc font-bold text-black mb-12 tracking-tight">Core Skills</h2>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-[95%]">
                             {% for skill in skills %}
-                            <div class="p-6 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-black transition-colors cursor-default group">
-                                <div class="flex items-start justify-between gap-4 mb-3">
-                                    <span class="text-[17px] font-bold text-gray-900 group-hover:text-black">{{ skill.name }}</span>
-                                    <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest bg-gray-100 px-2 py-1 rounded">{{ skill.get_level_display }}</span>
+                            <div class="card-hover-magic p-10 bg-white border border-gray-200 rounded-[2rem] shadow-sm cursor-default group">
+                                <div class="relative z-20">
+                                    <div class="flex items-start justify-between gap-4 mb-5">
+                                        <span class="text-[20px] font-bold text-gray-900 transition-colors group-hover:text-black">{{ skill.name }}</span>
+                                        <span class="text-[10px] font-extrabold text-gray-500 uppercase tracking-[0.2em] bg-gray-100 px-3 py-1.5 rounded-lg">{{ skill.get_level_display }}</span>
+                                    </div>
+                                    {% if skill.description %}
+                                    <p class="text-[15px] text-gray-600 leading-[1.8]">{{ skill.description }}</p>
+                                    {% endif %}
                                 </div>
-                                {% if skill.description %}
-                                <p class="text-[14px] text-gray-500 leading-relaxed">{{ skill.description }}</p>
-                                {% endif %}
                             </div>
                             {% endfor %}
                         </div>
@@ -641,28 +699,28 @@
 
                     <!-- 3. PROFESSIONAL HISTORY -->
                     {% if experiences %}
-                    <div id="exp-pc" class="relative scroll-mt-24">
-                        <h2 class="text-3xl font-serif-pc font-bold text-black mb-10">Professional History</h2>
+                    <div id="exp-pc" class="relative scroll-mt-32 reveal-on-scroll">
+                        <h2 class="text-[44px] font-serif-pc font-bold text-black mb-16 tracking-tight">Professional History</h2>
 
-                        <div class="relative border-l-[3px] border-gray-200 ml-4 space-y-14">
+                        <div class="relative border-l-[4px] border-gray-200 ml-6 space-y-20">
                             {% for exp in experiences %}
-                            <div class="relative pl-10 group">
+                            <div class="relative pl-14 group">
                                 <!-- Node -->
-                                <span class="absolute -left-[13px] top-1.5 h-6 w-6 rounded-full bg-white border-4 {% if exp.is_current %}border-black{% else %}border-gray-300{% endif %} transition-colors group-hover:border-black"></span>
+                                <span class="absolute -left-[18px] top-1.5 h-8 w-8 rounded-full bg-white border-[5px] {% if exp.is_current %}border-black{% else %}border-gray-300{% endif %} transition-colors duration-500 group-hover:border-black shadow-sm"></span>
 
                                 <!-- Meta -->
-                                <div class="flex flex-wrap items-center gap-3 mb-2">
-                                    <span class="text-xs font-mono font-bold text-gray-400 uppercase">
-                                        {{ exp.start_date|date:"F Y" }} — {% if exp.is_current %}<span class="text-black bg-gray-100 px-2 py-0.5 rounded ml-1">Present</span>{% else %}{{ exp.end_date|date:"F Y" }}{% endif %}
+                                <div class="flex flex-wrap items-center gap-5 mb-5">
+                                    <span class="text-[14px] font-mono font-bold text-gray-500 uppercase tracking-widest">
+                                        {{ exp.start_date|date:"F Y" }} — {% if exp.is_current %}<span class="text-white bg-black px-3 py-1 rounded-md ml-2 shadow-sm">PRESENT</span>{% else %}{{ exp.end_date|date:"F Y" }}{% endif %}
                                     </span>
-                                    <span class="text-[9px] font-bold uppercase tracking-widest border border-gray-200 text-gray-500 px-2 py-0.5 rounded">{{ exp.get_location_type_display }}</span>
+                                    <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] border border-gray-200 text-gray-500 px-4 py-1.5 bg-white rounded-lg shadow-sm">{{ exp.get_location_type_display }}</span>
                                 </div>
 
-                                <h3 class="text-[22px] font-bold text-gray-900 mb-1">{{ exp.role_title }}</h3>
-                                <p class="text-[13px] font-bold text-gray-900 uppercase tracking-widest mb-4">{{ exp.company_name }}</p>
+                                <h3 class="text-[26px] font-bold text-gray-900 mb-2 transition-colors group-hover:text-black">{{ exp.role_title }}</h3>
+                                <p class="text-[14px] font-black text-gray-900 uppercase tracking-[0.2em] mb-6">{{ exp.company_name }}</p>
 
                                 {% if exp.description %}
-                                <p class="text-gray-600 text-[15px] leading-loose max-w-2xl whitespace-pre-line text-justify">
+                                <p class="text-gray-600 text-[17px] leading-[1.9] max-w-[85%] whitespace-pre-line text-justify">
                                     {{ exp.description }}
                                 </p>
                                 {% endif %}
@@ -672,41 +730,38 @@
                     </div>
                     {% endif %}
 
-                    <!-- 4. SELECTED WORKS (Smart Logic: 0, 1, or Many Images) -->
+                    <!-- 4. SELECTED WORKS -->
                     {% if projects %}
-                    <div id="works-pc" class="relative scroll-mt-24">
-                        <h2 class="text-3xl font-serif-pc font-bold text-black mb-10">Selected Works</h2>
+                    <div id="works-pc" class="relative scroll-mt-32 reveal-on-scroll">
+                        <h2 class="text-[44px] font-serif-pc font-bold text-black mb-16 tracking-tight">Selected Works</h2>
 
-                        <div class="grid gap-16">
+                        <div class="grid gap-28 max-w-[95%]">
                             {% for project in projects %}
-                            <div class="group">
+                            <div class="group/project">
 
                                 {% if project.gallery.count == 0 %}
-                                    <!-- No Image Structural Banner -->
-                                    <div class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-8 mb-6 flex items-center gap-5">
-                                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center border border-gray-200 shadow-sm shrink-0">
-                                            <i data-lucide="layout" class="w-5 h-5 text-gray-400"></i>
+                                    <div class="w-full bg-white border border-gray-200 rounded-[2.5rem] p-12 mb-10 flex items-center gap-8 shadow-sm transition-shadow hover:shadow-lg card-hover-magic">
+                                        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center border border-gray-200 shrink-0 relative z-20">
+                                            <i data-lucide="layout" class="w-7 h-7 text-gray-400"></i>
                                         </div>
-                                        <h3 class="text-2xl font-bold text-gray-900 m-0">{{ project.title }}</h3>
+                                        <h3 class="text-[30px] font-bold text-gray-900 m-0 relative z-20">{{ project.title }}</h3>
                                     </div>
                                 {% elif project.gallery.count == 1 %}
-                                    <!-- Stunning Single Cover Image -->
-                                    <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden mb-8 relative bg-gray-100 border border-gray-200 shadow-sm">
-                                        <img src="{{ project.gallery.first.image.url }}" class="absolute inset-0 w-full h-full object-cover">
+                                    <div class="w-full aspect-[16/9] rounded-[2.5rem] overflow-hidden mb-12 relative bg-gray-100 border border-gray-200 shadow-[0_10px_40px_rgb(0,0,0,0.06)] transition-all duration-500 hover:shadow-[0_20px_50px_rgb(0,0,0,0.12)] hover:-translate-y-2 group">
+                                        <img src="{{ project.gallery.first.image.url }}" class="absolute inset-0 w-full h-full object-cover img-hover-zoom">
                                         {% if project.gallery.first.caption %}
-                                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-xs p-5 pt-10 truncate">
+                                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent text-white text-[14px] p-10 pt-20 truncate font-medium">
                                             {{ project.gallery.first.caption }}
                                         </div>
                                         {% endif %}
                                     </div>
                                 {% else %}
-                                    <!-- Beautiful PC Gallery Horizontal Scroll -->
-                                    <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-4 mb-8 pb-4">
+                                    <div class="w-full flex overflow-x-auto snap-x snap-mandatory gallery-scroll gap-8 mb-12 pb-8 -mx-6 px-6">
                                         {% for img in project.gallery.all %}
-                                        <div class="shrink-0 w-4/5 md:w-[65%] aspect-[16/10] rounded-2xl overflow-hidden snap-center relative bg-gray-100 border border-gray-200 shadow-sm">
-                                            <img src="{{ img.image.url }}" class="absolute inset-0 w-full h-full object-cover transition-all duration-700">
+                                        <div class="shrink-0 w-[85%] md:w-[75%] aspect-[16/10] rounded-[2.5rem] overflow-hidden snap-center relative bg-gray-100 border border-gray-200 shadow-[0_10px_40px_rgb(0,0,0,0.06)] transition-all duration-500 hover:shadow-[0_20px_50px_rgb(0,0,0,0.12)] hover:-translate-y-2 group/img">
+                                            <img src="{{ img.image.url }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] group-hover/img:scale-105">
                                             {% if img.caption %}
-                                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent text-white text-xs p-4 pt-8 truncate opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent text-white text-[14px] p-8 pt-20 truncate font-medium opacity-0 group-hover/img:opacity-100 transition-opacity duration-500">
                                                 {{ img.caption }}
                                             </div>
                                             {% endif %}
@@ -715,22 +770,27 @@
                                     </div>
                                 {% endif %}
 
-                                <!-- Story Flow -->
-                                <div>
+                                <div class="px-4">
                                     {% if project.gallery.count > 0 %}
-                                    <h3 class="text-[22px] font-bold text-gray-900 mb-4 group-hover:text-black transition-colors">{{ project.title }}</h3>
+                                    <h3 class="text-[30px] font-bold text-gray-900 mb-6 transition-colors group-hover/project:text-black">{{ project.title }}</h3>
                                     {% endif %}
 
-                                    <div class="flex gap-3 mb-5">
-                                        <span class="px-3 py-1 bg-gray-100 text-[10px] font-bold uppercase tracking-wider rounded-md text-gray-600">{{ project.role }}</span>
+                                    <div class="flex flex-wrap gap-4 mb-8">
+                                        <span class="px-4 py-2 bg-gray-100 text-[11px] font-extrabold uppercase tracking-[0.2em] rounded-lg text-gray-700">{{ project.role }}</span>
                                         {% if project.client_name %}
-                                        <span class="px-3 py-1 border border-gray-200 text-[10px] font-bold uppercase tracking-wider rounded-md text-gray-500">For {{ project.client_name }}</span>
+                                        <span class="px-4 py-2 border border-gray-200 text-[11px] font-extrabold uppercase tracking-[0.2em] rounded-lg text-gray-600">For {{ project.client_name }}</span>
                                         {% endif %}
                                     </div>
 
-                                    <div class="text-gray-700 text-[15px] leading-loose text-justify">
+                                    <div class="text-gray-700 text-[17px] leading-[1.9] mb-10 text-justify max-w-[90%]">
                                         {{ project.description|linebreaks }}
                                     </div>
+
+                                    {% if project.link %}
+                                    <a href="{{ project.link }}" target="_blank" class="inline-flex items-center gap-3 text-[12px] font-extrabold text-black uppercase tracking-[0.2em] border-b-2 border-black pb-2 hover:text-gray-500 hover:border-gray-500 transition-all group/link">
+                                        View Full Project <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover/link:-translate-y-1 group-hover/link:translate-x-1"></i>
+                                    </a>
+                                    {% endif %}
                                 </div>
                             </div>
                             {% endfor %}
@@ -740,49 +800,50 @@
 
                     <!-- 5. CREDENTIALS & CV -->
                     {% if profile.cv_file or credentials %}
-                    <div id="certs-pc" class="relative scroll-mt-24">
-                        <h4 class="text-3xl font-serif-pc font-bold text-black mb-10">Credentials</h4>
+                    <div id="certs-pc" class="relative scroll-mt-32 reveal-on-scroll">
+                        <h4 class="text-[44px] font-serif-pc font-bold text-black mb-16 tracking-tight">Credentials</h4>
 
                         {% if profile.cv_file %}
-                        <div class="mb-12">
-                            <a href="{{ profile.cv_file.url }}" target="_blank" class="flex items-center justify-between p-8 bg-black rounded-2xl text-white hover:bg-gray-900 transition-colors group shadow-xl">
-                                <div class="flex items-center gap-6">
-                                    <div class="h-16 w-16 bg-white/10 rounded-xl flex items-center justify-center">
-                                        <i data-lucide="file-check" class="w-8 h-8 text-white"></i>
+                        <div class="mb-16">
+                            <a href="{{ profile.cv_file.url }}" target="_blank" class="flex items-center justify-between p-10 bg-black rounded-[2.5rem] text-white hover:bg-zinc-900 transition-all duration-500 transform hover:-translate-y-2 shadow-[0_20px_40px_rgba(0,0,0,0.2)] group">
+                                <div class="flex items-center gap-8 relative z-20">
+                                    <div class="h-20 w-20 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                                        <i data-lucide="file-check" class="w-10 h-10 text-white"></i>
                                     </div>
                                     <div>
-                                        <h3 class="text-2xl font-bold mb-1">Download Resume / CV</h3>
-                                        <p class="text-white/60 text-xs uppercase tracking-widest font-bold">Official Verified Artifact</p>
+                                        <h3 class="text-[28px] font-bold mb-2">Download Resume / CV</h3>
+                                        <p class="text-white/60 text-[11px] uppercase tracking-[0.25em] font-extrabold">Official Verified Artifact</p>
                                     </div>
                                 </div>
-                                <div class="h-12 w-12 bg-white text-black rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                                    <i data-lucide="download" class="w-5 h-5"></i>
+                                <div class="h-16 w-16 bg-white text-black rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-500 shadow-lg relative z-20">
+                                    <i data-lucide="download" class="w-6 h-6"></i>
                                 </div>
                             </a>
                         </div>
                         {% endif %}
 
                         {% if credentials %}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-[95%]">
                             {% for cred in credentials %}
-                            <div class="p-8 bg-white border border-gray-200 rounded-2xl hover:shadow-lg hover:border-black transition-all">
+                            <div class="card-hover-magic p-12 bg-white border border-gray-200 rounded-[2.5rem]">
+                                <div class="relative z-20">
+                                    <span class="inline-block px-4 py-1.5 bg-gray-50 text-gray-500 text-[10px] font-extrabold uppercase tracking-[0.2em] rounded-lg border border-gray-200 mb-6">{{ cred.year }}</span>
+                                    <h5 class="text-[22px] font-bold text-gray-900 mb-3">{{ cred.degree_title }}</h5>
+                                    <p class="text-[15px] text-gray-600 {% if not cred.personal_reflection %}mb-6{% else %}mb-5{% endif %}">{{ cred.institution }}</p>
 
-                                <span class="inline-block px-3 py-1 bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-widest rounded-md mb-4">{{ cred.year }}</span>
-                                <h5 class="text-[18px] font-bold text-gray-900 mb-2">{{ cred.degree_title }}</h5>
-                                <p class="text-[14px] text-gray-600 {% if not cred.personal_reflection %}mb-5{% else %}mb-4{% endif %}">{{ cred.institution }}</p>
+                                    {% if cred.personal_reflection %}
+                                    <div class="text-[15px] text-gray-600 leading-[1.8] whitespace-pre-line mb-8 border-l-[3px] border-gray-200 pl-5 text-justify">
+                                        {{ cred.personal_reflection }}
+                                    </div>
+                                    {% endif %}
 
-                                {% if cred.personal_reflection %}
-                                <div class="text-[14px] text-gray-600 leading-relaxed whitespace-pre-line mb-6 border-l-[3px] border-gray-200 pl-4">
-                                    {{ cred.personal_reflection }}
+                                    {% if cred.verification_file %}
+                                    <a href="{{ cred.verification_file.url }}" target="_blank" class="group inline-flex items-center gap-3 text-[12px] font-extrabold text-gray-900 border-b-2 border-gray-300 hover:border-black transition-all pb-2 mt-2">
+                                        <span class="tracking-[0.2em]">VIEW PROOF</span>
+                                        <i data-lucide="external-link" class="w-4 h-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"></i>
+                                    </a>
+                                    {% endif %}
                                 </div>
-                                {% endif %}
-
-                                {% if cred.verification_file %}
-                                <a href="{{ cred.verification_file.url }}" target="_blank" class="inline-flex items-center gap-2 text-[11px] font-bold text-gray-900 border-b-2 border-gray-300 hover:border-black transition-all pb-1 mt-2">
-                                    <span>VIEW PROOF</span>
-                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                                </a>
-                                {% endif %}
                             </div>
                             {% endfor %}
                         </div>
@@ -792,15 +853,15 @@
 
                     <!-- 6. ARTICLES & THOUGHTS -->
                     {% if thoughts %}
-                    <div id="thoughts-pc" class="relative scroll-mt-24">
-                        <h2 class="text-3xl font-serif-pc font-bold text-black mb-10">Articles & Thoughts</h2>
+                    <div id="thoughts-pc" class="relative scroll-mt-32 reveal-on-scroll">
+                        <h2 class="text-[44px] font-serif-pc font-bold text-black mb-16 tracking-tight">Articles & Thoughts</h2>
 
-                        <div class="space-y-14">
+                        <div class="space-y-16 max-w-[90%]">
                             {% for thought in thoughts %}
-                            <article class="group cursor-default border-b border-gray-200 pb-10 last:border-0 last:pb-0">
-                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-3">{{ thought.created_at|date:"F d, Y" }}</span>
-                                <h3 class="text-[24px] font-bold text-gray-900 mb-5 group-hover:text-black transition-colors">{{ thought.title }}</h3>
-                                <div class="prose prose-lg prose-gray text-gray-700 leading-loose text-justify">
+                            <article class="group cursor-default border-b border-gray-200/80 pb-12 last:border-0 last:pb-0">
+                                <span class="text-[11px] font-extrabold text-gray-400 uppercase tracking-[0.2em] block mb-5">{{ thought.created_at|date:"F d, Y" }}</span>
+                                <h3 class="text-[28px] font-bold text-gray-900 mb-6 transition-colors group-hover:text-black">{{ thought.title }}</h3>
+                                <div class="prose prose-lg prose-gray text-gray-700 leading-[1.9] text-justify">
                                     {{ thought.content|truncatewords:60|linebreaks }}
                                 </div>
                             </article>
@@ -810,9 +871,9 @@
                     {% endif %}
 
                     <!-- FOOTER -->
-                    <footer class="mt-24 border-t border-gray-200 pt-12 pb-8 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-4">
-                        <p class="font-medium text-gray-500 text-sm tracking-wide">Official Profile for <span class="font-extrabold text-gray-900">{{ user.full_name }}</span></p>
-                        <p class="font-bold text-gray-900 text-[11px] uppercase tracking-[0.2em]">CoreLink Professionals.</p>
+                    <footer class="mt-40 border-t border-gray-200/80 pt-20 pb-8 flex flex-col md:flex-row justify-between items-center gap-6 reveal-on-scroll">
+                        <p class="font-medium text-gray-500 text-[14px] tracking-wide">Official Profile for <span class="font-extrabold text-gray-900">{{ user.full_name }}</span></p>
+                        <p class="font-extrabold text-gray-900 text-[11px] uppercase tracking-[0.2em]">CoreLink Professionals.</p>
                     </footer>
 
                 </div>
@@ -822,7 +883,7 @@
 </div>
 
 <!-- Shared Copy Toast -->
-<div id="share-toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-black text-white px-6 py-3.5 rounded-full shadow-2xl transition-all duration-500 transform translate-y-32 opacity-0 z-[100] font-bold text-[11px] uppercase tracking-widest flex items-center gap-3">
+<div id="share-toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-black text-white px-8 py-4.5 rounded-full shadow-[0_20px_40px_rgb(0,0,0,0.25)] transition-all duration-500 transform translate-y-32 opacity-0 z-[200] font-extrabold text-[11px] uppercase tracking-[0.2em] flex items-center gap-3">
     <i data-lucide="check" class="w-4 h-4 text-white"></i> Link Copied to Clipboard
 </div>
 
@@ -836,7 +897,18 @@
         setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
     }
 
-    // Twin-Scroll Navigation Interceptor (Ensures right panel scrolls instead of window)
+    // Parallax Cover Image (Mobile)
+    window.addEventListener('scroll', () => {
+        if(window.innerWidth < 1024) {
+            const scrolled = window.scrollY;
+            const parallaxImg = document.querySelector('.parallax-cover');
+            if(parallaxImg && scrolled < 400) {
+                parallaxImg.style.transform = `translateY(${scrolled * 0.35}px)`;
+            }
+        }
+    });
+
+    // Twin-Scroll Navigation Interceptor
     document.addEventListener('DOMContentLoaded', () => {
         const rightPanel = document.getElementById('right-panel-scroll');
         const navLinks = document.querySelectorAll('.nav-scroll-link a');
@@ -851,13 +923,48 @@
                         const targetEl = document.getElementById(targetId);
 
                         if(targetEl) {
-                            const topPos = targetEl.offsetTop;
                             rightPanel.scrollTo({
-                                top: topPos - 20,
+                                top: targetEl.offsetTop - 50,
                                 behavior: 'smooth'
                             });
                         }
                     }
+                });
+            });
+        }
+
+        // Scroll Reveal Observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // Magnetic Buttons (PC Only)
+        if(window.innerWidth >= 1024) {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    // Apply subtle magnet physics
+                    btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+                });
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = 'translate(0px, 0px)';
                 });
             });
         }
