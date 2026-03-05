@@ -6,28 +6,33 @@
 
 {% block content %}
 <!--
-    CORELINK ETHIOPIA: ARCHITECTURAL PURITY v6.0
-    Focus: Psychological Flow & Bespoke Community Integration
-    Status: FINAL PRODUCTION RELEASE
+    CORELINK ETHIOPIA: ENTERPRISE UX ARCHITECTURE v7.0
+    Focus: Absolute Hardware Acceleration, Spotlight Physics, Tactile Mobile UX
+    Status: MASTER PRODUCTION
 -->
 
 <!-- DEPENDENCY: Alpine.js -->
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-<!-- TYPOGRAPHY: Plus Jakarta Sans (The typeface of modern authority) -->
+<!-- TYPOGRAPHY: Plus Jakarta Sans -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
     :root {
         --font-main: 'Plus Jakarta Sans', sans-serif;
         --bg-void: #020617;
         --text-luminous: #f8fafc;
-        --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.1);
     }
 
-    html { scroll-behavior: smooth; }
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent; /* Removes mobile tap flash */
+    }
+
     body {
         font-family: var(--font-main);
         background-color: var(--bg-void);
@@ -37,81 +42,144 @@
         -moz-osx-font-smoothing: grayscale;
     }
 
-    /* === PSYCHOLOGICAL ANIMATIONS === */
-    @keyframes drop-in {
-        0% { transform: translateY(-30px) scale(0.95); opacity: 0; }
-        100% { transform: translateY(0) scale(1); opacity: 1; }
+    /* === GPU-ACCELERATED ANIMATIONS === */
+    .reveal-mask {
+        overflow: hidden;
+        position: relative;
     }
-    .nav-entrance {
-        animation: drop-in 1.4s var(--ease-smooth) forwards;
-    }
-
-    @keyframes sheen {
-        0% { transform: translateX(-150%) skewX(-15deg); }
-        100% { transform: translateX(150%) skewX(-15deg); }
-    }
-    .animate-sheen {
-        animation: sheen 4s infinite cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .reveal-mask { overflow: hidden; }
     .reveal-text {
-        animation: revealUp 1.2s var(--ease-smooth) forwards;
-        transform: translateY(110%);
+        animation: revealUp 1.2s var(--ease-fluid) forwards;
+        transform: translate3d(0, 110%, 0) rotate(2deg);
         opacity: 0;
+        transform-origin: left bottom;
+        will-change: transform, opacity;
     }
-    .delay-100 { animation-delay: 0.1s; }
-    .delay-200 { animation-delay: 0.2s; }
-    .delay-300 { animation-delay: 0.3s; }
 
     @keyframes revealUp {
-        0% { transform: translateY(110%); opacity: 0; }
-        100% { transform: translateY(0); opacity: 1; }
+        0% { transform: translate3d(0, 110%, 0) rotate(2deg); opacity: 0; filter: blur(8px); }
+        100% { transform: translate3d(0, 0, 0) rotate(0); opacity: 1; filter: blur(0); }
     }
 
+    .delay-100 { animation-delay: 100ms; }
+    .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; }
+
     @keyframes breathe {
-        0% { transform: scale(1.0); }
-        100% { transform: scale(1.05); }
+        0% { transform: scale(1.0) translateZ(0); }
+        100% { transform: scale(1.06) translateZ(0); }
     }
     .bg-breathe {
-        animation: breathe 60s linear infinite alternate;
+        animation: breathe 35s ease-in-out infinite alternate;
         will-change: transform;
+    }
+
+    /* === CINEMATIC SCROLL REVEAL === */
+    .scroll-fade-up {
+        opacity: 0;
+        transform: translate3d(0, 40px, 0) scale(0.98);
+        transition: opacity 1s var(--ease-fluid), transform 1s var(--ease-fluid);
+        will-change: opacity, transform;
+    }
+    .scroll-fade-up.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* === MOUSE SPOTLIGHT (PC MAGIC UX) === */
+    .spotlight-card {
+        position: relative;
+    }
+    .spotlight-card::before {
+        content: "";
+        position: absolute;
+        inset: -1px; /* Border thickness */
+        border-radius: inherit;
+        background: radial-gradient(
+            600px circle at var(--mouse-x) var(--mouse-y),
+            rgba(255,255,255,0.4),
+            transparent 40%
+        );
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.5s;
+    }
+    .spotlight-card:hover::before {
+        opacity: 1;
+    }
+    .spotlight-content {
+        background: inherit;
+        border-radius: inherit;
+        height: 100%;
+        width: 100%;
     }
 
     .text-balance { text-wrap: balance; }
 </style>
 
 <!--
-    I. THE CENTERED COMMAND NODE
-    Unified, Sticky, Zero-Distraction.
+    I. NAVIGATION
+    Distinct Mobile (Top Bar) and PC (Floating Pill) for absolute touch precision.
 -->
-<nav class="fixed top-6 left-0 right-0 z-[100] flex justify-center px-4 pointer-events-none nav-entrance"
-     x-data="{ langOpen: false }">
-    <div class="pointer-events-auto relative">
-        <div class="flex items-center gap-2 p-1.5 pl-3 bg-white/95 backdrop-blur-2xl border border-white/40 shadow-[0_8px_40px_-12px_rgba(255,255,255,0.25)] rounded-full transition-all duration-500 hover:scale-[1.01]">
+
+<!-- MOBILE NAVIGATION -->
+<nav class="lg:hidden fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-2xl border-b border-white/20 shadow-sm transition-all duration-300" x-data="{ langOpen: false }">
+    <div class="px-5 h-16 w-full flex justify-between items-center">
+
+        <!-- Mobile Language Dropdown -->
+        <div class="relative z-50">
+            {% get_current_language as LANGUAGE_CODE %}
+            {% get_available_languages as LANGUAGES %}
+            <button @click="langOpen = !langOpen" class="flex items-center gap-1.5 p-2 -ml-2 rounded-full text-[11px] font-extrabold uppercase tracking-widest text-slate-500 active:scale-95 transition-transform">
+                <span>{{ LANGUAGE_CODE }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-300" :class="langOpen ? 'rotate-180' : ''"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div x-show="langOpen" @click.away="langOpen = false" x-transition.opacity.duration.200ms class="absolute top-full left-0 mt-2 w-40 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-100 overflow-hidden p-1.5" style="display: none;">
+                <form action="{% url 'set_language' %}" method="post" class="flex flex-col gap-1">
+                    {% csrf_token %}
+                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                    {% for language in LANGUAGES %}
+                        <button type="submit" name="language" value="{{ language.0 }}" class="w-full text-left px-4 py-3 rounded-xl text-[11px] font-extrabold uppercase tracking-widest transition-colors {% if language.0 == LANGUAGE_CODE %}bg-slate-900 text-white{% else %}text-slate-600 active:bg-slate-50{% endif %}">
+                            {{ language.1 }}
+                        </button>
+                    {% endfor %}
+                </form>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <a href="{% url 'login' %}" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest active:text-slate-900">{% trans "Log In" %}</a>
+            <a href="{% url 'join_gate' %}" class="bg-slate-900 text-white px-5 py-2.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.2em] shadow-md active:scale-95 transition-transform">
+                {% trans "Join" %}
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- PC NAVIGATION (Floating Glass Pill) -->
+<nav class="hidden lg:flex fixed top-8 left-0 right-0 z-[100] justify-center px-4 pointer-events-none" x-data="{ langOpen: false }">
+    <div class="pointer-events-auto relative group" style="animation: drop-in 1.2s var(--ease-spring) forwards;">
+        <!-- Underglow -->
+        <div class="absolute inset-0 bg-white/10 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+
+        <div class="relative flex items-center gap-4 p-1.5 pl-5 bg-white/80 backdrop-blur-3xl border border-white/50 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] rounded-full transition-all duration-500 hover:shadow-[0_20px_50px_-10px_rgba(0,0,0,0.2)]">
 
             <!-- Language -->
             <div class="relative">
-                {% get_current_language as LANGUAGE_CODE %}
-                {% get_available_languages as LANGUAGES %}
-
-                <button @click="langOpen = !langOpen" class="flex items-center gap-1.5 py-2 pr-2 rounded-full text-xs font-bold uppercase tracking-widest text-slate-600 hover:text-slate-950 transition-colors duration-300 group">
+                <button @click="langOpen = !langOpen" class="flex items-center gap-2 py-2.5 pr-3 rounded-full text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 transition-colors duration-300">
                     <span>
-                        <!-- Loop through languages to find the current one and output its name -->
                         {% for lang_code, lang_name in LANGUAGES %}
-                            {% if lang_code == LANGUAGE_CODE %}
-                                {{ lang_name }}
-                            {% endif %}
+                            {% if lang_code == LANGUAGE_CODE %}{{ lang_name }}{% endif %}
                         {% endfor %}
                     </span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="opacity-40 group-hover:opacity-100 transition-transform duration-300" :class="langOpen ? 'rotate-180' : ''"><path d="m6 9 6 6 6-6"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-50 transition-transform duration-500" :class="langOpen ? 'rotate-180' : ''"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
-                <div x-show="langOpen" @click.away="langOpen = false" class="absolute top-full left-0 mt-3 w-40 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40 overflow-hidden p-1.5" style="display: none;">
-                    <form action="{% url 'set_language' %}" method="post" class="flex flex-col gap-0.5">
+
+                <div x-show="langOpen" x-transition.opacity.translate.y.-10px.duration.300ms @click.away="langOpen = false" class="absolute top-full left-0 mt-4 w-48 bg-white/95 backdrop-blur-2xl rounded-[1.5rem] shadow-[0_30px_60px_rgba(0,0,0,0.15)] border border-white/60 p-2" style="display: none;">
+                    <form action="{% url 'set_language' %}" method="post" class="flex flex-col gap-1">
                         {% csrf_token %}
                         <input name="next" type="hidden" value="{{ request.get_full_path }}">
                         {% for language in LANGUAGES %}
-                            <button type="submit" name="language" value="{{ language.0 }}" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 hover:bg-slate-50 {% if language.0 == LANGUAGE_CODE %}text-slate-950 bg-slate-100{% else %}text-slate-500{% endif %}">
+                            <button type="submit" name="language" value="{{ language.0 }}" class="w-full text-left px-5 py-3.5 rounded-[1rem] text-[11px] font-extrabold uppercase tracking-widest transition-colors {% if language.0 == LANGUAGE_CODE %}bg-slate-900 text-white shadow-sm{% else %}text-slate-500 hover:bg-slate-100 hover:text-slate-900{% endif %}">
                                 {{ language.1 }}
                             </button>
                         {% endfor %}
@@ -119,13 +187,15 @@
                 </div>
             </div>
 
+            <div class="w-px h-5 bg-slate-200"></div>
+
             <!-- Log In -->
-            <a href="{% url 'login' %}" class="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-950 transition-colors duration-300 tracking-wide">{% trans "Log In" %}</a>
+            <a href="{% url 'login' %}" class="px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 transition-colors">{% trans "Log In" %}</a>
 
             <!-- Join CTA -->
-            <a href="{% url 'join_gate' %}" class="group relative overflow-hidden px-6 py-2.5 rounded-full bg-slate-950 text-white shadow-xl shadow-slate-900/20 hover:shadow-slate-900/30 transition-all duration-300 transform active:scale-95">
-                <div class="absolute inset-0 z-0 opacity-20"><div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent -translate-x-full animate-sheen w-full h-full"></div></div>
-                <span class="relative z-10 text-xs font-bold tracking-wide flex items-center gap-2">{% trans "Join CoreLink" %}</span>
+            <a href="{% url 'join_gate' %}" class="relative overflow-hidden px-8 py-3.5 rounded-full bg-slate-950 text-white shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
+                <div class="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 var(--ease-fluid) rounded-full"></div>
+                <span class="relative z-10 text-[11px] font-extrabold uppercase tracking-[0.2em]">{% trans "Join CoreLink" %}</span>
             </a>
         </div>
     </div>
@@ -133,27 +203,37 @@
 
 <!--
     II. HERO
-    Cinematic Scale.
+    Cinematic Scale & Viewport Perfection
 -->
-<header class="relative w-full h-[100dvh] bg-slate-950 overflow-hidden flex flex-col justify-end">
+<header class="relative w-full h-[100dvh] min-h-[600px] bg-slate-950 overflow-hidden flex flex-col justify-end">
+    <!-- Parallax Image -->
     <div class="absolute inset-0 z-0">
-        <img src="{% static 'img/hero_image.jpg' %}" alt="Ethiopia Future" class="w-full h-full object-cover bg-breathe opacity-50">
-        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/40 to-slate-950"></div>
+        <img id="hero-img" src="{% static 'img/hero_image.jpg' %}" alt="Ethiopia Future" class="w-full h-full object-cover bg-breathe opacity-[0.45] scale-105">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-slate-950/20"></div>
     </div>
-    <div class="relative z-10 w-full max-w-[1600px] mx-auto px-6 md:px-12 pb-20 md:pb-32">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+
+    <div class="relative z-10 w-full max-w-[1600px] mx-auto px-6 md:px-12 pb-16 md:pb-32">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
             <div class="lg:col-span-8">
-                <div class="reveal-mask"><h1 class="reveal-text text-white font-black tracking-tighter leading-[0.9]" style="font-size: clamp(3.5rem, 11vw, 9.5rem);">{% trans "CORELINK" %}</h1></div>
-                <div class="reveal-mask"><h1 class="reveal-text delay-100 text-slate-500 font-black tracking-tighter leading-[0.9]" style="font-size: clamp(3.5rem, 11vw, 9.5rem);">{% trans "ETHIOPIA" %}</h1></div>
+                <div class="reveal-mask pb-2"><h1 class="reveal-text text-white font-black tracking-[-0.04em] leading-[0.85] text-[16vw] md:text-[8vw] lg:text-[9.5rem]">{% trans "CORELINK" %}</h1></div>
+                <div class="reveal-mask"><h1 class="reveal-text delay-100 text-slate-500 font-black tracking-[-0.04em] leading-[0.85] text-[16vw] md:text-[8vw] lg:text-[9.5rem]">{% trans "ETHIOPIA" %}</h1></div>
             </div>
-            <div class="lg:col-span-4 lg:mb-4 lg:pl-10">
-                <div class="reveal-mask mb-8"><p class="reveal-text delay-200 text-lg md:text-2xl text-slate-300 font-light leading-relaxed text-balance">{% trans "National Innovation and Talent Hub, an Ethiopian community for collaboration and Innovation" %}</p></div>
-                <div class="reveal-mask"><div class="reveal-text delay-300">
-                    <a href="{% url 'join_gate' %}" class="group inline-flex items-center gap-4 text-white hover:opacity-80 transition-opacity">
-                        <div class="h-14 w-14 rounded-full bg-white text-slate-950 flex items-center justify-center transition-transform duration-500 group-hover:scale-110"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
-                        <span class="text-sm font-bold tracking-widest uppercase">{% trans "Start Your Journey" %}</span>
-                    </a>
-                </div></div>
+            <div class="lg:col-span-4 lg:mb-6 lg:pl-10">
+                <div class="reveal-mask mb-8 md:mb-12">
+                    <p class="reveal-text delay-200 text-base md:text-[22px] text-slate-300 font-normal leading-[1.7] text-balance">
+                        {% trans "National Innovation and Talent Hub, an Ethiopian community for collaboration and Innovation" %}
+                    </p>
+                </div>
+                <div class="reveal-mask">
+                    <div class="reveal-text delay-300 w-full lg:w-auto">
+                        <a href="{% url 'join_gate' %}" class="group flex lg:inline-flex items-center gap-5 text-white hover:text-slate-200 transition-colors w-full lg:w-auto bg-white/5 lg:bg-transparent p-2 lg:p-0 rounded-full border border-white/10 lg:border-none active:scale-[0.98] lg:active:scale-100">
+                            <div class="h-14 w-14 lg:h-16 lg:w-16 rounded-full bg-white text-slate-950 flex shrink-0 items-center justify-center transition-transform duration-500 lg:group-hover:scale-110 shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lg:group-hover:translate-x-1 transition-transform duration-500"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </div>
+                            <span class="text-[12px] lg:text-[13px] font-extrabold tracking-[0.2em] uppercase pr-4 lg:pr-0">{% trans "Start Your Journey" %}</span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -161,24 +241,30 @@
 
 <!--
     III. THE CONTENT PILLAR
-    No Quotes. No Dashes. No Lines.
-    The pure flow of information.
+    Absolute typography. Zero-distraction flow.
 -->
-<section class="bg-white py-24 md:py-48 relative z-20">
+<section class="bg-white py-24 md:py-48 relative z-20 rounded-t-[2.5rem] md:rounded-t-[3rem] -mt-8 md:-mt-10 shadow-[0_-20px_40px_rgba(0,0,0,0.15)]">
     <div class="w-full px-6 md:px-12 max-w-[1400px] mx-auto">
 
-        <div class="flex flex-col items-center text-center mb-32 md:mb-48">
-    <h2 class="text-3xl md:text-5xl lg:text-7xl font-medium text-slate-900 leading-[1.1] tracking-tight max-w-6xl text-balance">
-        {% trans "CoreLink community unites talent and Opportunity to solve problems, innovate, start startups, and find best career opportunities for Ethiopian talent and young professionals." %}
-    </h2>
-</div>
+        <div class="flex flex-col items-center text-center mb-24 md:mb-48 scroll-fade-up">
+            <h2 class="text-[28px] md:text-5xl lg:text-[4.5rem] font-semibold text-slate-900 leading-[1.2] md:leading-[1.1] tracking-[-0.02em] max-w-6xl text-balance">
+                {% trans "CoreLink community unites talent and Opportunity to solve problems, innovate, start startups, and find best career opportunities for Ethiopian talent and young professionals." %}
+            </h2>
+        </div>
 
         <!-- CONTEXTUAL FLOW -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-32 text-lg md:text-xl font-light text-slate-700 leading-relaxed">
-            <div><p>{% trans "CoreLink Ethiopia serves as the definitive national community for collaboration, innovation, and opportunity. By uniting the country’s most promising talent ,from emerging youth and seasoned professionals to visionary business owners ,we are building a collective future. Our mission is to fuel the Ethiopian startup ecosystem and bridge the gap between untapped potential and scalable growth." %}</p></div>
-            <div class="flex flex-col gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-32 text-base md:text-[21px] font-medium text-slate-700 leading-[1.8] md:leading-[1.9]">
+            <div class="scroll-fade-up delay-100">
+                <p>{% trans "CoreLink Ethiopia serves as the definitive national community for collaboration, innovation, and opportunity. By uniting the country’s most promising talent ,from emerging youth and seasoned professionals to visionary business owners ,we are building a collective future. Our mission is to fuel the Ethiopian startup ecosystem and bridge the gap between untapped potential and scalable growth." %}</p>
+            </div>
+            <div class="flex flex-col gap-10 scroll-fade-up delay-200">
                 <p class="text-slate-500">{% trans "From collaborating with like-minded people and finding a co-founder for a business to accessing better job opportunities and long-term career stability, our members get a space for growth, to learn, and to thrive." %}</p>
-                <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-3 text-slate-900 font-bold hover:gap-6 transition-all duration-300">{% trans "Apply for Membership" %}<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                <div>
+                    <a href="{% url 'join_gate' %}" class="group inline-flex items-center gap-4 text-slate-900 font-extrabold text-[12px] md:text-[14px] uppercase tracking-[0.2em] border-b-2 border-slate-900 pb-2 hover:text-slate-500 hover:border-slate-500 transition-all duration-300">
+                        {% trans "Apply for Membership" %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-2 transition-transform duration-500"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -186,65 +272,138 @@
 
 <!--
     IV. BESPOKE FOOTER
-    Grid-Aligned. Custom Community Hub.
+    Grid-Aligned. Custom Community Hub with Spotlight Physics.
 -->
-<footer class="bg-slate-950 text-white py-24 overflow-hidden relative z-20">
+<footer class="bg-slate-950 text-white pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden relative z-20">
     <div class="w-full px-6 md:px-12 max-w-[1600px] mx-auto">
 
-        <!-- 12-Column Grid for Precision -->
+        <!-- 12-Column Grid -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
 
-            <!-- 1. Brand Identity (Span 4) -->
-            <div class="md:col-span-4 flex flex-col justify-between h-full">
+            <!-- 1. Brand Identity -->
+            <div class="md:col-span-4 flex flex-col justify-between h-full scroll-fade-up delay-100 order-last md:order-first mt-12 md:mt-0">
                 <div>
-                    <span class="block text-3xl font-black tracking-tight text-white mb-2">CoreLink</span>
-                    <span class="text-slate-500 text-sm">© 2026 CoreLink Ethiopia</span>
+                    <span class="block text-[32px] md:text-[40px] font-black tracking-tight text-white mb-2 md:mb-4 leading-none">CoreLink</span>
+                    <span class="text-slate-500 text-[11px] md:text-[13px] font-bold tracking-[0.2em] uppercase">© 2026 CoreLink Ethiopia</span>
                 </div>
             </div>
 
-            <!-- 2. Location (Span 3) -->
-            <div class="md:col-span-3">
-                <span class="block text-white font-semibold text-sm mb-6 tracking-wide">{% trans "Location" %}</span>
-                <p class="text-slate-400 text-sm leading-relaxed">Addis Ababa, Ethiopia</p>
+            <!-- 2. Location -->
+            <div class="md:col-span-3 scroll-fade-up delay-100">
+                <span class="block text-slate-500 font-extrabold text-[10px] md:text-[11px] uppercase tracking-[0.2em] mb-4 md:mb-6">{% trans "Location" %}</span>
+                <p class="text-white text-[15px] md:text-[16px] leading-relaxed font-medium">Addis Ababa, Ethiopia</p>
             </div>
 
-            <!-- 3. Contact (Span 3) -->
-            <div class="md:col-span-3">
-                <span class="block text-white font-semibold text-sm mb-6 tracking-wide">{% trans "Contact" %}</span>
-                <div class="flex flex-col gap-3">
-                    <a href="mailto:corelinkethiopia@gmail.com" class="text-slate-400 text-sm hover:text-white transition-colors">corelinkethiopia@gmail.com</a>
-                    <div class="flex items-center gap-2 text-slate-500 text-xs mt-2">
+            <!-- 3. Contact -->
+            <div class="md:col-span-3 scroll-fade-up delay-200">
+                <span class="block text-slate-500 font-extrabold text-[10px] md:text-[11px] uppercase tracking-[0.2em] mb-4 md:mb-6">{% trans "Contact" %}</span>
+                <div class="flex flex-col gap-4">
+                    <a href="mailto:corelinkethiopia@gmail.com" class="text-white text-[15px] md:text-[16px] font-medium hover:text-slate-300 transition-colors">corelinkethiopia@gmail.com</a>
+                    <div class="flex items-center gap-3 text-slate-400 text-[13px] md:text-[14px]">
                         <span>Support Team</span>
-                        <span class="w-1 h-1 rounded-full bg-slate-700"></span>
-                        <a href="https://t.me/corelinkteam" target="_blank" class="hover:text-white transition-colors">@corelinkteam</a>
+                        <span class="w-1 h-1 rounded-full bg-slate-600"></span>
+                        <a href="https://t.me/corelinkteam" target="_blank" class="hover:text-white transition-colors font-semibold">@corelinkteam</a>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. The Community Hub (Span 2) -->
-            <div class="md:col-span-2 flex flex-col justify-start">
-                <span class="block text-white font-semibold text-sm mb-6 tracking-wide">{% trans "Community" %}</span>
+            <!-- 4. Community Hub (Spotlight Card) -->
+            <div class="md:col-span-2 flex flex-col justify-start scroll-fade-up delay-300">
+                <span class="block text-slate-500 font-extrabold text-[10px] md:text-[11px] uppercase tracking-[0.2em] mb-4 md:mb-6">{% trans "Community" %}</span>
 
-                <!-- Bespoke Telegram Card -->
-                <a href="https://t.me/CoreLinkEthiopia" target="_blank" class="group flex flex-col items-start gap-2 p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-300">
-                    <div class="flex items-center justify-between w-full">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400 group-hover:scale-110 transition-transform"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </div>
-                    <div>
-                        <span class="block text-xs font-bold text-white mb-0.5">Join the Hub</span>
-                        <span class="block text-[10px] text-slate-400 group-hover:text-blue-300 transition-colors">t.me/CoreLinkEthiopia</span>
+                <!-- Tactile Spotlight Card -->
+                <a href="https://t.me/CoreLinkEthiopia" target="_blank" class="spotlight-card group block p-px rounded-[1.5rem] bg-white/10 hover:bg-white/20 transition-colors duration-500 active:scale-[0.98]">
+                    <div class="spotlight-content bg-slate-950 flex flex-col items-start gap-4 p-5 md:p-6 rounded-[calc(1.5rem-1px)]">
+                        <div class="flex items-center justify-between w-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400 group-hover:scale-110 group-hover:text-blue-300 transition-all duration-500"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                            <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-blue-500 transition-colors duration-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-500"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="block text-[14px] font-bold text-white mb-1">Join the Hub</span>
+                            <span class="block text-[11px] font-medium text-slate-400 group-hover:text-white transition-colors">t.me/CoreLinkEthiopia</span>
+                        </div>
                     </div>
                 </a>
 
                 <!-- Scroll Top -->
-                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex items-center justify-center w-8 h-8 ml-auto mt-8 border border-white/10 rounded-full hover:bg-white hover:text-slate-950 transition-all duration-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hidden md:flex items-center justify-center w-12 h-12 ml-auto mt-12 border border-white/20 rounded-full hover:bg-white hover:text-slate-950 hover:scale-110 transition-all duration-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
                 </button>
             </div>
 
         </div>
     </div>
 </footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // 1. Hardware-Accelerated Scroll Observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Force GPU usage before animating
+                    entry.target.style.willChange = 'transform, opacity';
+
+                    // Add visible class
+                    // small timeout to ensure browser paints initial state
+                    requestAnimationFrame(() => {
+                        entry.target.classList.add('is-visible');
+                    });
+
+                    // Cleanup will-change after animation to save memory
+                    setTimeout(() => {
+                        entry.target.style.willChange = 'auto';
+                    }, 1200);
+
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-fade-up').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // 2. Spotlight Physics on Hover Cards (PC Only)
+        if(window.innerWidth >= 1024) {
+            document.querySelectorAll('.spotlight-card').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+        }
+
+        // 3. Fluid Hardware Parallax (Mobile + Desktop Optimized)
+        let ticking = false;
+        const heroImg = document.getElementById('hero-img');
+
+        window.addEventListener('scroll', () => {
+            if (!ticking && heroImg) {
+                window.requestAnimationFrame(() => {
+                    const scrolled = window.scrollY;
+                    if(scrolled < window.innerHeight) {
+                        // translate3d forces hardware acceleration on mobile
+                        heroImg.style.transform = `translate3d(0, ${scrolled * 0.3}px, 0) scale(1.05)`;
+                    }
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }, { passive: true }); // passive flag optimizes scroll performance heavily
+    });
+</script>
 
 {% endblock %}
