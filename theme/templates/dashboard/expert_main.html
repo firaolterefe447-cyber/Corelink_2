@@ -62,17 +62,11 @@
 
         <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
-        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="px-5 py-2.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-            <span>{% trans "Share" %}</span> <i data-lucide="share" class="w-3.5 h-3.5"></i>
-        </button>
-
-        <div class="w-px h-5 bg-slate-200 mx-1"></div>
-
-        <!-- Desktop Logout Action -->
+        <!-- Desktop Logout Action (Text Only) -->
         <form action="{% url 'logout' %}" method="post" class="m-0 flex items-center">
             {% csrf_token %}
-            <button type="submit" class="px-5 py-2.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-red-600 hover:bg-red-50/80 transition-all flex items-center gap-2 group">
-                <span>{% trans "Logout" %}</span> <i data-lucide="log-out" class="w-3.5 h-3.5 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"></i>
+            <button type="submit" class="px-5 py-2.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-red-600 hover:bg-red-50/80 transition-all flex items-center">
+                {% trans "Logout" %}
             </button>
         </form>
     </div>
@@ -80,23 +74,20 @@
 
 <!-- MOBILE TOP ACTIONS (CLEAN & MINIMALIST) -->
 <div class="fixed top-4 left-0 right-0 z-50 flex justify-between items-center px-4 md:hidden pointer-events-none gap-2 animate-fade-in-down pt-safe">
+
+    <!-- Mobile Language Toggle -->
     <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-5 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 rounded-full text-[12.5px] font-bold tracking-wider flex items-center justify-center transition-colors">
         {{ request.LANGUAGE_CODE|upper }}
     </button>
 
-    <div class="flex items-center gap-2 pointer-events-none">
-        <button onclick="copyExactProfileLink('{{ user.get_absolute_url }}')" class="pointer-events-auto px-4 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 rounded-full text-[13px] font-bold tracking-tight flex items-center justify-center transition-colors">
-            <span>{% trans "Share Profile" %}</span>
+    <!-- Mobile Logout Action (Text Only) -->
+    <form action="{% url 'logout' %}" method="post" class="pointer-events-auto m-0 flex">
+        {% csrf_token %}
+        <button type="submit" class="px-5 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-red-600 hover:bg-red-50 hover:border-red-200 rounded-full text-[13px] font-bold tracking-tight flex items-center justify-center transition-all active:scale-95" aria-label="{% trans 'Logout' %}">
+            {% trans "Logout" %}
         </button>
+    </form>
 
-        <!-- Mobile Logout Action -->
-        <form action="{% url 'logout' %}" method="post" class="pointer-events-auto m-0 flex">
-            {% csrf_token %}
-            <button type="submit" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-red-600 hover:bg-red-50 hover:border-red-200 rounded-full flex items-center justify-center transition-all active:scale-95" aria-label="{% trans 'Logout' %}">
-                <i data-lucide="log-out" class="w-[18px] h-[18px]"></i>
-            </button>
-        </form>
-    </div>
 </div>
 {% endblock navbar %}
 
@@ -110,7 +101,6 @@
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
         --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
-        --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     body {
@@ -132,7 +122,7 @@
     .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
     .animate-fade-in-down { animation: fadeInDown 0.6s var(--ease-magic) forwards; }
 
-    /* MAGIC ANIMATIONS: Scroll Reveal */
+    /* Scroll Reveal */
     .reveal-on-scroll {
         opacity: 0;
         transform: translateY(24px);
@@ -141,13 +131,13 @@
     }
     .reveal-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
 
-    /* ERGONOMICS & SAFE AREAS */
+    /* Safe Areas */
     .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
     .custom-scroll::-webkit-scrollbar { display: none; }
     .custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* CARD PHYSICS */
+    /* Cards */
     .structural-card {
         background: #FFFFFF;
         border: 1px solid rgba(226, 232, 240, 0.8);
@@ -162,7 +152,7 @@
         transform: translateY(-4px);
     }
 
-    /* BUTTON ERGONOMICS */
+    /* Buttons */
     .btn-soft-blue {
         display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
         border-radius: 9999px; font-weight: 700; background-color: #EFF6FF;
@@ -176,7 +166,6 @@
     }
     .btn-soft-blue:active { transform: scale(0.96); }
 
-    /* OPTIMIZED MANAGE BUTTON */
     .btn-manage {
         display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
         border-radius: 9999px; font-weight: 700; background-color: #FFFFFF;
@@ -191,17 +180,12 @@
     .btn-manage:active { transform: scale(0.96); }
 
     .text-balance { text-wrap: balance; }
-
-    @media (prefers-reduced-motion: reduce) {
-        *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-        .reveal-on-scroll, .animate-fade-in-up, .animate-fade-in-down { opacity: 1; transform: none; animation: none; }
-    }
 </style>
 
 <main class="relative z-10 pt-24 md:pt-32 pb-safe px-4 sm:px-6 md:px-8 max-w-[72rem] mx-auto min-h-[100dvh] w-full overflow-hidden sm:overflow-visible animate-fade-in-up">
 
     <!-- ==============================================
-         HERO: FLUID SCALING IDENTITY
+         HERO: PROFESSIONAL IDENTITY
          ============================================== -->
     <header class="structural-card mb-16 lg:mb-24 overflow-visible w-full border-b-0 hover:transform-none hover:shadow-[0_4px_12px_-2px_rgba(15,23,42,0.03)] transition-none reveal-on-scroll rounded-[24px]">
 
@@ -278,18 +262,18 @@
                     {% endif %}
                 </div>
 
-                <!-- Welcome Box (Humanized & Friendly) -->
+                <!-- Welcome Box (Humanized & Professional) -->
                 <div class="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-2xl p-6 sm:p-8 border border-blue-100 shadow-sm relative overflow-hidden group">
                     <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-200/40 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
                     <div class="relative z-10">
                         <div class="flex items-center gap-2.5 mb-3">
                             <span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100/80 text-blue-600 shadow-sm border border-blue-200/50">
-                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
                             </span>
-                            <span class="font-extrabold text-[#004182] text-[18px] nav-heading tracking-tight">{% trans "Welcome to Corelink" %} </span>
+                            <span class="font-extrabold text-[#004182] text-[18px] nav-heading tracking-tight">{% trans "Build Your Presence" %} </span>
                         </div>
                         <p class="text-[clamp(14.5px,1.5vw,15.5px)] text-[#004182] leading-relaxed font-semibold">
-                            {% trans "Welcome to CoreLink Ethiopia. As you start your professional journey in our community, we encourage you to build a strong profile that truly represents your professional identity and vision. Please scroll down and fill every section with accurate data to ensure you are ready for career opportunities and collaborative projects and Teams. This is also how you stay consistent with your daily learning logs and show the community how you are growing." %}
+                            {% trans "Welcome to CoreLink Ethiopia. Your profile serves as your digital professional identity. A strong, detailed presence makes it significantly easier for the right people, teams, and companies to discover you. Take a moment to thoughtfully fill out the sections below. Sharing your actual experiences, skills, and ongoing progress helps build trust and opens the door to genuine career opportunities and collaborations." %}
                         </p>
                     </div>
                 </div>
@@ -297,13 +281,13 @@
                 <!-- About Section -->
                 <div id="hero-bio" class="w-full relative bg-slate-50/80 rounded-2xl p-6 sm:p-8 border border-slate-100">
                     <h3 class="text-[clamp(16px,1.5vw,18px)] font-extrabold text-slate-900 mb-4 flex items-center gap-2 nav-heading">
-                        <i data-lucide="user" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "The story so far..." %}
+                        <i data-lucide="user" class="w-5 h-5 text-[#0A66C2]"></i> {% trans "Professional Bio" %}
                     </h3>
                     <p class="text-[clamp(15px,1.5vw,16px)] text-slate-700 leading-relaxed whitespace-pre-line font-medium break-words">
                         {% if profile.bio_narrative %}
                             {{ profile.bio_narrative }}
                         {% else %}
-                            <span class="text-slate-400 italic">{% trans "Your story hasn't been written yet! Add a short bio to tell people who you are, what drives you, and the unique perspective you bring to your field." %}</span>
+                            <span class="text-slate-400 italic">{% trans "Provide a brief introduction to who you are as a professional. Share your core focus, what drives your career, and the unique value you bring to a team or project." %}</span>
                             <br>
                             <a href="{% url 'expert_settings' %}" class="mt-4 text-[#0A66C2] font-extrabold hover:underline active:scale-95 inline-flex items-center gap-1.5 transition-transform min-h-[44px]"><i data-lucide="pen-tool" class="w-4 h-4"></i> {% trans "Write your bio" %}</a>
                         {% endif %}
@@ -328,16 +312,16 @@
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Titles & Specialties" %}
+                    {% trans "Professional Roles" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "What do you do best? Add the professional titles that define your expertise so others know exactly how you can help them." %}
+                    {% trans "Your professional titles define your core expertise. By clearly listing your specializations, you help the community understand exactly what you do, ensuring the right opportunities and collaborations find their way to you." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <a href="{% url 'manage_headlines' %}" class="btn-soft-blue flex-1 text-[15px]">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Role" %}
                     </a>
-                    <a href="{% url 'manage_headlines' %}" class="btn-manage" aria-label="{% trans 'Manage Titles' %}">
+                    <a href="{% url 'manage_headlines' %}" class="btn-manage" aria-label="{% trans 'Manage Roles' %}">
                         <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
                     </a>
                 </div>
@@ -359,14 +343,14 @@
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
                         <i data-lucide="tag" class="w-6 h-6 text-blue-400"></i>
                     </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No titles added yet. Define what you do!" %}</p>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No professional roles listed yet." %}</p>
                 </div>
                 {% endfor %}
             </div>
         </div>
     </section>
 
-    <!-- 2. PORTFOLIO & WORK (Broadened for ALL Fields) -->
+    <!-- 2. PORTFOLIO & WORK -->
     <section id="nav-portfolio" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
@@ -374,7 +358,7 @@
                     {% trans "Portfolio & Case Studies" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Showcase your proudest work! Whether it's a deep-dive case study, a published research paper, a community initiative, or a technical project, sharing real examples proves your expertise." %}
+                    {% trans "Sharing real examples of your work—whether it’s a deep research paper, a completed community initiative, or a technical project—proves your capabilities and builds immediate trust with potential partners and employers." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <a href="{% url 'project_create' %}" class="btn-soft-blue flex-1 text-[15px]">
@@ -410,8 +394,8 @@
                     <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-5 shadow-sm border border-slate-100">
                         <i data-lucide="folder-plus" class="w-8 h-8 text-blue-400"></i>
                     </div>
-                    <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "Your showcase is empty" %}</h4>
-                    <p class="text-[14px] text-slate-500 font-medium">{% trans "Share a recent paper, project, or case study you're proud of." %}</p>
+                    <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No portfolio entries available." %}</h4>
+                    <p class="text-[14px] text-slate-500 font-medium">{% trans "Share a recent project or case study to demonstrate your skills." %}</p>
                 </div>
                 {% endfor %}
             </div>
@@ -423,16 +407,16 @@
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Journal & Insights" %}
+                    {% trans "Daily Progress & Learning" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Great professionals never stop learning. Use this space to share your daily insights, ongoing research, or new skills you're picking up." %}
+                    {% trans "Consistency defines success. Logging your daily progress, current research, or newfound insights shows the community your active commitment to growth and naturally connects you with like-minded peers." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <a href="{% url 'thought_create' %}" class="btn-soft-blue flex-1 text-[15px]">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Share Insight" %}
                     </a>
-                    <a href="{% url 'manage_thoughts' %}" class="btn-manage" aria-label="{% trans 'Manage Thoughts' %}">
+                    <a href="{% url 'manage_thoughts' %}" class="btn-manage" aria-label="{% trans 'Manage Entries' %}">
                         <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
                     </a>
                 </div>
@@ -455,7 +439,7 @@
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
                         <i data-lucide="message-square" class="w-6 h-6 text-blue-400"></i>
                     </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No journal entries yet. What's on your mind today?" %}</p>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No daily progress recorded yet." %}</p>
                 </div>
                 {% endfor %}
             </div>
@@ -467,16 +451,16 @@
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Experience & Impact" %}
+                    {% trans "Work History" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Where have you made a difference? Outline your past roles, freelance gigs, or consulting work. A clear history builds immense trust." %}
+                    {% trans "A transparent work history provides a strong professional foundation. Detail your past full-time roles, freelance projects, or volunteer work to give potential employers and collaborators a complete picture of your background." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <a href="{% url 'experience_create' %}" class="btn-soft-blue flex-1 text-[15px]">
                         <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Role" %}
                     </a>
-                    <a href="{% url 'manage_experience' %}" class="btn-manage" aria-label="{% trans 'Manage Experience' %}">
+                    <a href="{% url 'manage_experience' %}" class="btn-manage" aria-label="{% trans 'Manage History' %}">
                         <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
                     </a>
                 </div>
@@ -497,7 +481,7 @@
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
                         <i data-lucide="briefcase" class="w-6 h-6 text-blue-400"></i>
                     </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "Your experience timeline is empty right now." %}</p>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "Your professional timeline is currently empty." %}</p>
                 </div>
                 {% endfor %}
             </div>
@@ -509,10 +493,10 @@
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Skills & Toolkit" %}
+                    {% trans "Core Skills & Tools" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "What are your superpowers? List the tools, methodologies, and soft skills you bring to the table so we can recommend you accurately." %}
+                    {% trans "Detailing your specific skills, methodologies, and the software you use ensures we can effectively connect you with the right roles and teams that require exactly what you bring to the table." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <a href="{% url 'skill_create' %}" class="btn-soft-blue flex-1 text-[15px]">
@@ -543,27 +527,27 @@
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
                         <i data-lucide="zap" class="w-6 h-6 text-blue-400"></i>
                     </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No specialized skills listed yet." %}</p>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No specific skills or tools listed yet." %}</p>
                 </div>
                 {% endfor %}
             </div>
             {% if skills|length > 2 %}
             <div class="mt-4 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[14px] font-bold text-slate-600 w-max inline-block">
-                + {{ skills|length|add:"-2" }} {% trans "more skills configured" %}
+                + {{ skills|length|add:"-2" }} {% trans "more entries added" %}
             </div>
             {% endif %}
         </div>
     </section>
 
-    <!-- 6. DEGREES & CERTIFICATIONS (Broadened Scope) -->
+    <!-- 6. DEGREES & CERTIFICATIONS -->
     <section id="nav-credentials" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Education & Certs" %}
+                    {% trans "Education & Certifications" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Degrees, master's programs, diplomas, or short courses—add them all here! Your educational background highlights your formal dedication." %}
+                    {% trans "Formal education, university degrees, and short courses highlight your dedication to your field. Sharing these credentials securely helps companies quickly verify your academic and professional foundation." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <a href="{% url 'credential_create' %}" class="btn-soft-blue flex-1 text-[15px]">
@@ -589,7 +573,7 @@
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
                         <i data-lucide="award" class="w-6 h-6 text-blue-400"></i>
                     </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No degrees or certificates added yet." %}</p>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "Your educational background has not been provided yet." %}</p>
                 </div>
                 {% endfor %}
             </div>
@@ -601,10 +585,10 @@
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Contact & Network" %}
+                    {% trans "Contact Details" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-6">
-                    {% trans "How should people reach you? Add your preferred contact methods and links to your professional profiles or personal websites." %}
+                    {% trans "Make it easy for interested professionals to reach you. Providing your preferred contact methods and digital links ensures you never miss out on important messages or collaboration requests." %}
                 </p>
 
                 <!-- Updated Multi-Button Layout -->
@@ -617,8 +601,8 @@
                             <i data-lucide="link" class="w-4 h-4"></i> {% trans "Add Link" %}
                         </a>
                     </div>
-                    <a href="{% url 'expert_network' %}" class="btn-manage w-full" aria-label="{% trans 'Manage Network' %}">
-                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage All Connections" %}
+                    <a href="{% url 'expert_network' %}" class="btn-manage w-full" aria-label="{% trans 'Manage Networking Info' %}">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage Info" %}
                     </a>
                 </div>
             </div>
@@ -630,7 +614,7 @@
                 {% for contact in contact_methods|slice:":2" %}
                 <div class="structural-card rounded-[24px] p-6 bg-white flex items-center gap-4 hover:border-blue-200 hover:shadow-md transition-all w-full">
                     <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
-                        <i data-lucide="mail" class="w-5 h-5 text-[#0A66C2]"></i>
+                        <i data-lucide="{{ contact.icon_name }}" class="w-5 h-5 text-[#0A66C2]"></i>
                     </div>
                     <div class="flex flex-col overflow-hidden">
                         <span class="text-[11.5px] text-slate-500 mb-0.5 uppercase tracking-wider font-extrabold">{{ contact.type|default:_("Contact Info") }}</span>
@@ -639,12 +623,12 @@
                 </div>
                 {% endfor %}
 
-                <!-- EXACTLY 2 SOCIAL LINKS (HIDING RAW URL) -->
+                <!-- EXACTLY 2 SOCIAL LINKS -->
                 {% for social in social_links|slice:":2" %}
                 <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="structural-card rounded-[24px] p-6 bg-white flex items-center justify-between hover:border-[#0A66C2] hover:shadow-lg hover:shadow-blue-500/10 transition-all group w-full">
                     <div class="flex items-center gap-4">
                         <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center shrink-0 group-hover:bg-[#0A66C2] transition-colors duration-300">
-                            <i data-lucide="external-link" class="w-5 h-5 text-[#0A66C2] group-hover:text-white transition-colors"></i>
+                            <i data-lucide="{{ social.icon_slug }}" class="w-5 h-5 text-[#0A66C2] group-hover:text-white transition-colors"></i>
                         </div>
                         <span class="text-[16px] font-extrabold text-slate-900 group-hover:text-[#0A66C2] transition-colors">{{ social.platform_name|default:_("External Link") }}</span>
                     </div>
@@ -658,7 +642,7 @@
                 <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
                     <i data-lucide="share-2" class="w-6 h-6 text-blue-400"></i>
                 </div>
-                <p class="text-[15px] text-slate-500 font-bold">{% trans "It's quiet here. Add an email, phone number, or website link." %}</p>
+                <p class="text-[15px] text-slate-500 font-bold">{% trans "No direct contact details or external links are provided." %}</p>
             </div>
             {% endif %}
         </div>
@@ -689,22 +673,22 @@
     </div>
     <div class="px-4 py-3 overflow-y-auto custom-scroll space-y-1 mb-safe w-full">
         <button onclick="jumpToSection('nav-headlines')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Titles & Specialties" %}
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Professional Roles" %}
         </button>
         <button onclick="jumpToSection('nav-portfolio')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
             <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="folder" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Portfolio & Case Studies" %}
         </button>
         <button onclick="jumpToSection('nav-thoughts')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Journal & Insights" %}
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Daily Progress & Learning" %}
         </button>
         <button onclick="jumpToSection('nav-experience')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="briefcase" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Experience & Impact" %}
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="briefcase" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Work History" %}
         </button>
         <button onclick="jumpToSection('nav-skills')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="cpu" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Skills & Toolkit" %}
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="cpu" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Core Skills & Tools" %}
         </button>
         <button onclick="jumpToSection('nav-credentials')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Education & Certs" %}
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Education & Certifications" %}
         </button>
         <button onclick="jumpToSection('nav-connect')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
             <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="link-2" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Contact Details" %}
