@@ -18,11 +18,6 @@
 {% endblock %}
 
 {% block navbar %}
-<!-- Reading Progress Bar -->
-<div class="fixed top-0 left-0 w-full h-1 z-[200] pointer-events-none">
-    <div id="scroll-progress" class="h-full bg-zinc-900 w-0 transition-all duration-150 ease-out shadow-[0_0_10px_rgba(0,0,0,0.2)]"></div>
-</div>
-
 <!-- MOBILE ONLY NAVBAR (Editorial Minimalist) -->
 <nav class="lg:hidden sticky top-0 z-[100] bg-white/70 backdrop-blur-2xl border-b border-zinc-200/50 transition-all duration-500 h-16 print:hidden">
     <div class="px-5 w-full h-full relative flex justify-between items-center">
@@ -885,27 +880,6 @@
         setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
     }
 
-    // Scroll Progress Logic
-    const progressBar = document.getElementById('scroll-progress');
-    const rightPanel = document.getElementById('right-panel-scroll');
-
-    function updateProgress() {
-        let scrolled = 0;
-        if (window.innerWidth >= 1024 && rightPanel) {
-            const winScroll = rightPanel.scrollTop;
-            const height = rightPanel.scrollHeight - rightPanel.clientHeight;
-            scrolled = (winScroll / height) * 100;
-        } else {
-            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            scrolled = (winScroll / height) * 100;
-        }
-        if(progressBar) progressBar.style.width = scrolled + "%";
-    }
-
-    window.addEventListener('scroll', updateProgress);
-    if (rightPanel) rightPanel.addEventListener('scroll', updateProgress);
-
     // Parallax Cover Image (Mobile)
     window.addEventListener('scroll', () => {
         if(window.innerWidth < 1024) {
@@ -919,6 +893,7 @@
 
     // Twin-Scroll Navigation Interceptor
     document.addEventListener('DOMContentLoaded', () => {
+        const rightPanel = document.getElementById('right-panel-scroll');
         const navLinks = document.querySelectorAll('.nav-scroll-link a');
 
         if(rightPanel && navLinks.length > 0) {
