@@ -2,6 +2,20 @@ from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.contrib import messages
 import re
+import operator
+from functools import reduce
+from django.db.models import Q, Case, When, IntegerField, F, Value
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator
+from accounts.models import CustomUser
+from workspace.models import ChatMessage
+import operator
+from functools import reduce
+from django.db.models import Q, Case, When, IntegerField, F, Value
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator
+from accounts.models import CustomUser
+from workspace.models import ChatMessage
 from watson.models import SearchEntry
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
@@ -38,15 +52,18 @@ from workspace.models import ChatMessage  # Keep this for your inbox badge
 # ------------------------------------------------------------------------------
 # 1. THE NEXUS FEED (THE SMART PEOPLE DIRECTORY)
 # ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+# 1. THE NEXUS FEED (THE "MAGIC" DISCOVERY ENGINE)
+# ------------------------------------------------------------------------------
 def nexus_feed(request):
     """
     The Global People Discovery Engine.
-    Uses a 'Deep ORM Matrix' for highly forgiving, ChatGPT-like search.
+    Features Semantic Synonyms, Weighted Keyword Scoring, and Hybrid Ranking.
     """
     query = request.GET.get('q', '').strip()
     role_filter = request.GET.get('role', 'ALL')
 
-    # A. PREPARE BASE QUERY (Temporarily hiding ADMIN and FOUNDER)
+    # A. PREPARE BASE QUERY (Hide ADMIN and FOUNDER temporarily)
     base_users = CustomUser.objects.filter(is_active=True).exclude(role__in=['ADMIN', 'FOUNDER']).select_related(
         'visionary_profile',
         'expert_profile',
@@ -55,7 +72,7 @@ def nexus_feed(request):
         'company_memberships__company'
     )
 
-    # B. MERITOCRATIC SCORING ALGORITHM
+    # B. MERITOCRATIC BASE SCORING
     scored_users = base_users.annotate(
         score_avatar=Case(When(avatar='', then=0), default=20, output_field=IntegerField()),
         score_verified=Case(When(is_verified=True, then=10), default=0, output_field=IntegerField()),
@@ -69,50 +86,92 @@ def nexus_feed(request):
         total_quality=F('score_avatar') + F('score_verified') + F('admin_score')
     )
 
-    # C. THE CHATGPT-STYLE FORGIVING SEARCH
+    # C. THE "MAGIC" AI-LIKE SEARCH ENGINE
     if query:
-        # 1. Clean the input and split into separate words
+        # 1. Clean input
         clean_query = re.sub(r'[^\w\s]', '', query).lower()
-        words = [w for w in clean_query.split() if len(w) > 2]
-        if not words:
-            words = [query.lower()]  # Fallback for short searches like "IT" or "AI"
+        base_words = [w for w in clean_query.split() if len(w) > 2]
+        if not base_words:
+            base_words = [query.lower()]
 
-        # 2. Build a massive cross-table search matrix
-        combined_q = Q()
-        for word in words:
-            word_q = (
-                # Core Identity
-                    Q(full_name__icontains=word) |
-                    Q(current_location__icontains=word) |
+        # 2. THE SYNONYM BRAIN (Add your own industry buzzwords here over time!)
+        SYNONYM_MATRIX = {
+            'ai': ['artificial intelligence', 'machine learning', 'ml', 'deep learning'],
+            'dev': ['developer', 'engineer', 'programmer', 'coding', 'software'],
+            'frontend': ['react', 'vue', 'angular', 'ui', 'css'],
+            'backend': ['django', 'python', 'node', 'api', 'database'],
+            'design': ['designer', 'ui/ux', 'figma', 'creative'],
+            'startup': ['founder', 'entrepreneur', 'ceo', 'business'],
+            'data': ['analytics', 'scientist', 'big data', 'sql']
+        }
 
-                    # Visionary Deep Tables (Students/Talent)
+        # Automatically expand the user's search with synonyms!
+        expanded_words = set(base_words)
+        for word in base_words:
+            for key, synonyms in SYNONYM_MATRIX.items():
+                if word == key or word in synonyms:
+                    expanded_words.update(synonyms)
+                    expanded_words.add(key)
+
+        # 3. DYNAMIC WEIGHTED SCORING
+        annotations = {}
+        relevance_fields = []
+
+        for i, word in enumerate(expanded_words):
+            # +50 Pts: High Value Matches (Headline, Job Title, Specific Skills)
+            high_key = f'match_high_{i}'
+            annotations[high_key] = Case(
+                When(
                     Q(visionary_profile__headline__icontains=word) |
-                    Q(visionary_profile__bio_narrative__icontains=word) |
-                    Q(visionary_profile__field_of_interest__icontains=word) |
-                    Q(visionary_profile__learning_targets__skill_name__icontains=word) |
-                    Q(visionary_profile__projects__name__icontains=word) |
-
-                    # Expert Deep Tables (Professionals)
-                    Q(expert_profile__bio_narrative__icontains=word) |
                     Q(expert_profile__headlines__title__icontains=word) |
                     Q(expert_profile__skills__name__icontains=word) |
-                    Q(expert_profile__experiences__role_title__icontains=word) |
-                    Q(expert_profile__experiences__company_name__icontains=word) |
-
-                    # Founder Deep Tables (Companies)
-                    Q(company_memberships__company__name__icontains=word) |
-                    Q(company_memberships__company__sector__icontains=word) |
-                    Q(company_memberships__company__mission_stmt__icontains=word) |
-                    Q(company_memberships__job_title__icontains=word)
+                    Q(company_memberships__job_title__icontains=word),
+                    then=Value(50)
+                ), default=Value(0), output_field=IntegerField()
             )
-            # 3. Use "OR" logic (|=). If a user types 3 words, they just need to match ONE of them to appear!
-            combined_q |= word_q
 
-        # 4. Apply the search and use .distinct() so users don't appear twice!
-        results = scored_users.filter(combined_q).distinct().order_by('-total_quality')
+            # +30 Pts: Medium Value Matches (Sector, Field of Interest)
+            med_key = f'match_med_{i}'
+            annotations[med_key] = Case(
+                When(
+                    Q(visionary_profile__field_of_interest__icontains=word) |
+                    Q(company_memberships__company__sector__icontains=word),
+                    then=Value(30)
+                ), default=Value(0), output_field=IntegerField()
+            )
+
+            # +10 Pts: Low Value Matches (Deep Bio, Mission Statements)
+            low_key = f'match_low_{i}'
+            annotations[low_key] = Case(
+                When(
+                    Q(visionary_profile__bio_narrative__icontains=word) |
+                    Q(expert_profile__bio_narrative__icontains=word) |
+                    Q(company_memberships__company__mission_stmt__icontains=word) |
+                    Q(full_name__icontains=word),
+                    then=Value(10)
+                ), default=Value(0), output_field=IntegerField()
+            )
+
+            relevance_fields.extend([high_key, med_key, low_key])
+
+        # 4. SUM IT ALL UP (Compile the Magic Score)
+        if relevance_fields:
+            # Safely add all the dynamic F() objects together
+            total_relevance_expr = reduce(operator.add, (F(field) for field in relevance_fields))
+        else:
+            total_relevance_expr = Value(0, output_field=IntegerField())
+
+        # 5. FILTER AND SORT (Hybrid Ranking!)
+        results = scored_users.annotate(**annotations).annotate(
+            search_relevance=total_relevance_expr,
+            # HYBRID SCORE: Search Match Level + Quality of the Profile
+            absolute_score=F('search_relevance') + F('total_quality')
+        ).filter(
+            search_relevance__gt=0  # Must match AT LEAST one thing
+        ).order_by('-absolute_score', '-date_joined')
 
     else:
-        # BROWSE MODE
+        # BROWSE MODE (No Search)
         results = scored_users.order_by('-total_quality', '-date_joined')
 
     # D. APPLY ROLE FILTER
@@ -124,7 +183,6 @@ def nexus_feed(request):
     page_number = request.GET.get('page')
     people_page = paginator.get_page(page_number)
 
-    # F. UNREAD MESSAGES BADGE
     unread_count = 0
     if request.user.is_authenticated:
         unread_count = ChatMessage.objects.filter(receiver=request.user, is_read=False).count()
