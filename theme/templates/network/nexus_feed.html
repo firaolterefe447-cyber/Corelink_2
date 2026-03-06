@@ -2,30 +2,22 @@
 {% load static i18n %}
 
 {% block meta_tags %}
-<!-- PREMIUM TELEGRAM / SOCIAL PREVIEW CARDS -->
-<meta property="og:title" content="CoreLink Ethiopia | Exclusive Talent Directory">
-<meta property="og:description" content="Discover and connect with top Founders, Visionaries, and Experts building the future of Ethiopia. Browse verified profiles and join the network today.">
-<meta property="og:image" content="https://corelink.et/static/img/nexus_preview_banner.jpg"> <!-- Replace with real banner -->
+<!-- TELEGRAM / SOCIAL PREVIEW -->
+<meta property="og:title" content="CoreLink Ethiopia - Talent Directory">
+<meta property="og:description" content="Discover and connect with Founders, Visionaries, and Experts building the future of Ethiopia.">
+<meta property="og:image" content="https://corelink.et/static/img/nexus_preview_banner.jpg">
 <meta property="og:url" content="https://corelink.et{{ request.path }}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="CoreLink Ethiopia">
-
-<!-- TWITTER LARGE CARD PREVIEW -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CoreLink Ethiopia | Talent Directory">
-<meta name="twitter:description" content="Discover and connect with top Founders, Visionaries, and Experts building the future of Ethiopia.">
-<meta name="twitter:image" content="https://corelink.et/static/img/nexus_preview_banner.jpg">
-<meta name="theme-color" content="#0A66C2">
 {% endblock %}
 
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION
+    DESKTOP NAVIGATION (UPDATED WITH INBOX & GUEST LOGIC)
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/85 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
+    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
 
         {% if request.user.is_authenticated %}
             {% if not is_inspector %}
@@ -34,7 +26,7 @@
                 </a>
 
                 <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                    <i data-lucide="layers" class="w-4 h-4 opacity-70"></i> {% trans "Workspace" %}
+                    <i data-lucide="layers" class="w-4 h-4 opacity-70"></i> {% trans "My Workspace" %}
                 </a>
 
                 <a href="{% url 'nexus_feed' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:-translate-y-0.5 transition-all flex items-center gap-2" aria-current="page">
@@ -55,7 +47,7 @@
                 </a>
 
                 <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2 group">
-                    <i data-lucide="user-circle" class="w-4 h-4 opacity-70"></i> {% trans "Profile" %}
+                    <i data-lucide="user-circle" class="w-4 h-4 opacity-70"></i> {% trans "My Profile" %}
                 </a>
             {% else %}
                 <!-- Inspector Nav -->
@@ -67,24 +59,25 @@
                 </div>
             {% endif %}
         {% else %}
-            <!-- GUEST NAVIGATION (Unauthenticated) -->
+            <!-- Guest Nav -->
             <div class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-default">
-                <i data-lucide="users" class="w-4 h-4"></i> {% trans "Talent Directory" %}
+                <i data-lucide="users" class="w-4 h-4"></i> {% trans "Network" %}
             </div>
             <a href="{% url 'login' %}?next={{ request.path }}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
                 <i data-lucide="log-in" class="w-4 h-4 opacity-70"></i> {% trans "Log In" %}
             </a>
-            <a href="{% url 'join_gate' %}" class="px-5 py-2.5 rounded-full text-[13px] font-bold text-[#0A66C2] bg-blue-50 hover:bg-blue-100 transition-all flex items-center gap-2 ml-1">
-                {% trans "Join Free" %}
+            <a href="{% url 'join_gate' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4 opacity-70"></i> {% trans "Sign Up" %}
             </a>
         {% endif %}
     </div>
 </div>
 
-<!-- MOBILE TOP ACTIONS -->
+<!-- MOBILE TOP ACTIONS (CLEAN UX WITH MENU) -->
 <div class="fixed top-4 left-0 right-0 z-50 flex justify-between items-center px-4 md:hidden pointer-events-none pt-safe animate-fade-in-down">
     <div class="pointer-events-auto flex items-center gap-2">
-        <button id="mobile-menu-btn" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-95">
+        <!-- Hamburger Menu Toggle -->
+        <button id="mobile-menu-btn" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#0A66C2]/20">
             <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
 
@@ -106,48 +99,39 @@
             {% endif %}
         </a>
         {% elif not request.user.is_authenticated %}
-        <a href="{% url 'login' %}?next={{ request.path }}" class="relative px-5 py-2.5 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] rounded-full text-[13px] font-bold transition-all flex items-center gap-2 active:scale-95">
-            <i data-lucide="log-in" class="w-4 h-4 text-[#0A66C2]"></i> {% trans "Sign In" %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="relative px-5 py-2.5 bg-[#0A66C2]/95 backdrop-blur-xl border border-[#0A66C2]/50 shadow-lg shadow-blue-500/25 text-white hover:bg-[#004182] rounded-full text-[13px] font-bold transition-all flex items-center gap-2 active:scale-95">
+            <i data-lucide="log-in" class="w-4 h-4"></i> {% trans "Log In" %}
         </a>
         {% endif %}
     </div>
 </div>
 
-<!-- MOBILE DRAWER NAVIGATION (GATED) -->
+<!-- MOBILE DRAWER NAVIGATION -->
 <div id="mobile-drawer" class="fixed inset-0 z-[100] hidden">
-    <div id="drawer-backdrop" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+    <!-- Drawer Backdrop -->
+    <div id="drawer-backdrop" class="absolute inset-0 bg-slate-900/30 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
 
+    <!-- Drawer Content -->
     <div id="drawer-content" class="absolute top-0 left-0 bottom-0 w-[280px] bg-white shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col pt-safe">
         <div class="px-5 py-4 flex items-center justify-between border-b border-slate-100">
             <span class="font-bold text-slate-800 text-[15px] flex items-center gap-2">
                 <i data-lucide="compass" class="w-4 h-4 text-[#0A66C2]"></i> Navigation
             </span>
-            <button id="close-drawer-btn" class="w-8 h-8 flex items-center justify-center bg-slate-100 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-200 active:scale-95 transition-all">
+            <button id="close-drawer-btn" class="w-8 h-8 flex items-center justify-center bg-slate-100 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-200 active:scale-95 transition-all focus:outline-none">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
-
         <div class="p-4 flex flex-col gap-2">
             <a href="#" class="px-4 py-3.5 rounded-xl bg-blue-50 text-[#0A66C2] font-bold text-[14.5px] flex items-center gap-3 border border-blue-100/50 shadow-sm cursor-default">
-                <i data-lucide="users" class="w-5 h-5"></i> {% trans "Talent Directory" %}
+                <i data-lucide="users" class="w-5 h-5"></i> {% trans "Discover People" %}
             </a>
-
             {% if request.user.is_authenticated %}
-                <a href="{% url 'nexus_posts' %}" class="px-4 py-3.5 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-[14.5px] flex items-center gap-3 transition-colors active:scale-[0.98]">
-                    <i data-lucide="message-square" class="w-5 h-5"></i> {% trans "Posts" %}
-                </a>
-                <a href="{% url 'team_nexus' %}" class="px-4 py-3.5 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-[14.5px] flex items-center gap-3 transition-colors active:scale-[0.98]">
-                    <i data-lucide="boxes" class="w-5 h-5"></i> {% trans "Teams" %}
-                </a>
-            {% else %}
-                <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-2">
-                    <a href="{% url 'login' %}?next={{ request.path }}" class="px-4 py-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors">
-                        <i data-lucide="log-in" class="w-4 h-4"></i> {% trans "Log In" %}
-                    </a>
-                    <a href="{% url 'join_gate' %}" class="px-4 py-3 rounded-xl bg-[#0A66C2] text-white font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-[#004182] transition-colors shadow-md">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i> {% trans "Create Account" %}
-                    </a>
-                </div>
+            <a href="{% url 'nexus_posts' %}" class="px-4 py-3.5 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-[14.5px] flex items-center gap-3 transition-colors active:scale-[0.98]">
+                <i data-lucide="message-square" class="w-5 h-5"></i> {% trans "Posts" %}
+            </a>
+            <a href="{% url 'team_nexus' %}" class="px-4 py-3.5 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-[14.5px] flex items-center gap-3 transition-colors active:scale-[0.98]">
+                <i data-lucide="boxes" class="w-5 h-5"></i> {% trans "Teams" %}
+            </a>
             {% endif %}
         </div>
     </div>
@@ -175,18 +159,13 @@
         overflow-x: hidden;
     }
     h1, h2, h3, h4, h5, h6, .nav-heading { font-family: var(--font-heading); letter-spacing: -0.02em; }
-
-    /* Ensure bottom padding accounts for Guest Floating CTA */
-    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + {% if request.user.is_authenticated %}6rem{% else %}8rem{% endif %}); }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes pulseSoft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-
     .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
     .animate-fade-in-down { animation: fadeInDown 0.6s var(--ease-magic) forwards; }
-    .animate-pulse-soft { animation: pulseSoft 2s infinite ease-in-out; }
 
     .structural-card {
         background: #FFFFFF;
@@ -201,14 +180,6 @@
         box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.01);
         transform: translateY(-4px);
     }
-    .user-card::before {
-        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-        background: linear-gradient(90deg, transparent, transparent);
-        transition: background 0.4s ease; border-radius: clamp(1.25rem, 3vw, 1.5rem) clamp(1.25rem, 3vw, 1.5rem) 0 0;
-    }
-    .user-card:hover::before {
-        background: linear-gradient(90deg, #0A66C2, #38BDF8);
-    }
 </style>
 
 <div class="relative z-10 max-w-[80rem] mx-auto pb-safe min-h-screen pt-28 md:pt-32 animate-fade-in-up">
@@ -216,36 +187,26 @@
     <!-- THE DISCOVERY COMMAND CENTER -->
     <div class="px-4 md:px-8 mb-10 max-w-3xl mx-auto flex flex-col items-center">
 
-        <!-- Desktop Tab Toggle (GATED FOR GUESTS) -->
-        {% if request.user.is_authenticated %}
-        <div class="hidden md:flex justify-center mb-10 animate-fade-in-down">
+        <!-- Desktop Tab Toggle (Hidden on Mobile) -->
+        <div class="hidden md:flex justify-center mb-10">
             <div class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.03)] flex flex-wrap items-center justify-center gap-1">
                 <div class="px-6 py-2.5 rounded-xl text-[14px] font-extrabold tracking-wide flex items-center justify-center gap-2 bg-blue-50 text-[#0A66C2] cursor-default border border-blue-100/50 shadow-sm">
                     <i data-lucide="users" class="w-4 h-4"></i> {% trans "Discover People" %}
                 </div>
+                {% if request.user.is_authenticated %}
                 <a href="{% url 'nexus_posts' %}" class="px-6 py-2.5 rounded-xl text-[14px] font-bold tracking-wide transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                     <i data-lucide="message-square" class="w-4 h-4"></i> {% trans "Posts" %}
                 </a>
                 <a href="{% url 'team_nexus' %}" class="px-6 py-2.5 rounded-xl text-[14px] font-bold tracking-wide transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                     <i data-lucide="boxes" class="w-4 h-4"></i> {% trans "Teams" %}
                 </a>
+                {% endif %}
             </div>
         </div>
-        {% endif %}
 
-        <!-- DYNAMIC HERO MESSAGING -->
-        <div class="text-center mb-6 px-2 w-full max-w-2xl">
-            {% if not request.user.is_authenticated %}
-                <span class="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-blue-50/80 text-[#0A66C2] text-[12px] font-bold tracking-wide mb-4 uppercase shadow-sm border border-blue-100">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Open Network Preview
-                </span>
-                <h1 class="text-[28px] md:text-[34px] font-extrabold text-slate-900 mb-3 tracking-tight nav-heading">
-                    Discover Ethiopia's Top Talent
-                </h1>
-                <p class="text-[15px] md:text-[16px] text-slate-600 font-medium leading-relaxed max-w-lg mx-auto">
-                    Browse verified profiles of Founders, Experts, and Visionaries. <br class="hidden md:block">Log in to unlock messaging and full network access.
-                </p>
-            {% elif user.role == 'FOUNDER' %}
+        <!-- DYNAMIC ROLE-BASED HERO MESSAGING (COMPACT & HIGH UX) -->
+        <div class="text-center mb-6 px-2 w-full max-w-xl">
+            {% if user.role == 'FOUNDER' %}
                 <p class="text-[14px] md:text-[15px] text-slate-600 font-medium leading-relaxed">
                     Discover top talent across Ethiopia. Search by skill, sector, or role to find the perfect fit for your team.
                 </p>
@@ -256,7 +217,7 @@
             {% endif %}
         </div>
 
-        <!-- MAGICAL AI SEARCH BAR -->
+        <!-- MAGICAL AI SEARCH BAR (PREMIUM FLOATING PILL) -->
         <form method="GET" class="relative group z-20 w-full mt-2">
             <div class="relative flex items-center w-full bg-white rounded-full border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)] focus-within:shadow-[0_8px_30px_rgb(10,102,194,0.15)] focus-within:border-[#0A66C2]/50 transition-all duration-400 p-1.5 pl-2">
 
@@ -289,7 +250,7 @@
                 <div class="user-card structural-card w-full p-6 md:p-7 flex flex-col group relative overflow-hidden bg-white">
 
                     <!-- Header Row -->
-                    <div class="flex items-start gap-4 mb-5 relative z-10">
+                    <div class="flex items-start gap-4 mb-5">
                         <div class="shrink-0 h-16 w-16 rounded-full bg-slate-100 overflow-hidden border border-slate-200/80 group-hover:border-[#0A66C2]/40 transition-colors relative shadow-sm">
                             {% if person.avatar %}
                                 <img src="{{ person.avatar.url }}" alt="{{ person.full_name }}" class="h-full w-full object-cover">
@@ -352,11 +313,12 @@
                                     </span>
                                 {% endif %}
                             </div>
+
                         </div>
                     </div>
 
                     <!-- THE NARRATIVE TEXT AREA -->
-                    <div class="mb-5 flex-grow flex flex-col relative z-10">
+                    <div class="mb-5 flex-grow flex flex-col">
                         <div class="bg-slate-50/60 group-hover:bg-slate-50/90 p-6 rounded-2xl border border-slate-100 transition-colors flex flex-col justify-start min-h-[10rem]">
                             <p class="text-[15px] text-slate-700 font-medium leading-relaxed italic line-clamp-4">
                                 "<!-- Narrative Content -->
@@ -390,10 +352,8 @@
                         </div>
                     </div>
 
-                    <!-- Action Buttons (UPDATED FOR OPEN DIRECTORY LOGIC) -->
-                    <div class="pt-5 border-t border-slate-100 flex items-center justify-between gap-3 w-full mt-auto relative z-10">
-
-                        <!-- 1. MESSAGE BUTTON (LOGIC GATE) -->
+                    <!-- Action Buttons -->
+                    <div class="pt-5 border-t border-slate-100 flex items-center justify-between gap-3 w-full mt-auto">
                         {% if request.user.is_authenticated %}
                             {% if request.user != person %}
                                 <a href="{% url 'chat_with' person.id %}" class="flex-1 h-11 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 hover:text-[#0A66C2] rounded-xl text-[14px] font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
@@ -405,14 +365,12 @@
                                 </div>
                             {% endif %}
                         {% else %}
-                            <!-- GUEST USER CLICK -->
-                            <button onclick="openLoginModal('{{ person.full_name|escapejs }}')" class="flex-1 h-11 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-[#0A66C2]/30 hover:text-[#0A66C2] rounded-xl text-[14px] font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
-                                <i data-lucide="lock" class="w-4 h-4 text-slate-400"></i> {% trans "Message" %}
+                            <button onclick="openLoginModal('{{ person.full_name|escapejs }}')" class="flex-1 h-11 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 hover:text-[#0A66C2] rounded-xl text-[14px] font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                                <i data-lucide="lock" class="w-4.5 h-4.5"></i> {% trans "Message" %}
                             </button>
                         {% endif %}
 
-                        <!-- 2. VIEW PROFILE (ALWAYS OPEN) -->
-                        <a href="{{ person.get_absolute_url }}" target="_blank" class="flex-1 h-11 bg-[#0A66C2] text-white hover:bg-[#004182] rounded-xl text-[14px] font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm shadow-blue-500/10 active:scale-95">
+                        <a href="{{ person.get_absolute_url }}" target="_blank" class="flex-1 h-11 bg-[#0A66C2] text-white hover:bg-[#004182] rounded-xl text-[14px] font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
                             <i data-lucide="user" class="w-4.5 h-4.5 text-blue-200"></i> {% trans "Profile" %}
                         </a>
                     </div>
@@ -436,27 +394,6 @@
         </div>
     </div>
 </div>
-
-<!-- GUEST FLOATING CTA BAR (HIGH CONVERSION MAGNET) -->
-{% if not request.user.is_authenticated %}
-<div class="fixed bottom-0 left-0 right-0 z-[90] bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-10px_40px_rgba(10,102,194,0.08)] p-4 md:p-5 transform translate-y-0 transition-transform duration-500 flex justify-center pb-safe animate-fade-in-up">
-    <div class="max-w-5xl w-full flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="text-center md:text-left flex items-center gap-4">
-            <div class="hidden md:flex w-12 h-12 bg-blue-50 rounded-full items-center justify-center text-[#0A66C2] border border-blue-100 shrink-0">
-                <i data-lucide="sparkles" class="w-6 h-6 animate-pulse-soft"></i>
-            </div>
-            <div>
-                <h4 class="text-[16px] md:text-[18px] font-extrabold text-slate-900 leading-tight">Want to connect with these professionals?</h4>
-                <p class="text-[13px] md:text-[14px] text-slate-600 font-medium mt-1">Join CoreLink to message members, discover opportunities, and build your team.</p>
-            </div>
-        </div>
-        <div class="flex items-center gap-3 shrink-0 w-full md:w-auto">
-            <a href="{% url 'login' %}?next={{ request.path }}" class="flex-1 md:flex-none px-6 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-[14px] hover:bg-slate-50 transition-colors text-center active:scale-95">Log In</a>
-            <a href="{% url 'join_gate' %}" class="flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white font-bold text-[14px] shadow-lg shadow-blue-500/20 transition-all active:scale-95 text-center">Create Account Free</a>
-        </div>
-    </div>
-</div>
-{% endif %}
 
 {% if request.user.is_authenticated and not is_inspector %}
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-bottom, 0px); box-sizing: content-box;">
@@ -485,30 +422,30 @@
 </nav>
 {% endif %}
 
-<!-- LOGIN GATE MODAL (PREMIUM UX) -->
-<div id="login-gate-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center px-4 bg-slate-900/40 backdrop-blur-md transition-opacity">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-7 text-center transform scale-100 transition-transform">
+<!-- LOGIN GATE MODAL -->
+<div id="login-gate-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center transform scale-100 transition-transform">
 
-        <div class="w-16 h-16 bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-inner rotate-3">
-            <i data-lucide="lock" class="w-7 h-7 text-[#0A66C2] animate-pulse-soft"></i>
+        <div class="w-14 h-14 bg-blue-50 border border-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="lock" class="w-6 h-6 text-[#0A66C2]"></i>
         </div>
 
-        <h3 class="text-[22px] font-extrabold text-slate-900 mb-2 nav-heading">Unlock Messaging</h3>
-        <p class="text-slate-600 text-[14.5px] font-medium mb-7 leading-relaxed">
-            Join the CoreLink network to securely message <span id="target-name" class="font-bold text-slate-900">this professional</span> and many others.
+        <h3 class="text-[20px] font-extrabold text-slate-900 mb-2 nav-heading">Join to Connect</h3>
+        <p class="text-slate-600 text-[14.5px] font-medium mb-6 leading-relaxed">
+            You must be a member of CoreLink to message <span id="target-name" class="font-bold text-slate-900">this professional</span>.
         </p>
 
         <div class="space-y-3">
-            <a href="{% url 'join_gate' %}" class="block w-full py-3.5 bg-[#0A66C2] hover:bg-[#004182] text-white rounded-xl font-bold text-[14.5px] transition-all shadow-md shadow-blue-500/25 active:scale-95">
-                Create Free Account
+            <a href="{% url 'login' %}?next={{ request.path }}" class="block w-full py-3 bg-[#0A66C2] hover:bg-[#004182] text-white rounded-xl font-bold text-[14px] transition-all shadow-md shadow-blue-500/20 active:scale-95">
+                Log In
             </a>
-            <a href="{% url 'login' %}?next={{ request.path }}" class="block w-full py-3.5 bg-white border-2 border-slate-100 text-slate-700 hover:bg-slate-50 hover:border-slate-200 rounded-xl font-bold text-[14.5px] transition-all active:scale-95">
-                Already a member? Log in
+            <a href="{% url 'join_gate' %}" class="block w-full py-3 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold text-[14px] transition-all active:scale-95">
+                Create Account
             </a>
         </div>
 
-        <button onclick="document.getElementById('login-gate-modal').classList.add('hidden')" class="mt-6 text-[13px] font-semibold text-slate-400 hover:text-slate-600 transition-colors underline decoration-slate-300 underline-offset-4">
-            Continue exploring
+        <button onclick="document.getElementById('login-gate-modal').classList.add('hidden')" class="mt-5 text-[13px] font-semibold text-slate-400 hover:text-slate-600 transition-colors">
+            Just browsing
         </button>
     </div>
 </div>
@@ -519,7 +456,7 @@
         lucide.createIcons();
     }
 
-    // Function to open the Premium Logic Gate Modal
+    // Function to open the Logic Gate Modal
     function openLoginModal(name) {
         document.getElementById('target-name').innerText = name;
         document.getElementById('login-gate-modal').classList.remove('hidden');
