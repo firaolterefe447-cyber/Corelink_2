@@ -13,6 +13,17 @@ from django.http import HttpResponseForbidden
 from django.utils import timezone
 from datetime import timedelta
 from watson import search as watson
+import re
+import operator
+from functools import reduce
+from datetime import timedelta
+
+from django.utils import timezone
+from django.db.models import Q, Case, When, IntegerField, F, Value
+from django.views.generic import ListView
+
+from .models import JobPost, Skill
+from .forms import OpportunitySearchForm
 
 from .models import JobPost, JobApplication
 from .forms import OpportunitySubmissionForm, OpportunitySearchForm
@@ -147,14 +158,21 @@ class OpportunityDeleteView(LoginRequiredMixin, DeleteView):
 # 2. PUBLIC FEED & DISCOVERY
 # ==============================================================================
 
+# ------------------------------------------------------------------------------
+# THE OPPORTUNITY DISCOVERY ENGINE
+# ------------------------------------------------------------------------------
 class OpportunityFeedView(ListView):
+    """
+    Advanced Job Discovery Engine.
+    Uses Semantic Synonym Expansion and Weighted Database Scoring.
+    """
     model = JobPost
     template_name = 'opportunities/public/feed.html'
     context_object_name = 'opportunities'
-    paginate_by = 20
+    paginate_by = 24
 
     def get_queryset(self):
-        # 1. Base QuerySet (No ordering yet)
+        # 1. BASE QUERY (Highly Optimized)
         base_queryset = JobPost.objects.filter(
             status=JobPost.Status.ACTIVE
         ).select_related(
@@ -164,42 +182,143 @@ class OpportunityFeedView(ListView):
         )
 
         form = OpportunitySearchForm(self.request.GET)
-        has_search_query = False
 
-        if form.is_valid():
-            q = form.cleaned_data.get('q')
-            location = form.cleaned_data.get('location')
-            job_type = form.cleaned_data.get('job_type')
-            days_posted = form.cleaned_data.get('days_posted')
-            is_remote = form.cleaned_data.get('is_remote')
-
-            # 🧠 2. SEARCH TEXT (Watson applies Relevance Ranking)
-            if q:
-                base_queryset = watson.filter(base_queryset, q)
-                has_search_query = True
-
-            # Standard Filters
-            if location:
-                base_queryset = base_queryset.filter(location__icontains=location)
-            if job_type:
-                base_queryset = base_queryset.filter(job_type=job_type)
-            if is_remote:
-                base_queryset = base_queryset.filter(is_remote=True)
-            if days_posted:
-                cutoff_date = timezone.now() - timedelta(days=int(days_posted))
-                base_queryset = base_queryset.filter(published_at__gte=cutoff_date)
-
-        # 🚀 3. THE HYBRID RETURN LOGIC
-        if has_search_query:
-            return base_queryset
-        else:
+        # If the form isn't valid or has no data, return the newest active jobs
+        if not form.is_valid():
             return base_queryset.order_by('-published_at', '-created_at')
+
+        # 2. EXTRACT FORM DATA
+        q = form.cleaned_data.get('q', '').strip()
+        location = form.cleaned_data.get('location', '').strip()
+        job_type = form.cleaned_data.get('job_type')
+        level = form.cleaned_data.get('level')
+        days_posted = form.cleaned_data.get('days_posted')
+        is_remote = form.cleaned_data.get('is_remote')
+        requires_challenge = form.cleaned_data.get('requires_challenge')
+
+        # ==============================================================================
+        # LAYER 1: STRICT SHIELD FILTERS (Dropdowns & Checkboxes)
+        # ==============================================================================
+        if is_remote:
+            base_queryset = base_queryset.filter(is_remote=True)
+        if requires_challenge:
+            base_queryset = base_queryset.filter(requires_challenge=True)
+        if job_type:
+            base_queryset = base_queryset.filter(job_type=job_type)
+        if level:
+            base_queryset = base_queryset.filter(level=level)
+        if location:
+            # Check both the specific location field AND if it's remote
+            base_queryset = base_queryset.filter(
+                Q(location__icontains=location) | Q(is_remote=True)
+            )
+        if days_posted:
+            cutoff_date = timezone.now() - timedelta(days=int(days_posted))
+            base_queryset = base_queryset.filter(published_at__gte=cutoff_date)
+
+        # ==============================================================================
+        # LAYER 2: THE "SMART" KEYWORD ENGINE
+        # ==============================================================================
+        if q:
+            # 1. Extract Exact Phrases (e.g., "Software Engineer")
+            exact_phrases = re.findall(r'"([^"]*)"', q)
+
+            # 2. Clean text and split remaining words
+            cleaned_query = re.sub(r'"([^"]*)"', '', q)
+            cleaned_query = re.sub(r'[^\w\s]', '', cleaned_query).lower()
+            base_words = [w for w in cleaned_query.split() if len(w) > 2]
+
+            if not base_words and not exact_phrases:
+                base_words = [q.lower()]
+
+            expanded_words = set(base_words)
+
+            # 3. THE SYNONYM MATRIX (Teach the engine about your industry)
+            SYNONYM_MATRIX = {
+                'frontend': ['react', 'vue', 'angular', 'ui', 'css', 'tailwind', 'html'],
+                'backend': ['django', 'python', 'node', 'api', 'postgres', 'sql', 'database'],
+                'fullstack': ['react', 'django', 'node', 'frontend', 'backend', 'full-stack'],
+                'design': ['figma', 'ui/ux', 'product designer', 'graphics', 'illustrator'],
+                'marketing': ['seo', 'growth', 'content', 'social media', 'sales'],
+                'crypto': ['web3', 'blockchain', 'solidity', 'smart contract', 'eth'],
+                'mobile': ['flutter', 'react native', 'ios', 'android', 'swift', 'kotlin']
+            }
+
+            for word in base_words:
+                for key, synonyms in SYNONYM_MATRIX.items():
+                    if word == key or word in synonyms:
+                        expanded_words.update(synonyms)
+                        expanded_words.add(key)
+
+            expanded_words.update(exact_phrases)
+
+            # ==============================================================================
+            # LAYER 3: WEIGHTED RELEVANCE SCORING
+            # ==============================================================================
+            annotations = {}
+            relevance_fields = []
+
+            if expanded_words:
+                for i, word in enumerate(expanded_words):
+                    # 🥇 +100 Points: High Intent (Title matches or Company Name)
+                    high_key = f'match_high_{i}'
+                    annotations[high_key] = Case(
+                        When(
+                            Q(title__icontains=word) |
+                            Q(company__name__icontains=word) |
+                            Q(external_company_name__icontains=word) |
+                            Q(required_skills__name__icontains=word),  # We keep this just in case they use it!
+                            then=Value(100)
+                        ), default=Value(0), output_field=IntegerField()
+                    )
+
+                    # 🥈 +30 Points: Medium Intent (Challenge Description or Company Sector)
+                    med_key = f'match_med_{i}'
+                    annotations[med_key] = Case(
+                        When(
+                            Q(challenge_description__icontains=word) |
+                            Q(company__sector__icontains=word),
+                            then=Value(30)
+                        ), default=Value(0), output_field=IntegerField()
+                    )
+
+                    # 🥉 +10 Points: Low Intent (Mentioned deep in the description text)
+                    low_key = f'match_low_{i}'
+                    annotations[low_key] = Case(
+                        When(
+                            Q(description__icontains=word),
+                            then=Value(10)
+                        ), default=Value(0), output_field=IntegerField()
+                    )
+
+                    relevance_fields.extend([high_key, med_key, low_key])
+
+                # ==============================================================================
+                # LAYER 4: SCORE COMPILATION & HYBRID SORT
+                # ==============================================================================
+                # Add all the scores together dynamically
+                total_relevance_expr = reduce(operator.add, (F(field) for field in relevance_fields))
+
+                base_queryset = base_queryset.annotate(
+                    **annotations
+                ).annotate(
+                    search_relevance=total_relevance_expr
+                ).filter(
+                    search_relevance__gt=0  # Hide jobs that score 0
+                ).order_by('-search_relevance', '-published_at')  # 🚀 Best Match first, then newest!
+
+        else:
+            # BROWSE MODE: No keyword searched, just apply the dropdown filters and sort by newest
+            base_queryset = base_queryset.order_by('-published_at', '-created_at')
+
+        # distinct() ensures jobs don't show up twice if multiple words matched
+        return base_queryset.distinct()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # Pass the form back to the template so the user's search text stays in the input boxes
         context['search_form'] = OpportunitySearchForm(self.request.GET)
         return context
-
 
 class OpportunityDetailView(DetailView):
     model = JobPost
