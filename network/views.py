@@ -84,7 +84,7 @@ def nexus_feed(request):
         results = results.filter(role=role_filter)
 
     # E. PAGINATION (24 profiles per page to look like a full grid)
-    paginator = Paginator(results, 24)
+    paginator = Paginator(results, 500)
     page_number = request.GET.get('page')
     people_page = paginator.get_page(page_number)
 
