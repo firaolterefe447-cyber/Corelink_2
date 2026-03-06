@@ -238,16 +238,20 @@
                                     {% if person.role == 'VISIONARY' %}
                                         {% if profile.headline %}{{ profile.headline }}
                                         {% elif profile.bio_narrative %}{{ profile.bio_narrative }}
-                                        {% endif %}
+                                        {% else %}Building my future.{% endif %}
                                     {% elif person.role == 'EXPERT' %}
                                         {% if profile.bio_narrative %}{{ profile.bio_narrative }}
-                                        {% endif %}
+                                        {% else %}Professional Expert.{% endif %}
                                     {% elif person.role == 'FOUNDER' %}
-                                        {% if profile.right_now %}{{ profile.right_now }}
-                                        {% endif %}
+                                        {% if profile.company.mission %}{{ profile.company.mission }}
+                                        {% elif profile.right_now %}{{ profile.right_now }}
+                                        {% else %}Building my startup.{% endif %}
                                     {% endif %}
                                 {% else %}
-                                    Looking to connect and collaborate.
+                                    {% if person.role == 'VISIONARY' %}Building my future.
+                                    {% elif person.role == 'EXPERT' %}Professional Expert.
+                                    {% elif person.role == 'FOUNDER' %}Building my startup.
+                                    {% else %}Looking to connect and collaborate.{% endif %}
                                 {% endif %}"
                             </p>
                         </div>
