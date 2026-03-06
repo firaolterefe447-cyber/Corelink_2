@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.contrib import messages
+import re
+from watson.models import SearchEntry
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.views.generic import CreateView, UpdateView, DeleteView, ListView, DetailView
@@ -22,18 +24,18 @@ from workspace.models import ChatMessage  # Preserving Inbox Badge Logic
 # ------------------------------------------------------------------------------
 # 1. THE NEXUS FEED (NOW THE PEOPLE DIRECTORY)
 # ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+# 1. THE NEXUS FEED (NOW THE PEOPLE DIRECTORY)
+# ------------------------------------------------------------------------------
 def nexus_feed(request):
     """
     The Global People Discovery Engine.
-    Uses AI-like Watson search and Meritocratic Scoring to rank users.
+    Features a Forgiving "ChatGPT-style" Keyword Matrix.
     """
     query = request.GET.get('q', '').strip()
     role_filter = request.GET.get('role', 'ALL')
 
-    # A. PREPARE THE BASE QUERY (Highly Optimized)
-    # We use exclude() to hide any user who has the ADMIN role.
-    # A. PREPARE THE BASE QUERY (Highly Optimized)
-    # We use exclude() with a list to hide BOTH Admins and Founders temporarily.
+    # A. PREPARE THE BASE QUERY (Hide Admins and Founders temporarily)
     base_users = CustomUser.objects.filter(is_active=True).exclude(role__in=['ADMIN', 'FOUNDER']).select_related(
         'visionary_profile',
         'expert_profile',
@@ -43,22 +45,9 @@ def nexus_feed(request):
     )
 
     # B. THE MERITOCRATIC SCORING ALGORITHM
-    # We calculate a 'Quality Score' for every single user inside the database instantly.
     scored_users = base_users.annotate(
-        # 1. Avatar Boost (+20 points)
-        score_avatar=Case(
-            When(avatar='', then=0),
-            default=20,
-            output_field=IntegerField()
-        ),
-        # 2. Verified Boost (+10 points)
-        score_verified=Case(
-            When(is_verified=True, then=10),
-            default=0,
-            output_field=IntegerField()
-        ),
-        # 3. Admin Rating Boost (Rating * 10)
-        # We use Coalesce to safely check all 3 profile types to find their star rating.
+        score_avatar=Case(When(avatar='', then=0), default=20, output_field=IntegerField()),
+        score_verified=Case(When(is_verified=True, then=10), default=0, output_field=IntegerField()),
         admin_score=Coalesce(
             'visionary_profile__admin_rating',
             'expert_profile__admin_rating',
@@ -66,47 +55,57 @@ def nexus_feed(request):
             Value(0)
         ) * 10
     ).annotate(
-        # Calculate Final Score
         total_quality=F('score_avatar') + F('score_verified') + F('admin_score')
     )
 
-    # C. APPLY THE SEARCH & FILTERING
+    # C. THE "SMART" FORGIVING SEARCH ENGINE
     if query:
-        # 🤖 AI-LIKE SEARCH:
-        # Pass our scored users into Watson. Watson will rank them by search relevance.
-        results = watson.filter(scored_users, query)
+        # 1. Clean the input (remove special characters like @, #, !) and split into words
+        clean_query = re.sub(r'[^\w\s]', '', query).lower()
+
+        # 2. Ignore tiny words (like 'a', 'is', 'to') to make search hyper-accurate
+        keywords = [word for word in clean_query.split() if len(word) > 2]
+        if not keywords:
+            keywords = [query.lower()]  # Fallback if they only typed 2 letters
+
+        # 3. Search the hidden "Deep Vault" we created in Phase 2
+        matched_user_ids = set()
+        all_entries = SearchEntry.objects.filter(engine_slug='default')
+
+        for word in keywords:
+            # We use `icontains` so partial words match perfectly!
+            # E.g. "engin" finds "engineer" and "engineering" across ALL tables!
+            matching_ids = all_entries.filter(content__icontains=word).values_list('object_id', flat=True)
+            matched_user_ids.update(matching_ids)
+
+        # 4. Filter the users who matched AT LEAST ONE of the keywords
+        results = scored_users.filter(id__in=matched_user_ids).order_by('-total_quality')
+
     else:
-        # 🌟 BROWSE MODE:
-        # No search query? Sort by highest Quality Score first, then newest joined.
-        # This naturally pushes "Ghosts" with no avatars to the very bottom.
+        # BROWSE MODE: No query, just show the best users first
         results = scored_users.order_by('-total_quality', '-date_joined')
 
-    # D. APPLY ROLE FILTER (Talent, Founder, Expert)
+    # D. APPLY ROLE FILTER
     if role_filter and role_filter != 'ALL':
         results = results.filter(role=role_filter)
 
-    # E. PAGINATION (24 profiles per page to look like a full grid)
+    # E. PAGINATION (Endless Feed)
     paginator = Paginator(results, 500)
     page_number = request.GET.get('page')
     people_page = paginator.get_page(page_number)
 
-    # F. PRESERVE UNREAD MESSAGE LOGIC (From your original code)
     unread_count = 0
     if request.user.is_authenticated:
-        unread_count = ChatMessage.objects.filter(
-            receiver=request.user,
-            is_read=False
-        ).count()
+        unread_count = ChatMessage.objects.filter(receiver=request.user, is_read=False).count()
 
     context = {
-        'people': people_page,  # The list of users
-        'search_query': query,  # To keep the text in the search bar
-        'current_role': role_filter,  # To keep the dropdown selected
+        'people': people_page,
+        'search_query': query,
+        'current_role': role_filter,
         'unread_msg_count': unread_count,
-        'active_tab': 'people',  # Used for the UI toggle button
+        'active_tab': 'people',
     }
 
-    # We keep the exact same template name!
     return render(request, 'network/nexus_feed.html', context)
 # ------------------------------------------------------------------------------
 # 2. LIVE SIGNALS (THE OLD POSTS FEED)
