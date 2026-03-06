@@ -1,3 +1,5 @@
+
+
 {% extends 'base.html' %}
 {% load static i18n %}
 
@@ -261,6 +263,52 @@
                     </a>
                     {% endif %}
                 </div>
+
+                <!-- ==========================================
+                     CLEAN VISIBILITY CONTROL TOGGLE
+                     ========================================== -->
+                <div class="mb-6 p-5 sm:p-6 bg-white border border-slate-200/80 rounded-2xl shadow-sm w-full max-w-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-all">
+                    <div>
+                        <h3 class="text-[clamp(15px,1.5vw,16px)] font-extrabold {% if user.is_public %}text-green-700{% else %}text-slate-700{% endif %} flex items-center gap-2 mb-1">
+                            {% if user.is_public %}
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="eye" class="w-4 h-4 text-green-600"></i>
+                                </div>
+                                {% trans "Profile is Visible" %}
+                            {% else %}
+                                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="eye-off" class="w-4 h-4 text-slate-500"></i>
+                                </div>
+                                {% trans "Profile is Invisible" %}
+                            {% endif %}
+                        </h3>
+                        <p class="text-[13.5px] text-slate-500 font-medium leading-relaxed max-w-lg mt-1">
+                            {% if user.is_public %}
+                                {% trans "Your profile is visible to the community. Turn this off to make your profile invisible." %}
+                            {% else %}
+                                {% trans "Your profile is hidden from the network. Turn this on to make your profile visible." %}
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:items-end shrink-0 mt-2 sm:mt-0 border-t sm:border-t-0 border-slate-100 pt-4 sm:pt-0">
+                        <form action="{% url 'toggle_privacy' %}" method="POST" class="m-0 flex items-center gap-3">
+                            {% csrf_token %}
+                            <span class="text-[12px] font-bold text-slate-500 uppercase tracking-wider md:hidden">{% trans "Toggle Visibility" %}</span>
+                            <button type="submit" class="relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 {% if user.is_public %}bg-green-500{% else %}bg-slate-300{% endif %} shadow-inner active:scale-95" role="switch" aria-checked="{{ user.is_public|lower }}">
+                                <span class="sr-only">Toggle Privacy</span>
+                                <span aria-hidden="true" class="pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow-md ring-0 transition duration-300 ease-in-out {% if user.is_public %}translate-x-6{% else %}translate-x-0{% endif %} flex items-center justify-center">
+                                    {% if user.is_public %}
+                                        <i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                                    {% else %}
+                                        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <!-- ========================================== -->
 
                 <!-- Welcome Box (Humanized & Professional) -->
                 <div class="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-2xl p-6 sm:p-8 border border-blue-100 shadow-sm relative overflow-hidden group">
