@@ -1,3 +1,5 @@
+
+
 {% extends 'base.html' %}
 {% load static i18n %}
 
@@ -270,6 +272,55 @@
                         <span class="truncate">{{ profile.location|default:_("Location not set") }}</span>
                     </span>
                 </div>
+
+                <!-- ==========================================
+                     URGENT: PRIVACY & VISIBILITY CONTROL (STEALTH MODE)
+                     ========================================== -->
+                <div class="mb-6 p-5 sm:p-6 bg-white border {% if user.is_public %}border-slate-200/80{% else %}border-red-300 bg-red-50/50{% endif %} rounded-2xl shadow-sm w-full max-w-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-all">
+                    <div>
+                        <h3 class="text-[clamp(15px,1.5vw,16px)] font-extrabold {% if user.is_public %}text-slate-900{% else %}text-red-700{% endif %} flex items-center gap-2 mb-1">
+                            {% if user.is_public %}
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="globe" class="w-4 h-4 text-green-600"></i>
+                                </div>
+                                {% trans "Public Profile (Visible)" %}
+                            {% else %}
+                                <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="shield-alert" class="w-4 h-4 text-red-600"></i>
+                                </div>
+                                {% trans "Stealth Mode (Hidden)" %}
+                            {% endif %}
+                        </h3>
+                        <p class="text-[13.5px] {% if user.is_public %}text-slate-600{% else %}text-red-600/90{% endif %} font-medium leading-relaxed max-w-lg">
+                            {% if user.is_public %}
+                                {% trans "You are currently visible in the community pool, search results, and to other members." %}
+                            {% else %}
+                                {% trans "Your profile is completely hidden from the public network. Only you can see your public profiles ." %}
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:items-end gap-3 shrink-0 mt-2 sm:mt-0 border-t sm:border-t-0 border-slate-100 pt-4 sm:pt-0">
+                        <form action="{% url 'toggle_privacy' %}" method="POST" class="m-0 flex items-center gap-3">
+                            {% csrf_token %}
+                            <span class="text-[12px] font-bold text-slate-500 uppercase tracking-wider md:hidden">{% trans "Toggle Visibility" %}</span>
+                            <button type="submit" class="relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 {% if user.is_public %}bg-green-500{% else %}bg-slate-400{% endif %} shadow-inner active:scale-95" role="switch" aria-checked="{{ user.is_public|lower }}">
+                                <span class="sr-only">Toggle Privacy</span>
+                                <span aria-hidden="true" class="pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow-md ring-0 transition duration-300 ease-in-out {% if user.is_public %}translate-x-6{% else %}translate-x-0{% endif %} flex items-center justify-center">
+                                    {% if user.is_public %}
+                                        <i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                                    {% else %}
+                                        <i data-lucide="lock" class="w-4 h-4 text-slate-500"></i>
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </form>
+                        <a href="{% url 'deactivate_account' %}" class="text-[12.5px] font-bold text-slate-400 hover:text-red-600 transition-colors flex items-center gap-1 mt-1 sm:mt-0">
+                            <i data-lucide="user-x" class="w-3.5 h-3.5"></i> {% trans "Deactivate Account" %}
+                        </a>
+                    </div>
+                </div>
+                <!-- ========================================== -->
 
                 <!-- ==========================================
                      NEW: MODERN PROFILE STRENGTH BAR
@@ -770,8 +821,14 @@
             <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="link-2" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Contact" %}
         </button>
 
-        <!-- Mobile Drawer Menu Logout Divider & Option -->
+        <!-- Mobile Drawer Menu Logout Divider & Options -->
         <div class="h-px bg-slate-100 my-2 mx-4"></div>
+
+        <!-- NEW: Deactivate Account placed in mobile menu safely above sign out -->
+        <a href="{% url 'deactivate_account' %}" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+            <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="user-x" class="w-5 h-5 text-red-600"></i></div> {% trans "Deactivate Account" %}
+        </a>
+
         <a href="{% url 'logout' %}" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
             <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="log-out" class="w-5 h-5 text-red-600"></i></div> {% trans "Sign Out" %}
         </a>

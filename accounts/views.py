@@ -197,3 +197,63 @@ def logout_view(request):
     logout(request)
     messages.info(request, "You have been securely logged out.")
     return redirect('home')
+
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.contrib import messages
+from django.contrib.auth import logout
+
+
+# ==============================================================================
+# PRIVACY & ACCOUNT MANAGEMENT
+# ==============================================================================
+
+@login_required
+@require_POST  # Security: Ensures this can only be triggered via a form submission (POST)
+def toggle_privacy(request):
+    """
+    Panic Button / Stealth Mode:
+    Toggles the user's is_public field.
+    """
+    user = request.user
+
+    # Flip the switch
+    user.is_public = not user.is_public
+    user.save()
+
+    if user.is_public:
+        messages.success(request, "Privacy Updated: You are now VISIBLE to the network.")
+    else:
+        messages.warning(request, "Privacy Updated: You are now HIDDEN (Stealth Mode).")
+
+    # Redirect back to exactly where they clicked the button (Dashboard, Settings, etc.)
+    # Fallback to '/' if HTTP_REFERER is missing
+    return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
+@login_required
+def deactivate_account(request):
+    """
+    Soft Delete / Account Departure:
+    Sets is_active=False so they vanish without us losing database integrity.
+    """
+    if request.method == 'POST':
+        user = request.user
+
+        # Soft delete the user
+        user.is_active = False
+        user.save()
+
+        # Log them out securely
+        logout(request)
+
+        # Inform them (this will show on the login/home page they are redirected to)
+        messages.info(request, "Your account has been deactivated and removed from the public platform.")
+
+        # Note: Change 'account_login' if your login URL name is just 'login'
+        return redirect('account_login')
+
+        # If it's a GET request, show them the "Are you sure?" warning page
+    return render(request, 'accounts/deactivate_confirm.html')

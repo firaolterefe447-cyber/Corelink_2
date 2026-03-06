@@ -66,6 +66,15 @@ from workspace.models import ChatMessage  # Keep this for your inbox badge
 # ------------------------------------------------------------------------------
 # 1. THE NEXUS FEED (THE ULTIMATE DISCOVERY ENGINE)
 # ------------------------------------------------------------------------------
+import re
+import operator
+from functools import reduce
+from django.db.models import Q, Case, When, F, Value, IntegerField
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator
+from django.shortcuts import render
+# Assuming CustomUser and ChatMessage are imported above in your file
+
 def nexus_feed(request):
     """
     The Master Network Discovery Engine.
@@ -78,8 +87,9 @@ def nexus_feed(request):
     # ==============================================================================
     # PHASE 1: THE BASE SHIELD & PREFETCHING
     # Hide Admin/Founders temporarily, and pre-load all profiles to prevent crashes.
+    # CRITICAL PRIVACY UPDATE: Added is_public=True to hide stealth/private users.
     # ==============================================================================
-    base_users = CustomUser.objects.filter(is_active=True).exclude(role__in=['ADMIN', 'FOUNDER']).select_related(
+    base_users = CustomUser.objects.filter(is_active=True, is_public=True).exclude(role__in=['ADMIN', 'FOUNDER']).select_related(
         'visionary_profile',
         'expert_profile',
         'founder_profile'
@@ -121,7 +131,7 @@ def nexus_feed(request):
         cleaned_query = re.sub(r'skill:[^\s]+', '', cleaned_query, flags=re.IGNORECASE)
         cleaned_query = re.sub(r'[^\w\s]', '', cleaned_query).lower()
 
-        base_words = [w for w in cleaned_query.split() if len(w) > 2]
+        base_words =[w for w in cleaned_query.split() if len(w) > 2]
 
         # 4. APPLY STRICT OPERATOR FILTERS FIRST
         # If they type location:addis, instantly banish anyone not in addis!
@@ -141,13 +151,13 @@ def nexus_feed(request):
 
         # 5. THE SYNONYM BRAIN (Expands the user's vocabulary automatically)
         SYNONYM_MATRIX = {
-            'ai': ['artificial intelligence', 'machine learning', 'ml', 'deep learning'],
-            'dev': ['developer', 'engineer', 'programmer', 'coding', 'software'],
-            'frontend': ['react', 'vue', 'angular', 'ui', 'css', 'javascript'],
-            'backend': ['django', 'python', 'node', 'api', 'database', 'sql'],
-            'design': ['designer', 'ui/ux', 'figma', 'creative', 'graphics'],
-            'startup': ['founder', 'entrepreneur', 'ceo', 'business', 'venture'],
-            'data': ['analytics', 'scientist', 'big data', 'analysis', 'statistics'],
+            'ai':['artificial intelligence', 'machine learning', 'ml', 'deep learning'],
+            'dev':['developer', 'engineer', 'programmer', 'coding', 'software'],
+            'frontend':['react', 'vue', 'angular', 'ui', 'css', 'javascript'],
+            'backend':['django', 'python', 'node', 'api', 'database', 'sql'],
+            'design':['designer', 'ui/ux', 'figma', 'creative', 'graphics'],
+            'startup':['founder', 'entrepreneur', 'ceo', 'business', 'venture'],
+            'data':['analytics', 'scientist', 'big data', 'analysis', 'statistics'],
             'finance': ['fintech', 'accounting', 'investment', 'trading']
         }
 
@@ -165,7 +175,7 @@ def nexus_feed(request):
         # PHASE 4: THE DEEP ORM MATRIX & WEIGHTED SCORING
         # ==============================================================================
         annotations = {}
-        relevance_fields = []
+        relevance_fields =[]
 
         if expanded_words:
             for i, word in enumerate(expanded_words):

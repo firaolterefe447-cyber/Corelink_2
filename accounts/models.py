@@ -133,7 +133,11 @@ class CustomUser(AbstractUser, TimeStampedModel):
     # --- Account Status ---
     is_verified = models.BooleanField(_('Verification Status'), default=False)
     is_active = models.BooleanField(_('Active Switch'), default=True)
-
+    is_public = models.BooleanField(
+        _("Public Visibility"),
+        default=True,
+        help_text="If unchecked, you will vanish from the Network/Nexus, but can still apply to jobs."
+    )
     # --- Configuration ---
     USERNAME_FIELD = 'phone_number'
     REQUIRED_FIELDS = ['full_name']
