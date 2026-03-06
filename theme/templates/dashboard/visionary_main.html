@@ -113,6 +113,18 @@
     /* Keyframe Animations */
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Modern Fluid Animations */
+    @keyframes flowingGradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    @keyframes barGrow {
+        0% { max-width: 0; }
+        100% { max-width: 100%; }
+    }
+
     .animate-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .animate-fade-in-down { animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
@@ -229,13 +241,10 @@
                     </a>
                 </div>
 
-                <!-- Profile Action Buttons (Edit & Logout) -->
+                <!-- Profile Action Buttons (Edit) -->
                 <div class="w-full sm:w-auto flex flex-row items-center gap-3 pb-2">
                     <a href="{% url 'visionary_settings' %}" class="flex-1 sm:flex-none sm:w-auto min-h-[48px] px-8 rounded-full font-extrabold text-[#0A66C2] bg-white border-2 border-[#0A66C2] hover:bg-[#0A66C2] hover:text-white transition-all duration-300 flex items-center justify-center gap-2 active:scale-[0.97] will-change-transform shadow-sm hover:shadow-lg hover:shadow-blue-500/20">
                         <i data-lucide="edit-3" class="w-4 h-4"></i> {% trans "Edit Profile Details" %}
-                    </a>
-                    <a href="{% url 'logout' %}" class="min-h-[48px] w-[48px] rounded-full flex items-center justify-center bg-white border-2 border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-all duration-300 active:scale-[0.97] shadow-sm shrink-0" aria-label="{% trans 'Logout' %}" title="{% trans 'Logout' %}">
-                        <i data-lucide="log-out" class="w-5 h-5"></i>
                     </a>
                 </div>
             </div>
@@ -250,7 +259,7 @@
                     <h2 class="text-[clamp(1.05rem,2vw,1.25rem)] text-slate-600 font-semibold mb-6 leading-relaxed text-balance">{{ profile.headline }}</h2>
                 {% endif %}
 
-                <div class="flex flex-wrap items-center gap-3 mb-10">
+                <div class="flex flex-wrap items-center gap-3 mb-8">
                     <span class="flex items-center gap-2.5 text-[clamp(13.5px,1.5vw,15px)] text-slate-800 font-bold bg-slate-50 px-5 py-3 rounded-xl border border-slate-200/80 w-max max-w-full">
                         <i data-lucide="briefcase" class="w-4 h-4 text-[#0A66C2] shrink-0"></i>
                         <span class="truncate">{{ profile.current_title|default:_("Professional") }}</span>
@@ -261,6 +270,49 @@
                         <span class="truncate">{{ profile.location|default:_("Location not set") }}</span>
                     </span>
                 </div>
+
+                <!-- ==========================================
+                     NEW: MODERN PROFILE STRENGTH BAR
+                     ========================================== -->
+                <div class="mb-10 p-5 sm:p-6 bg-white border border-slate-200/80 rounded-2xl shadow-sm w-full max-w-3xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <span class="text-[clamp(14px,1.5vw,15px)] font-extrabold text-slate-800">{% trans "Profile Strength" %}</span>
+                        </div>
+                        <span class="text-[clamp(14px,1.5vw,15px)] font-extrabold text-[#0A66C2]">
+                            {% if profile.admin_rating == 5 %}100%
+                            {% elif profile.admin_rating == 4 %}95%
+                            {% elif profile.admin_rating == 3 %}75%
+                            {% elif profile.admin_rating == 2 %}50%
+                            {% elif profile.admin_rating == 1 %}25%
+                            {% else %}10%{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="w-full bg-slate-100/80 rounded-full h-[10px] mb-4 shadow-inner relative overflow-hidden border border-slate-200/50">
+                        <div class="h-full rounded-full relative"
+                             style="
+                                width: {% if profile.admin_rating == 5 %}100%{% elif profile.admin_rating == 4 %}95%{% elif profile.admin_rating == 3 %}75%{% elif profile.admin_rating == 2 %}50%{% elif profile.admin_rating == 1 %}25%{% else %}10%{% endif %};
+                                background: linear-gradient(90deg, #3B82F6, #0A66C2, #60A5FA, #0A66C2);
+                                background-size: 300% 100%;
+                                animation: barGrow 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards, flowingGradient 4s ease-in-out infinite;
+                             ">
+                             <!-- Subtle edge highlight (glow) to make it look 3D and premium -->
+                             <div class="absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-r from-transparent to-white/40 rounded-r-full"></div>
+                        </div>
+                    </div>
+
+                    <p class="text-[13.5px] text-slate-600 font-medium leading-relaxed">
+                        {% if profile.admin_rating == 5 %}
+                            {% trans "Incredible! Your profile is top-tier and highly visible to recruiters and the network." %}
+                        {% elif profile.admin_rating >= 3 %}
+                            {% trans "Almost there! Keep logging your progress and updating goals to maximize your visibility." %}
+                        {% else %}
+                            {% trans "Complete more sections of your profile to unlock better matches, projects, and opportunities." %}
+                        {% endif %}
+                    </p>
+                </div>
+                <!-- ========================================== -->
 
                 <!-- Community Welcome Text -->
                 <div class="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-2xl p-6 sm:p-8 border border-blue-100 shadow-sm relative overflow-hidden group">
