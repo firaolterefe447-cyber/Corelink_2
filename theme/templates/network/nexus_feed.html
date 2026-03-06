@@ -65,7 +65,6 @@
 </div>
 {% endblock navbar %}
 
-
 {% block content %}
 <!-- TYPOGRAPHY & STYLES -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,7 +163,7 @@
                 <div class="user-card structural-card w-full p-6 md:p-7 flex flex-col group relative overflow-hidden bg-white">
 
                     <!-- Header Row -->
-                    <div class="flex items-start gap-4.5 mb-5">
+                    <div class="flex items-start gap-4 mb-5">
                         <div class="shrink-0 h-16 w-16 rounded-full bg-slate-100 overflow-hidden border border-slate-200/80 group-hover:border-[#0A66C2]/40 transition-colors relative shadow-sm">
                             {% if person.avatar %}
                                 <img src="{{ person.avatar.url }}" alt="{{ person.full_name }}" class="h-full w-full object-cover">
@@ -188,12 +187,14 @@
                                 {% if profile %}
                                     <div class="flex flex-wrap items-center gap-1.5 line-clamp-2">
                                         {% if person.role == 'FOUNDER' %}
-                                            {% if profile.sector or profile.company.sector %}
+                                            {% with company=person.company_memberships.all.0.company %}
+                                            {% if company.sector or profile.sector %}
                                                 <span class="text-blue-600 font-bold flex items-center gap-1">
                                                     <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
-                                                    {{ profile.sector|default:profile.company.sector }}
+                                                    {{ company.sector|default:profile.sector }}
                                                 </span>
                                             {% endif %}
+                                            {% endwith %}
                                         {% elif person.role == 'EXPERT' %}
                                             {% with primary_headline=profile.headlines.first %}
                                                 {% if primary_headline %}
@@ -243,14 +244,21 @@
                                         {% if profile.bio_narrative %}{{ profile.bio_narrative }}
                                         {% else %}Professional Expert.{% endif %}
                                     {% elif person.role == 'FOUNDER' %}
-                                        {% if profile.company.mission %}{{ profile.company.mission }}
+                                        {% with company=person.company_memberships.all.0.company %}
+                                        {% if company.mission_stmt %}{{ company.mission_stmt }}
+                                        {% elif profile.mission_stmt %}{{ profile.mission_stmt }}
                                         {% elif profile.right_now %}{{ profile.right_now }}
                                         {% else %}Building my startup.{% endif %}
+                                        {% endwith %}
                                     {% endif %}
                                 {% else %}
                                     {% if person.role == 'VISIONARY' %}Building my future.
                                     {% elif person.role == 'EXPERT' %}Professional Expert.
-                                    {% elif person.role == 'FOUNDER' %}Building my startup.
+                                    {% elif person.role == 'FOUNDER' %}
+                                        {% with company=person.company_memberships.all.0.company %}
+                                        {% if company.mission_stmt %}{{ company.mission_stmt }}
+                                        {% else %}Building my startup.{% endif %}
+                                        {% endwith %}
                                     {% else %}Looking to connect and collaborate.{% endif %}
                                 {% endif %}"
                             </p>
@@ -295,7 +303,7 @@
 </div>
 
 {% if not is_inspector %}
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: content-box;">
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-bottom, 0px); box-sizing: content-box;">
     <!-- Mobile Nav code preserved -->
     <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
         <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
