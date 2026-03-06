@@ -31,8 +31,8 @@ def nexus_feed(request):
     role_filter = request.GET.get('role', 'ALL')
 
     # A. PREPARE THE BASE QUERY (Highly Optimized)
-    # We prefetch all profiles and companies to prevent N+1 database crashes in the template.
-    base_users = CustomUser.objects.filter(is_active=True).select_related(
+    # We use exclude() to hide any user who has the ADMIN role.
+    base_users = CustomUser.objects.filter(is_active=True).exclude(role='ADMIN').select_related(
         'visionary_profile',
         'expert_profile',
         'founder_profile'
