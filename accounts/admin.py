@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.forms import UserChangeForm
+from django.core.exceptions import ObjectDoesNotExist
 from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -27,14 +28,54 @@ from .forms import CustomUserAdminCreationForm
 
 
 # =========================================================
+# HELPER: DYNAMIC PROFILE RESOLVER
+# =========================================================
+def get_user_profile(user):
+    """Safely retrieves whichever specific role profile the user has."""
+    try:
+        return user.expert_profile
+    except ObjectDoesNotExist:
+        pass
+    try:
+        return user.visionary_profile
+    except ObjectDoesNotExist:
+        pass
+    try:
+        return user.founder_profile
+    except ObjectDoesNotExist:
+        pass
+    return None
+
+
+# =========================================================
 # 1. CUSTOM FORMS
 # =========================================================
 
 class CustomUserChangeForm(UserChangeForm):
+    # INJECT CUSTOM RATING FIELD
+    admin_rating = forms.IntegerField(
+        min_value=0, max_value=5, required=False,
+        label=_("Profile Admin Rating"),
+        help_text=_(
+            "Curate the user's rating (0-5). Automatically syncs to their active Expert, Visionary, or Founder profile.")
+    )
+
     class Meta:
         model = CustomUser
         fields = '__all__'
         field_classes = {'phone_number': forms.CharField}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            profile = get_user_profile(self.instance)
+            if profile:
+                self.fields['admin_rating'].initial = profile.admin_rating
+            else:
+                # If they just signed up and haven't created a profile yet
+                self.fields['admin_rating'].disabled = True
+                self.fields['admin_rating'].help_text = _(
+                    "User does not have an active profile yet. Cannot set rating.")
 
 
 class StaffUserForm(forms.ModelForm):
@@ -94,7 +135,7 @@ class ApplicationRequestInline(TabularInline):
     extra = 0
     tab = True
     readonly_fields = ['submission_data', 'created_at']
-    fields =['role_type', 'status', 'cv_file', 'admin_notes', 'created_at']
+    fields = ['role_type', 'status', 'cv_file', 'admin_notes', 'created_at']
     can_delete = True
 
 
@@ -108,7 +149,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     form = CustomUserChangeForm
     ordering = ('-date_joined',)
 
-    list_display =[
+    list_display = [
         'display_header',
         'display_companies',
         'role',
@@ -116,12 +157,13 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         'phone_number',
         'telegram_link',
         'is_verified',
+        'user_rating_display',  # <-- NEW: Shows the dynamic star rating
         'last_login_display',
         'is_active',
     ]
 
     list_editable = ['is_verified']
-    list_filter =['role', 'is_verified', 'is_staff', 'is_active', 'date_joined']
+    list_filter = ['role', 'is_verified', 'is_staff', 'is_active', 'date_joined']
     search_fields = ['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
 
     inlines = [CompanyMemberInline, ContactMethodInline, SocialLinkInline, ApplicationRequestInline]
@@ -131,7 +173,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         (_("Identity & Role"), {
             "fields": (
                 'full_name', 'telegram_handle', 'role', 'corelink_id', 'public_link',
-                'current_location', 'avatar', 'cover_image', 'is_verified'
+                'current_location', 'avatar', 'cover_image', 'is_verified', 'admin_rating'  # <-- NEW
             ),
             "classes": ["tab-identity"]
         }),
@@ -141,13 +183,29 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         }),
         (_("Permissions & Groups"), {
             "fields": ('groups', 'user_permissions'),
-            "classes":["tab-permissions"]
+            "classes": ["tab-permissions"]
         }),
         (_("Timestamps"), {
             "fields": ('date_joined', 'last_login'),
             "classes": ["collapse"]
         }),
     )
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        # Performance optimization to fetch profiles securely without N+1 queries
+        return qs.select_related('expert_profile', 'visionary_profile', 'founder_profile')
+
+    def save_model(self, request, obj, form, change):
+        """Intercepts the standard save to ALSO save the rating to the profile DB"""
+        super().save_model(request, obj, form, change)
+
+        rating = form.cleaned_data.get('admin_rating')
+        if rating is not None:
+            profile = get_user_profile(obj)
+            if profile and profile.admin_rating != rating:
+                profile.admin_rating = rating
+                profile.save(update_fields=['admin_rating'])
 
     # --- ARCHITECTURE DISPLAY ---
     @display(description=_("Owned Companies"))
@@ -167,7 +225,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                 'background: #f3f4f6; border-radius: 4px;">👤 Independent</span>'
             )
 
-        badges =[]
+        badges = []
         for m in memberships:
             color = "#b8860b" if m.role == 'OWNER' else "#4f46e5"
             badges.append(
@@ -178,6 +236,19 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         return format_html("".join(badges))
 
     # --- CUSTOM DISPLAYS ---
+    @display(description=_("Profile Rating"))
+    def user_rating_display(self, obj):
+        """Visual representation of the user's external profile rating."""
+        profile = get_user_profile(obj)
+        if profile:
+            rating = profile.admin_rating
+            stars = "⭐" * rating + "☆" * (5 - rating)
+            return format_html(
+                '<span style="color: #ca8a04; font-size: 13px; font-weight: bold; white-space: nowrap;" title="Rating: {}/5">{}</span>',
+                rating, stars
+            )
+        return format_html('<span style="color: #9ca3af; font-size: 11px;">No Profile</span>')
+
     @display(description=_("Public Profile URL"))
     def public_link(self, obj):
         url_path = obj.get_absolute_url()
@@ -237,7 +308,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     # --- LOCKDOWN LOGIC ---
     def get_readonly_fields(self, request, obj=None):
         if not request.user.is_superuser:
-            return[
+            return [
                 'full_name', 'phone_number', 'telegram_handle', 'role',
                 'corelink_id', 'public_link', 'current_location',
                 'avatar', 'cover_image', 'is_active', 'is_staff',
@@ -268,9 +339,9 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
 @admin.register(ApplicationRequest)
 class ApplicationRequestAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ('-created_at',)
-    list_display =['user', 'role_type', 'status_badge', 'display_cv', 'created_at']
+    list_display = ['user', 'role_type', 'status_badge', 'display_cv', 'created_at']
     list_filter = ['status', 'role_type', 'created_at']
-    search_fields =['user__full_name', 'user__phone_number']
+    search_fields = ['user__full_name', 'user__phone_number']
     readonly_fields = ['submission_data']
 
     # Using Unfold's label=True. Returning standard Unfold tailwind colors.
@@ -282,17 +353,18 @@ class ApplicationRequestAdmin(SecurityAuditMixin, ModelAdmin):
     @display(description=_("CV Document"))
     def display_cv(self, obj):
         if obj.cv_file:
-            return format_html('<a href="{}" target="_blank" style="color: #2563eb; font-weight: bold;">📄 View CV</a>', obj.cv_file.url)
+            return format_html('<a href="{}" target="_blank" style="color: #2563eb; font-weight: bold;">📄 View CV</a>',
+                               obj.cv_file.url)
         return mark_safe('<span style="color: #9ca3af; font-size: 11px;">No CV</span>')
 
 
 @admin.register(CommunityContributor)
 class CommunityContributorAdmin(SecurityAuditMixin, ModelAdmin):
     ordering = ('-created_at',)
-    list_display =['full_name', 'telegram_username', 'contribution_area', 'contact_status_badge', 'created_at']
+    list_display = ['full_name', 'telegram_username', 'contribution_area', 'contact_status_badge', 'created_at']
     list_filter = ['is_contacted', 'created_at']
-    search_fields =['full_name', 'telegram_username', 'contribution_area']
-    list_editable =[]
+    search_fields = ['full_name', 'telegram_username', 'contribution_area']
+    list_editable = []
 
     # Using Unfold's label=True.
     @display(description=_("Contact Status"), label=True)
@@ -314,7 +386,7 @@ class IDSequenceAdmin(ModelAdmin):
 @admin.register(StaffUser)
 class StaffUserAdmin(SecurityAuditMixin, ModelAdmin):
     form = StaffUserForm
-    list_display =['display_header', 'phone_number', 'is_active', 'is_superuser', 'last_login_display']
+    list_display = ['display_header', 'phone_number', 'is_active', 'is_superuser', 'last_login_display']
 
     def get_queryset(self, request):
         return super().get_queryset(request).filter(is_staff=True)
