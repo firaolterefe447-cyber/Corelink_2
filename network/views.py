@@ -27,15 +27,26 @@ from workspace.models import ChatMessage  # Preserving Inbox Badge Logic
 # ------------------------------------------------------------------------------
 # 1. THE NEXUS FEED (NOW THE PEOPLE DIRECTORY)
 # ------------------------------------------------------------------------------
+import re
+from django.db.models import Q, Case, When, IntegerField, F, Value
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator
+from accounts.models import CustomUser
+from workspace.models import ChatMessage  # Keep this for your inbox badge
+
+
+# ------------------------------------------------------------------------------
+# 1. THE NEXUS FEED (THE SMART PEOPLE DIRECTORY)
+# ------------------------------------------------------------------------------
 def nexus_feed(request):
     """
     The Global People Discovery Engine.
-    Features a Forgiving "ChatGPT-style" Keyword Matrix.
+    Uses a 'Deep ORM Matrix' for highly forgiving, ChatGPT-like search.
     """
     query = request.GET.get('q', '').strip()
     role_filter = request.GET.get('role', 'ALL')
 
-    # A. PREPARE THE BASE QUERY (Hide Admins and Founders temporarily)
+    # A. PREPARE BASE QUERY (Temporarily hiding ADMIN and FOUNDER)
     base_users = CustomUser.objects.filter(is_active=True).exclude(role__in=['ADMIN', 'FOUNDER']).select_related(
         'visionary_profile',
         'expert_profile',
@@ -44,7 +55,7 @@ def nexus_feed(request):
         'company_memberships__company'
     )
 
-    # B. THE MERITOCRATIC SCORING ALGORITHM
+    # B. MERITOCRATIC SCORING ALGORITHM
     scored_users = base_users.annotate(
         score_avatar=Case(When(avatar='', then=0), default=20, output_field=IntegerField()),
         score_verified=Case(When(is_verified=True, then=10), default=0, output_field=IntegerField()),
@@ -58,42 +69,62 @@ def nexus_feed(request):
         total_quality=F('score_avatar') + F('score_verified') + F('admin_score')
     )
 
-    # C. THE "SMART" FORGIVING SEARCH ENGINE
+    # C. THE CHATGPT-STYLE FORGIVING SEARCH
     if query:
-        # 1. Clean the input (remove special characters like @, #, !) and split into words
+        # 1. Clean the input and split into separate words
         clean_query = re.sub(r'[^\w\s]', '', query).lower()
+        words = [w for w in clean_query.split() if len(w) > 2]
+        if not words:
+            words = [query.lower()]  # Fallback for short searches like "IT" or "AI"
 
-        # 2. Ignore tiny words (like 'a', 'is', 'to') to make search hyper-accurate
-        keywords = [word for word in clean_query.split() if len(word) > 2]
-        if not keywords:
-            keywords = [query.lower()]  # Fallback if they only typed 2 letters
+        # 2. Build a massive cross-table search matrix
+        combined_q = Q()
+        for word in words:
+            word_q = (
+                # Core Identity
+                    Q(full_name__icontains=word) |
+                    Q(current_location__icontains=word) |
 
-        # 3. Search the hidden "Deep Vault" we created in Phase 2
-        matched_user_ids = set()
-        all_entries = SearchEntry.objects.filter(engine_slug='default')
+                    # Visionary Deep Tables (Students/Talent)
+                    Q(visionary_profile__headline__icontains=word) |
+                    Q(visionary_profile__bio_narrative__icontains=word) |
+                    Q(visionary_profile__field_of_interest__icontains=word) |
+                    Q(visionary_profile__learning_targets__skill_name__icontains=word) |
+                    Q(visionary_profile__projects__name__icontains=word) |
 
-        for word in keywords:
-            # We use `icontains` so partial words match perfectly!
-            # E.g. "engin" finds "engineer" and "engineering" across ALL tables!
-            matching_ids = all_entries.filter(content__icontains=word).values_list('object_id', flat=True)
-            matched_user_ids.update(matching_ids)
+                    # Expert Deep Tables (Professionals)
+                    Q(expert_profile__bio_narrative__icontains=word) |
+                    Q(expert_profile__headlines__title__icontains=word) |
+                    Q(expert_profile__skills__name__icontains=word) |
+                    Q(expert_profile__experiences__role_title__icontains=word) |
+                    Q(expert_profile__experiences__company_name__icontains=word) |
 
-        # 4. Filter the users who matched AT LEAST ONE of the keywords
-        results = scored_users.filter(id__in=matched_user_ids).order_by('-total_quality')
+                    # Founder Deep Tables (Companies)
+                    Q(company_memberships__company__name__icontains=word) |
+                    Q(company_memberships__company__sector__icontains=word) |
+                    Q(company_memberships__company__mission_stmt__icontains=word) |
+                    Q(company_memberships__job_title__icontains=word)
+            )
+            # 3. Use "OR" logic (|=). If a user types 3 words, they just need to match ONE of them to appear!
+            combined_q |= word_q
+
+        # 4. Apply the search and use .distinct() so users don't appear twice!
+        results = scored_users.filter(combined_q).distinct().order_by('-total_quality')
 
     else:
-        # BROWSE MODE: No query, just show the best users first
+        # BROWSE MODE
         results = scored_users.order_by('-total_quality', '-date_joined')
 
     # D. APPLY ROLE FILTER
     if role_filter and role_filter != 'ALL':
         results = results.filter(role=role_filter)
 
-    # E. PAGINATION (Endless Feed)
+    # E. ENDLESS PAGINATION
     paginator = Paginator(results, 500)
     page_number = request.GET.get('page')
     people_page = paginator.get_page(page_number)
 
+    # F. UNREAD MESSAGES BADGE
     unread_count = 0
     if request.user.is_authenticated:
         unread_count = ChatMessage.objects.filter(receiver=request.user, is_read=False).count()
