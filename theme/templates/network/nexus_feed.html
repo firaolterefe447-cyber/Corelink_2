@@ -4,7 +4,7 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (PRESERVED EXACTLY)
+    DESKTOP NAVIGATION (UPDATED WITH INBOX)
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
@@ -25,6 +25,16 @@
 
             <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
                 <i data-lucide="briefcase" class="w-4 h-4 opacity-70"></i> {% trans "Opportunities" %}
+            </a>
+
+            <!-- ADDED INBOX FOR DESKTOP HERE -->
+            <a href="{% url 'chat_hub' %}" class="relative px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
+                <i data-lucide="inbox" class="w-4 h-4 opacity-70"></i> {% trans "Inbox" %}
+                {% if unread_msg_count > 0 %}
+                    <span class="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full border border-white shadow-sm">
+                        {{ unread_msg_count }}
+                    </span>
+                {% endif %}
             </a>
 
             <a href="{{ user.get_absolute_url }}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2 group">
