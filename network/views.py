@@ -32,7 +32,9 @@ def nexus_feed(request):
 
     # A. PREPARE THE BASE QUERY (Highly Optimized)
     # We use exclude() to hide any user who has the ADMIN role.
-    base_users = CustomUser.objects.filter(is_active=True).exclude(role='ADMIN').select_related(
+    # A. PREPARE THE BASE QUERY (Highly Optimized)
+    # We use exclude() with a list to hide BOTH Admins and Founders temporarily.
+    base_users = CustomUser.objects.filter(is_active=True).exclude(role__in=['ADMIN', 'FOUNDER']).select_related(
         'visionary_profile',
         'expert_profile',
         'founder_profile'
