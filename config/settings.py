@@ -67,12 +67,12 @@ INSTALLED_APPS =[
 
     # Custom Project Modules
     "core",
-    "accounts",
+    'accounts.apps.AccountsConfig',
     "profiles",
     "workspace",
     "operations",
     "content",
-    "network",
+    'network.apps.NetworkConfig',
     "watson",
     "opportunities"
 ]

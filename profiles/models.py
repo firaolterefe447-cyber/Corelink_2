@@ -846,6 +846,12 @@ class FounderProfile(TimeStampedModel):
         auto_now=True,
         help_text=_("Timestamp of the latest update. Used to calculate signal decay.")
     )
+    admin_rating = models.PositiveSmallIntegerField(
+        _("Admin Rating"),
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
+        db_index=True
+    )
 
     @property
     def is_available(self) -> bool:

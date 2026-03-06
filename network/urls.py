@@ -5,12 +5,14 @@ from .views import (
     NetworkPostUpdateView,
     NetworkPostDeleteView,
     MyNetworkPostListView,
-    NetworkPostDetailView
+    NetworkPostDetailView,
+    nexus_posts
 )
 
 urlpatterns = [
     # Main Feed
     path('', nexus_feed, name='nexus_feed'),
+path('nexus/signals/', nexus_posts, name='nexus_posts'),
 
     # User's Posts
     path('my-broadcasts/', MyNetworkPostListView.as_view(), name='my_signals'),
