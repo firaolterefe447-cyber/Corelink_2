@@ -47,9 +47,9 @@ SEARCH_OPTIONS: Final[List[Tuple[str, str]]] = [
 ]
 
 COLLAB_CHOICES: Final[List[Tuple[str, str]]] = [
-    ('OPEN', _('🟢 Open to Collaborate')),
-    ('BUSY', _('🟡 Deep Work (Slow Response)')),
-    ('CLOSED', _('🔴 Not Accepting Requests')),
+    ('OPEN', _('Open to Collaborate')),
+    ('BUSY', _(' Deep Work (Slow Response)')),
+    ('CLOSED', _('Not Accepting Requests')),
 ]
 
 
@@ -181,8 +181,9 @@ class ExpertProfile(TimeStampedModel):
         choices=COLLAB_CHOICES,
         default='OPEN'
     )
+    # Replace the existing last_signal_update field with this:
     last_signal_update = models.DateTimeField(
-        auto_now=True,
+        default=timezone.now,
         help_text=_("Timestamp of the latest update. Used to calculate signal decay.")
     )
 
@@ -210,6 +211,40 @@ class ExpertProfile(TimeStampedModel):
             )
         ]
 
+    @classmethod
+    def from_db(cls, db: str, field_names: List[str], values: List[Any]) -> 'ExpertProfile':
+        """Overrides model instantiation to accurately capture initial states for signal decay calculations."""
+        instance = super().from_db(db, field_names, values)
+        if 'right_now' in field_names:
+            instance._initial_right_now = instance.right_now
+        if 'current_search' in field_names:
+            instance._initial_current_search = instance.current_search
+        if 'collaboration_status' in field_names:
+            instance._initial_collaboration_status = instance.collaboration_status
+        return instance
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Ensures state changes trigger bandwidth updates."""
+        if self.pk:
+            changed = False
+            if hasattr(self, '_initial_right_now') and self.right_now != getattr(self, '_initial_right_now'):
+                changed = True
+            if hasattr(self, '_initial_current_search') and self.current_search != getattr(self,
+                                                                                           '_initial_current_search'):
+                changed = True
+            if hasattr(self, '_initial_collaboration_status') and self.collaboration_status != getattr(self,
+                                                                                                       '_initial_collaboration_status'):
+                changed = True
+
+            if changed:
+                self.last_signal_update = timezone.now()
+
+        super().save(*args, **kwargs)
+
+        # Reset trackers post-save
+        self._initial_right_now = self.right_now
+        self._initial_current_search = self.current_search
+        self._initial_collaboration_status = self.collaboration_status
     @property
     def is_available(self) -> bool:
         """Determines if the expert is open to immediate collaboration."""
@@ -842,8 +877,9 @@ class FounderProfile(TimeStampedModel):
         choices=COLLAB_CHOICES,
         default='OPEN'
     )
+    # Replace the existing last_signal_update field with this:
     last_signal_update = models.DateTimeField(
-        auto_now=True,
+        default=timezone.now,
         help_text=_("Timestamp of the latest update. Used to calculate signal decay.")
     )
     admin_rating = models.PositiveSmallIntegerField(
@@ -853,6 +889,40 @@ class FounderProfile(TimeStampedModel):
         db_index=True
     )
 
+    @classmethod
+    def from_db(cls, db: str, field_names: List[str], values: List[Any]) -> 'FounderProfile':
+        """Overrides model instantiation to accurately capture initial states for signal decay calculations."""
+        instance = super().from_db(db, field_names, values)
+        if 'right_now' in field_names:
+            instance._initial_right_now = instance.right_now
+        if 'current_search' in field_names:
+            instance._initial_current_search = instance.current_search
+        if 'collaboration_status' in field_names:
+            instance._initial_collaboration_status = instance.collaboration_status
+        return instance
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Ensures state changes trigger bandwidth updates."""
+        if self.pk:
+            changed = False
+            if hasattr(self, '_initial_right_now') and self.right_now != getattr(self, '_initial_right_now'):
+                changed = True
+            if hasattr(self, '_initial_current_search') and self.current_search != getattr(self,
+                                                                                           '_initial_current_search'):
+                changed = True
+            if hasattr(self, '_initial_collaboration_status') and self.collaboration_status != getattr(self,
+                                                                                                       '_initial_collaboration_status'):
+                changed = True
+
+            if changed:
+                self.last_signal_update = timezone.now()
+
+        super().save(*args, **kwargs)
+
+        # Reset trackers post-save
+        self._initial_right_now = self.right_now
+        self._initial_current_search = self.current_search
+        self._initial_collaboration_status = self.collaboration_status
     @property
     def is_available(self) -> bool:
         """Determines if the founder is open to new collaborations."""
