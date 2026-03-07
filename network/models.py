@@ -35,7 +35,7 @@ class NetworkPost(models.Model):
 
     # --- PART 1: THE INITIATIVE (What I am doing) ---
     headline = models.CharField(
-        max_length=150,
+        max_length=1500,
         help_text="A concise, professional title for the work."
     )
     description = models.TextField(
