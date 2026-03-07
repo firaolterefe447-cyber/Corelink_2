@@ -730,14 +730,13 @@
                 <!-- EDIT MODE FORM -->
                 <form id="dashboard-mission-form" method="POST" action="{% url 'visionary_settings' %}" class="space-y-6 w-full {% if profile.right_now %}hidden{% endif %} animate-fade-in-up" onsubmit="handleDashboardMissionSubmit(event)">
                     {% csrf_token %}
-                    <!-- Hidden fields safely rendered to prevent HTML attribute breaking -->
-                    <input type="hidden" name="institution" value="{{ profile.institution|default_if_none:''|escape }}">
-                    <input type="hidden" name="current_title" value="{{ profile.current_title|default_if_none:''|escape }}">
-                    <input type="hidden" name="field_of_interest" value="{{ profile.field_of_interest|default_if_none:''|escape }}">
-                    <input type="hidden" name="location" value="{{ profile.location|default_if_none:''|escape }}">
-                    <input type="hidden" name="headline" value="{{ profile.headline|default_if_none:''|escape }}">
-                    <!-- Use a hidden textarea for bio_narrative to handle multi-line text and quotes safely -->
-                    <textarea name="bio_narrative" class="hidden" style="display:none;">{{ profile.bio_narrative|default_if_none:'' }}</textarea>
+                    <!-- Hidden fields safely rendered as textareas to prevent HTML attribute breaking and double-escaping length inflation -->
+                    <textarea name="institution" class="hidden" style="display:none;" aria-hidden="true">{{ profile.institution|default_if_none:'' }}</textarea>
+                    <textarea name="current_title" class="hidden" style="display:none;" aria-hidden="true">{{ profile.current_title|default_if_none:'' }}</textarea>
+                    <textarea name="field_of_interest" class="hidden" style="display:none;" aria-hidden="true">{{ profile.field_of_interest|default_if_none:'' }}</textarea>
+                    <textarea name="location" class="hidden" style="display:none;" aria-hidden="true">{{ profile.location|default_if_none:'' }}</textarea>
+                    <textarea name="headline" class="hidden" style="display:none;" aria-hidden="true">{{ profile.headline|default_if_none:'' }}</textarea>
+                    <textarea name="bio_narrative" class="hidden" style="display:none;" aria-hidden="true">{{ profile.bio_narrative|default_if_none:'' }}</textarea>
 
                     <!-- Message Input Area -->
                     <div>
@@ -840,14 +839,13 @@
 
         <form method="POST" action="{% url 'visionary_settings' %}" class="space-y-6 w-full">
             {% csrf_token %}
-            <!-- Hidden fields safely rendered to prevent HTML attribute breaking -->
-            <input type="hidden" name="institution" value="{{ profile.institution|default_if_none:''|escape }}">
-            <input type="hidden" name="current_title" value="{{ profile.current_title|default_if_none:''|escape }}">
-            <input type="hidden" name="field_of_interest" value="{{ profile.field_of_interest|default_if_none:''|escape }}">
-            <input type="hidden" name="location" value="{{ profile.location|default_if_none:''|escape }}">
-            <input type="hidden" name="headline" value="{{ profile.headline|default_if_none:''|escape }}">
-            <!-- Use a hidden textarea for bio_narrative to handle multi-line text and quotes safely -->
-            <textarea name="bio_narrative" class="hidden" style="display:none;">{{ profile.bio_narrative|default_if_none:'' }}</textarea>
+            <!-- Hidden fields safely rendered as textareas to prevent HTML attribute breaking and double-escaping length inflation -->
+            <textarea name="institution" class="hidden" style="display:none;" aria-hidden="true">{{ profile.institution|default_if_none:'' }}</textarea>
+            <textarea name="current_title" class="hidden" style="display:none;" aria-hidden="true">{{ profile.current_title|default_if_none:'' }}</textarea>
+            <textarea name="field_of_interest" class="hidden" style="display:none;" aria-hidden="true">{{ profile.field_of_interest|default_if_none:'' }}</textarea>
+            <textarea name="location" class="hidden" style="display:none;" aria-hidden="true">{{ profile.location|default_if_none:'' }}</textarea>
+            <textarea name="headline" class="hidden" style="display:none;" aria-hidden="true">{{ profile.headline|default_if_none:'' }}</textarea>
+            <textarea name="bio_narrative" class="hidden" style="display:none;" aria-hidden="true">{{ profile.bio_narrative|default_if_none:'' }}</textarea>
 
             <!-- Message Input Area -->
             <div class="bg-slate-50 border border-slate-200 rounded-[20px] p-1 relative focus-within:border-[#0A66C2] focus-within:ring-2 focus-within:ring-[#0A66C2]/20 transition-all w-full">
