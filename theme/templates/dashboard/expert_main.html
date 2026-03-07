@@ -1,5 +1,3 @@
-
-
 {% extends 'base.html' %}
 {% load static i18n %}
 
@@ -121,6 +119,18 @@
     /* Keyframe Animations */
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Modern Fluid Animations */
+    @keyframes flowingGradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    @keyframes barGrow {
+        0% { max-width: 0; }
+        100% { max-width: 100%; }
+    }
+
     .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
     .animate-fade-in-down { animation: fadeInDown 0.6s var(--ease-magic) forwards; }
 
@@ -310,18 +320,58 @@
                 </div>
                 <!-- ========================================== -->
 
+                <!-- ==========================================
+                     NEW: MODERN PROFILE STRENGTH BAR
+                     ========================================== -->
+                <div class="mb-10 p-5 sm:p-6 bg-white border border-slate-200/80 rounded-2xl shadow-sm w-full max-w-3xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <span class="text-[clamp(14px,1.5vw,15px)] font-extrabold text-slate-800">{% trans "Profile Strength" %}</span>
+                        </div>
+                        <span class="text-[clamp(14px,1.5vw,15px)] font-extrabold text-[#0A66C2]">
+                            {% if profile.admin_rating == 5 %}100%
+                            {% elif profile.admin_rating == 4 %}95%
+                            {% elif profile.admin_rating == 3 %}75%
+                            {% elif profile.admin_rating == 2 %}50%
+                            {% elif profile.admin_rating == 1 %}25%
+                            {% else %}10%{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="w-full bg-slate-100/80 rounded-full h-[10px] mb-4 shadow-inner relative overflow-hidden border border-slate-200/50">
+                        <div class="h-full rounded-full relative"
+                             style="
+                                width: {% if profile.admin_rating == 5 %}100%{% elif profile.admin_rating == 4 %}95%{% elif profile.admin_rating == 3 %}75%{% elif profile.admin_rating == 2 %}50%{% elif profile.admin_rating == 1 %}25%{% else %}10%{% endif %};
+                                background: linear-gradient(90deg, #3B82F6, #0A66C2, #60A5FA, #0A66C2);
+                                background-size: 300% 100%;
+                                animation: barGrow 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards, flowingGradient 4s ease-in-out infinite;
+                             ">
+                             <!-- Subtle edge highlight (glow) to make it look 3D and premium -->
+                             <div class="absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-r from-transparent to-white/40 rounded-r-full"></div>
+                        </div>
+                    </div>
+
+                    <p class="text-[13.5px] text-slate-600 font-medium leading-relaxed">
+                        {% if profile.admin_rating == 5 %}
+                            {% trans "Incredible! Your profile is top-tier and highly visible to recruiters and the network." %}
+                        {% elif profile.admin_rating >= 3 %}
+                            {% trans "Almost there! Fill out your dashboard completely to establish a strong, professional presence and unlock better matches and opportunities." %}
+                        {% else %}
+                            {% trans "Complete more sections of your profile to unlock better matches, projects, and opportunities." %}
+                        {% endif %}
+                    </p>
+                </div>
+                <!-- ========================================== -->
+
                 <!-- Welcome Box (Humanized & Professional) -->
                 <div class="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-2xl p-6 sm:p-8 border border-blue-100 shadow-sm relative overflow-hidden group">
                     <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-200/40 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
                     <div class="relative z-10">
                         <div class="flex items-center gap-2.5 mb-3">
-                            <span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100/80 text-blue-600 shadow-sm border border-blue-200/50">
-                                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            </span>
-                            <span class="font-extrabold text-[#004182] text-[18px] nav-heading tracking-tight">{% trans "Build Your Presence" %} </span>
+                            <span class="font-extrabold text-[#004182] text-[18px] nav-heading tracking-tight">{% trans "Build Your Corelink Profile" %} </span>
                         </div>
                         <p class="text-[clamp(14.5px,1.5vw,15.5px)] text-[#004182] leading-relaxed font-semibold">
-                            {% trans "Welcome to CoreLink Ethiopia. Your profile is your digital professional identity. A detailed presence makes it significantly easier for the right people, teams, and companies to discover you. Take a few minutes to fill out the sections below. Sharing your real experiences, skills, and ongoing progress builds trust and opens doors to genuine career opportunities." %}
+                            {% trans "Welcome to CoreLink Ethiopia. Take a moment to fill out your dashboard and build your professional identity. Your profile should represent who you actually are, including your real skills, your experience, and the progress you are making. Sharing the details of your professional journey and what you have accomplished so far helps you find the right opportunities that truly match your expertise and career goals" %}
                         </p>
                     </div>
                 </div>
@@ -355,21 +405,21 @@
          MODULAR CONTENT SECTIONS (Scroll Revealed)
          ============================================== -->
 
-    <!-- 1. HEADLINES & TITLES -->
-    <section id="nav-headlines" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
+    <!-- 1. DEGREES & CERTIFICATIONS -->
+    <section id="nav-credentials" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Professional Roles" %}
+                    {% trans "Education & Certifications" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Your professional titles define your expertise. Clearly listing your specializations helps the community understand exactly what you do, ensuring the right opportunities and collaborations find their way to you." %}
+                    {% trans "Formal education, university degrees, and short courses highlight your dedication to your field. Sharing these credentials securely helps companies quickly verify your academic and professional foundation." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
-                    <a href="{% url 'manage_headlines' %}" class="btn-soft-blue flex-1 text-[15px]">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Role" %}
+                    <a href="{% url 'credential_create' %}" class="btn-soft-blue flex-1 text-[15px]">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Credential" %}
                     </a>
-                    <a href="{% url 'manage_headlines' %}" class="btn-manage" aria-label="{% trans 'Manage Roles' %}">
+                    <a href="{% url 'manage_credentials' %}" class="btn-manage" aria-label="{% trans 'Manage Credentials' %}">
                         <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
                     </a>
                 </div>
@@ -379,26 +429,117 @@
         <div class="lg:col-span-8 w-full">
             <div class="space-y-5 sm:space-y-6 w-full">
                 <!-- EXACTLY 2 ITEMS -->
-                {% for headline in headlines|slice:":2" %}
-                <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white flex flex-col justify-center border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm min-h-[120px]">
-                    <h3 class="font-extrabold text-slate-900 text-[18px] break-words">{{ headline.title }}</h3>
-                    {% if headline.is_primary %}
-                        <span class="text-[11px] font-extrabold text-[#0A66C2] mt-2 block uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-md w-max">{% trans "Primary Focus" %}</span>
-                    {% endif %}
+                {% for cred in credentials|slice:":2" %}
+                <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white flex flex-col border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm">
+                    <h3 class="font-extrabold text-slate-900 text-[18px] mb-2">{{ cred.degree_title }}</h3>
+                    <span class="text-[15px] text-slate-500 font-bold flex items-center gap-2.5"><i data-lucide="graduation-cap" class="w-4 h-4 text-blue-400"></i> {{ cred.institution }} • {{ cred.year }}</span>
                 </div>
                 {% empty %}
                 <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[160px]">
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
-                        <i data-lucide="tag" class="w-6 h-6 text-blue-400"></i>
+                        <i data-lucide="award" class="w-6 h-6 text-blue-400"></i>
                     </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No professional roles listed yet." %}</p>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "Your educational background has not been provided yet." %}</p>
                 </div>
                 {% endfor %}
             </div>
         </div>
     </section>
 
-    <!-- 2. PORTFOLIO & WORK -->
+    <!-- 2. SKILLS -->
+    <section id="nav-skills" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
+        <div class="lg:col-span-4 w-full">
+            <div class="lg:sticky lg:top-32 w-full pt-2">
+                <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
+                    {% trans "Core Skills & Tools" %}
+                </h2>
+                <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
+                    {% trans "Detailing your specific skills, methodologies, and the software you use ensures we can effectively connect you with the right roles and teams that require exactly what you bring to the table." %}
+                </p>
+                <div class="flex items-center gap-3 w-full">
+                    <a href="{% url 'skill_create' %}" class="btn-soft-blue flex-1 text-[15px]">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Skill" %}
+                    </a>
+                    <a href="{% url 'manage_skills' %}" class="btn-manage" aria-label="{% trans 'Manage Skills' %}">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 w-full">
+            <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 w-full h-full">
+                <!-- EXACTLY 2 ITEMS -->
+                {% for skill in skills|slice:":2" %}
+                <div class="structural-card p-6 sm:p-8 bg-white flex flex-col justify-center items-start flex-1 border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm min-h-[120px] rounded-[24px]">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center mb-4">
+                        <i data-lucide="check" class="w-5 h-5 text-[#0A66C2]"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-[18px] break-words">{{ skill.name }}</h3>
+                    {% if skill.level %}
+                        <span class="text-[11px] font-extrabold text-[#0A66C2] mt-2 block uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-md">{{ skill.get_level_display }}</span>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="col-span-full border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[160px]">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
+                        <i data-lucide="zap" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No specific skills or tools listed yet." %}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% if skills|length > 2 %}
+            <div class="mt-4 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[14px] font-bold text-slate-600 w-max inline-block">
+                + {{ skills|length|add:"-2" }} {% trans "more entries added" %}
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- 3. EXPERIENCE -->
+    <section id="nav-experience" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
+        <div class="lg:col-span-4 w-full">
+            <div class="lg:sticky lg:top-32 w-full pt-2">
+                <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
+                    {% trans "Work History" %}
+                </h2>
+                <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
+                    {% trans "A transparent work history provides a strong professional foundation. Detail your past roles, freelance projects, or volunteer work to give potential employers and collaborators a complete picture of your background." %}
+                </p>
+                <div class="flex items-center gap-3 w-full">
+                    <a href="{% url 'experience_create' %}" class="btn-soft-blue flex-1 text-[15px]">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Role" %}
+                    </a>
+                    <a href="{% url 'manage_experience' %}" class="btn-manage" aria-label="{% trans 'Manage History' %}">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 w-full">
+            <div class="space-y-5 sm:space-y-6 w-full">
+                <!-- EXACTLY 2 ITEMS -->
+                {% for exp in experiences|slice:":2" %}
+                <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm">
+                    <h3 class="font-extrabold text-slate-900 text-[18px] mb-1.5 leading-snug break-words">{{ exp.role_title }}</h3>
+                    <p class="text-[12.5px] font-extrabold text-[#0A66C2] mb-3 uppercase tracking-wider truncate flex items-center gap-2"><i data-lucide="building-2" class="w-4 h-4"></i> {{ exp.company_name }} • {{ exp.start_date.year }} - {% if exp.is_current %}{% trans "Present" %}{% else %}{{ exp.end_date.year }}{% endif %}</p>
+                    <p class="text-[15.5px] text-slate-600 font-medium leading-relaxed line-clamp-3">{{ exp.description }}</p>
+                </div>
+                {% empty %}
+                <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[160px]">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
+                        <i data-lucide="briefcase" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "Your professional timeline is currently empty." %}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. PORTFOLIO & WORK -->
     <section id="nav-portfolio" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
@@ -450,15 +591,15 @@
         </div>
     </section>
 
-    <!-- 3. PROGRESS DIARY -->
+    <!-- 5. PROFESSIONAL DIARY -->
     <section id="nav-thoughts" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Daily Progress & Learning" %}
+                    {% trans "Professional Diary" %}
                 </h2>
                 <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Consistency defines success. Logging your daily progress, current research, or newfound insights shows the community your active commitment to growth and naturally connects you with fellow professionals." %}
+                    {% trans "Consistency defines success. Logging your professional insights, current research, or industry observations shows the community your active commitment to your craft and naturally connects you with fellow professionals." %}
                 </p>
                 <div class="flex items-center gap-3 w-full">
                     <a href="{% url 'thought_create' %}" class="btn-soft-blue flex-1 text-[15px]">
@@ -487,149 +628,15 @@
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
                         <i data-lucide="message-square" class="w-6 h-6 text-blue-400"></i>
                     </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No daily progress recorded yet." %}</p>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No professional diary entries recorded yet." %}</p>
                 </div>
                 {% endfor %}
             </div>
         </div>
     </section>
 
-    <!-- 4. EXPERIENCE -->
-    <section id="nav-experience" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
-        <div class="lg:col-span-4 w-full">
-            <div class="lg:sticky lg:top-32 w-full pt-2">
-                <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Work History" %}
-                </h2>
-                <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "A transparent work history provides a strong professional foundation. Detail your past roles, freelance projects, or volunteer work to give potential employers and collaborators a complete picture of your background." %}
-                </p>
-                <div class="flex items-center gap-3 w-full">
-                    <a href="{% url 'experience_create' %}" class="btn-soft-blue flex-1 text-[15px]">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Role" %}
-                    </a>
-                    <a href="{% url 'manage_experience' %}" class="btn-manage" aria-label="{% trans 'Manage History' %}">
-                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8 w-full">
-            <div class="space-y-5 sm:space-y-6 w-full">
-                <!-- EXACTLY 2 ITEMS -->
-                {% for exp in experiences|slice:":2" %}
-                <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm">
-                    <h3 class="font-extrabold text-slate-900 text-[18px] mb-1.5 leading-snug break-words">{{ exp.role_title }}</h3>
-                    <p class="text-[12.5px] font-extrabold text-[#0A66C2] mb-3 uppercase tracking-wider truncate flex items-center gap-2"><i data-lucide="building-2" class="w-4 h-4"></i> {{ exp.company_name }} • {{ exp.start_date.year }} - {% if exp.is_current %}{% trans "Present" %}{% else %}{{ exp.end_date.year }}{% endif %}</p>
-                    <p class="text-[15.5px] text-slate-600 font-medium leading-relaxed line-clamp-3">{{ exp.description }}</p>
-                </div>
-                {% empty %}
-                <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[160px]">
-                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
-                        <i data-lucide="briefcase" class="w-6 h-6 text-blue-400"></i>
-                    </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "Your professional timeline is currently empty." %}</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </section>
-
-    <!-- 5. SKILLS -->
-    <section id="nav-skills" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
-        <div class="lg:col-span-4 w-full">
-            <div class="lg:sticky lg:top-32 w-full pt-2">
-                <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Core Skills & Tools" %}
-                </h2>
-                <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Detailing your specific skills, methodologies, and the software you use ensures we can effectively connect you with the right roles and teams that require exactly what you bring to the table." %}
-                </p>
-                <div class="flex items-center gap-3 w-full">
-                    <a href="{% url 'skill_create' %}" class="btn-soft-blue flex-1 text-[15px]">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Skill" %}
-                    </a>
-                    <a href="{% url 'manage_skills' %}" class="btn-manage" aria-label="{% trans 'Manage Skills' %}">
-                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8 w-full">
-            <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 w-full h-full">
-                <!-- EXACTLY 2 ITEMS -->
-                {% for skill in skills|slice:":2" %}
-                <div class="structural-card p-6 sm:p-8 bg-white flex flex-col justify-center items-start flex-1 border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm min-h-[120px] rounded-[24px]">
-                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center mb-4">
-                        <i data-lucide="check" class="w-5 h-5 text-[#0A66C2]"></i>
-                    </div>
-                    <h3 class="font-extrabold text-slate-900 text-[18px] break-words">{{ skill.name }}</h3>
-                    {% if skill.level %}
-                        <span class="text-[11px] font-extrabold text-[#0A66C2] mt-2 block uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-md">{{ skill.get_level_display }}</span>
-                    {% endif %}
-                </div>
-                {% empty %}
-                <div class="col-span-full border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[160px]">
-                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
-                        <i data-lucide="zap" class="w-6 h-6 text-blue-400"></i>
-                    </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No specific skills or tools listed yet." %}</p>
-                </div>
-                {% endfor %}
-            </div>
-            {% if skills|length > 2 %}
-            <div class="mt-4 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[14px] font-bold text-slate-600 w-max inline-block">
-                + {{ skills|length|add:"-2" }} {% trans "more entries added" %}
-            </div>
-            {% endif %}
-        </div>
-    </section>
-
-    <!-- 6. DEGREES & CERTIFICATIONS -->
-    <section id="nav-credentials" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
-        <div class="lg:col-span-4 w-full">
-            <div class="lg:sticky lg:top-32 w-full pt-2">
-                <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Education & Certifications" %}
-                </h2>
-                <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Formal education, university degrees, and short courses highlight your dedication to your field. Sharing these credentials securely helps companies quickly verify your academic and professional foundation." %}
-                </p>
-                <div class="flex items-center gap-3 w-full">
-                    <a href="{% url 'credential_create' %}" class="btn-soft-blue flex-1 text-[15px]">
-                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Credential" %}
-                    </a>
-                    <a href="{% url 'manage_credentials' %}" class="btn-manage" aria-label="{% trans 'Manage Credentials' %}">
-                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8 w-full">
-            <div class="space-y-5 sm:space-y-6 w-full">
-                <!-- EXACTLY 2 ITEMS -->
-                {% for cred in credentials|slice:":2" %}
-                <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white flex flex-col border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm">
-                    <h3 class="font-extrabold text-slate-900 text-[18px] mb-2">{{ cred.degree_title }}</h3>
-                    <span class="text-[15px] text-slate-500 font-bold flex items-center gap-2.5"><i data-lucide="graduation-cap" class="w-4 h-4 text-blue-400"></i> {{ cred.institution }} • {{ cred.year }}</span>
-                </div>
-                {% empty %}
-                <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[160px]">
-                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
-                        <i data-lucide="award" class="w-6 h-6 text-blue-400"></i>
-                    </div>
-                    <p class="text-[15px] text-slate-500 font-bold">{% trans "Your educational background has not been provided yet." %}</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </section>
-
-    <!-- 7. CONTACT & LINKS -->
-    <section id="nav-connect" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-16 w-full reveal-on-scroll">
+    <!-- 6. CONTACT & LINKS -->
+    <section id="nav-connect" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
         <div class="lg:col-span-4 w-full">
             <div class="lg:sticky lg:top-32 w-full pt-2">
                 <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
@@ -696,6 +703,49 @@
         </div>
     </section>
 
+    <!-- 7. HEADLINES & TITLES -->
+    <section id="nav-headlines" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-16 w-full reveal-on-scroll">
+        <div class="lg:col-span-4 w-full">
+            <div class="lg:sticky lg:top-32 w-full pt-2">
+                <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
+                    {% trans "Professional Roles" %}
+                </h2>
+                <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
+                    {% trans "Your professional titles define your expertise. Clearly listing your specializations helps the community understand exactly what you do, ensuring the right opportunities and collaborations find their way to you." %}
+                </p>
+                <div class="flex items-center gap-3 w-full">
+                    <a href="{% url 'manage_headlines' %}" class="btn-soft-blue flex-1 text-[15px]">
+                        <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Add Role" %}
+                    </a>
+                    <a href="{% url 'manage_headlines' %}" class="btn-manage" aria-label="{% trans 'Manage Roles' %}">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 w-full">
+            <div class="space-y-5 sm:space-y-6 w-full">
+                <!-- EXACTLY 2 ITEMS -->
+                {% for headline in headlines|slice:":2" %}
+                <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white flex flex-col justify-center border-l-[4px] border-l-[#0A66C2] hover:transform-none shadow-sm min-h-[120px]">
+                    <h3 class="font-extrabold text-slate-900 text-[18px] break-words">{{ headline.title }}</h3>
+                    {% if headline.is_primary %}
+                        <span class="text-[11px] font-extrabold text-[#0A66C2] mt-2 block uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-md w-max">{% trans "Primary Focus" %}</span>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[160px]">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm border border-slate-100">
+                        <i data-lucide="tag" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <p class="text-[15px] text-slate-500 font-bold">{% trans "No professional roles listed yet." %}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
 </main>
 
 <!-- ==============================================
@@ -720,26 +770,26 @@
         </button>
     </div>
     <div class="px-4 py-3 overflow-y-auto custom-scroll space-y-1 mb-safe w-full">
-        <button onclick="jumpToSection('nav-headlines')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Professional Roles" %}
+        <button onclick="jumpToSection('nav-credentials')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Education & Certifications" %}
+        </button>
+        <button onclick="jumpToSection('nav-skills')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="cpu" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Core Skills & Tools" %}
+        </button>
+        <button onclick="jumpToSection('nav-experience')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="briefcase" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Work History" %}
         </button>
         <button onclick="jumpToSection('nav-portfolio')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
             <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="folder" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Portfolio & Case Studies" %}
         </button>
         <button onclick="jumpToSection('nav-thoughts')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Daily Progress & Learning" %}
-        </button>
-        <button onclick="jumpToSection('nav-experience')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="briefcase" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Work History" %}
-        </button>
-        <button onclick="jumpToSection('nav-skills')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="cpu" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Core Skills & Tools" %}
-        </button>
-        <button onclick="jumpToSection('nav-credentials')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Education & Certifications" %}
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Professional Diary" %}
         </button>
         <button onclick="jumpToSection('nav-connect')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
             <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="link-2" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Contact Details" %}
+        </button>
+        <button onclick="jumpToSection('nav-headlines')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Professional Roles" %}
         </button>
     </div>
 </div>

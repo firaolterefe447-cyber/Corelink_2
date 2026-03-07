@@ -18,7 +18,7 @@
 
             <!-- 2. Workspace (Role-Based Logic applied) -->
             <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="layers" class="w-4 h-4 opacity-70"></i> {% trans "My Workspace" %}
+                <i data-lucide="layers" class="w-4 h-4 opacity-70"></i> {% if user.role == 'FOUNDER' %}{% trans "My Company" %}{% else %}{% trans "My Workspace" %}{% endif %}
             </a>
 
             <!-- 3. Network (ACTIVE) -->
@@ -28,7 +28,7 @@
 
             <!-- 4. Opportunities -->
             <a href="{% url 'opportunities:feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="briefcase" class="w-4 h-4 opacity-70"></i> {% trans "Opportunities" %}
+                <i data-lucide="briefcase" class="w-4 h-4 opacity-70"></i> {% if user.role == 'FOUNDER' %}{% trans "Jobs" %}{% else %}{% trans "Opportunities" %}{% endif %}
             </a>
 
             <!-- 5. Profile -->
@@ -360,7 +360,7 @@
     <!-- Role-Based Workspace Navigation (Mobile) -->
     <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
         <i data-lucide="layers" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
-        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Workspace" %}</span>
+        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% if user.role == 'FOUNDER' %}{% trans "My Company" %}{% else %}{% trans "Workspace" %}{% endif %}</span>
     </a>
 
     <!-- ACTIVE: Network -->
@@ -372,7 +372,7 @@
 
     <a href="{% url 'opportunities:feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
         <i data-lucide="briefcase" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
-        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Opportunities" %}</span>
+        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% if user.role == 'FOUNDER' %}{% trans "Jobs" %}{% else %}{% trans "Opportunities" %}{% endif %}</span>
     </a>
 
     <a href="{{ user.get_absolute_url }}" target="_blank" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">

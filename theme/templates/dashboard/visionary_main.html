@@ -1,3 +1,5 @@
+
+
 {% extends 'base.html' %}
 {% load static i18n %}
 
@@ -64,6 +66,16 @@
 
         <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
+        <!-- Desktop Remove Account Action -->
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 flex items-center" onsubmit="return confirm('{% trans "Are you sure you want to remove your account? This action cannot be undone." %}');">
+            {% csrf_token %}
+            <button type="submit" class="p-2.5 px-3 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all flex items-center" title="{% trans 'Remove My Account' %}">
+                <i data-lucide="user-x" class="w-4 h-4"></i>
+            </button>
+        </form>
+
+        <div class="w-px h-5 bg-slate-200 mx-1"></div>
+
         <!-- Replaced Share button directly with text Logout -->
         <a href="{% url 'logout' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-red-600 hover:bg-red-50/80 transition-all flex items-center">
             {% trans "Logout" %}
@@ -77,10 +89,10 @@
     <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-5 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 rounded-full text-[12.5px] font-bold tracking-wider flex items-center justify-center transition-colors uppercase">
         {% if request.LANGUAGE_CODE == 'am' %}Amharic{% elif request.LANGUAGE_CODE == 'om' %}Afaan Oromoo{% else %}English{% endif %}
     </button>
-    <!-- Right: Explicit Logout -->
-    <a href="{% url 'logout' %}" class="pointer-events-auto px-5 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-red-600 hover:bg-red-50 rounded-full text-[13px] font-bold tracking-tight flex items-center justify-center transition-colors">
-        {% trans "Logout" %}
-    </a>
+    <!-- Right: Mobile Menu (Three Lines at the Top) -->
+    <button onclick="toggleMobileNavDrawer()" class="pointer-events-auto w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full flex items-center justify-center transition-colors active:scale-95" aria-label="{% trans 'Menu' %}">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
 </div>
 {% endblock navbar %}
 
@@ -818,6 +830,14 @@
 
         <!-- Mobile Drawer Menu Logout Divider & Options -->
         <div class="h-px bg-slate-100 my-2 mx-4"></div>
+
+        <!-- Secure Remove Account Form -->
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 w-full" onsubmit="return confirm('{% trans "Are you sure you want to remove your account? This action cannot be undone." %}');">
+            {% csrf_token %}
+            <button type="submit" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="user-x" class="w-5 h-5 text-red-600"></i></div> {% trans "Remove My Account" %}
+            </button>
+        </form>
 
         <a href="{% url 'logout' %}" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
             <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="log-out" class="w-5 h-5 text-red-600"></i></div> {% trans "Sign Out" %}

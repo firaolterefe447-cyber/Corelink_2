@@ -253,7 +253,7 @@ def deactivate_account(request):
         messages.info(request, "Your account has been deactivated and removed from the public platform.")
 
         # Note: Change 'account_login' if your login URL name is just 'login'
-        return redirect('account_login')
+        return redirect('login')
 
         # If it's a GET request, show them the "Are you sure?" warning page
     return render(request, 'accounts/deactivate_confirm.html')
