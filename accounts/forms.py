@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 
 # --- MODEL IMPORTS ---
 from .models import (
@@ -28,6 +29,7 @@ from profiles.models import (
 
 logger = logging.getLogger(__name__)
 
+
 # ==============================================================================
 # 0. UI MIXINS & UTILITIES
 # ==============================================================================
@@ -47,7 +49,7 @@ class StaffUserForm(forms.ModelForm):
             user.set_password(self.cleaned_data["password"])
         if commit:
             user.save()
-            self.save_m2m() # Required for the 'groups' field to save
+            self.save_m2m()  # Required for the 'groups' field to save
         return user
 
 
@@ -56,13 +58,14 @@ class TailwindFormMixin:
     Supercharged Mixin: Adds Icons, Hover Effects, and Pro Typography.
     Optimized for Tailwind CSS.
     """
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         # --- ICON ASSETS (Encoded SVGs for CSS) ---
         ICONS = {
             'user': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' /%3E%3C/svg%3E",
-            'mail': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E",
+            'mail': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' /%3E%3C/svg%3E",
             'lock': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' /%3E%3C/svg%3E",
             'calendar': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' /%3E%3C/svg%3E",
             'link': "%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1' /%3E%3C/svg%3E",
@@ -85,7 +88,8 @@ class TailwindFormMixin:
             # Dynamic Icon Injection
             if isinstance(widget, forms.EmailInput) or 'email' in field_name:
                 extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['mail']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
-            elif isinstance(widget, forms.URLInput) or 'url' in field_name or 'link' in field_name or 'website' in field_name:
+            elif isinstance(widget,
+                            forms.URLInput) or 'url' in field_name or 'link' in field_name or 'website' in field_name:
                 extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['link']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
             elif isinstance(widget, forms.DateInput) or 'date' in field_name:
                 extra_classes = f" pl-11 py-3 bg-[url('data:image/svg+xml,{ICONS['calendar']}')] bg-no-repeat bg-[left_1rem_center] bg-[length:1.2rem]"
@@ -242,30 +246,34 @@ class BaseRegistrationForm(TailwindFormMixin, forms.ModelForm):
         user = super().save(commit=False)
         user.role = role_type
         user.set_password(self.cleaned_data['password'])
-        user.is_verified = False
+
+        # --- CRITICAL UPDATE: Auto-verify Visionaries and Experts ---
+        # If the user is an Expert or Visionary, mark them as verified immediately
+        # so they bypass the manual approval gate in the login logic.
+        if role_type in [CustomUser.Role.EXPERT, CustomUser.Role.VISIONARY, 'EXPERT', 'VISIONARY']:
+            user.is_verified = True
+        else:
+            # Founders and others remain False and await approval
+            user.is_verified = False
+
         user.is_active = True
         user.save()
         return user
 
 
 # --- ROLE A: EXPERT FORM ---
+# --- ROLE A: EXPERT FORM ---
 class ExpertApplicationForm(BaseRegistrationForm):
     current_role = forms.CharField(
         label=_("Current Professional Role/Title"),
         widget=forms.TextInput(attrs={'placeholder': 'e.g. Senior Backend Developer, Medical Doctor'})
     )
-    key_skills = forms.CharField(
-        label=_("Key Skills"),
-        widget=forms.TextInput(attrs={'placeholder': 'e.g. Web Development, Communication, Marketing'})
-    )
+    # key_skills REMOVED
+    # why_corelink REMOVED
+
     professional_narrative = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Describe your career journey and mastery...'}),
         label=_("Professional Narrative")
-    )
-    why_corelink = forms.CharField(
-        widget=forms.Textarea(
-            attrs={'rows': 3, 'placeholder': 'Why do you want to join our community? What do you expect?'}),
-        label=_("Why CoreLink? (Private)")
     )
     cv_file = forms.FileField(label=_("Upload CV (PDF)"), required=False)
 
@@ -298,15 +306,14 @@ class ExpertApplicationForm(BaseRegistrationForm):
                 profile=profile, title=self.cleaned_data['current_role'], is_primary=True
             )
 
+            # Removed key_skills and why_corelink from the snapshot dictionary
             snapshot_data = {
                 "full_name": user.full_name,
                 "phone_number": user.phone_number,
                 "telegram_handle": user.telegram_handle,
                 "location": user.current_location,
                 "current_role": self.cleaned_data['current_role'],
-                "key_skills": self.cleaned_data['key_skills'],
                 "professional_narrative": self.cleaned_data['professional_narrative'],
-                "why_corelink": self.cleaned_data['why_corelink'],
                 "cv_filename": cv_filename_str
             }
 
@@ -316,8 +323,6 @@ class ExpertApplicationForm(BaseRegistrationForm):
                 submission_data=snapshot_data
             )
             return user
-
-
 # --- ROLE B: VISIONARY FORM ---
 class VisionaryApplicationForm(BaseRegistrationForm):
     institution = forms.CharField(
@@ -381,20 +386,6 @@ class VisionaryApplicationForm(BaseRegistrationForm):
 
 
 # --- ROLE C: FOUNDER FORM (WITH INSTANT SLUGS & INDEPENDENT COMPANY) ---
-import uuid
-from django import forms
-from django.db import transaction
-from django.utils.text import slugify
-from django.utils.translation import gettext_lazy as _
-from django.utils import timezone
-
-
-# Adjust these imports based on your actual app structure
-# from accounts.models import CustomUser, FounderProfile
-# from companies.models import Company, CompanyMember
-# from registration.models import ApplicationRequest
-# from .base_forms import BaseRegistrationForm
-
 class FounderApplicationForm(BaseRegistrationForm):
     # 1. ROLE (Free Text)
     founder_role = forms.CharField(
@@ -491,6 +482,8 @@ class FounderApplicationForm(BaseRegistrationForm):
             )
 
             return user
+
+
 # ==============================================================================
 # 4. OTHER / ADMIN FORMS
 # ==============================================================================
@@ -505,6 +498,7 @@ class CommunityContributorForm(TailwindFormMixin, forms.ModelForm):
             'contribution_area': forms.TextInput(attrs={'placeholder': 'e.g. Tech Support, Event Organizing'}),
             'message': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Why do you want to help the hub?'}),
         }
+
 
 class CustomUserAdminCreationForm(forms.ModelForm):
     password = forms.CharField(

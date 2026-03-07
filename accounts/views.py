@@ -6,6 +6,8 @@ from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 
 # IMPORT FORMS
 from .forms import (
@@ -53,9 +55,12 @@ def apply_expert_view(request):
         if form.is_valid():
             try:
                 # The form.save() method should handle User creation + Application linking
-                form.save()
-                messages.success(request, "Application Received! We will review your CV shortly.")
-                return redirect('application_success')
+                user = form.save()
+
+                # Auto-login Expert and redirect directly to dashboard
+                login(request, user)
+                messages.success(request, "Welcome! Your expert account is ready.")
+                return redirect('dashboard')
             except Exception as e:
                 # Log the specific error for backend debugging
                 logger.error(f"Expert Application Failed: {str(e)}")
@@ -77,9 +82,12 @@ def apply_visionary_view(request):
         form = VisionaryApplicationForm(request.POST)
         if form.is_valid():
             try:
-                form.save()
-                messages.success(request, "Vision Statement Received. Welcome to the queue.")
-                return redirect('application_success')
+                user = form.save()
+
+                # Auto-login Visionary and redirect directly to dashboard
+                login(request, user)
+                messages.success(request, "Welcome! Your visionary account is ready.")
+                return redirect('dashboard')
             except Exception as e:
                 logger.error(f"Visionary Application Failed: {str(e)}")
                 messages.error(request, "An internal error occurred. Please try again.")
@@ -163,13 +171,13 @@ def login_view(request):
             user = authenticate(request, username=phone_number, password=password)
 
             if user is not None:
-                # Admission review check
-                if not user.is_verified:
+                # Admission review check - ONLY block unverified Founders
+                if not user.is_verified and user.role == 'FOUNDER':
                     messages.error(request,
                                    "Your profile is currently under review. Our admission team will reach out to you soon with an acceptance message, after which you can log in.")
                     return render(request, 'auth/login.html', {'login_form': form})
 
-                # Log the user in
+                # Log the user in (Visionaries, Experts, and verified Founders pass through here)
                 login(request, user)
                 messages.info(request, f"Welcome back, {user.full_name or phone_number}.")
 
@@ -197,13 +205,6 @@ def logout_view(request):
     logout(request)
     messages.info(request, "You have been securely logged out.")
     return redirect('home')
-
-
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-from django.contrib import messages
-from django.contrib.auth import logout
 
 
 # ==============================================================================

@@ -1,296 +1,325 @@
 {% extends 'base.html' %}
-{% load static %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block navbar %}{% endblock %}
 
 {% block content %}
 
-<!-- FONTS: Inter + JetBrains Mono -->
+<!-- MATCHING FONTS FROM HOME PAGE -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
+    /* EXACT VARIABLES FROM YOUR DASHBOARD/HOME */
     :root {
-        --bg-color: #F8FAFC;
-        --card-bg: #FFFFFF;
-        --border-color: #CBD5E1;
-        --text-primary: #0F172A;
+        --font-heading: 'Plus Jakarta Sans', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     body {
-        font-family: 'Inter', sans-serif;
-        background-color: var(--bg-color);
-        color: var(--text-primary);
-    }
-
-    /* --- INPUT STYLING --- */
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    input[type="number"],
-    input[type="url"],
-    input[type="tel"],
-    input[type="file"],
-    select,
-    textarea {
-        width: 100%;
-        padding: 1rem 1.25rem;
-        background-color: #FFFFFF;
-        border: 2px solid #CBD5E1;
-        border-radius: 6px;
-        font-family: 'Inter', sans-serif;
-        font-size: 1rem;
-        font-weight: 500;
+        font-family: var(--font-body);
+        background-color: #F8FAFC;
+        background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%);
         color: #0F172A;
-        transition: all 0.2s ease;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    textarea {
-        min-height: 160px;
+    h1, h2, h3, .font-heading {
+        font-family: var(--font-heading);
+        letter-spacing: -0.02em;
+    }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { opacity: 0; animation: fadeInUp 0.6s var(--ease-magic) forwards; }
+
+    /* EXACT CARD STYLE FROM YOUR DASHBOARD */
+    .structural-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: clamp(1.25rem, 3vw, 1.5rem);
+        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 2px 6px -2px rgba(15, 23, 42, 0.02);
+        transition: box-shadow 0.4s var(--ease-magic), border-color 0.3s ease;
+    }
+
+    /* PREMIUM STYLES FOR DJANGO FORM INPUTS */
+    .django-form input[type="text"],
+    .django-form input[type="email"],
+    .django-form input[type="password"],
+    .django-form input[type="number"],
+    .django-form input[type="url"],
+    .django-form input[type="tel"],
+    .django-form select,
+    .django-form textarea {
+        width: 100%;
+        padding: 0.875rem 1.25rem;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.75rem; /* rounded-xl */
+        font-family: var(--font-body);
+        font-size: 0.9375rem; /* 15px */
+        font-weight: 600;
+        color: #0F172A;
+        outline: none;
+        transition: all 0.3s var(--ease-magic);
+    }
+
+    .django-form input::placeholder,
+    .django-form textarea::placeholder {
+        color: #94A3B8;
+        font-weight: 500;
+    }
+
+    .django-form input:focus,
+    .django-form select:focus,
+    .django-form textarea:focus {
+        background-color: #FFFFFF;
+        border-color: #0A66C2;
+        box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.1);
+    }
+
+    /* INCREASED HEIGHT FOR BIO WRITING */
+    .django-form textarea {
+        min-height: 240px;
         resize: vertical;
         line-height: 1.6;
     }
 
-    /* FOCUS STATE */
-    input:focus, select:focus, textarea:focus {
-        border-color: #0F172A;
-        background-color: #FFFFFF;
-        outline: none;
-        box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.1);
-    }
-
-    /* File Input Specifics */
-    input[type="file"] {
-        padding: 0.75rem;
-        background-color: #F1F5F9;
-        font-size: 0.9rem;
-    }
-
-    /* LABELS */
-    label {
-        display: block;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.8rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #334155;
-        margin-bottom: 0.6rem;
-        letter-spacing: 0.05em;
-    }
-
-    /* SUBMIT BUTTON */
-    .submit-btn {
-        background-color: #0F172A;
-        color: white;
-        border: 2px solid #0F172A;
-        border-radius: 6px;
-        font-family: 'JetBrains Mono', monospace;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        font-weight: 700;
-        transition: all 0.2s ease;
+    /* Custom File Input Styling */
+    .django-form input[type="file"] {
+        width: 100%;
+        padding: 0.6rem;
+        background-color: #F8FAFC;
+        border: 1px dashed #CBD5E1;
+        border-radius: 0.75rem;
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #64748B;
+        transition: all 0.3s var(--ease-magic);
         cursor: pointer;
     }
-    .submit-btn:hover {
-        background-color: #334155;
-        border-color: #334155;
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    .django-form input[type="file"]:hover {
+        border-color: #0A66C2;
+        background-color: #EFF6FF;
+    }
+    .django-form input[type="file"]::file-selector-button {
+        background-color: #EFF6FF;
+        color: #0A66C2;
+        border: 1px solid #DBEAFE;
+        padding: 0.5rem 1.25rem;
+        border-radius: 0.5rem;
+        font-weight: 700;
+        font-size: 0.875rem;
+        margin-right: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .django-form input[type="file"]::file-selector-button:hover {
+        background-color: #0A66C2;
+        color: #FFFFFF;
     }
 
-    /* LAYOUT UTILS */
-    .page-header {
-        background: #FFFFFF;
-        border-bottom: 1px solid #E2E8F0;
-        padding-top: 3rem;
-        padding-bottom: 3rem;
+    .django-form label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 0.5rem;
+    }
+
+    .help-text {
+        font-size: 13px;
+        color: #64748B;
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+        line-height: 1.5;
     }
 
     .field-error {
         color: #DC2626;
-        font-size: 0.75rem;
-        font-family: 'JetBrains Mono', monospace;
-        margin-top: 0.5rem;
+        font-size: 12.5px;
         font-weight: 600;
-    }
-
-    .help-text {
-        font-size: 0.85rem;
-        color: #64748b;
         margin-top: 0.5rem;
-        margin-bottom: 0.5rem;
-        font-family: 'Inter', sans-serif;
-        line-height: 1.5;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
     }
 
-    .form-group {
-        margin-bottom: 0.5rem;
+    .field-error ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
     }
 
-    /* Optional badge style */
     .optional-badge {
-        color: #94a3b8;
-        font-weight: 400;
-        text-transform: none;
-        margin-left: 0.25rem;
+        color: #94A3B8;
+        font-weight: 600;
+        font-size: 11.5px;
+        margin-left: 0.35rem;
     }
 </style>
 
-<!-- 1. HEADER -->
-<div class="page-header px-6">
-    <div class="max-w-4xl mx-auto">
-        <!-- Back Button -->
-        <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors mb-8 font-medium text-xs uppercase tracking-widest font-mono">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            {% trans "Return to Selection" %}
-        </a>
+<div class="min-h-[100dvh] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 relative z-10 overflow-hidden">
 
-        <!-- Title & Description -->
-        <div>
-            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6 tracking-tight">
-                {% trans "Professional Application" %}
-            </h1>
-            <p class="text-lg text-slate-600 leading-relaxed font-light">
-                {% trans "To apply for professional membership, please complete the form below accurately. Each application is reviewed to ensure we create the right opportunities within our ecosystem. Clear and detailed information about your expertise helps us connect you to the most relevant network and opportunities" %}
-            </p>
-        </div>
-    </div>
-</div>
+    <div class="max-w-3xl mx-auto w-full">
 
-<!-- 2. MAIN FORM -->
-<div class="min-h-screen py-12 px-6">
-    <div class="max-w-4xl mx-auto">
+        <!-- Shortened Header Section -->
+        <header class="mb-8 animate-fade-in-up" style="animation-delay: 0.1s;">
+            <!-- Back Button -->
+            <a href="{% url 'join_gate' %}" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#0A66C2] transition-colors mb-6 font-bold text-[13px] uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded-full px-2 py-1 -ml-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                {% trans "Back" %}
+            </a>
 
-        <form method="POST" class="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden px-8 py-10 md:p-12 space-y-10" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <!-- Global Errors -->
-            {% if form.non_field_errors %}
-            <div class="p-4 bg-red-50 border-l-4 border-red-600 flex gap-3 items-start rounded-r">
-                <div class="text-red-700 text-sm font-medium">{{ form.non_field_errors }}</div>
-            </div>
-            {% endif %}
-
-            <!-- ROW 1: Name & Phone -->
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="form-group">
-                    <label for="{{ form.full_name.id_for_label }}">{% trans "Name" %}</label>
-                    {{ form.full_name }}
-                    {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors }}</div>{% endif %}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
-                    {{ form.phone_number }}
-                    {% if form.phone_number.errors %}<div class="field-error">{{ form.phone_number.errors }}</div>{% endif %}
-                </div>
-            </div>
-
-            <!-- ROW 2: Location & Telegram -->
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="form-group">
-                    <label for="{{ form.current_location.id_for_label }}">{{ form.current_location.label }}</label>
-                    {{ form.current_location }}
-                    {% if form.current_location.errors %}<div class="field-error">{{ form.current_location.errors }}</div>{% endif %}
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.telegram_handle.id_for_label }}">{{ form.telegram_handle.label }}</label>
-                    {{ form.telegram_handle }}
-                    {% if form.telegram_handle.errors %}<div class="field-error">{{ form.telegram_handle.errors }}</div>{% endif %}
-                </div>
-            </div>
-
-            <hr class="border-slate-100">
-
-            <!-- ROW 3: Professional Role -->
-            <div class="form-group">
-                <label for="{{ form.current_role.id_for_label }}">{% trans "Current Professional Role" %}</label>
-                {{ form.current_role }}
-                {% if form.current_role.errors %}<div class="field-error">{{ form.current_role.errors }}</div>{% endif %}
-            </div>
-
-            <!-- ROW 4: Skills -->
-            <div class="form-group">
-                <label for="{{ form.key_skills.id_for_label }}">{{ form.key_skills.label }}</label>
-                {{ form.key_skills }}
-                <p class="help-text">{% trans "Separate skills with commas (e.g. Project Management, Python, UX Design)" %}</p>
-                {% if form.key_skills.errors %}<div class="field-error">{{ form.key_skills.errors }}</div>{% endif %}
-            </div>
-
-            <hr class="border-slate-100">
-
-            <!-- ROW 5: Narrative -->
-            <div class="form-group">
-                <label for="{{ form.professional_narrative.id_for_label }}">{{ form.professional_narrative.label }}</label>
-                <p class="help-text">{% trans "Describe your professional experience and career highlights." %}</p>
-                {{ form.professional_narrative }}
-                {% if form.professional_narrative.errors %}<div class="field-error">{{ form.professional_narrative.errors }}</div>{% endif %}
-            </div>
-
-            <!-- ROW 6: Motivation -->
-            <div class="form-group">
-                <label for="{{ form.why_corelink.id_for_label }}">{{ form.why_corelink.label }}</label>
-                <p class="help-text">{% trans "Why do you want to join this network?" %}</p>
-                {{ form.why_corelink }}
-                {% if form.why_corelink.errors %}<div class="field-error">{{ form.why_corelink.errors }}</div>{% endif %}
-            </div>
-
-            <!-- ROW 7: CV Upload (EXPLICITLY OPTIONAL) -->
-            <div class="form-group">
-                <!-- Explicit Label -->
-                <label for="{{ form.cv_file.id_for_label }}">
-                    {{ form.cv_file.label }}
-                    <span class="optional-badge">{% trans "(Optional)" %}</span>
-                </label>
-
-                {{ form.cv_file }}
-
-                <!-- Explicit Helper Text -->
-                <p class="help-text text-slate-500 italic">
-                    {% trans "It is not necessary, but good to have." %}
+            <!-- Title & Short Description -->
+            <div>
+                <h1 class="font-heading text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold text-slate-900 mb-2 tracking-tight">
+                    {% trans "Create Professional Account" %}
+                </h1>
+                <p class="text-[15px] text-slate-500 font-medium">
+                    {% trans "Share your expertise to join the CoreLink professional network." %}
                 </p>
-
-                {% if form.cv_file.errors %}<div class="field-error">{{ form.cv_file.errors }}</div>{% endif %}
             </div>
+        </header>
 
-            <hr class="border-slate-100">
+        <!-- Form Card -->
+        <main class="structural-card p-6 sm:p-8 md:p-10 animate-fade-in-up django-form" style="animation-delay: 0.2s;">
+            <form method="POST" enctype="multipart/form-data" class="space-y-6 md:space-y-8">
+                {% csrf_token %}
 
-            <!-- ROW 8: Password Security -->
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="form-group">
-                    <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-                    {{ form.password }}
-                    <p class="help-text text-slate-500">
-                        {% trans "Store this password securely. You will use it to log in to your dashboard after your account is verified." %}
+                <!-- Global Errors -->
+                {% if form.non_field_errors %}
+                <div class="flex items-start gap-3 p-4 mb-6 md:mb-8 rounded-xl bg-red-50 text-red-700 border border-red-100">
+                    <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                    <div class="text-[14px] font-semibold leading-snug">
+                        {{ form.non_field_errors }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ROW 1: Name & Phone -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+                    <div>
+                        <label for="{{ form.full_name.id_for_label }}">{% trans "Name" %}</label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                            <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.full_name.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.phone_number.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- ROW 2: Location & Telegram -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+                    <div>
+                        <label for="{{ form.current_location.id_for_label }}">{{ form.current_location.label }}</label>
+                        {{ form.current_location }}
+                        {% if form.current_location.errors %}
+                            <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.current_location.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.telegram_handle.id_for_label }}">{{ form.telegram_handle.label }}</label>
+                        {{ form.telegram_handle }}
+                        {% if form.telegram_handle.errors %}
+                            <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.telegram_handle.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr class="border-slate-200/80 my-6 md:my-8">
+
+                <!-- ROW 3: Professional Role -->
+                <div>
+                    <label for="{{ form.current_role.id_for_label }}">{% trans "Current Professional Role" %}</label>
+                    {{ form.current_role }}
+                    {% if form.current_role.errors %}
+                        <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.current_role.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <hr class="border-slate-200/80 my-6 md:my-8">
+
+                <!-- ROW 4: Professional Narrative (Increased Height) -->
+                <div>
+                    <label for="{{ form.professional_narrative.id_for_label }}">{{ form.professional_narrative.label }}</label>
+                    <p class="help-text">{% trans "Describe your professional experience and career highlights." %}</p>
+                    {{ form.professional_narrative }}
+                    {% if form.professional_narrative.errors %}
+                        <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.professional_narrative.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <hr class="border-slate-200/80 my-6 md:my-8">
+
+                <!-- ROW 5: CV Upload -->
+                <div>
+                    <label for="{{ form.cv_file.id_for_label }}">
+                        {{ form.cv_file.label }}
+                        <span class="optional-badge">{% trans "(Optional)" %}</span>
+                    </label>
+                    <p class="help-text">
+                        {% trans "It is not necessary, but good to have." %}
                     </p>
-                    {% if form.password.errors %}<div class="field-error">{{ form.password.errors }}</div>{% endif %}
+                    {{ form.cv_file }}
+                    {% if form.cv_file.errors %}
+                        <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.cv_file.errors }}</div>
+                    {% endif %}
                 </div>
-                <div class="form-group">
-                    <label for="{{ form.confirm_password.id_for_label }}">{{ form.confirm_password.label }}</label>
-                    {{ form.confirm_password }}
-                    {% if form.confirm_password.errors %}<div class="field-error">{{ form.confirm_password.errors }}</div>{% endif %}
+
+                <hr class="border-slate-200/80 my-6 md:my-8">
+
+                <!-- ROW 6: Password Security -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+                    <div>
+                        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                        <p class="help-text">
+                            {% trans "Store this securely. You will use it to log in to your account." %}
+                        </p>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.password.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.confirm_password.id_for_label }}">{{ form.confirm_password.label }}</label>
+                        <p class="help-text invisible hidden md:block">Spacer</p>
+                        {{ form.confirm_password }}
+                        {% if form.confirm_password.errors %}
+                            <div class="field-error"><i data-lucide="info" class="w-3.5 h-3.5"></i>{{ form.confirm_password.errors }}</div>
+                        {% endif %}
+                    </div>
                 </div>
-            </div>
 
-            <!-- SUBMIT -->
-            <div class="pt-6">
-                <button type="submit" class="submit-btn w-full py-5 px-6 rounded text-lg flex items-center justify-center gap-3 shadow-lg">
-                    {% trans "Submit Application" %}
-                    <i data-lucide="send" class="w-5 h-5"></i>
-                </button>
-            </div>
+                <!-- SUBMIT BUTTON -->
+                <div class="pt-4 md:pt-6">
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 py-4 bg-slate-950 text-white rounded-xl font-extrabold text-[14px] uppercase tracking-wider shadow-md hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-900">
+                        {% trans "Create Account" %}
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
 
-        </form>
+            </form>
+        </main>
     </div>
 </div>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
 
-        // TECHNICAL FIX:
         // Force removal of 'required' attribute from the CV file input
         // to ensure the browser allows submission without it.
         const cvInput = document.getElementById("{{ form.cv_file.id_for_label }}");
