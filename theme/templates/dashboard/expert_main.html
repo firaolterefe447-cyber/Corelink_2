@@ -41,7 +41,9 @@
         <!-- Language Switcher -->
         <div class="relative group pointer-events-auto">
             <button class="p-2.5 px-3 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all flex items-center gap-1.5" title="{% trans 'Change Language' %}">
-                <span class="text-[12px] font-bold uppercase tracking-wider hidden lg:block">{{ request.LANGUAGE_CODE|upper }}</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider hidden lg:block">
+                    {% if request.LANGUAGE_CODE == 'am' %}Amharic{% elif request.LANGUAGE_CODE == 'om' %}Afaan Oromoo{% else %}English{% endif %}
+                </span>
             </button>
             <div class="absolute top-full right-0 pt-4 w-56 opacity-0 pointer-events-none transform translate-y-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-300 z-[100]">
                 <form action="{% url 'set_language' %}" method="post" class="bg-white border border-slate-200/80 shadow-[0_12px_40px_rgba(0,0,0,0.08)] rounded-2xl p-2 flex flex-col gap-1 relative">
@@ -62,32 +64,33 @@
 
         <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
-        <!-- Desktop Logout Action (Text Only) -->
-        <form action="{% url 'logout' %}" method="post" class="m-0 flex items-center">
+        <!-- Desktop Remove Account Action -->
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 flex items-center" onsubmit="return confirm('{% trans "Are you sure you want to remove your account? This action cannot be undone." %}');">
             {% csrf_token %}
-            <button type="submit" class="px-5 py-2.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-red-600 hover:bg-red-50/80 transition-all flex items-center">
-                {% trans "Logout" %}
+            <button type="submit" class="p-2.5 px-3 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all flex items-center" title="{% trans 'Remove My Account' %}">
+                <i data-lucide="user-x" class="w-4 h-4"></i>
             </button>
         </form>
+
+        <div class="w-px h-5 bg-slate-200 mx-1"></div>
+
+        <!-- Desktop Logout Action (Text Only) -->
+        <a href="{% url 'logout' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold text-slate-600 hover:text-red-600 hover:bg-red-50/80 transition-all flex items-center">
+            {% trans "Logout" %}
+        </a>
     </div>
 </div>
 
 <!-- MOBILE TOP ACTIONS (CLEAN & MINIMALIST) -->
 <div class="fixed top-4 left-0 right-0 z-50 flex justify-between items-center px-4 md:hidden pointer-events-none gap-2 animate-fade-in-down pt-safe">
-
-    <!-- Mobile Language Toggle -->
-    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-5 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 rounded-full text-[12.5px] font-bold tracking-wider flex items-center justify-center transition-colors">
-        {{ request.LANGUAGE_CODE|upper }}
+    <!-- Left: Language Switcher -->
+    <button onclick="toggleMobileLangDrawer()" class="pointer-events-auto px-5 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 rounded-full text-[12.5px] font-bold tracking-wider flex items-center justify-center transition-colors uppercase">
+        {% if request.LANGUAGE_CODE == 'am' %}Amharic{% elif request.LANGUAGE_CODE == 'om' %}Afaan Oromoo{% else %}English{% endif %}
     </button>
-
-    <!-- Mobile Logout Action (Text Only) -->
-    <form action="{% url 'logout' %}" method="post" class="pointer-events-auto m-0 flex">
-        {% csrf_token %}
-        <button type="submit" class="px-5 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-red-600 hover:bg-red-50 hover:border-red-200 rounded-full text-[13px] font-bold tracking-tight flex items-center justify-center transition-all active:scale-95" aria-label="{% trans 'Logout' %}">
-            {% trans "Logout" %}
-        </button>
-    </form>
-
+    <!-- Right: Mobile Menu (Three Lines at the Top) -->
+    <button onclick="toggleMobileNavDrawer()" class="pointer-events-auto w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] hover:bg-blue-50 rounded-full flex items-center justify-center transition-colors active:scale-95" aria-label="{% trans 'Menu' %}">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
 </div>
 {% endblock navbar %}
 
@@ -791,6 +794,21 @@
         <button onclick="jumpToSection('nav-headlines')" class="w-full text-left px-5 py-4 hover:bg-slate-50 rounded-2xl text-[16px] font-bold text-slate-800 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
             <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-5 h-5 text-[#0A66C2]"></i></div> {% trans "Professional Roles" %}
         </button>
+
+        <!-- Mobile Drawer Menu Logout Divider & Options -->
+        <div class="h-px bg-slate-100 my-2 mx-4"></div>
+
+        <!-- Secure Remove Account Form -->
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 w-full" onsubmit="return confirm('{% trans "Are you sure you want to remove your account? This action cannot be undone." %}');">
+            {% csrf_token %}
+            <button type="submit" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="user-x" class="w-5 h-5 text-red-600"></i></div> {% trans "Remove My Account" %}
+            </button>
+        </form>
+
+        <a href="{% url 'logout' %}" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
+            <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="log-out" class="w-5 h-5 text-red-600"></i></div> {% trans "Sign Out" %}
+        </a>
     </div>
 </div>
 
