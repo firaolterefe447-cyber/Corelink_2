@@ -413,7 +413,7 @@ class VisionaryProfile(TimeStampedModel):
 
     # --- Narrative & Vision ---
     bio_narrative = models.TextField(_("Long-term Goal"), blank=True)
-    headline = models.CharField(_("Professional Headline"), max_length=150, null=True, blank=True)
+    headline = models.CharField(_("Professional Headline"), max_length=500, null=True, blank=True)
     right_now = models.TextField(
         _("Current Focus"),
         max_length=1000,
