@@ -200,7 +200,11 @@ class ExpertProfile(TimeStampedModel):
         validators=[MinValueValidator(MIN_RATING), MaxValueValidator(MAX_RATING)],
         db_index=True
     )
-
+    is_rating_locked = models.BooleanField(
+        _("Admin Rating Lock"),
+        default=False,
+        help_text=_("Check this to stop the AI Oracle from auto-updating this rating.")
+    )
     class Meta:
         verbose_name = _("Expert Profile")
         verbose_name_plural = _("Expert Profiles")
@@ -449,6 +453,11 @@ class VisionaryProfile(TimeStampedModel):
         default=0,
         validators=[MinValueValidator(0), MaxValueValidator(5)],
         db_index=True
+    )
+    is_rating_locked = models.BooleanField(
+        _("Admin Rating Lock"),
+        default=False,
+        help_text=_("Check this to stop the AI Oracle from auto-updating this rating.")
     )
 
     class Meta:
@@ -888,7 +897,11 @@ class FounderProfile(TimeStampedModel):
         validators=[MinValueValidator(0), MaxValueValidator(5)],
         db_index=True
     )
-
+    is_rating_locked = models.BooleanField(
+        _("Admin Rating Lock"),
+        default=False,
+        help_text=_("Check this to stop the AI Oracle from auto-updating this rating.")
+    )
     @classmethod
     def from_db(cls, db: str, field_names: List[str], values: List[Any]) -> 'FounderProfile':
         """Overrides model instantiation to accurately capture initial states for signal decay calculations."""
