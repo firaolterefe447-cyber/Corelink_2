@@ -12,7 +12,7 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (EXACT SYNC WITH TEAM NEXUS)
+    DESKTOP NAVIGATION
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
@@ -32,7 +32,6 @@
                     <i data-lucide="users" class="w-4 h-4"></i> {% trans "Network" %}
                 </a>
 
-                <!-- VERY VISIBLE "FIND TEAMS" BUTTON PC -->
                 <a href="{% url 'team_nexus' %}" class="ml-1 px-4 py-2 rounded-full text-[12px] uppercase tracking-wider font-black text-white bg-gradient-to-r from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/30 hover:scale-[1.03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5 border border-white/30 relative overflow-hidden group">
                     <span class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></span>
                     <i data-lucide="rocket" class="w-3.5 h-3.5 relative z-10"></i> <span class="relative z-10">{% trans "Find Teams" %}</span>
@@ -63,21 +62,17 @@
                 </div>
             {% endif %}
         {% else %}
-            <!-- Guest Nav -->
-            <div class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-default">
-                <i data-lucide="users" class="w-4 h-4"></i> {% trans "Network" %}
+            <!-- Guest Nav: Only prompt to login/join -->
+            <div class="px-5 py-2.5 rounded-full text-[13px] font-bold text-slate-600 cursor-default flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                {% trans "Join CoreLink to collaborate" %}
             </div>
 
-            <a href="{% url 'team_nexus' %}" class="ml-1 px-4 py-2 rounded-full text-[12px] uppercase tracking-wider font-black text-white bg-gradient-to-r from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/30 hover:scale-[1.03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5 border border-white/30 relative overflow-hidden group">
-                <span class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></span>
-                <i data-lucide="rocket" class="w-3.5 h-3.5 relative z-10"></i> <span class="relative z-10">{% trans "Find Teams" %}</span>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="px-6 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2 ml-2">
+                {% trans "Log In" %}
             </a>
-
-            <a href="{% url 'login' %}?next={{ request.path }}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="log-in" class="w-4 h-4 opacity-70"></i> {% trans "Log In" %}
-            </a>
-            <a href="{% url 'join_gate' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="user-plus" class="w-4 h-4 opacity-70"></i> {% trans "Join" %}
+            <a href="{% url 'join_gate' %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                {% trans "Join" %}
             </a>
         {% endif %}
     </div>
@@ -91,12 +86,14 @@
         </a>
     </div>
     <div class="pointer-events-auto flex items-center gap-2">
-        <!-- PROMINENT CREATE TEAM BUTTON MOBILE TOP -->
-        <a href="{% url 'submit_team' %}" class="px-4 py-2 bg-emerald-600 text-white rounded-full text-[12px] font-bold shadow-md shadow-emerald-500/20 flex items-center gap-1.5 transition-all active:scale-95 hover:bg-emerald-700">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> {% trans "Create Team" %}
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'submit_team' %}" class="px-4 py-2.5 bg-emerald-600 text-white rounded-full text-[12px] font-bold shadow-md shadow-emerald-500/20 flex items-center gap-1.5 transition-all active:scale-95 hover:bg-emerald-700">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">{% trans "Create Team" %}</span>
         </a>
-        <button onclick="copyExactProfileLink()" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-95">
-            <i data-lucide="share-2" class="w-4 h-4"></i>
+        {% endif %}
+        <!-- SHARE BUTTON: Text only, strictly optimized for mobile visibility -->
+        <button onclick="copyExactProfileLink()" class="px-5 py-2.5 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-95 text-[12px] font-bold tracking-wide uppercase">
+            {% trans "Share Team" %}
         </button>
     </div>
 </div>
@@ -192,9 +189,11 @@
             <button onclick="copyExactProfileLink()" class="inline-flex items-center gap-2 text-[14px] font-bold text-slate-500 hover:text-[#0A66C2] transition-colors bg-white px-5 py-2.5 rounded-full border border-slate-200/80 shadow-sm hover:shadow active:scale-95">
                 <i data-lucide="share-2" class="w-4 h-4"></i> {% trans "Share" %}
             </button>
+            {% if request.user.is_authenticated %}
             <a href="{% url 'submit_team' %}" class="inline-flex items-center gap-2 text-[14px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors px-6 py-2.5 rounded-full shadow-md shadow-emerald-500/20 active:scale-95">
                 <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Create Team" %}
             </a>
+            {% endif %}
         </div>
     </div>
 
@@ -207,8 +206,8 @@
         <div class="p-8 md:p-14 border-b border-slate-100 bg-white relative">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <!-- Team Category -->
-                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-100/50 text-[11px] font-extrabold uppercase tracking-widest text-[#0A66C2]">
-                    {{ team.get_team_type_display }}
+                <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100/50 text-[11.5px] font-extrabold uppercase tracking-widest text-[#0A66C2]">
+                    <span class="text-slate-400 font-bold mr-1.5">{% trans "Team Category:" %}</span> {{ team.get_team_type_display }}
                 </span>
 
                 <!-- Clean Status Text -->
@@ -224,7 +223,7 @@
             </div>
 
             <!-- Massive Clean Title -->
-            <h1 class="text-[36px] md:text-[48px] font-black text-slate-900 leading-[1.1] mb-10 nav-heading">
+            <h1 class="text-[36px] md:text-[48px] font-black text-slate-900 leading-[1.1] mb-10 nav-heading break-words">
                 {{ team.name }}
             </h1>
 
@@ -283,17 +282,18 @@
             <section>
                 <div class="flex items-center justify-between mb-8">
                     <h3 class="text-[18px] md:text-[20px] font-extrabold text-slate-900 nav-heading">
-                        {% trans "Current Team member" %} <span class="text-slate-400 font-medium ml-1">({{ team.memberships.count }})</span>
+                        {% trans "Current Team Members" %} <span class="text-slate-400 font-medium ml-1">({{ team.memberships.count }})</span>
                     </h3>
                 </div>
 
                 <div class="flex flex-col gap-4">
                     {% for membership in team.memberships.all %}
-                    <div class="flex items-center justify-between p-4 md:p-5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#0A66C2]/30 hover:shadow-md transition-all group">
+                    <!-- Responsive flexbox to handle full names and buttons on any screen size gracefully -->
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#0A66C2]/30 hover:shadow-md transition-all group gap-4">
 
-                        <!-- Avatar and Name ONLY -->
-                        <div class="flex items-center gap-4 min-w-0">
-                            <div class="h-12 w-12 rounded-full bg-slate-100 overflow-hidden shrink-0 border border-slate-200 text-slate-500 font-bold flex items-center justify-center shadow-sm">
+                        <!-- Avatar and Name Block -->
+                        <div class="flex items-center gap-4 w-full sm:w-auto overflow-hidden">
+                            <div class="h-14 w-14 rounded-full bg-slate-100 overflow-hidden shrink-0 border border-slate-200 text-slate-500 font-bold flex items-center justify-center shadow-sm">
                                 {% if membership.user.avatar %}
                                     <img src="{{ membership.user.get_avatar_url }}" class="h-full w-full object-cover">
                                 {% else %}
@@ -301,18 +301,18 @@
                                 {% endif %}
                             </div>
 
-                            <div class="flex flex-col min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <h4 class="text-[16px] font-bold text-slate-900 truncate group-hover:text-[#0A66C2] transition-colors">{{ membership.user.full_name }}</h4>
+                            <div class="flex flex-col min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="text-[16px] font-extrabold text-slate-900 break-words group-hover:text-[#0A66C2] transition-colors">{{ membership.user.full_name }}</h4>
                                     {% if membership.role == 'LEADER' %}
-                                        <span class="text-[9px] bg-blue-50 text-[#0A66C2] px-2 py-0.5 rounded-full font-black uppercase tracking-widest">{% trans "Leader" %}</span>
+                                        <span class="text-[10px] bg-blue-50 text-[#0A66C2] px-2.5 py-0.5 rounded-full font-black uppercase tracking-widest shrink-0 mt-0.5 sm:mt-0">{% trans "Leader" %}</span>
                                     {% endif %}
                                 </div>
                             </div>
                         </div>
 
-                        <!-- EXPLICIT "SEE PROFILE" BUTTON -->
-                        <a href="{{ membership.user.get_absolute_url }}" target="_blank" class="shrink-0 px-4 py-2 bg-slate-50 border border-slate-200 text-slate-600 hover:bg-[#0A66C2] hover:text-white hover:border-[#0A66C2] rounded-xl text-[13px] font-bold transition-all shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+                        <!-- EXPLICIT "SEE PROFILE" BUTTON (Spans full width on mobile) -->
+                        <a href="{{ membership.user.get_absolute_url }}" target="_blank" class="w-full sm:w-auto shrink-0 px-6 py-2.5 bg-slate-50 border border-slate-200 text-slate-600 hover:bg-[#0A66C2] hover:text-white hover:border-[#0A66C2] rounded-xl text-[13px] font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
                             {% trans "See Profile" %}
                         </a>
                     </div>
@@ -434,7 +434,8 @@
 <!-- ==============================================
      MOBILE BOTTOM NAVIGATION (EXACT SYNC)
      ============================================== -->
-{% if not is_inspector %}
+<!-- Hide bottom nav entirely if user is a guest -->
+{% if request.user.is_authenticated and not is_inspector %}
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
     <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
         <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
