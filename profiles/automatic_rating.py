@@ -44,7 +44,7 @@ class CoreLinkOracle:
         # 2. ROLE-SPECIFIC DEEP SCANS (Max 75 points)
         # ==========================================
 
-        # 🟢 THE VISIONARY PIPELINE
+        # --- THE VISIONARY PIPELINE ---
         if user.role == 'VISIONARY' and hasattr(user, 'visionary_profile'):
             vp = user.visionary_profile
 
@@ -60,7 +60,7 @@ class CoreLinkOracle:
             score += min(vp.learning_targets.count() * 3, 9)  # Needs 3 Targets for max 9
             score += min(vp.vision_blocks.count() * 4.5, 9)  # Needs 2 Vision Blocks for max 9
 
-        # 🔵 THE EXPERT PIPELINE
+        # --- THE EXPERT PIPELINE ---
         elif user.role == 'EXPERT' and hasattr(user, 'expert_profile'):
             ep = user.expert_profile
 
@@ -76,7 +76,7 @@ class CoreLinkOracle:
             score += min(ep.skills.count() * 2, 10)  # Needs 5 Skills for max 10
             score += min(ep.credentials.count() * 5, 10)  # Needs 2 Degrees/Certs for max 10
 
-        # 🔴 THE FOUNDER & COMPANY PIPELINE
+        # --- THE FOUNDER & COMPANY PIPELINE ---
         elif user.role == 'FOUNDER' and hasattr(user, 'founder_profile'):
             fp = user.founder_profile
 
@@ -100,16 +100,12 @@ class CoreLinkOracle:
                 score += min(company.news_articles.count() * 5, 10)  # Needs 2 News Articles for max 10
                 score += min(company.socials.count() * 2.5, 5)  # Needs 2 Company Socials for max 5
 
-        # 🧠 Oracle mathematically enforces a ceiling of 100
+        # Oracle mathematically enforces a ceiling of 100
         return min(int(score), 100)
 
     @staticmethod
     def map_score_to_rating(score: int) -> int:
-        """
-        RUTHLESS RATING CONVERSION:
-        A user uploading 1 project and a 40-character bio will score ~20 points (1 Star).
-        To get 4 stars, they need 90+ points. It is not easy.
-        """
+        """RUTHLESS RATING CONVERSION"""
         if score >= 90: return 4  # Elite (Almost everything filled out)
         if score >= 70: return 3  # Solid Pro (Good bios, 3+ projects)
         if score >= 45: return 2  # Developing (Some effort, maybe 2 projects)
@@ -138,20 +134,19 @@ class CoreLinkOracle:
             else:
                 return  # Ghost user with no profile yet.
 
-            # 🛑 1. THE ADMIN OVERRIDE SAFEGUARD (FORCE FIELD) 🛑
-            # If an Admin checks "Admin Rating Lock" in the DB, the AI ignores this user entirely.
+            # 1. THE ADMIN OVERRIDE SAFEGUARD (FORCE FIELD)
             if getattr(profile, 'is_rating_locked', False):
                 print(
-                    f"🔒 [ORACLE SKIPPED] {user.full_name}: Admin Force Field active. Locked at {profile.admin_rating} Stars.")
+                    f"[ORACLE SKIPPED] {user.full_name}: Admin Force Field active. Locked at {profile.admin_rating} Stars.")
                 return
 
-            # 🛑 2. THE DIVINE 5-STAR SAFEGUARD 🛑
+            # 2. THE DIVINE 5-STAR SAFEGUARD
             if profile.admin_rating == 5:
-                print(f"👑 [ORACLE REVERENCE] {user.full_name}: Skipped. Divine 5-Star Admin Rating detected.")
+                print(f"[ORACLE REVERENCE] {user.full_name}: Skipped. Divine 5-Star Admin Rating detected.")
                 return
 
-            # 🧠 3. THE AI JUDGMENT
-            print(f"🧠 [ORACLE ANALYSIS] User: {user.full_name} | Role: {user.role} | AI Score: {power_score}/100")
+            # 3. THE AI JUDGMENT
+            print(f"[ORACLE ANALYSIS] User: {user.full_name} | Role: {user.role} | AI Score: {power_score}/100")
 
             # Apply Oracle's judgment if the rating has changed
             if profile.admin_rating != calculated_rating:
@@ -161,15 +156,17 @@ class CoreLinkOracle:
 
                 if calculated_rating > old_rating:
                     print(
-                        f"📈 [ORACLE PROMOTION] Elevated {user.full_name} from {old_rating} ➔ {calculated_rating} Stars!")
+                        f"[ORACLE PROMOTION] Elevated {user.full_name} from {old_rating} to {calculated_rating} Stars!")
                 else:
                     print(
-                        f"📉 [ORACLE DEMOTION] Downgraded {user.full_name} from {old_rating} ➔ {calculated_rating} Stars. (Data decay).")
+                        f"[ORACLE DEMOTION] Downgraded {user.full_name} from {old_rating} to {calculated_rating} Stars. (Data decay).")
             else:
                 print(
-                    f"🛡️ [ORACLE VERDICT] Maintained {user.full_name} at {calculated_rating} Stars. No change warranted.")
+                    f"[ORACLE VERDICT] Maintained {user.full_name} at {calculated_rating} Stars. No change warranted.")
 
         except User.DoesNotExist:
-            print(f"⚠️ [ORACLE WARNING] Ghost entity detected. User {user_id} does not exist.")
+            print(f"[ORACLE WARNING] Ghost entity detected. User {user_id} does not exist.")
         except Exception as e:
-            print(f"❌[ORACLE FATAL ERROR] System failure on User {user_id}: {str(e)}")
+            # Uses standard logging as a fallback in case prints fail in strict WSGI environments
+            logger.error(f"[ORACLE FATAL ERROR] System failure on User {user_id}: {str(e)}")
+            print(f"[ORACLE FATAL ERROR] System failure on User {user_id}: {str(e)}")
