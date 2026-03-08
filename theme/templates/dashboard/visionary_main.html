@@ -285,16 +285,27 @@
                     <h2 class="text-[clamp(1.05rem,2vw,1.25rem)] text-slate-600 font-semibold mb-6 leading-relaxed text-balance">{{ profile.headline }}</h2>
                 {% endif %}
 
-                <div class="flex flex-wrap items-center gap-3 mb-8">
-                    <span class="flex items-center gap-2.5 text-[clamp(13.5px,1.5vw,15px)] text-slate-800 font-bold bg-slate-50 px-5 py-3 rounded-xl border border-slate-200/80 w-max max-w-full">
-                        <i data-lucide="briefcase" class="w-4 h-4 text-[#0A66C2] shrink-0"></i>
-                        <span class="truncate">{{ profile.current_title|default:_("Professional") }}</span>
-                        {% if profile.institution %} <span class="text-slate-400 font-medium px-0.5">{% trans "at" %}</span> <span class="text-slate-900 font-extrabold truncate">{{ profile.institution }}</span>{% endif %}
-                    </span>
-                    <span class="flex items-center gap-2.5 text-[clamp(13.5px,1.5vw,15px)] text-slate-800 font-bold bg-slate-50 px-5 py-3 rounded-xl border border-slate-200/80 max-w-full">
-                        <i data-lucide="map-pin" class="w-4 h-4 text-slate-500 shrink-0"></i>
-                        <span class="truncate">{{ profile.location|default:_("Location not set") }}</span>
-                    </span>
+                <!-- Stats Row (Smart Wrapping Fix) -->
+                <div class="flex flex-wrap items-stretch gap-3 mb-8 w-full">
+
+                    <!-- Role & Institution Pill -->
+                    <div class="flex items-start sm:items-center gap-2.5 text-[clamp(13.5px,1.5vw,15px)] text-slate-800 font-bold bg-slate-50 px-4 sm:px-5 py-3 rounded-xl border border-slate-200/80 w-fit max-w-full">
+                        <i data-lucide="briefcase" class="w-4 h-4 text-[#0A66C2] shrink-0 mt-0.5 sm:mt-0"></i>
+                        <span class="leading-snug break-words">
+                            {{ profile.current_title|default:_("Professional") }}
+                            {% if profile.institution %}
+                                <span class="text-slate-400 font-medium px-1">{% trans "at" %}</span>
+                                <span class="text-slate-900 font-extrabold">{{ profile.institution }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <!-- Location Pill -->
+                    <div class="flex items-start sm:items-center gap-2.5 text-[clamp(13.5px,1.5vw,15px)] text-slate-800 font-bold bg-slate-50 px-4 sm:px-5 py-3 rounded-xl border border-slate-200/80 w-fit max-w-full">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-slate-500 shrink-0 mt-0.5 sm:mt-0"></i>
+                        <span class="leading-snug break-words">{{ profile.location|default:_("Location not set") }}</span>
+                    </div>
+
                 </div>
 
                 <!-- ==========================================
@@ -1213,9 +1224,9 @@
     }
 
     function copyExactProfileLink(path) {
-        {% trans "Link Copied to Clipboard!" as copied_link_msg %}
+        {% trans "Link Copied to Clipboard!" as copied_msg %}
         navigator.clipboard.writeText(window.location.origin + path).then(() => {
-            showToast('{{ copied_link_msg|escapejs }}');
+            showToast('{{ copied_msg|escapejs }}');
         });
     }
 
@@ -1236,14 +1247,11 @@
 
         try {
             const formData = new FormData(form);
-            const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
-
             const response = await fetch(form.action, {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRFToken': csrfToken
+                    'X-Requested-With': 'XMLHttpRequest'
                 }
             });
 
@@ -1270,13 +1278,13 @@
                 {% trans "Mission updated successfully!" as success_msg %}
                 showToast('{{ success_msg|escapejs }}');
             } else {
-                {% trans "Something went wrong. Please try again." as err_msg %}
-                alert('{{ err_msg|escapejs }}');
+                {% trans "Something went wrong. Please try again." as error_msg %}
+                alert('{{ error_msg|escapejs }}');
             }
         } catch (error) {
             console.error('Error saving mission:', error);
-            {% trans "Network error. Please check your connection and try again." as net_err_msg %}
-            alert('{{ net_err_msg|escapejs }}');
+            {% trans "Network error. Please check your connection and try again." as net_error_msg %}
+            alert('{{ net_error_msg|escapejs }}');
         } finally {
             // Restore Original Button State
             btn.disabled = false;
