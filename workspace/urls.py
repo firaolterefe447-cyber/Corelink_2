@@ -17,11 +17,12 @@ urlpatterns = [
     # Teams / Nexus
     path('teams/', views.team_nexus, name='team_nexus'),
     path('teams/create/', views.create_team_proposal, name='submit_team'),
-    path('teams/<uuid:team_id>/', views.team_detail, name='team_detail'),
-    path('teams/<uuid:team_id>/manage/', views.manage_team, name='manage_team'),
+    path('team/<slug:slug>/', views.team_detail, name='team_detail'),
+    # Change this line in your urls.py:
+    path('teams/<slug:slug>/manage/', views.manage_team, name='manage_team'),
     path('teams/<uuid:team_id>/join/', views.team_detail, name='join_team'),
-    path('teams/<uuid:team_id>/edit/', views.manage_team, name='edit_team'),
-    path('teams/<uuid:team_id>/delete/', views.manage_team, name='delete_team'),
+    path('team/<slug:slug>/edit/', views.manage_team, name='edit_team'),
+    path('team/<slug:slug>/delete/', views.manage_team, name='delete_team'),
 
     # Challenges
     path('workspace/challenge/new/', views.BusinessChallengeCreateView.as_view(), name='submit_challenge'),

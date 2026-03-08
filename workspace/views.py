@@ -266,65 +266,139 @@ def team_nexus(request):
     return render(request, 'workspace/team_nexus.html', {'teams': teams})
 
 
-@login_required
-def team_detail(request, team_id):
+# REMOVE the @login_required decorator above this view!
+
+def team_detail(request, slug):
     """Detailed inspection view for a specific team, handling join requests."""
-    team = get_object_or_404(Team, id=team_id)
-    is_member = TeamMembership.objects.filter(team=team, user=request.user).exists()
-    has_pending_request = JoinRequest.objects.filter(team=team, applicant=request.user, status=JoinRequest.Status.PENDING).exists()
+    # 1. Fetch by slug instead of team_id
+    team = get_object_or_404(Team, slug=slug)
 
-    if request.method == 'POST':
-        if is_member or has_pending_request:
-            return redirect('team_detail', team_id=team.id)
-        form = JoinRequestForm(request.POST)
-        if form.is_valid():
-            req = form.save(commit=False)
-            req.team = team
-            req.applicant = request.user
-            req.save()
-            messages.success(request, "Request sent to the Team Leader!")
-            return redirect('team_detail', team_id=team.id)
-    else:
-        form = JoinRequestForm()
-    return render(request, 'workspace/team_detail.html', {'team': team, 'is_member': is_member, 'has_pending_request': has_pending_request, 'form': form})
+    # 2. Set defaults for guests
+    is_member = False
+    has_pending_request = False
+    form = None
+
+    # 3. Only run this logic IF the user is logged in
+    if request.user.is_authenticated:
+        is_member = TeamMembership.objects.filter(team=team, user=request.user).exists()
+        has_pending_request = JoinRequest.objects.filter(team=team, applicant=request.user,
+                                                         status=JoinRequest.Status.PENDING).exists()
+
+        if request.method == 'POST':
+            if is_member or has_pending_request:
+                return redirect('team_detail', slug=team.slug)
+
+            form = JoinRequestForm(request.POST)
+            if form.is_valid():
+                req = form.save(commit=False)
+                req.team = team
+                req.applicant = request.user
+                req.save()
+                messages.success(request, "Request sent to the Team Leader!")
+                return redirect('team_detail', slug=team.slug)
+        else:
+            form = JoinRequestForm()
+
+    # 4. Render the page (works for both guests and logged-in users)
+    return render(request, 'workspace/team_detail.html', {
+        'team': team,
+        'is_member': is_member,
+        'has_pending_request': has_pending_request,
+        'form': form
+    })
 
 
-@login_required
-def manage_team(request, team_id):
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+
+
+# Make sure your models are imported correctly (Team, JoinRequest, TeamMembership)
+
+
+
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+
+
+
+
+
+import uuid
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib import messages
+from .models import Team, JoinRequest, TeamMembership  # Ensure these are imported
+
+
+def manage_team(request, slug):
     """Operational console for Team Leaders to manage applications and team status."""
-    team = get_object_or_404(Team, id=team_id)
+
+    # --- SMART LOOKUP LOGIC ---
+    # This allows old UUID links to keep working while you transition to slugs
+    try:
+        # Check if the 'slug' passed in is actually a valid UUID
+        team_id = uuid.UUID(str(slug))
+        team = get_object_or_404(Team, id=team_id)
+        # OPTIONAL: Redirect to the proper slug URL so the user's browser updates
+        # return redirect('manage_team', slug=team.slug)
+    except (ValueError, TypeError):
+        # If it's not a UUID, it's a normal slug
+        team = get_object_or_404(Team, slug=slug)
+    # ---------------------------
+
+    # Security Check
     if team.leader != request.user:
-        messages.error(request, "Access Denied: You are not the leader of this unit.")
-        return redirect('team_detail', team_id=team.id)
+        messages.error(request, "Access Denied: You are not the leader of this team.")
+        return redirect('team_detail', slug=team.slug)
 
     pending_requests = team.join_requests.filter(status=JoinRequest.Status.PENDING).select_related('applicant')
+    # Using 'memberships' or 'members' depending on your related_name
     active_members = team.memberships.all().select_related('user')
 
     if request.method == 'POST':
+        # Toggle Recruitment Status
         if 'toggle_recruiting' in request.POST:
             team.is_recruiting = not team.is_recruiting
             team.save()
-            messages.success(request, f"Recruitment channel is now {'OPEN 🟢' if team.is_recruiting else 'CLOSED 🔴'}")
-            return redirect('manage_team', team_id=team.id)
+            status_msg = "OPEN" if team.is_recruiting else "CLOSED"
+            messages.success(request, f"Team recruitment is now {status_msg}.")
+            return redirect('manage_team', slug=team.slug)
+
+        # Handle Application Approvals/Rejections
         if 'action' in request.POST:
             req_id = request.POST.get('request_id')
             action = request.POST.get('action')
             join_req = get_object_or_404(JoinRequest, id=req_id, team=team)
+
             if action == 'approve':
                 join_req.status = JoinRequest.Status.APPROVED
                 join_req.save()
+
+                # Check if they are already in the team
                 if not TeamMembership.objects.filter(team=team, user=join_req.applicant).exists():
-                    TeamMembership.objects.create(team=team, user=join_req.applicant, role=TeamMembership.Role.MEMBER)
-                    messages.success(request, f"Welcome {join_req.applicant.first_name} to the squad!")
+                    TeamMembership.objects.create(
+                        team=team,
+                        user=join_req.applicant,
+                        role=TeamMembership.Role.MEMBER
+                    )
+                    messages.success(request,
+                                     f"Welcome {join_req.applicant.get_full_name() or join_req.applicant.username} to the team!")
+
             elif action == 'reject':
                 join_req.status = JoinRequest.Status.REJECTED
                 join_req.save()
                 messages.info(request, "Application declined.")
-            return redirect('manage_team', team_id=team.id)
 
-    return render(request, 'workspace/manage_team.html', {'team': team, 'pending_requests': pending_requests, 'active_members': active_members})
+            return redirect('manage_team', slug=team.slug)
 
-
+    return render(request, 'workspace/manage_team.html', {
+        'team': team,
+        'pending_requests': pending_requests,
+        'active_members': active_members
+    })
 from django.shortcuts import render
 from django.db.models.functions import Coalesce
 from django.contrib.auth.models import User

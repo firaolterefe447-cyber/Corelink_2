@@ -1,18 +1,28 @@
 """
 Core Application Models
+
 This module defines the primary data structures for the platform's business logic,
-team management, and marketplace supply systems.
+team management, marketplace supply systems, and communications.
 """
+
 import logging
 import uuid
 
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from core.models import TimeStampedModel
 
 logger = logging.getLogger(__name__)
+
+
+# ==============================================================================
+# SECTION 1: BUSINESS NEEDS & CHALLENGES
+# ==============================================================================
+
 class BusinessChallenge(TimeStampedModel):
     class Status(models.TextChoices):
         OPEN = 'OPEN', _('Open')
@@ -27,7 +37,7 @@ class BusinessChallenge(TimeStampedModel):
     class Meta:
         verbose_name = _("Business Challenge")
         verbose_name_plural = _("Business Challenges")
-        ordering = ['-created_at', 'title']  # Reverted back to created_at
+        ordering =['-created_at', 'title']
 
     def __str__(self):
         return f"{self.title} | {self.company.name}"
@@ -60,7 +70,7 @@ class CompanyNeed(TimeStampedModel):
     class Meta:
         verbose_name = _("Company Need")
         verbose_name_plural = _("Company Needs")
-        ordering = ['-created_at', 'title']  # Reverted back to created_at
+        ordering = ['-created_at', 'title']
 
     def __str__(self):
         return f"{self.title} | {self.company.name}"
@@ -68,9 +78,8 @@ class CompanyNeed(TimeStampedModel):
     @property
     def skill_list(self):
         if self.required_skills:
-            return [skill.strip() for skill in self.required_skills.split(',') if skill.strip()]
-        return []
-
+            return[skill.strip() for skill in self.required_skills.split(',') if skill.strip()]
+        return[]
 
 
 # ==============================================================================
@@ -92,13 +101,32 @@ class Team(TimeStampedModel):
         REJECTED = 'REJECTED', _('❌ Rejected')
         ARCHIVED = 'ARCHIVED', _('📦 Archived')
 
+    # 1. Identity Fields
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(_("Team Name"), max_length=150, unique=True)
+    slug = models.SlugField(
+        max_length=200,
+        unique=True,
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text=_("Auto-generated from name. Must be unique.")
+    )
+
+    # 2. Content Fields
     mission = models.TextField(_("Mission Statement"))
     team_type = models.CharField(max_length=20, choices=TeamType.choices, default=TeamType.PROJECT)
-    leader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='led_teams', null=True, blank=True)
+    leader = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='led_teams',
+        null=True,
+        blank=True
+    )
     roles_needed = models.TextField(_("Roles Needed"), null=True, blank=True)
     telegram_link = models.URLField(_("Telegram Group Link"), blank=True, null=True)
+
+    # 3. Management Fields
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
     is_recruiting = models.BooleanField(_("Accepting Members"), default=True)
     admin_feedback = models.TextField(blank=True)
@@ -106,10 +134,45 @@ class Team(TimeStampedModel):
     class Meta:
         verbose_name = _("Team")
         verbose_name_plural = _("Teams")
-        ordering = ['-created_at', 'name']  # Reverted back to created_at
+        ordering =['-created_at', 'name']
 
     def __str__(self):
         return f"{self.name} ({self.get_status_display()})"
+
+    def get_absolute_url(self):
+        """Standard Django practice for linking to objects."""
+        return reverse('team_detail', kwargs={'slug': self.slug})
+
+    def save(self, *args, **kwargs):
+        """
+        Robust slug generation logic:
+        1. Only generates slug if it doesn't exist.
+        2. Handles duplicate names by appending a counter.
+        3. Handles non-ASCII characters (fallback to UUID snippet).
+        """
+        if not self.slug:
+            # Generate initial slug
+            base_slug = slugify(self.name)
+
+            # Fallback for names that slugify to nothing (e.g., only emojis/special chars)
+            if not base_slug:
+                base_slug = str(self.id)[:8]
+
+            queryset = Team.objects.all()
+            if self.pk:
+                queryset = queryset.exclude(pk=self.pk)
+
+            final_slug = base_slug
+            counter = 1
+
+            # Efficiently check for existing slugs
+            while queryset.filter(slug=final_slug).exists():
+                final_slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            self.slug = final_slug
+
+        super().save(*args, **kwargs)
 
 
 class TeamMembership(TimeStampedModel):
@@ -125,7 +188,7 @@ class TeamMembership(TimeStampedModel):
     class Meta:
         unique_together = ('team', 'user')
         verbose_name = _("Team Membership")
-        ordering = ['-created_at']  # Reverted back to created_at
+        ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.user} as {self.get_role_display()} in {self.team}"
@@ -145,7 +208,7 @@ class JoinRequest(TimeStampedModel):
 
     class Meta:
         unique_together = ('team', 'applicant')
-        ordering = ['-created_at']  # Reverted back to created_at
+        ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.applicant} → {self.team} ({self.get_status_display()})"
@@ -181,7 +244,7 @@ class PreferenceApplication(TimeStampedModel):
     class Meta:
         verbose_name = _("Preference Application")
         verbose_name_plural = _("Preference Applications")
-        ordering = ['-created_at', 'target_role_title']  # Reverted back to created_at
+        ordering = ['-created_at', 'target_role_title']
 
     def __str__(self):
         return f"{self.user} | Seeking: {self.target_role_title}"
@@ -203,12 +266,18 @@ class ConnectionRequest(TimeStampedModel):
     target_people_description = models.TextField()
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.APPLIED, db_index=True)
     admin_notes = models.TextField(blank=True)
-    assigned_connection = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_introductions')
+    assigned_connection = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_introductions'
+    )
 
     class Meta:
         verbose_name = _("Connection Request")
         verbose_name_plural = _("Connection Requests")
-        ordering = ['-created_at', 'title']  # Reverted back to created_at
+        ordering = ['-created_at', 'title']
 
     def __str__(self):
         return f"{self.title} ({self.get_status_display()})"
@@ -235,8 +304,13 @@ class CompanyMessageToAdmin(TimeStampedModel):
     # Admin Tracking
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.SUBMITTED, db_index=True)
     admin_notes = models.TextField(blank=True)
-    assigned_admin = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                       related_name='assigned_company_messages')
+    assigned_admin = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_company_messages'
+    )
 
     class Meta:
         verbose_name = _("Message to Admin")
@@ -247,10 +321,9 @@ class CompanyMessageToAdmin(TimeStampedModel):
         return f"{self.title} - {self.company.name} ({self.get_status_display()})"
 
 
-from django.db import models
-from django.conf import settings
-import uuid
-
+# ==============================================================================
+# SECTION 4: COMMUNICATIONS / CHAT
+# ==============================================================================
 
 class ChatMessage(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -263,9 +336,9 @@ class ChatMessage(models.Model):
 
     class Meta:
         ordering = ['timestamp']
-        indexes = [
+        indexes =[
             models.Index(fields=['sender', 'receiver']),
         ]
 
     def __str__(self):
-        return f"Message {self.id}"
+        return f"Message {self.id} from {self.sender} to {self.receiver}"
