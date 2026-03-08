@@ -21,7 +21,7 @@ urlpatterns = [
     # Change this line in your urls.py:
     path('teams/<slug:slug>/manage/', views.manage_team, name='manage_team'),
     path('teams/<uuid:team_id>/join/', views.team_detail, name='join_team'),
-    path('team/<slug:slug>/edit/', views.manage_team, name='edit_team'),
+    path('team/<slug:slug>/edit/', views.create_team_proposal, name='edit_team'),
     path('team/<slug:slug>/delete/', views.manage_team, name='delete_team'),
 
     # Challenges

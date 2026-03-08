@@ -177,7 +177,7 @@
                     </div>
                 </div>
 
-                <!-- X Close Button (Desktop mostly, hidden on small mobile if top-nav is used, but good for tablets) -->
+                <!-- X Close Button -->
                 <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}#teams" class="hidden sm:flex w-12 h-12 items-center justify-center rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0 bg-white border border-slate-200 shadow-sm hover:shadow-md" aria-label="{% trans 'Close and return to workspace' %}">
                     <i data-lucide="x" class="w-6 h-6"></i>
                 </a>
@@ -273,13 +273,17 @@
                         </div>
                     </section>
 
-                    <!-- System Context Note -->
+                    <!-- System Context Note (DYNAMIC TEXT BASED ON EDIT VS CREATE) -->
                     <div class="p-5 sm:p-6 bg-indigo-50/60 border border-indigo-100 rounded-[1.25rem] flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 mt-10 shadow-sm">
                         <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shrink-0 border border-indigo-100 shadow-sm">
                             <i data-lucide="shield-check" class="w-6 h-6 text-indigo-500"></i>
                         </div>
                         <p class="text-[14px] font-medium text-slate-700 leading-relaxed m-0">
-                            <span class="font-extrabold text-slate-900 block sm:inline mb-1 sm:mb-0">{% trans "What happens next?" %}</span> {% trans "Once you submit this, our admin team will review it to ensure it meets community standards. Once approved, it will be posted in the public pool so the right people can find it and request to join!" %}
+                            {% if form.instance.pk %}
+                                <span class="font-extrabold text-slate-900 block sm:inline mb-1 sm:mb-0">{% trans "What happens next?" %}</span> {% trans "Your team details will be updated immediately. The changes will be reflected in the public pool for potential candidates." %}
+                            {% else %}
+                                <span class="font-extrabold text-slate-900 block sm:inline mb-1 sm:mb-0">{% trans "What happens next?" %}</span> {% trans "Once you submit this, our admin team will review it to ensure it meets community standards. Once approved, it will be posted in the public pool so the right people can find it and request to join!" %}
+                            {% endif %}
                         </p>
                     </div>
 
@@ -289,7 +293,11 @@
                             {% trans "Cancel" %}
                         </a>
                         <button type="submit" class="btn-primary">
-                            <i data-lucide="send" class="w-5 h-5"></i> {% trans "Submit Team for Review" %}
+                            {% if form.instance.pk %}
+                                <i data-lucide="save" class="w-5 h-5"></i> {% trans "Save Changes" %}
+                            {% else %}
+                                <i data-lucide="send" class="w-5 h-5"></i> {% trans "Submit Team for Review" %}
+                            {% endif %}
                         </button>
                     </div>
                 </form>

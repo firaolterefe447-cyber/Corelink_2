@@ -242,24 +242,52 @@ def expert_action_page(request):
 Creation, management, inspection, and networking logic for intra-platform Teams.
 """
 
+
+
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+
+
 @login_required
-def create_team_proposal(request):
-    """Handles submission of a new team formation proposal."""
+def create_team_proposal(request, slug=None):
+    """Handles submission of a new team formation proposal OR editing an existing team."""
+    # 1. Check if we are editing (slug exists) or creating
+    team_instance = get_object_or_404(Team, slug=slug) if slug else None
+
+    # 2. Security Check: Only the leader can edit their team
+    if team_instance and team_instance.leader != request.user:
+        messages.error(request, "Access Denied. Only the Team Leader can edit this team.")
+        return redirect('team_detail',
+                        slug=team_instance.slug)  # Replace 'team_detail' with your actual detail view name
+
     if request.method == 'POST':
-        form = TeamProposalForm(request.POST)
+        # 3. Pass the instance to the form if editing
+        form = TeamProposalForm(request.POST, instance=team_instance)
+
         if form.is_valid():
-            team = form.save(commit=False)
-            team.leader = request.user
-            team.status = Team.Status.PENDING
-            team.save()
-            TeamMembership.objects.create(team=team, user=request.user, role=TeamMembership.Role.LEADER)
-            messages.success(request, f"Team '{team.name}' proposal submitted! Admin will review it shortly.")
-            return redirect(get_role_specific_dashboard(request.user))
+            saved_team = form.save(commit=False)
+
+            if not team_instance:
+                # --- CREATE LOGIC (Run only if it's a new team) ---
+                saved_team.leader = request.user
+                saved_team.status = Team.Status.PENDING  # Default status for new teams
+                saved_team.save()
+                TeamMembership.objects.create(team=saved_team, user=request.user, role=TeamMembership.Role.LEADER)
+                messages.success(request, f"Team '{saved_team.name}' proposal submitted! Admin will review it shortly.")
+                return redirect(get_role_specific_dashboard(request.user))
+            else:
+                # --- EDIT LOGIC (Run only if updating an existing team) ---
+                saved_team.save()
+                messages.success(request, f"Team '{saved_team.name}' updated successfully!")
+                return redirect('team_detail', slug=saved_team.slug)  # Replace with your actual detail view name
     else:
-        form = TeamProposalForm()
-    return render(request, 'workspace/create_team.html', {'form': form})
+        # 4. Load the form (pre-filled if editing)
+        form = TeamProposalForm(instance=team_instance)
 
-
+    # 5. Pass context to the template
+    return render(request, 'workspace/create_team.html', {'form': form, 'team': team_instance})
 def team_nexus(request):
     """Public roster of all active, approved teams on the platform."""
     teams = Team.objects.filter(status=Team.Status.APPROVED).order_by('-created_at')
