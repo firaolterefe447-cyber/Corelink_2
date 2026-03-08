@@ -287,17 +287,20 @@
                         <div class="flex items-center gap-3 min-w-0">
                             <!-- Leader Avatar -->
                             <div class="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 relative shadow-sm">
-                                {% if team.leader.profile_image %}
-                                    <img src="{{ team.leader.profile_image.url }}" class="h-full w-full object-cover">
+                                {% if team.leader.avatar %}
+                                    <!-- Uses the safe property from your CustomUser model -->
+                                    <img src="{{ team.leader.get_avatar_url }}" class="h-full w-full object-cover">
                                 {% else %}
-                                    <span class="text-[13px] font-extrabold text-slate-500">{{ team.leader.first_name|slice:":1" }}</span>
+                                    <!-- Falls back to the first letter of their full name if no avatar exists -->
+                                    <span class="text-[13px] font-extrabold text-slate-500">{{ team.leader.full_name|slice:":1"|upper }}</span>
                                 {% endif %}
                             </div>
 
                             <div class="flex flex-col min-w-0 pr-2">
                                 <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-0.5">{% trans "Led By" %}</span>
+                                <!-- Links to the profile and shows the full name -->
                                 <a href="{{ team.leader.get_absolute_url }}" class="text-[13px] sm:text-[14px] font-bold text-slate-900 hover:text-[#0A66C2] transition-colors truncate block">
-                                    {{ team.leader.first_name }}
+                                    {{ team.leader.full_name }}
                                 </a>
                             </div>
                         </div>

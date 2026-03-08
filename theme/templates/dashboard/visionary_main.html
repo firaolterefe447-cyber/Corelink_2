@@ -65,7 +65,8 @@
         <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
         <!-- Desktop Remove Account Action -->
-        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 flex items-center" onsubmit="return confirm('{% trans "Are you sure you want to remove your account? This action cannot be undone." %}');">
+        {% trans "Are you sure you want to remove your account? This action cannot be undone." as del_account_msg %}
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 flex items-center" onsubmit="return confirm('{{ del_account_msg|escapejs }}');">
             {% csrf_token %}
             <button type="submit" class="p-2.5 px-3 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all flex items-center" title="{% trans 'Remove My Account' %}">
                 <i data-lucide="user-x" class="w-4 h-4"></i>
@@ -962,7 +963,8 @@
         <div class="h-px bg-slate-100 my-2 mx-4"></div>
 
         <!-- Secure Remove Account Form -->
-        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 w-full" onsubmit="return confirm('{% trans "Are you sure you want to remove your account? This action cannot be undone." %}');">
+        {% trans "Are you sure you want to remove your account? This action cannot be undone." as del_account_drawer_msg %}
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 w-full" onsubmit="return confirm('{{ del_account_drawer_msg|escapejs }}');">
             {% csrf_token %}
             <button type="submit" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
                 <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="user-x" class="w-5 h-5 text-red-600"></i></div> {% trans "Remove My Account" %}
@@ -1189,8 +1191,9 @@
     }
 
     function copyExactProfileLink(path) {
+        {% trans "Link Copied to Clipboard!" as copied_link_msg %}
         navigator.clipboard.writeText(window.location.origin + path).then(() => {
-            showToast('{% trans "Link Copied to Clipboard!" %}');
+            showToast('{{ copied_link_msg|escapejs }}');
         });
     }
 
@@ -1204,8 +1207,9 @@
         const originalBtnText = btn.innerHTML;
 
         // Visual Feedback: Set Saving State
+        {% trans "Saving..." as saving_msg %}
         btn.disabled = true;
-        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> {% trans "Saving..." %}';
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> {{ saving_msg|escapejs }}';
         if (typeof lucide !== 'undefined') lucide.createIcons();
 
         try {
@@ -1241,13 +1245,16 @@
                 if(cancelBtn) cancelBtn.classList.remove('hidden');
 
                 // Trigger Success Toast
-                showToast('{% trans "Mission updated successfully!" %}');
+                {% trans "Mission updated successfully!" as success_msg %}
+                showToast('{{ success_msg|escapejs }}');
             } else {
-                alert('{% trans "Something went wrong. Please try again." %}');
+                {% trans "Something went wrong. Please try again." as err_msg %}
+                alert('{{ err_msg|escapejs }}');
             }
         } catch (error) {
             console.error('Error saving mission:', error);
-            alert('{% trans "Network error. Please check your connection and try again." %}');
+            {% trans "Network error. Please check your connection and try again." as net_err_msg %}
+            alert('{{ net_err_msg|escapejs }}');
         } finally {
             // Restore Original Button State
             btn.disabled = false;
