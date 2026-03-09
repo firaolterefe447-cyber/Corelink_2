@@ -39,7 +39,7 @@
                 Dashboard
             </a>
             {% else %}
-            <a href="{% url 'login' %}" class="text-[10px] font-extrabold text-zinc-600 hover:text-black uppercase tracking-[0.2em] transition-colors">Log In</a>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="text-[10px] font-extrabold text-zinc-600 hover:text-black uppercase tracking-[0.2em] transition-colors">Log In</a>
             {% endif %}
         </div>
     </div>
@@ -72,7 +72,7 @@
                     Dashboard
                 </a>
             {% else %}
-                <a href="{% url 'login' %}" class="text-[11px] font-extrabold text-gray-500 hover:text-black uppercase tracking-[0.2em] transition-colors">Log In</a>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="text-[11px] font-extrabold text-gray-500 hover:text-black uppercase tracking-[0.2em] transition-colors">Log In</a>
                 <a href="/#join" class="bg-zinc-900 text-white text-[11px] font-extrabold px-6 py-2.5 rounded-full hover:bg-black shadow-[0_4px_14px_0_rgba(0,0,0,0.15)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.2)] transition-all transform active:scale-95 uppercase tracking-[0.2em]">
                     Join
                 </a>
@@ -511,12 +511,15 @@
 
                                     {% if not request.user.is_authenticated %}
                                         <p class="text-[13px] text-zinc-600 font-medium">
-                                            <a href="{% url 'login' %}" class="text-zinc-900 font-bold border-b border-zinc-400 hover:border-zinc-900 transition-colors pb-0.5">Login</a> to CoreLink to collaborate.
+                                            <a href="{% url 'login' %}?next={{ request.path }}" class="text-zinc-900 font-bold border-b border-zinc-400 hover:border-zinc-900 transition-colors pb-0.5">Login</a> to CoreLink to collaborate.
                                         </p>
                                     {% else %}
-                                        <p class="text-[13px] text-zinc-600 font-medium">
-                                            Contact <span class="text-zinc-900 font-bold">{{ user.full_name }}</span> in your inbox.
+                                        <p class="text-[13px] text-zinc-600 font-medium mb-4">
+                                            Reach out directly to connect.
                                         </p>
+                                        <a href="{% url 'chat_with' user.id %}" class="inline-flex items-center gap-2 px-6 py-2.5 bg-zinc-900 text-white text-[11px] font-extrabold uppercase tracking-[0.2em] rounded-full hover:bg-black transition-all active:scale-95 shadow-sm">
+                                            <i data-lucide="message-circle" class="w-4 h-4"></i> Send Message
+                                        </a>
                                     {% endif %}
                                 </div>
                             </div>
@@ -694,12 +697,15 @@
 
                                             {% if not request.user.is_authenticated %}
                                                 <p class="text-[15px] text-gray-600 font-medium">
-                                                    <a href="{% url 'login' %}" class="text-black font-bold border-b-2 border-gray-300 hover:border-black transition-colors pb-0.5">Login</a> to CoreLink to collaborate.
+                                                    <a href="{% url 'login' %}?next={{ request.path }}" class="text-black font-bold border-b-2 border-gray-300 hover:border-black transition-colors pb-0.5">Login</a> to CoreLink to collaborate.
                                                 </p>
                                             {% else %}
-                                                <p class="text-[15px] text-gray-600 font-medium">
-                                                    Contact <span class="text-black font-bold">{{ user.full_name }}</span> in your inbox.
+                                                <p class="text-[15px] text-gray-600 font-medium mb-5">
+                                                    Reach out directly to connect.
                                                 </p>
+                                                <a href="{% url 'chat_with' user.id %}" class="inline-flex items-center gap-2 px-8 py-3 bg-black text-white text-[12px] font-extrabold uppercase tracking-[0.2em] rounded-full hover:bg-gray-800 transition-all active:scale-95 shadow-md hover:shadow-lg hover:-translate-y-0.5">
+                                                    <i data-lucide="message-circle" class="w-4 h-4"></i> Send Message
+                                                </a>
                                             {% endif %}
                                         </div>
                                     </div>
