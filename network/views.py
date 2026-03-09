@@ -177,123 +177,191 @@ CustomUser = get_user_model()
 # ==============================================================================
 # IMPORTS REQUIRED FOR THE MAGIC (Put these at the top of your views.py)
 # ==============================================================================
+# ==============================================================================
+# 🌌 THE SUPREME ORACLE ENGINE: DJANGO NATIVE (NO EXTENSIONS NEEDED)
+# ==============================================================================
 import re
 import difflib
 import operator
 from functools import reduce, lru_cache
+from datetime import timedelta
 
 from django.shortcuts import render
-from django.db.models import Q, F, Case, When, Value, IntegerField, FloatField, Max, ExpressionWrapper
-from django.db.models.functions import Coalesce, Greatest, Cast
+from django.utils import timezone
+from django.db.models import Q, F, Case, When, Value, IntegerField, FloatField, ExpressionWrapper
+from django.db.models.functions import Coalesce, Greatest, Cast, Now, ExtractDay
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib.auth import get_user_model
 
-# 🚀 POSTGRESQL NATIVE SUPERPOWERS
-from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank, TrigramSimilarity
+# Standard Postgres Full-Text Search (No pg_trgm needed)
+from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
 from django.contrib.postgres.aggregates import StringAgg
 
 CustomUser = get_user_model()
 
 
 # ==============================================================================
-# 🧠 THE 15/10 ORACLE AI (MEMORY-CACHED & LOCALLY AWARE)
+# 🧠 PART 1: THE MASSIVE KNOWLEDGE GRAPH & SEMANTIC BRAIN
 # ==============================================================================
-class QuantumSearchAI:
+class SupremeOracleEngine:
     """
-    The Oracle Engine. Runs completely in memory with zero-latency caching.
-    Understands misspelled words, localized context, and hidden human intent.
+    A futuristic, multi-pass Natural Language Processing Engine.
+    Pass 1: Prefix Expansion ("py" -> "python")
+    Pass 2: Fuzzy Phonetic Typo Correction ("Markkketir" -> "marketing")
+    Pass 3: Deep Semantic Graph Traversal (Marketing -> SEO, Social Media, Branding)
+    Pass 4: Constraint & Intent Extraction (Years of experience, hiring status)
     """
 
     STOP_WORDS = {
         'i', 'need', 'want', 'looking', 'for', 'a', 'an', 'the', 'who', 'knows',
-        'can', 'someone', 'help', 'me', 'build', 'create', 'make', 'with', 'and', 'or', 'in'
+        'can', 'someone', 'help', 'me', 'with', 'and', 'or', 'in', 'to', 'is', 'are'
     }
 
-    # 🌍 Localized Typo & Context Dictionary (Ethiopia/Global)
-    TYPO_FIXES = {
-        'phyton': 'python', 'pyton': 'python', 'javasript': 'javascript', 'js': 'javascript',
-        'reac': 'react', 'fluter': 'flutter', 'anglar': 'angular', 'machiene': 'machine',
-        'backend': 'back-end', 'frontend': 'front-end', 'devlopr': 'developer',
-        'enginer': 'engineer', 'adis': 'addis', 'abeba': 'ababa', 'etopia': 'ethiopia'
+    # 🚀 1. THE PREFIX & SHORTCODE ENGINE (The "py" -> "python" solver)
+    PREFIX_MAP = {
+        'py': 'python', 'pyt': 'python', 'pyth': 'python',
+        'js': 'javascript', 'ts': 'typescript',
+        'ml': 'machine learning', 'ai': 'artificial intelligence', 'dl': 'deep learning',
+        'dj': 'django', 'nd': 'node', 'rn': 'react native',
+        'ux': 'user experience', 'ui': 'user interface',
+        'mkt': 'marketing', 'dev': 'developer', 'eng': 'engineer',
+        'db': 'database', 'sql': 'postgresql', 'sec': 'cybersecurity'
     }
 
-    # 🧠 Semantic Expansion (If they search X, they actually mean Y + Z)
-    INTENT_MAPPING = {
-        'money': ['finance', 'accounting', 'fintech', 'investment', 'capital', 'chapa', 'telebirr', 'cbe'],
-        'fintech': ['finance', 'payment', 'gateway', 'banking', 'crypto', 'chapa', 'telebirr'],
-        'startup': ['founder', 'business', 'entrepreneur', 'co-founder', 'ceo', 'incubator'],
-        'ai': ['machine learning', 'artificial intelligence', 'data', 'nlp', 'llm', 'deep learning'],
-        'mobile': ['flutter', 'react native', 'ios', 'android', 'swift', 'kotlin', 'app'],
-        'design': ['figma', 'ui', 'ux', 'designer', 'creative', 'graphics', 'interface'],
-        'web': ['frontend', 'react', 'django', 'html', 'css', 'javascript', 'vue'],
-        'addis ababa': ['addis', 'ababa', 'aa', 'sheger', 'ethiopia', 'finfinne']
+    # 🚀 2. THE MASSIVE SEMANTIC KNOWLEDGE GRAPH (The "Marketing" -> "SEO" solver)
+    # This maps core industries to their related fields, skills, and tools.
+    KNOWLEDGE_GRAPH = {
+        'marketing': [
+            'seo', 'sem', 'digital marketing', 'content strategy', 'branding',
+            'social media', 'growth hacking', 'b2b', 'b2c', 'sales', 'market research',
+            'copywriting', 'advertising', 'public relations', 'hubspot', 'mailchimp'
+        ],
+        'developer': [
+            'software engineer', 'programmer', 'coder', 'backend', 'frontend',
+            'fullstack', 'web development', 'mobile development', 'system architecture'
+        ],
+        'frontend': [
+            'react', 'vue', 'angular', 'javascript', 'typescript', 'html', 'css',
+            'tailwind', 'bootstrap', 'ui', 'ux', 'web design'
+        ],
+        'backend': [
+            'python', 'django', 'node', 'express', 'java', 'spring', 'go', 'golang',
+            'ruby', 'rails', 'php', 'laravel', 'c#', '.net', 'api', 'microservices'
+        ],
+        'mobile': [
+            'flutter', 'react native', 'ios', 'android', 'swift', 'kotlin', 'dart'
+        ],
+        'ai': [
+            'machine learning', 'data science', 'deep learning', 'nlp', 'llm',
+            'neural networks', 'tensorflow', 'pytorch', 'pandas', 'openai'
+        ],
+        'data': [
+            'data analysis', 'data engineering', 'big data', 'sql', 'postgresql',
+            'mysql', 'mongodb', 'powerbi', 'tableau', 'statistics'
+        ],
+        'design': [
+            'ui/ux', 'graphic design', 'product design', 'figma', 'adobe xd',
+            'photoshop', 'illustrator', 'creative direction', 'branding'
+        ],
+        'finance': [
+            'accounting', 'fintech', 'investment', 'capital', 'crypto', 'blockchain',
+            'financial modeling', 'auditing', 'banking', 'telebirr', 'chapa'
+        ],
+        'startup': [
+            'founder', 'entrepreneur', 'ceo', 'cto', 'business development',
+            'venture capital', 'pitching', 'product management', 'incubator'
+        ]
     }
+
+    # Flatten the knowledge graph keys and prefix values to create a massive dictionary
+    # for our Fuzzy Typo Engine to compare against (fixes "Markkketir")
+    GLOBAL_VOCABULARY = list(KNOWLEDGE_GRAPH.keys()) + [
+        item for sublist in KNOWLEDGE_GRAPH.values() for item in sublist
+    ] + ['django', 'developer', 'engineer', 'addis ababa', 'ethiopia']
 
     @classmethod
-    @lru_cache(maxsize=4096)  # ⚡ MAGIC: Caches the last 4,000 searches in RAM. 0ms response time.
+    @lru_cache(maxsize=8192)  # ⚡ RAM CACHE: Processes a search query ONCE, then returns instantly
     def analyze_intent(cls, raw_query):
-        """
-        Parses the query, fixes typos, expands meaning, and extracts hidden filters.
-        """
+        """Passes the raw text through the 4-stage Futuristic NLP Pipeline."""
         query = raw_query.lower().strip()
 
-        # 1. Extract Power Tags & Exact Quotes
+        # --- STAGE 1: BEHAVIORAL & HR EXTRACTION ---
+        exp_match = re.search(r'(\d+)\+?\s*(years|yrs|yr)', query)
+        min_experience = int(exp_match.group(1)) if exp_match else None
+        is_hiring = any(word in query for word in ['hire', 'hiring', 'job', 'freelance'])
+        is_senior = any(word in query for word in ['senior', 'lead', 'expert', 'director'])
+        is_junior = any(word in query for word in ['junior', 'intern', 'fresher', 'student'])
+
         exact_phrases = re.findall(r'"([^"]*)"', query)
         locations = re.findall(r'location:([^\s]+)', query)
         skills = re.findall(r'skill:([^\s]+)', query)
 
-        # 2. Extract Hidden Context (Seniority)
-        is_senior = any(word in query for word in ['senior', 'lead', 'expert', 'director'])
-        is_junior = any(word in query for word in ['junior', 'intern', 'fresher', 'student'])
+        # Remove extracted metadata so we can process pure words
+        cleaned = re.sub(r'"([^"]*)"|location:[^\s]+|skill:[^\s]+|\d+\+?\s*(years|yrs|yr)|[^\w\s]', '', query)
 
-        # Clean string
-        cleaned = re.sub(r'"([^"]*)"|location:[^\s]+|skill:[^\s]+|[^\w\s]', '', query)
-
-        expanded_keywords = set(exact_phrases)
+        # We separate direct matches from related matches so the Database can rank them differently!
+        direct_keywords = set(exact_phrases)
+        related_keywords = set()
         search_locations = set(locations)
 
-        # 3. Check for broad multi-word intents (e.g. "mobile app", "addis ababa")
-        for phrase, tech_stack in cls.INTENT_MAPPING.items():
-            if phrase in query:
-                expanded_keywords.update(tech_stack)
-                if phrase == 'addis ababa':
-                    search_locations.update(tech_stack)
+        # Catch specific Ethiopian slang
+        if 'sheger' in cleaned or 'finfinne' in cleaned or 'addis' in cleaned:
+            search_locations.update(['addis ababa', 'addis', 'aa'])
 
-        # 4. Word-by-Word Quantum Processing
-        for word in cleaned.split():
-            if len(word) <= 2 and word not in ['ai', 'ui', 'ux', 'ml', 'js', 'aa']:
-                continue
+        # --- STAGE 2: THE WORD-BY-WORD QUANTUM PARSER ---
+        words = cleaned.split()
+        for word in words:
             if word in cls.STOP_WORDS:
                 continue
 
-            # Apply absolute typo fixes first
-            word = cls.TYPO_FIXES.get(word, word)
+            # A. Prefix Expansion (e.g. "py" -> "python")
+            if word in cls.PREFIX_MAP:
+                actual_word = cls.PREFIX_MAP[word]
+                direct_keywords.add(actual_word)
+                word = actual_word  # Update word for semantic expansion
 
-            # Apply dynamic fuzzy typo fixing (Built into Python)
-            # Example: "devolpment" becomes "development"
-            close_matches = difflib.get_close_matches(word, list(cls.TYPO_FIXES.values()) + ['django', 'developer',
-                                                                                             'engineer', 'react'], n=1,
-                                                      cutoff=0.75)
-            if close_matches:
-                word = close_matches[0]
+            # B. Fuzzy Typo Correction (e.g. "Markkketir" -> "marketing")
+            # If word is >= 4 letters, allow typo correction against the massive vocabulary
+            elif len(word) >= 4:
+                close_matches = difflib.get_close_matches(word, cls.GLOBAL_VOCABULARY, n=1, cutoff=0.70)
+                if close_matches:
+                    word = close_matches[0]
 
-            expanded_keywords.add(word)
+            # C. Add the processed word as a direct keyword requirement
+            if len(word) > 1:
+                direct_keywords.add(word)
 
-            if word in cls.INTENT_MAPPING:
-                expanded_keywords.update(cls.INTENT_MAPPING[word])
+            # --- STAGE 3: DEEP SEMANTIC TRAVERSAL ---
+            # If the user typed "marketing" (or misspelled it and we fixed it),
+            # we pull all related fields (seo, branding, etc.) and put them in the RELATED bucket.
+            for core_concept, related_fields in cls.KNOWLEDGE_GRAPH.items():
+                if word == core_concept or word in related_fields:
+                    related_keywords.add(core_concept)
+                    related_keywords.update(related_fields)
 
-        # Return the expanded search string, locations, skills, and hidden context
-        return " ".join(expanded_keywords), list(search_locations), skills, is_senior, is_junior
+        # Return two separate text strings:
+        # 1. direct_query (High Priority: exactly what they asked for, typo-fixed)
+        # 2. semantic_query (Medium Priority: related fields from the knowledge graph)
+        return (
+            " ".join(direct_keywords),
+            " ".join(related_keywords - direct_keywords),  # Exclude direct from related
+            list(search_locations),
+            skills,
+            min_experience,
+            is_hiring,
+            is_senior,
+            is_junior
+        )
 
 
 # ==============================================================================
-# 🌍 THE NEXUS FEED (THE 15/10 DISCOVERY ENGINE)
+# 🌍 PART 2: THE GIANT FUTURISTIC DATABASE ENGINE
 # ==============================================================================
 def nexus_feed(request):
     raw_query = request.GET.get('q', '')
     role_filter = request.GET.get('role', 'ALL')
 
-    # 🛡️ 1. BASE SHIELD (Only active, public, non-admin users)
+    # 🛡️ 1. THE BASE POOL
     base_users = CustomUser.objects.filter(
         is_active=True, is_public=True
     ).exclude(
@@ -304,25 +372,35 @@ def nexus_feed(request):
         'company_memberships__company'
     )
 
-    # 💎 2. MERITOCRATIC QUALITY SCORING (The Base Power Level)
+    # 💎 2. TEMPORAL GRAVITY & QUALITY MATH (The Base Ranking)
     scored_users = base_users.annotate(
-        score_avatar=Case(When(avatar='', then=0), default=20, output_field=IntegerField()),
-        score_verified=Case(When(is_verified=True, then=10), default=0, output_field=IntegerField()),
-        admin_score=Coalesce(
+        score_avatar=Case(When(avatar='', then=0), default=20, output_field=FloatField()),
+        score_verified=Case(When(is_verified=True, then=15), default=0, output_field=FloatField()),
+
+        # Temporal Gravity: Profiles active recently get up to +15 boost. Decays by 0.5 per day inactive.
+        days_inactive=ExtractDay(Now() - Coalesce(F('last_login'), F('date_joined'))),
+        freshness_boost=Greatest(Value(0.0), Value(15.0) - Cast(F('days_inactive'), FloatField()) / 2.0),
+
+        admin_score=Cast(Coalesce(
             'visionary_profile__admin_rating',
             'expert_profile__admin_rating',
             'founder_profile__admin_rating',
             Value(0)
-        ) * 10
+        ) * 10, FloatField())
     ).annotate(
-        total_quality=Cast(F('score_avatar') + F('score_verified') + F('admin_score'), FloatField())
+        total_quality=F('score_avatar') + F('score_verified') + F('admin_score') + F('freshness_boost')
     )
 
     if raw_query:
-        # 🧠 3. AWAKEN THE ORACLE
-        search_string, loc_tags, skill_tags, is_senior, is_junior = QuantumSearchAI.analyze_intent(raw_query)
+        # 🧠 3. AWAKEN THE SUPREME ORACLE
+        (
+            direct_string,
+            semantic_string,
+            loc_tags, skill_tags,
+            min_experience, is_hiring, is_senior, is_junior
+        ) = SupremeOracleEngine.analyze_intent(raw_query)
 
-        # Apply strict location/skill tags if provided
+        # --- APPLY INVISIBLE HR CONSTRAINTS ---
         for loc in loc_tags:
             scored_users = scored_users.filter(
                 Q(current_location__icontains=loc) |
@@ -335,15 +413,24 @@ def nexus_feed(request):
                 Q(visionary_profile__learning_targets__skill_name__icontains=sk)
             )
 
-        # Apply hidden Seniority Context naturally
-        if is_senior:
+        # Temporal Experience Mathematics
+        if min_experience:
+            scored_users = scored_users.filter(expert_profile__years_experience__gte=min_experience)
+        elif is_senior:
             scored_users = scored_users.filter(expert_profile__years_experience__gte=3)
         elif is_junior:
             scored_users = scored_users.filter(Q(expert_profile__years_experience__lte=2) | Q(role='VISIONARY'))
 
-        # 🚀 4. THE CARTESIAN COMPRESSION & VECTOR MATH
-        if search_string:
-            # Flatten database relations to prevent Cartesian Explosion
+        # Availability Enforcement
+        if is_hiring:
+            scored_users = scored_users.filter(
+                Q(expert_profile__collaboration_status='OPEN') |
+                Q(visionary_profile__collaboration_status='OPEN')
+            )
+
+        # 🚀 4. THE CARTESIAN COMPRESSION & DUAL-VECTOR SCORING
+        if direct_string or semantic_string:
+            # Flatten database relations to prevent Cartesian Explosion (The Speed Shield)
             scored_users = scored_users.annotate(
                 all_skills=StringAgg('expert_profile__skills__name', delimiter=' ', distinct=True),
                 all_job_titles=StringAgg('company_memberships__job_title', delimiter=' ', distinct=True),
@@ -352,12 +439,9 @@ def nexus_feed(request):
                 all_exp_roles=StringAgg('expert_profile__experiences__role_title', delimiter=' ', distinct=True)
             )
 
-            # 🪄 THE MAGIC: Google-Style Weighted Search Vectors
-            # 'A' = Core Identity (Heaviest Weight)
-            # 'B' = Contextual Roles (Medium Weight)
-            # 'C' = Long-form Text (Light Weight)
+            # Define the Search Vector (Where we are looking)
+            # A-Weight: Core Identity. B-Weight: Experience. C-Weight: Biographies.
             search_vector = (
-                    SearchVector('full_name', weight='A') +
                     SearchVector('visionary_profile__headline', weight='A') +
                     SearchVector('all_headlines', weight='A') +
                     SearchVector('all_skills', weight='A') +
@@ -368,32 +452,48 @@ def nexus_feed(request):
                     SearchVector('all_exp_roles', weight='B') +
 
                     SearchVector('visionary_profile__bio_narrative', weight='C') +
-                    SearchVector('expert_profile__bio_narrative', weight='C') +
-                    SearchVector('founder_profile__mission_stmt', weight='C')
+                    SearchVector('expert_profile__bio_narrative', weight='C')
             )
 
-            # The database query object
-            db_query = SearchQuery(search_string, search_type='websearch')
+            # ⚡ DUAL-QUERY CREATION ⚡
+            # 1. Direct Query: Exactly what they asked for (e.g. "Marketing")
+            direct_db_query = SearchQuery(direct_string, search_type='websearch') if direct_string else None
+            # 2. Semantic Query: The related fields (e.g. "SEO Branding Sales")
+            semantic_db_query = SearchQuery(semantic_string, search_type='websearch') if semantic_string else None
 
-            # ⚡ Calculate the Absolute Power Score
+            # Base raw text string for regex fallback
+            clean_query_word = direct_string.split()[0].lower() if direct_string else raw_query.split()[0].lower()
+
+            # The Master Ranking Algorithm
             results = scored_users.annotate(
-                # FTS Rank: Measures keyword density and weight placement
-                text_rank=SearchRank(search_vector, db_query) * 100,
 
-                # Trigram Rank: catches Name Typos at the database level!
-                # (e.g., if user types "Tewdros" but DB has "Tewodros")
-                typo_rank=TrigramSimilarity('full_name', raw_query) * 50
+                # SCORE 1: DIRECT RANK (Multiplier: x100)
+                # If they match exactly what was searched, massive points.
+                direct_rank=Cast(SearchRank(search_vector, direct_db_query) * 100,
+                                 FloatField()) if direct_db_query else Value(0.0, output_field=FloatField()),
+
+                # SCORE 2: SEMANTIC RANK (Multiplier: x25)
+                # If they match a related field (SEO instead of Marketing), good points, but less than direct.
+                semantic_rank=Cast(SearchRank(search_vector, semantic_db_query) * 25,
+                                   FloatField()) if semantic_db_query else Value(0.0, output_field=FloatField()),
+
+                # SCORE 3: NAME RESONANCE (Fallback for typos on human names, no extensions needed)
+                name_resonance=Case(
+                    When(full_name__iregex=fr'\b{clean_query_word}\b', then=Value(50.0)),
+                    When(full_name__icontains=clean_query_word, then=Value(15.0)),
+                    default=Value(0.0),
+                    output_field=FloatField()
+                )
 
             ).annotate(
-                # Fuse Database AI (FTS + Trigram) with our Meritocratic Score
+                # THE FINAL ALGORITHM: Text Relevance + Semantic Relevance + Name Match + Quality Gravity
                 absolute_score=ExpressionWrapper(
-                    F('text_rank') + F('typo_rank') + F('total_quality'),
+                    F('direct_rank') + F('semantic_rank') + F('name_resonance') + F('total_quality'),
                     output_field=FloatField()
                 )
             ).filter(
-                # SERENDIPITY ALGORITHM: Show them if they match the expanded text,
-                # OR if their name sounds very similar to the raw query.
-                Q(text_rank__gt=0.1) | Q(typo_rank__gt=15.0)
+                # Display them if they matched ANYTHING (Direct, Semantic, or Name)
+                Q(direct_rank__gt=0.01) | Q(semantic_rank__gt=0.01) | Q(name_resonance__gt=0.0)
             ).order_by('-absolute_score', '-date_joined')
 
         else:
@@ -401,7 +501,7 @@ def nexus_feed(request):
     else:
         results = scored_users.order_by('-total_quality', '-date_joined')
 
-    # 🧹 5. FINAL CLEANUP & PAGINATION
+    # 🧹 5. CLEANUP & HIGH-SPEED PAGINATION
     if role_filter and role_filter != 'ALL':
         results = results.filter(role=role_filter)
 
@@ -416,7 +516,7 @@ def nexus_feed(request):
     except EmptyPage:
         people_page = paginator.get_page(paginator.num_pages)
 
-    # 📬 Inbox Badge Logic
+    # 📬 INBOX BADGE
     unread_count = 0
     if request.user.is_authenticated:
         try:
