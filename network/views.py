@@ -1,125 +1,43 @@
+# ==============================================================================
+# STANDARD LIBRARY
+# ==============================================================================
+import re
+import difflib
+import operator
+from functools import reduce
+
+# ==============================================================================
+# DJANGO IMPORTS
+# ==============================================================================
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.contrib import messages
-import re
-import re
-import operator
-from functools import reduce
-from django.db.models import Q, Case, When, IntegerField, F, Value
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator
-from accounts.models import CustomUser
-from workspace.models import ChatMessage
-import operator
-from functools import reduce
-from django.db.models import Q, Case, When, IntegerField, F, Value
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator
-from accounts.models import CustomUser
-from workspace.models import ChatMessage
-import operator
-from functools import reduce
-from django.db.models import Q, Case, When, IntegerField, F, Value
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator
-from accounts.models import CustomUser
-from workspace.models import ChatMessage
-from watson.models import SearchEntry
+from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.views.generic import CreateView, UpdateView, DeleteView, ListView, DetailView
-from django.db.models import Prefetch
-# --- ADD THESE IMPORTS AT THE TOP OF network/views.py ---
-from django.db.models import Q, Case, When, IntegerField, F, Value
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator
-from watson import search as watson
-from accounts.models import CustomUser
-# (Keep your existing imports like render, reverse_lazy, ChatMessage, etc.)
-from .models import NetworkPost
-from .forms import NetworkPostForm
-from workspace.models import ChatMessage  # Preserving Inbox Badge Logic
-import re
-from django.shortcuts import render
-from django.db.models import Q, F, Case, When, Value, IntegerField, FloatField, ExpressionWrapper
-from django.db.models.functions import Coalesce, Greatest
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.contrib.auth import get_user_model
+from django.db.models import (
+    Q, F, Case, When, Value, IntegerField, FloatField, Max, ExpressionWrapper, Prefetch
+)
+from django.db.models.functions import Coalesce, Greatest
+from django.views.generic import CreateView, UpdateView, DeleteView, ListView, DetailView
 
-# 🚀 THE 15/10 POSTGRESQL AI IMPORTS
+# ==============================================================================
+# POSTGRESQL & THIRD-PARTY IMPORTS
+# ==============================================================================
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank, TrigramSimilarity
 from django.contrib.postgres.aggregates import StringAgg
+from watson import search as watson
+from watson.models import SearchEntry
 
-# Get your custom user model
-CustomUser = get_user_model()
-# ------------------------------------------------------------------------------
-# 1. THE NEXUS FEED (READ)
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# 1. THE NEXUS FEED (NOW THE PEOPLE DIRECTORY)
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# 1. THE NEXUS FEED (NOW THE PEOPLE DIRECTORY)
-# ------------------------------------------------------------------------------
-import re
-from django.db.models import Q, Case, When, IntegerField, F, Value
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator
-from accounts.models import CustomUser
-from workspace.models import ChatMessage  # Keep this for your inbox badge
+# ==============================================================================
+# LOCAL APP IMPORTS
+# ==============================================================================
+from workspace.models import ChatMessage  # Preserving Inbox Badge Logic
+from .models import NetworkPost
+from .forms import NetworkPostForm
 
-
-# ------------------------------------------------------------------------------
-# 1. THE NEXUS FEED (THE SMART PEOPLE DIRECTORY)
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# 1. THE NEXUS FEED (THE "MAGIC" DISCOVERY ENGINE)
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# 1. THE NEXUS FEED (THE ULTIMATE DISCOVERY ENGINE)
-# ------------------------------------------------------------------------------
-import re
-import operator
-from functools import reduce
-from django.db.models import Q, Case, When, F, Value, IntegerField
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator
-from django.shortcuts import render
-# Assuming CustomUser and ChatMessage are imported above in your file
-
-import re
-import operator
-from functools import reduce
-
-from django.shortcuts import render
-from django.db.models import Q, F, Case, When, Value, IntegerField, Max
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-
-
-# IMPORTANT: Ensure your models are correctly imported here
-# from your_app.models import CustomUser, ChatMessage
-
-import re
-import operator
-from functools import reduce
-from django.shortcuts import render
-from django.db.models import Q, F, Case, When, Value, IntegerField, Max
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.contrib.auth import get_user_model
-
-CustomUser = get_user_model()
-
-import re
-import operator
-from functools import reduce
-from django.shortcuts import render
-from django.db.models import Q, F, Case, When, Value, IntegerField, Max
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.contrib.auth import get_user_model
-
+# Get the custom user model safely
 CustomUser = get_user_model()
 
 
@@ -152,16 +70,16 @@ class SearchOracleNLP:
 
     # 3. SEMANTIC SYNONYM MATRIX (Concept Expansion)
     SYNONYMS = {
-        'ai': ['artificial intelligence', 'machine learning', 'ml', 'deep learning', 'nlp', 'llm', 'chatgpt'],
+        'ai':['artificial intelligence', 'machine learning', 'ml', 'deep learning', 'nlp', 'llm', 'chatgpt'],
         'dev': ['developer', 'engineer', 'programmer', 'coding', 'software', 'coder'],
-        'frontend': ['react', 'vue', 'angular', 'ui', 'css', 'javascript', 'html', 'tailwind'],
-        'backend': ['django', 'python', 'node', 'api', 'database', 'sql', 'postgresql', 'java', 'golang'],
-        'design': ['designer', 'ui/ux', 'figma', 'creative', 'graphics', 'product design'],
-        'startup': ['founder', 'entrepreneur', 'ceo', 'business', 'venture', 'co-founder'],
-        'data': ['analytics', 'scientist', 'big data', 'analysis', 'statistics', 'powerbi'],
-        'finance': ['fintech', 'accounting', 'investment', 'trading', 'crypto', 'blockchain'],
-        'mobile': ['ios', 'android', 'flutter', 'react native', 'swift', 'kotlin'],
-        'cloud': ['aws', 'azure', 'gcp', 'devops', 'docker', 'kubernetes']
+        'frontend':['react', 'vue', 'angular', 'ui', 'css', 'javascript', 'html', 'tailwind'],
+        'backend':['django', 'python', 'node', 'api', 'database', 'sql', 'postgresql', 'java', 'golang'],
+        'design':['designer', 'ui/ux', 'figma', 'creative', 'graphics', 'product design'],
+        'startup':['founder', 'entrepreneur', 'ceo', 'business', 'venture', 'co-founder'],
+        'data':['analytics', 'scientist', 'big data', 'analysis', 'statistics', 'powerbi'],
+        'finance':['fintech', 'accounting', 'investment', 'trading', 'crypto', 'blockchain'],
+        'mobile':['ios', 'android', 'flutter', 'react native', 'swift', 'kotlin'],
+        'cloud':['aws', 'azure', 'gcp', 'devops', 'docker', 'kubernetes']
     }
 
     @classmethod
@@ -194,7 +112,7 @@ class SearchOracleNLP:
 
         final_words = set()
         for word in cleaned.split():
-            if len(word) <= 2 and word not in ['ai', 'ml', 'js', 'ui', 'ux']:
+            if len(word) <= 2 and word not in['ai', 'ml', 'js', 'ui', 'ux']:
                 continue
             if word in cls.STOP_WORDS:
                 continue
@@ -218,23 +136,6 @@ class SearchOracleNLP:
 
 
 # ==============================================================================
-# 🚀 THE MAIN VIEW ENGINE
-# ==============================================================================
-import re
-import difflib
-import operator
-from functools import reduce
-from django.shortcuts import render
-from django.db.models import Q, F, Case, When, Value, IntegerField, Max
-from django.db.models.functions import Coalesce
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.contrib.auth import get_user_model
-from django.contrib.postgres.aggregates import StringAgg
-
-CustomUser = get_user_model()
-
-
-# ==============================================================================
 # 🧠 THE 100/10 QUANTUM AI ENGINE (PURE PYTHON)
 # ==============================================================================
 class QuantumSearchAI:
@@ -250,7 +151,7 @@ class QuantumSearchAI:
     }
 
     # 2. THE TYPO DICTIONARY (What the AI compares misspelled words against)
-    KNOWN_VOCABULARY = [
+    KNOWN_VOCABULARY =[
         'python', 'javascript', 'django', 'react', 'flutter', 'backend', 'frontend',
         'developer', 'engineer', 'designer', 'figma', 'startup', 'founder', 'data',
         'analytics', 'marketing', 'sales', 'finance', 'accounting', 'ui', 'ux',
@@ -259,13 +160,13 @@ class QuantumSearchAI:
 
     # 3. THE INTENT MATRIX (Translates "Human sentences" into "Tech Skills")
     INTENT_MAPPING = {
-        'mobile app': ['flutter', 'react native', 'ios', 'android', 'swift', 'kotlin'],
-        'website': ['frontend', 'react', 'django', 'html', 'css', 'javascript', 'web'],
-        'design': ['figma', 'ui', 'ux', 'designer', 'creative', 'graphics'],
+        'mobile app':['flutter', 'react native', 'ios', 'android', 'swift', 'kotlin'],
+        'website':['frontend', 'react', 'django', 'html', 'css', 'javascript', 'web'],
+        'design':['figma', 'ui', 'ux', 'designer', 'creative', 'graphics'],
         'money': ['finance', 'accounting', 'fintech', 'investment'],
         'startup': ['founder', 'business', 'entrepreneur', 'co-founder'],
         'ai': ['machine learning', 'artificial intelligence', 'data', 'nlp', 'llm'],
-        'data': ['analytics', 'statistics', 'powerbi', 'scientist']
+        'data':['analytics', 'statistics', 'powerbi', 'scientist']
     }
 
     @classmethod
@@ -292,7 +193,7 @@ class QuantumSearchAI:
 
         # 2. PROCESS INDIVIDUAL WORDS & FIX TYPOS
         for word in cleaned.split():
-            if len(word) <= 2 and word not in ['ai', 'ui', 'ux', 'ml', 'js']:
+            if len(word) <= 2 and word not in['ai', 'ui', 'ux', 'ml', 'js']:
                 continue
             if word in cls.STOP_WORDS:
                 continue
@@ -315,7 +216,7 @@ class QuantumSearchAI:
 
 
 # ==============================================================================
-# 🚀 THE VIEW ENGINE
+# 🌍 1. THE NEXUS FEED (THE SMART PEOPLE DIRECTORY)
 # ==============================================================================
 def nexus_feed(request):
     raw_query = request.GET.get('q', '')
@@ -370,41 +271,47 @@ def nexus_feed(request):
             scored_users = scored_users.annotate(
                 all_skills=StringAgg('expert_profile__skills__name', delimiter=' ', distinct=True),
                 all_job_titles=StringAgg('company_memberships__job_title', delimiter=' ', distinct=True),
-                all_company_sectors=StringAgg('company_memberships__company__sector', delimiter=' ', distinct=True)
+                all_company_sectors=StringAgg('company_memberships__company__sector', delimiter=' ', distinct=True),
+                # FIX: Compress the other one-to-many relationships
+                all_headlines=StringAgg('expert_profile__headlines__title', delimiter=' ', distinct=True),
+                all_exp_roles=StringAgg('expert_profile__experiences__role_title', delimiter=' ', distinct=True)
             )
 
             annotations = {}
-            relevance_fields = []
+            relevance_fields =[]
 
             for i, word in enumerate(search_words):
                 # 🏆 Level 1: Core Identity (Names, Headlines, Skills) -> 100 Pts
                 high_key = f'match_high_{i}'
-                annotations[high_key] = Max(Case(
+                # FIX: Removed Max() wrapper, used all_headlines instead of expert_profile__headlines__title
+                annotations[high_key] = Case(
                     When(
                         Q(full_name__icontains=word) |
                         Q(visionary_profile__headline__icontains=word) |
-                        Q(expert_profile__headlines__title__icontains=word) |
+                        Q(all_headlines__icontains=word) |
                         Q(all_skills__icontains=word) |
                         Q(all_job_titles__icontains=word),
                         then=Value(100)
                     ), default=Value(0), output_field=IntegerField()
-                ))
+                )
 
                 # 🥇 Level 2: Context (Sectors, Interests) -> 50 Pts
                 med_key = f'match_med_{i}'
-                annotations[med_key] = Max(Case(
+                # FIX: Removed Max() wrapper, used all_exp_roles instead of expert_profile__experiences__role_title
+                annotations[med_key] = Case(
                     When(
                         Q(visionary_profile__field_of_interest__icontains=word) |
                         Q(visionary_profile__current_title__icontains=word) |
                         Q(all_company_sectors__icontains=word) |
-                        Q(expert_profile__experiences__role_title__icontains=word),
+                        Q(all_exp_roles__icontains=word),
                         then=Value(50)
                     ), default=Value(0), output_field=IntegerField()
-                ))
+                )
 
                 # 🥈 Level 3: Long Text (Bios, Missions, Projects) -> 10 Pts
                 low_key = f'match_low_{i}'
-                annotations[low_key] = Max(Case(
+                # FIX: Removed Max() wrapper
+                annotations[low_key] = Case(
                     When(
                         Q(visionary_profile__bio_narrative__icontains=word) |
                         Q(visionary_profile__right_now__icontains=word) |
@@ -412,7 +319,7 @@ def nexus_feed(request):
                         Q(founder_profile__mission_stmt__icontains=word),
                         then=Value(10)
                     ), default=Value(0), output_field=IntegerField()
-                ))
+                )
 
                 relevance_fields.extend([high_key, med_key, low_key])
 
@@ -451,7 +358,7 @@ def nexus_feed(request):
     unread_count = 0
     if request.user.is_authenticated:
         try:
-            from chat.models import ChatMessage
+            from workspace.models import ChatMessage  # Ensure this path is correct for your project
             unread_count = ChatMessage.objects.filter(receiver=request.user, is_read=False).count()
         except ImportError:
             pass
@@ -463,9 +370,10 @@ def nexus_feed(request):
         'unread_msg_count': unread_count,
         'active_tab': 'people',
     })
-# ------------------------------------------------------------------------------
-# 2. LIVE SIGNALS (THE OLD POSTS FEED)
-# ------------------------------------------------------------------------------
+
+# ==============================================================================
+# 📡 2. LIVE SIGNALS (THE GLOBAL POSTS FEED)
+# ==============================================================================
 def nexus_posts(request):
     """The Global Community Board for Live Posts."""
     # Highly optimized query fetching authors and their respective profiles
@@ -488,6 +396,10 @@ def nexus_posts(request):
     }
     return render(request, 'network/nexus_posts.html', context)
 
+
+# ==============================================================================
+# 🛠️ 3. NETWORK POST MANAGEMENT (CRUD)
+# ==============================================================================
 class NetworkPostDetailView(DetailView):
     """Deep dive page for a specific post."""
     model = NetworkPost
@@ -523,10 +435,9 @@ class MyNetworkPostListView(LoginRequiredMixin, ListView):
         ctx['page_title'] = "My Initiatives"
         return ctx
 
-# ------------------------------------------------------------------------------
-# 2. CREATE POST (WRITE)
-# ------------------------------------------------------------------------------
+
 class NetworkPostCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+    """Create a new post to broadcast to the network."""
     model = NetworkPost
     form_class = NetworkPostForm
     template_name = 'network/signal_form.html'
@@ -549,10 +460,9 @@ class NetworkPostCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
         ctx['page_title'] = "Broadcast an Initiative"
         return ctx
 
-# ------------------------------------------------------------------------------
-# 3. UPDATE POST (EDIT)
-# ------------------------------------------------------------------------------
+
 class NetworkPostUpdateView(LoginRequiredMixin, UserPassesTestMixin, SuccessMessageMixin, UpdateView):
+    """Edit an existing post."""
     model = NetworkPost
     form_class = NetworkPostForm
     template_name = 'network/signal_form.html'
@@ -575,10 +485,9 @@ class NetworkPostUpdateView(LoginRequiredMixin, UserPassesTestMixin, SuccessMess
         ctx['is_edit'] = True
         return ctx
 
-# ------------------------------------------------------------------------------
-# 4. DELETE POST
-# ------------------------------------------------------------------------------
+
 class NetworkPostDeleteView(LoginRequiredMixin, UserPassesTestMixin, SuccessMessageMixin, DeleteView):
+    """Permanently delete a network post."""
     model = NetworkPost
     template_name = 'network/signal_confirm_delete.html'
     success_url = reverse_lazy('nexus_feed')
