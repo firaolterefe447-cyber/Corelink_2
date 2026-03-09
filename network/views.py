@@ -111,35 +111,131 @@ from django.contrib.auth import get_user_model
 
 CustomUser = get_user_model()
 
+import re
+import operator
+from functools import reduce
+from django.shortcuts import render
+from django.db.models import Q, F, Case, When, Value, IntegerField, Max
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.contrib.auth import get_user_model
 
+CustomUser = get_user_model()
+
+
+# ==============================================================================
+# 🧠 THE PURE-PYTHON NLP ENGINE (The "20/10" Brain)
+# ==============================================================================
+class SearchOracleNLP:
+    """
+    A custom Natural Language Processing pipeline built in pure Python.
+    Outsmarts standard SQL databases by predicting user intent, fixing typos,
+    and expanding semantics BEFORE hitting the database.
+    """
+
+    # 1. NOISE CANCELLATION (Stop Words)
+    STOP_WORDS = {
+        'looking', 'for', 'a', 'an', 'the', 'with', 'who', 'knows', 'can',
+        'do', 'in', 'and', 'or', 'to', 'i', 'need', 'want', 'someone', 'expert'
+    }
+
+    # 2. AUTO-CORRECT DICTIONARY (Typo Forgiveness)
+    TYPO_FIXES = {
+        'phyton': 'python', 'pyton': 'python',
+        'javasript': 'javascript', 'js': 'javascript',
+        'reac': 'react', 'raect': 'react',
+        'fluter': 'flutter', 'fluttr': 'flutter',
+        'anglar': 'angular', 'machiene': 'machine',
+        'backend': 'back-end', 'frontend': 'front-end',
+        'devlopr': 'developer', 'enginer': 'engineer'
+    }
+
+    # 3. SEMANTIC SYNONYM MATRIX (Concept Expansion)
+    SYNONYMS = {
+        'ai': ['artificial intelligence', 'machine learning', 'ml', 'deep learning', 'nlp', 'llm', 'chatgpt'],
+        'dev': ['developer', 'engineer', 'programmer', 'coding', 'software', 'coder'],
+        'frontend': ['react', 'vue', 'angular', 'ui', 'css', 'javascript', 'html', 'tailwind'],
+        'backend': ['django', 'python', 'node', 'api', 'database', 'sql', 'postgresql', 'java', 'golang'],
+        'design': ['designer', 'ui/ux', 'figma', 'creative', 'graphics', 'product design'],
+        'startup': ['founder', 'entrepreneur', 'ceo', 'business', 'venture', 'co-founder'],
+        'data': ['analytics', 'scientist', 'big data', 'analysis', 'statistics', 'powerbi'],
+        'finance': ['fintech', 'accounting', 'investment', 'trading', 'crypto', 'blockchain'],
+        'mobile': ['ios', 'android', 'flutter', 'react native', 'swift', 'kotlin'],
+        'cloud': ['aws', 'azure', 'gcp', 'devops', 'docker', 'kubernetes']
+    }
+
+    @classmethod
+    def expand_suffixes(cls, word):
+        """Predicts variations of a word (e.g., 'designing' -> 'designer', 'design')"""
+        variations = {word}
+        if word.endswith('ing'):
+            variations.add(word[:-3])  # designing -> design
+            variations.add(word[:-3] + 'er')  # designing -> designer
+        elif word.endswith('er'):
+            variations.add(word[:-2])  # developer -> develop
+            variations.add(word[:-2] + 'ing')  # developer -> developing
+        return list(variations)
+
+    @classmethod
+    def process_query(cls, raw_query):
+        """Passes the raw text through the AI pipeline."""
+        query = raw_query.lower().strip()
+
+        # Extract power tags and exact quotes
+        exact_phrases = re.findall(r'"([^"]*)"', query)
+        locations = re.findall(r'location:([^\s]+)', query)
+        skills = re.findall(r'skill:([^\s]+)', query)
+
+        # Clean string
+        cleaned = re.sub(r'"([^"]*)"', '', query)
+        cleaned = re.sub(r'location:[^\s]+', '', cleaned)
+        cleaned = re.sub(r'skill:[^\s]+', '', cleaned)
+        cleaned = re.sub(r'[^\w\s-]', '', cleaned)  # Keep dashes for "front-end"
+
+        final_words = set()
+        for word in cleaned.split():
+            if len(word) <= 2 and word not in ['ai', 'ml', 'js', 'ui', 'ux']:
+                continue
+            if word in cls.STOP_WORDS:
+                continue
+
+            # Apply Auto-Correct
+            word = cls.TYPO_FIXES.get(word, word)
+
+            # Apply Suffix Prediction
+            predicted_words = cls.expand_suffixes(word)
+
+            # Apply Synonyms
+            for pw in predicted_words:
+                final_words.add(pw)
+                for key, syn_list in cls.SYNONYMS.items():
+                    if pw == key or pw in syn_list:
+                        final_words.update(syn_list)
+                        final_words.add(key)
+
+        final_words.update(exact_phrases)
+        return list(final_words), locations, skills
+
+
+# ==============================================================================
+# 🚀 THE MAIN VIEW ENGINE
+# ==============================================================================
 def nexus_feed(request):
-    """
-    THE cPANEL-SAFE SUPER ENGINE
-    Features: Semantic Synonyms, Power Operators (location:, skill:),
-    and Max() Aggregation to prevent Cartesian Duplicate Glitches.
-    """
-    query = request.GET.get('q', '').strip()
+    raw_query = request.GET.get('q', '')
     role_filter = request.GET.get('role', 'ALL')
 
-    # ==============================================================================
-    # PHASE 1: THE BASE SHIELD & PREFETCHING
-    # ==============================================================================
+    # 1. BASE SHIELD
     base_users = CustomUser.objects.filter(
-        is_active=True,
-        is_public=True
+        is_active=True, is_public=True
     ).exclude(
         role__in=['ADMIN', 'FOUNDER']
     ).select_related(
-        'visionary_profile',
-        'expert_profile',
-        'founder_profile'
+        'visionary_profile', 'expert_profile', 'founder_profile'
     ).prefetch_related(
         'company_memberships__company'
     )
 
-    # ==============================================================================
-    # PHASE 2: THE MERITOCRATIC ALGORITHM
-    # ==============================================================================
+    # 2. MERITOCRATIC BASE SCORING
     scored_users = base_users.annotate(
         score_avatar=Case(When(avatar='', then=0), default=20, output_field=IntegerField()),
         score_verified=Case(When(is_verified=True, then=10), default=0, output_field=IntegerField()),
@@ -153,29 +249,17 @@ def nexus_feed(request):
         total_quality=F('score_avatar') + F('score_verified') + F('admin_score')
     )
 
-    if query:
-        # ==============================================================================
-        # PHASE 3: THE SUPER-SMART SEARCH TOKENIZER
-        # ==============================================================================
-        exact_phrases = re.findall(r'"([^"]*)"', query)
-        location_tags = re.findall(r'location:([^\s]+)', query.lower())
-        skill_tags = re.findall(r'skill:([^\s]+)', query.lower())
+    if raw_query:
+        # 3. WAKE UP THE PYTHON NLP ORACLE
+        search_words, loc_tags, skill_tags = SearchOracleNLP.process_query(raw_query)
 
-        cleaned_query = re.sub(r'"([^"]*)"', '', query)
-        cleaned_query = re.sub(r'location:[^\s]+', '', cleaned_query, flags=re.IGNORECASE)
-        cleaned_query = re.sub(r'skill:[^\s]+', '', cleaned_query, flags=re.IGNORECASE)
-        cleaned_query = re.sub(r'[^\w\s]', '', cleaned_query).lower()
-
-        base_words = [w for w in cleaned_query.split() if len(w) > 2]
-
-        # STRICT OPERATORS
-        for loc in location_tags:
+        # Apply strict location/skill filters
+        for loc in loc_tags:
             scored_users = scored_users.filter(
                 Q(current_location__icontains=loc) |
                 Q(visionary_profile__location__icontains=loc) |
                 Q(expert_profile__location__icontains=loc)
             )
-
         for sk in skill_tags:
             scored_users = scored_users.filter(
                 Q(expert_profile__skills__name__icontains=sk) |
@@ -183,80 +267,57 @@ def nexus_feed(request):
                 Q(visionary_profile__field_of_interest__icontains=sk)
             )
 
-        # THE SYNONYM BRAIN
-        SYNONYM_MATRIX = {
-            'ai': ['artificial intelligence', 'machine learning', 'ml', 'deep learning', 'nlp', 'llm'],
-            'dev': ['developer', 'engineer', 'programmer', 'coding', 'software', 'coder'],
-            'frontend': ['react', 'vue', 'angular', 'ui', 'css', 'javascript', 'html', 'tailwind'],
-            'backend': ['django', 'python', 'node', 'api', 'database', 'sql', 'postgresql', 'java', 'golang'],
-            'design': ['designer', 'ui/ux', 'figma', 'creative', 'graphics', 'product design'],
-            'startup': ['founder', 'entrepreneur', 'ceo', 'business', 'venture', 'co-founder'],
-            'data': ['analytics', 'scientist', 'big data', 'analysis', 'statistics', 'powerbi'],
-            'finance': ['fintech', 'accounting', 'investment', 'trading', 'crypto', 'blockchain']
-        }
+        # 4. THE CARTESIAN-PROOF ORM SCORING MATRIX
+        if search_words:
+            annotations = {}
+            relevance_fields = []
 
-        expanded_words = set(base_words)
-        for word in base_words:
-            for key, synonyms in SYNONYM_MATRIX.items():
-                if word == key or word in synonyms:
-                    expanded_words.update(synonyms)
-                    expanded_words.add(key)
-
-        expanded_words.update(exact_phrases)
-
-        # ==============================================================================
-        # PHASE 4: THE DEEP ORM MATRIX & WEIGHTED SCORING
-        # Uses Max() to completely eliminate Cartesian Duplicate glitches!
-        # ==============================================================================
-        annotations = {}
-        relevance_fields = []
-
-        if expanded_words:
-            for i, word in enumerate(expanded_words):
-                # ⭐ +50 Pts (Direct Hits)
+            for i, word in enumerate(search_words):
+                # 🏆 Level 1: Direct Identity Match (Names, Headlines, Direct Skills) -> 100 Points
                 high_key = f'match_high_{i}'
                 annotations[high_key] = Max(Case(
                     When(
                         Q(full_name__icontains=word) |
                         Q(visionary_profile__headline__icontains=word) |
-                        Q(visionary_profile__current_title__icontains=word) |
                         Q(expert_profile__headlines__title__icontains=word) |
-                        Q(expert_profile__skills__name__icontains=word) |
-                        Q(company_memberships__job_title__icontains=word),
-                        then=Value(50)
+                        Q(expert_profile__skills__name__icontains=word),
+                        then=Value(100)
                     ), default=Value(0), output_field=IntegerField()
                 ))
 
-                # ⭐ +30 Pts (Context Hits)
+                # 🥇 Level 2: Context Match (Interests, Job Titles, Sectors) -> 50 Points
                 med_key = f'match_med_{i}'
                 annotations[med_key] = Max(Case(
                     When(
                         Q(visionary_profile__field_of_interest__icontains=word) |
-                        Q(visionary_profile__learning_targets__skill_name__icontains=word) |
-                        Q(expert_profile__experiences__role_title__icontains=word) |
-                        Q(company_memberships__company__sector__icontains=word),
-                        then=Value(30)
+                        Q(visionary_profile__current_title__icontains=word) |
+                        Q(company_memberships__job_title__icontains=word) |
+                        Q(company_memberships__company__sector__icontains=word) |
+                        Q(expert_profile__experiences__role_title__icontains=word),
+                        then=Value(50)
                     ), default=Value(0), output_field=IntegerField()
                 ))
 
-                # ⭐ +10 Pts (Deep Echoes)
+                # 🥈 Level 3: Deep Narrative Match (Bios, Missions, Projects) -> 10 Points
                 low_key = f'match_low_{i}'
                 annotations[low_key] = Max(Case(
                     When(
                         Q(visionary_profile__bio_narrative__icontains=word) |
+                        Q(visionary_profile__right_now__icontains=word) |
                         Q(visionary_profile__projects__name__icontains=word) |
-                        Q(visionary_profile__projects__problem__icontains=word) |
                         Q(expert_profile__bio_narrative__icontains=word) |
                         Q(expert_profile__projects__title__icontains=word) |
-                        Q(company_memberships__company__mission_stmt__icontains=word),
+                        Q(founder_profile__mission_stmt__icontains=word),
                         then=Value(10)
                     ), default=Value(0), output_field=IntegerField()
                 ))
 
                 relevance_fields.extend([high_key, med_key, low_key])
 
+            # MATHEMATICAL SUMMATION OF ALL SCORES
             total_relevance_expr = reduce(operator.add, (F(field) for field in relevance_fields))
 
+            # Apply points and order by highest absolute score
             results = scored_users.annotate(**annotations).annotate(
                 search_relevance=total_relevance_expr,
                 absolute_score=F('search_relevance') + F('total_quality')
@@ -266,21 +327,17 @@ def nexus_feed(request):
 
         else:
             results = scored_users.order_by('-total_quality', '-date_joined')
-
     else:
         results = scored_users.order_by('-total_quality', '-date_joined')
 
-    # ==============================================================================
-    # PHASE 5: TABS, PAGINATION & CLEANUP
-    # ==============================================================================
+    # 5. FINAL CLEANUP & PAGINATION
     if role_filter and role_filter != 'ALL':
         results = results.filter(role=role_filter)
 
     results = results.distinct()
 
-    paginator = Paginator(results, 48)  # Lowered to 48 for fast loading
+    paginator = Paginator(results, 48)
     page_number = request.GET.get('page')
-
     try:
         people_page = paginator.get_page(page_number)
     except PageNotAnInteger:
@@ -299,7 +356,7 @@ def nexus_feed(request):
 
     return render(request, 'network/nexus_feed.html', {
         'people': people_page,
-        'search_query': query,
+        'search_query': raw_query,
         'current_role': role_filter,
         'unread_msg_count': unread_count,
         'active_tab': 'people',
