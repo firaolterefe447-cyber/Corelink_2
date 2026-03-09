@@ -75,6 +75,19 @@ from django.core.paginator import Paginator
 from django.shortcuts import render
 # Assuming CustomUser and ChatMessage are imported above in your file
 
+import re
+import operator
+from functools import reduce
+
+from django.shortcuts import render
+from django.db.models import Q, F, Case, When, Value, IntegerField, Max
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
+
+# IMPORTANT: Ensure your models are correctly imported here
+# from your_app.models import CustomUser, ChatMessage
+
 def nexus_feed(request):
     """
     The Master Network Discovery Engine.
@@ -89,7 +102,12 @@ def nexus_feed(request):
     # Hide Admin/Founders temporarily, and pre-load all profiles to prevent crashes.
     # CRITICAL PRIVACY UPDATE: Added is_public=True to hide stealth/private users.
     # ==============================================================================
-    base_users = CustomUser.objects.filter(is_active=True, is_public=True).exclude(role__in=['ADMIN', 'FOUNDER']).select_related(
+    base_users = CustomUser.objects.filter(
+        is_active=True,
+        is_public=True
+    ).exclude(
+        role__in=['ADMIN', 'FOUNDER']  # Update 'FOUNDER' exclusion based on your actual business logic
+    ).select_related(
         'visionary_profile',
         'expert_profile',
         'founder_profile'
@@ -131,7 +149,7 @@ def nexus_feed(request):
         cleaned_query = re.sub(r'skill:[^\s]+', '', cleaned_query, flags=re.IGNORECASE)
         cleaned_query = re.sub(r'[^\w\s]', '', cleaned_query).lower()
 
-        base_words =[w for w in cleaned_query.split() if len(w) > 2]
+        base_words = [w for w in cleaned_query.split() if len(w) > 2]
 
         # 4. APPLY STRICT OPERATOR FILTERS FIRST
         # If they type location:addis, instantly banish anyone not in addis!
@@ -151,14 +169,14 @@ def nexus_feed(request):
 
         # 5. THE SYNONYM BRAIN (Expands the user's vocabulary automatically)
         SYNONYM_MATRIX = {
-            'ai':['artificial intelligence', 'machine learning', 'ml', 'deep learning'],
-            'dev':['developer', 'engineer', 'programmer', 'coding', 'software'],
-            'frontend':['react', 'vue', 'angular', 'ui', 'css', 'javascript'],
-            'backend':['django', 'python', 'node', 'api', 'database', 'sql'],
-            'design':['designer', 'ui/ux', 'figma', 'creative', 'graphics'],
-            'startup':['founder', 'entrepreneur', 'ceo', 'business', 'venture'],
-            'data':['analytics', 'scientist', 'big data', 'analysis', 'statistics'],
-            'finance': ['fintech', 'accounting', 'investment', 'trading']
+            'ai': ['artificial intelligence', 'machine learning', 'ml', 'deep learning', 'nlp', 'llm'],
+            'dev': ['developer', 'engineer', 'programmer', 'coding', 'software', 'coder'],
+            'frontend': ['react', 'vue', 'angular', 'ui', 'css', 'javascript', 'html', 'tailwind'],
+            'backend': ['django', 'python', 'node', 'api', 'database', 'sql', 'postgresql', 'java', 'golang'],
+            'design': ['designer', 'ui/ux', 'figma', 'creative', 'graphics', 'product design'],
+            'startup': ['founder', 'entrepreneur', 'ceo', 'business', 'venture', 'co-founder'],
+            'data': ['analytics', 'scientist', 'big data', 'analysis', 'statistics', 'powerbi'],
+            'finance': ['fintech', 'accounting', 'investment', 'trading', 'crypto', 'blockchain']
         }
 
         expanded_words = set(base_words)
@@ -173,15 +191,16 @@ def nexus_feed(request):
 
         # ==============================================================================
         # PHASE 4: THE DEEP ORM MATRIX & WEIGHTED SCORING
+        # CRITICAL FIX: Wrapped inside Max() to prevent duplicate rows via LEFT JOINs
         # ==============================================================================
         annotations = {}
-        relevance_fields =[]
+        relevance_fields = []
 
         if expanded_words:
             for i, word in enumerate(expanded_words):
                 # ⭐ +50 Pts (Direct Hits): Headlines, Names, Titles, Direct Skills
                 high_key = f'match_high_{i}'
-                annotations[high_key] = Case(
+                annotations[high_key] = Max(Case(
                     When(
                         Q(full_name__icontains=word) |
                         Q(visionary_profile__headline__icontains=word) |
@@ -191,11 +210,11 @@ def nexus_feed(request):
                         Q(company_memberships__job_title__icontains=word),
                         then=Value(50)
                     ), default=Value(0), output_field=IntegerField()
-                )
+                ))
 
                 # ⭐ +30 Pts (Context Hits): Sectors, Interests, Past Job Roles
                 med_key = f'match_med_{i}'
-                annotations[med_key] = Case(
+                annotations[med_key] = Max(Case(
                     When(
                         Q(visionary_profile__field_of_interest__icontains=word) |
                         Q(visionary_profile__learning_targets__skill_name__icontains=word) |
@@ -203,11 +222,11 @@ def nexus_feed(request):
                         Q(company_memberships__company__sector__icontains=word),
                         then=Value(30)
                     ), default=Value(0), output_field=IntegerField()
-                )
+                ))
 
                 # ⭐ +10 Pts (Deep Echoes): Bios, Mission Statements, Project Descriptions
                 low_key = f'match_low_{i}'
-                annotations[low_key] = Case(
+                annotations[low_key] = Max(Case(
                     When(
                         Q(visionary_profile__bio_narrative__icontains=word) |
                         Q(visionary_profile__projects__name__icontains=word) |
@@ -217,7 +236,7 @@ def nexus_feed(request):
                         Q(company_memberships__company__mission_stmt__icontains=word),
                         then=Value(10)
                     ), default=Value(0), output_field=IntegerField()
-                )
+                ))
 
                 relevance_fields.extend([high_key, med_key, low_key])
 
@@ -250,12 +269,22 @@ def nexus_feed(request):
 
     # ==============================================================================
     # PHASE 6: ENDLESS FEED DEPLOYMENT
-    # Use distinct() to prevent duplicate users from massive database joins
+    # Use distinct() as a final safety net for the Database.
     # ==============================================================================
     results = results.distinct()
-    paginator = Paginator(results, 500)
+
+    # ROBUST PAGINATION IMPLEMENTATION
+    paginator = Paginator(results, 500)  # Highly recommend reducing to 50/100 for load speed eventually
     page_number = request.GET.get('page')
-    people_page = paginator.get_page(page_number)
+
+    try:
+        people_page = paginator.get_page(page_number)
+    except PageNotAnInteger:
+        # If page is not an integer, deliver first page.
+        people_page = paginator.get_page(1)
+    except EmptyPage:
+        # If page is out of range (e.g. 9999), deliver last page of results.
+        people_page = paginator.get_page(paginator.num_pages)
 
     # THE NOTIFICATION BADGE
     unread_count = 0
