@@ -220,6 +220,103 @@ class SearchOracleNLP:
 # ==============================================================================
 # 🚀 THE MAIN VIEW ENGINE
 # ==============================================================================
+import re
+import difflib
+import operator
+from functools import reduce
+from django.shortcuts import render
+from django.db.models import Q, F, Case, When, Value, IntegerField, Max
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.contrib.auth import get_user_model
+from django.contrib.postgres.aggregates import StringAgg
+
+CustomUser = get_user_model()
+
+
+# ==============================================================================
+# 🧠 THE 100/10 QUANTUM AI ENGINE (PURE PYTHON)
+# ==============================================================================
+class QuantumSearchAI:
+    """
+    100% Free, zero-dependency AI using Python's native sequence matching.
+    Understands human intent, fixes typos automatically, and expands concepts.
+    """
+
+    # 1. THE NOISE FILTER (Words the AI will ignore)
+    STOP_WORDS = {
+        'i', 'need', 'want', 'looking', 'for', 'a', 'an', 'the', 'who', 'knows',
+        'can', 'someone', 'help', 'me', 'build', 'create', 'make', 'with', 'and', 'or', 'in'
+    }
+
+    # 2. THE TYPO DICTIONARY (What the AI compares misspelled words against)
+    KNOWN_VOCABULARY = [
+        'python', 'javascript', 'django', 'react', 'flutter', 'backend', 'frontend',
+        'developer', 'engineer', 'designer', 'figma', 'startup', 'founder', 'data',
+        'analytics', 'marketing', 'sales', 'finance', 'accounting', 'ui', 'ux',
+        'machine learning', 'artificial intelligence', 'mobile', 'web', 'app', 'node'
+    ]
+
+    # 3. THE INTENT MATRIX (Translates "Human sentences" into "Tech Skills")
+    INTENT_MAPPING = {
+        'mobile app': ['flutter', 'react native', 'ios', 'android', 'swift', 'kotlin'],
+        'website': ['frontend', 'react', 'django', 'html', 'css', 'javascript', 'web'],
+        'design': ['figma', 'ui', 'ux', 'designer', 'creative', 'graphics'],
+        'money': ['finance', 'accounting', 'fintech', 'investment'],
+        'startup': ['founder', 'business', 'entrepreneur', 'co-founder'],
+        'ai': ['machine learning', 'artificial intelligence', 'data', 'nlp', 'llm'],
+        'data': ['analytics', 'statistics', 'powerbi', 'scientist']
+    }
+
+    @classmethod
+    def analyze_intent(cls, raw_query):
+        """The core brain function."""
+        query = raw_query.lower().strip()
+
+        # Capture exact quotes (e.g. "Software Engineer") and power tags (location:addis)
+        exact_phrases = re.findall(r'"([^"]*)"', query)
+        locations = re.findall(r'location:([^\s]+)', query)
+        skills = re.findall(r'skill:([^\s]+)', query)
+
+        # Clean up the string to process normal words
+        cleaned = re.sub(r'"([^"]*)"', '', query)
+        cleaned = re.sub(r'location:[^\s]+', '', cleaned)
+        cleaned = re.sub(r'skill:[^\s]+', '', cleaned)
+        cleaned = re.sub(r'[^\w\s]', '', cleaned)
+
+        # 1. CHECK FOR SENTENCE INTENT (e.g., "mobile app")
+        expanded_keywords = set(exact_phrases)
+        for phrase, tech_stack in cls.INTENT_MAPPING.items():
+            if phrase in query:
+                expanded_keywords.update(tech_stack)
+
+        # 2. PROCESS INDIVIDUAL WORDS & FIX TYPOS
+        for word in cleaned.split():
+            if len(word) <= 2 and word not in ['ai', 'ui', 'ux', 'ml', 'js']:
+                continue
+            if word in cls.STOP_WORDS:
+                continue
+
+            # 🪄 MAGICAL TYPO FIXER: difflib built into Python
+            # If they type "pyhton", it finds "python" with 75% accuracy
+            corrected_word = word
+            close_matches = difflib.get_close_matches(word, cls.KNOWN_VOCABULARY, n=1, cutoff=0.75)
+            if close_matches:
+                corrected_word = close_matches[0]
+
+            # Add the corrected word
+            expanded_keywords.add(corrected_word)
+
+            # Also check if this single corrected word triggers an intent
+            if corrected_word in cls.INTENT_MAPPING:
+                expanded_keywords.update(cls.INTENT_MAPPING[corrected_word])
+
+        return list(expanded_keywords), locations, skills
+
+
+# ==============================================================================
+# 🚀 THE VIEW ENGINE
+# ==============================================================================
 def nexus_feed(request):
     raw_query = request.GET.get('q', '')
     role_filter = request.GET.get('role', 'ALL')
@@ -235,7 +332,7 @@ def nexus_feed(request):
         'company_memberships__company'
     )
 
-    # 2. MERITOCRATIC BASE SCORING
+    # 2. MERITOCRATIC QUALITY SCORING
     scored_users = base_users.annotate(
         score_avatar=Case(When(avatar='', then=0), default=20, output_field=IntegerField()),
         score_verified=Case(When(is_verified=True, then=10), default=0, output_field=IntegerField()),
@@ -250,10 +347,10 @@ def nexus_feed(request):
     )
 
     if raw_query:
-        # 3. WAKE UP THE PYTHON NLP ORACLE
-        search_words, loc_tags, skill_tags = SearchOracleNLP.process_query(raw_query)
+        # 3. 🧠 SEND QUERY TO THE PYTHON QUANTUM ENGINE
+        search_words, loc_tags, skill_tags = QuantumSearchAI.analyze_intent(raw_query)
 
-        # Apply strict location/skill filters
+        # Apply strict tags
         for loc in loc_tags:
             scored_users = scored_users.filter(
                 Q(current_location__icontains=loc) |
@@ -267,46 +364,51 @@ def nexus_feed(request):
                 Q(visionary_profile__field_of_interest__icontains=sk)
             )
 
-        # 4. THE CARTESIAN-PROOF ORM SCORING MATRIX
+        # 4. THE CARTESIAN SPEED SHIELD
         if search_words:
+            # Safely compress everything to prevent database duplication glitches
+            scored_users = scored_users.annotate(
+                all_skills=StringAgg('expert_profile__skills__name', delimiter=' ', distinct=True),
+                all_job_titles=StringAgg('company_memberships__job_title', delimiter=' ', distinct=True),
+                all_company_sectors=StringAgg('company_memberships__company__sector', delimiter=' ', distinct=True)
+            )
+
             annotations = {}
             relevance_fields = []
 
             for i, word in enumerate(search_words):
-                # 🏆 Level 1: Direct Identity Match (Names, Headlines, Direct Skills) -> 100 Points
+                # 🏆 Level 1: Core Identity (Names, Headlines, Skills) -> 100 Pts
                 high_key = f'match_high_{i}'
                 annotations[high_key] = Max(Case(
                     When(
                         Q(full_name__icontains=word) |
                         Q(visionary_profile__headline__icontains=word) |
                         Q(expert_profile__headlines__title__icontains=word) |
-                        Q(expert_profile__skills__name__icontains=word),
+                        Q(all_skills__icontains=word) |
+                        Q(all_job_titles__icontains=word),
                         then=Value(100)
                     ), default=Value(0), output_field=IntegerField()
                 ))
 
-                # 🥇 Level 2: Context Match (Interests, Job Titles, Sectors) -> 50 Points
+                # 🥇 Level 2: Context (Sectors, Interests) -> 50 Pts
                 med_key = f'match_med_{i}'
                 annotations[med_key] = Max(Case(
                     When(
                         Q(visionary_profile__field_of_interest__icontains=word) |
                         Q(visionary_profile__current_title__icontains=word) |
-                        Q(company_memberships__job_title__icontains=word) |
-                        Q(company_memberships__company__sector__icontains=word) |
+                        Q(all_company_sectors__icontains=word) |
                         Q(expert_profile__experiences__role_title__icontains=word),
                         then=Value(50)
                     ), default=Value(0), output_field=IntegerField()
                 ))
 
-                # 🥈 Level 3: Deep Narrative Match (Bios, Missions, Projects) -> 10 Points
+                # 🥈 Level 3: Long Text (Bios, Missions, Projects) -> 10 Pts
                 low_key = f'match_low_{i}'
                 annotations[low_key] = Max(Case(
                     When(
                         Q(visionary_profile__bio_narrative__icontains=word) |
                         Q(visionary_profile__right_now__icontains=word) |
-                        Q(visionary_profile__projects__name__icontains=word) |
                         Q(expert_profile__bio_narrative__icontains=word) |
-                        Q(expert_profile__projects__title__icontains=word) |
                         Q(founder_profile__mission_stmt__icontains=word),
                         then=Value(10)
                     ), default=Value(0), output_field=IntegerField()
@@ -314,10 +416,10 @@ def nexus_feed(request):
 
                 relevance_fields.extend([high_key, med_key, low_key])
 
-            # MATHEMATICAL SUMMATION OF ALL SCORES
+            # Sum the total scores together safely
             total_relevance_expr = reduce(operator.add, (F(field) for field in relevance_fields))
 
-            # Apply points and order by highest absolute score
+            # Apply points and sort
             results = scored_users.annotate(**annotations).annotate(
                 search_relevance=total_relevance_expr,
                 absolute_score=F('search_relevance') + F('total_quality')
@@ -345,7 +447,7 @@ def nexus_feed(request):
     except EmptyPage:
         people_page = paginator.get_page(paginator.num_pages)
 
-    # Notifications Badge
+    # Notification logic
     unread_count = 0
     if request.user.is_authenticated:
         try:
