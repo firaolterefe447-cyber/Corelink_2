@@ -100,11 +100,23 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 # IMPORTANT: Ensure your models are correctly imported here
 # from your_app.models import CustomUser, ChatMessage
 
+import re
+import operator
+from functools import reduce
+from django.shortcuts import render
+from django.db.models import Q, F, Case, When, Value, IntegerField, Max
+from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.contrib.auth import get_user_model
+
+CustomUser = get_user_model()
+
+
 def nexus_feed(request):
     """
-    THE TITAN ENGINE (v2.0)
-    Features: FTS (Full Text Search), Linguistic Stemming, Typo Forgiveness (Trigrams),
-    Google-style Websearch syntax, and String Flattening for Hyper-Speed.
+    THE cPANEL-SAFE SUPER ENGINE
+    Features: Semantic Synonyms, Power Operators (location:, skill:),
+    and Max() Aggregation to prevent Cartesian Duplicate Glitches.
     """
     query = request.GET.get('q', '').strip()
     role_filter = request.GET.get('role', 'ALL')
@@ -112,8 +124,6 @@ def nexus_feed(request):
     # ==============================================================================
     # PHASE 1: THE BASE SHIELD & PREFETCHING
     # ==============================================================================
-    # 1. Hide Admins/Founders
-    # 2. Prefetch related profiles so the database doesn't crash from too many requests
     base_users = CustomUser.objects.filter(
         is_active=True,
         is_public=True
@@ -128,7 +138,7 @@ def nexus_feed(request):
     )
 
     # ==============================================================================
-    # PHASE 2: MERITOCRATIC QUALITY SCORE (Reward good profiles)
+    # PHASE 2: THE MERITOCRATIC ALGORITHM
     # ==============================================================================
     scored_users = base_users.annotate(
         score_avatar=Case(When(avatar='', then=0), default=20, output_field=IntegerField()),
@@ -145,23 +155,27 @@ def nexus_feed(request):
 
     if query:
         # ==============================================================================
-        # PHASE 3: POWER OPERATORS & STRING COMPRESSION (The Speed Hack)
+        # PHASE 3: THE SUPER-SMART SEARCH TOKENIZER
         # ==============================================================================
-        # Look for advanced filters like location:addis or skill:react
+        exact_phrases = re.findall(r'"([^"]*)"', query)
         location_tags = re.findall(r'location:([^\s]+)', query.lower())
         skill_tags = re.findall(r'skill:([^\s]+)', query.lower())
 
-        # Remove the tags from the main query so the AI doesn't get confused
-        cleaned_query = re.sub(r'location:[^\s]+', '', query, flags=re.IGNORECASE)
-        cleaned_query = re.sub(r'skill:[^\s]+', '', cleaned_query, flags=re.IGNORECASE).strip()
+        cleaned_query = re.sub(r'"([^"]*)"', '', query)
+        cleaned_query = re.sub(r'location:[^\s]+', '', cleaned_query, flags=re.IGNORECASE)
+        cleaned_query = re.sub(r'skill:[^\s]+', '', cleaned_query, flags=re.IGNORECASE)
+        cleaned_query = re.sub(r'[^\w\s]', '', cleaned_query).lower()
 
-        # APPLY STRICT OPERATORS FIRST (If they asked for Addis, ONLY show Addis)
+        base_words = [w for w in cleaned_query.split() if len(w) > 2]
+
+        # STRICT OPERATORS
         for loc in location_tags:
             scored_users = scored_users.filter(
                 Q(current_location__icontains=loc) |
                 Q(visionary_profile__location__icontains=loc) |
                 Q(expert_profile__location__icontains=loc)
             )
+
         for sk in skill_tags:
             scored_users = scored_users.filter(
                 Q(expert_profile__skills__name__icontains=sk) |
@@ -169,84 +183,102 @@ def nexus_feed(request):
                 Q(visionary_profile__field_of_interest__icontains=sk)
             )
 
-        if cleaned_query:
-            # 🚀 MAGICAL SPEED HACK: StringAgg
-            # Instead of the database duplicating users who have 5 skills,
-            # this crushes all their skills and jobs into a single invisible paragraph!
-            scored_users = scored_users.annotate(
-                all_skills=StringAgg('expert_profile__skills__name', delimiter=' ', distinct=True),
-                all_job_titles=StringAgg('company_memberships__job_title', delimiter=' ', distinct=True),
-                all_company_sectors=StringAgg('company_memberships__company__sector', delimiter=' ', distinct=True)
-            )
+        # THE SYNONYM BRAIN
+        SYNONYM_MATRIX = {
+            'ai': ['artificial intelligence', 'machine learning', 'ml', 'deep learning', 'nlp', 'llm'],
+            'dev': ['developer', 'engineer', 'programmer', 'coding', 'software', 'coder'],
+            'frontend': ['react', 'vue', 'angular', 'ui', 'css', 'javascript', 'html', 'tailwind'],
+            'backend': ['django', 'python', 'node', 'api', 'database', 'sql', 'postgresql', 'java', 'golang'],
+            'design': ['designer', 'ui/ux', 'figma', 'creative', 'graphics', 'product design'],
+            'startup': ['founder', 'entrepreneur', 'ceo', 'business', 'venture', 'co-founder'],
+            'data': ['analytics', 'scientist', 'big data', 'analysis', 'statistics', 'powerbi'],
+            'finance': ['fintech', 'accounting', 'investment', 'trading', 'crypto', 'blockchain']
+        }
 
-            # ==============================================================================
-            # PHASE 4: THE HYBRID AI SEARCH MATRIX
-            # ==============================================================================
+        expanded_words = set(base_words)
+        for word in base_words:
+            for key, synonyms in SYNONYM_MATRIX.items():
+                if word == key or word in synonyms:
+                    expanded_words.update(synonyms)
+                    expanded_words.add(key)
 
-            # 1. Linguistic Vector Search (Understands grammar, stemming, and weights)
-            # Weight 'A' is the highest priority (Names, Headlines, Skills)
-            # Weight 'B' is medium priority (Sectors, Interests)
-            # Weight 'C' is low priority (Long Bio texts)
-            search_vector = (
-                    SearchVector('full_name', weight='A') +
-                    SearchVector('visionary_profile__headline', weight='A') +
-                    SearchVector('expert_profile__headlines__title', weight='A') +
-                    SearchVector('all_skills', weight='A') +
-                    SearchVector('all_job_titles', weight='A') +
-                    SearchVector('visionary_profile__field_of_interest', weight='B') +
-                    SearchVector('all_company_sectors', weight='B') +
-                    SearchVector('visionary_profile__bio_narrative', weight='C') +
-                    SearchVector('expert_profile__bio_narrative', weight='C')
-            )
+        expanded_words.update(exact_phrases)
 
-            # 'websearch' type allows users to type like Google: "React Developer" OR Python -Java
-            search_query = SearchQuery(cleaned_query, search_type='websearch')
+        # ==============================================================================
+        # PHASE 4: THE DEEP ORM MATRIX & WEIGHTED SCORING
+        # Uses Max() to completely eliminate Cartesian Duplicate glitches!
+        # ==============================================================================
+        annotations = {}
+        relevance_fields = []
 
-            # 2. Typo Forgiveness (Trigram Similarity)
-            # If they spell "Phyton", it checks similarities across names and skills to forgive the typo.
-            typo_forgiveness = Greatest(
-                TrigramSimilarity('full_name', cleaned_query),
-                TrigramSimilarity('all_skills', cleaned_query),
-                TrigramSimilarity('visionary_profile__headline', cleaned_query),
-                TrigramSimilarity('expert_profile__headlines__title', cleaned_query)
-            )
+        if expanded_words:
+            for i, word in enumerate(expanded_words):
+                # ⭐ +50 Pts (Direct Hits)
+                high_key = f'match_high_{i}'
+                annotations[high_key] = Max(Case(
+                    When(
+                        Q(full_name__icontains=word) |
+                        Q(visionary_profile__headline__icontains=word) |
+                        Q(visionary_profile__current_title__icontains=word) |
+                        Q(expert_profile__headlines__title__icontains=word) |
+                        Q(expert_profile__skills__name__icontains=word) |
+                        Q(company_memberships__job_title__icontains=word),
+                        then=Value(50)
+                    ), default=Value(0), output_field=IntegerField()
+                ))
 
-            # 3. HYBRID MERGE & SCORING
-            results = scored_users.annotate(
-                search=search_vector,
-                rank=SearchRank(search_vector, search_query),
-                typo_score=typo_forgiveness,
+                # ⭐ +30 Pts (Context Hits)
+                med_key = f'match_med_{i}'
+                annotations[med_key] = Max(Case(
+                    When(
+                        Q(visionary_profile__field_of_interest__icontains=word) |
+                        Q(visionary_profile__learning_targets__skill_name__icontains=word) |
+                        Q(expert_profile__experiences__role_title__icontains=word) |
+                        Q(company_memberships__company__sector__icontains=word),
+                        then=Value(30)
+                    ), default=Value(0), output_field=IntegerField()
+                ))
+
+                # ⭐ +10 Pts (Deep Echoes)
+                low_key = f'match_low_{i}'
+                annotations[low_key] = Max(Case(
+                    When(
+                        Q(visionary_profile__bio_narrative__icontains=word) |
+                        Q(visionary_profile__projects__name__icontains=word) |
+                        Q(visionary_profile__projects__problem__icontains=word) |
+                        Q(expert_profile__bio_narrative__icontains=word) |
+                        Q(expert_profile__projects__title__icontains=word) |
+                        Q(company_memberships__company__mission_stmt__icontains=word),
+                        then=Value(10)
+                    ), default=Value(0), output_field=IntegerField()
+                ))
+
+                relevance_fields.extend([high_key, med_key, low_key])
+
+            total_relevance_expr = reduce(operator.add, (F(field) for field in relevance_fields))
+
+            results = scored_users.annotate(**annotations).annotate(
+                search_relevance=total_relevance_expr,
+                absolute_score=F('search_relevance') + F('total_quality')
             ).filter(
-                # They must match EITHER via linguistic meaning OR have a typo match > 30%
-                Q(search=search_query) | Q(typo_score__gt=0.3)
-            ).annotate(
-                # MATH: (Search Rank * 100) + (Typo match * 50) + Quality Score
-                titan_score=ExpressionWrapper(
-                    (F('rank') * 100.0) + (F('typo_score') * 50.0) + F('total_quality'),
-                    output_field=FloatField()
-                )
-            ).order_by('-titan_score', '-date_joined')
+                search_relevance__gt=0
+            ).order_by('-absolute_score', '-date_joined')
 
         else:
-            # Only tags were used (e.g., they typed "location:addis" but no actual words)
             results = scored_users.order_by('-total_quality', '-date_joined')
+
     else:
-        # ==============================================================================
-        # PHASE 5: Default Browse (No Search Query)
-        # ==============================================================================
         results = scored_users.order_by('-total_quality', '-date_joined')
 
-    # APPLY ROLE TABS
+    # ==============================================================================
+    # PHASE 5: TABS, PAGINATION & CLEANUP
+    # ==============================================================================
     if role_filter and role_filter != 'ALL':
         results = results.filter(role=role_filter)
 
-    # Final safety net to remove any impossible database duplicates
     results = results.distinct()
 
-    # ==============================================================================
-    # PHASE 6: PAGINATION & CONTEXT
-    # ==============================================================================
-    paginator = Paginator(results, 48)  # 48 is divisible by 1, 2, 3, and 4 (perfect for grid layouts)
+    paginator = Paginator(results, 48)  # Lowered to 48 for fast loading
     page_number = request.GET.get('page')
 
     try:
@@ -259,8 +291,6 @@ def nexus_feed(request):
     # Notifications Badge
     unread_count = 0
     if request.user.is_authenticated:
-        # Ensure ChatMessage is imported if you are using it!
-        # from chat.models import ChatMessage
         try:
             from chat.models import ChatMessage
             unread_count = ChatMessage.objects.filter(receiver=request.user, is_read=False).count()
