@@ -148,6 +148,9 @@ class SearchOracleNLP:
 # ==============================================================================
 # 🚀 THE 50/10 ENGINE IMPORTS (Top of views.py)
 # ==============================================================================
+# ==============================================================================
+# 🚀 PURE CORE ENGINE IMPORTS (NO EXTENSIONS REQUIRED)
+# ==============================================================================
 import re
 import difflib
 import operator
@@ -156,24 +159,25 @@ from datetime import timedelta
 
 from django.shortcuts import render
 from django.utils import timezone
-from django.db.models import Q, F, Case, When, Value, IntegerField, FloatField, Max, ExpressionWrapper
+from django.db.models import Q, F, Case, When, Value, IntegerField, FloatField, ExpressionWrapper
 from django.db.models.functions import Coalesce, Greatest, Cast, Now, ExtractDay
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib.auth import get_user_model
 
-from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank, TrigramSimilarity
+# Standard Postgres features (Built-in, requires NO extensions)
+from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
 from django.contrib.postgres.aggregates import StringAgg
 
 CustomUser = get_user_model()
 
 
 # ==============================================================================
-# 🧠 THE 50/10 ORACLE AI: "THE HR RECRUITER"
+# 🧠 THE 50/10 ORACLE AI: "THE HR RECRUITER" (PYTHON RAM CACHED)
 # ==============================================================================
 class QuantumSearchAI:
     """
-    A terrifyingly smart, zero-latency NLP pipeline.
-    It doesn't just read words—it reads human intent, constraints, and local slang.
+    Zero-latency NLP pipeline. Reads human intent, constraints, and local slang.
+    Requires ZERO external database extensions.
     """
 
     STOP_WORDS = {
@@ -185,18 +189,16 @@ class QuantumSearchAI:
     TYPO_FIXES = {
         'phyton': 'python', 'javasript': 'javascript', 'reac': 'react', 'fluter': 'flutter',
         'devlopr': 'developer', 'enginer': 'engineer', 'adis': 'addis', 'abeba': 'ababa',
-        'sheger': 'addis ababa', 'finfinne': 'addis ababa', 'ninja': 'expert', 'guru': 'expert'
+        'sheger': 'addis ababa', 'finfinne': 'addis ababa', 'ninja': 'expert', 'guru': 'expert',
+        'tewdros': 'tewodros', 'yosef': 'yoseph'  # Catch common Ethiopian spelling variations
     }
 
     # 🧠 Semantic Matrix: Translates Human Goals into Tech Stacks
     INTENT_MAPPING = {
-        # Verbs to Skills
         'build an app': ['flutter', 'react native', 'ios', 'android', 'mobile'],
         'build a website': ['frontend', 'react', 'django', 'html', 'css', 'javascript'],
         'design a logo': ['figma', 'illustrator', 'photoshop', 'ui/ux', 'brand', 'designer'],
         'need funding': ['investor', 'venture capital', 'angel', 'finance', 'startup'],
-
-        # Slang & Concepts to Skills
         'money': ['finance', 'accounting', 'fintech', 'investment', 'capital', 'chapa', 'telebirr'],
         'fintech': ['finance', 'payment', 'gateway', 'banking', 'crypto', 'chapa', 'telebirr', 'cbe'],
         'startup': ['founder', 'business', 'entrepreneur', 'co-founder', 'ceo', 'incubator'],
@@ -205,19 +207,15 @@ class QuantumSearchAI:
     }
 
     @classmethod
-    @lru_cache(maxsize=8192)  # ⚡ 0.000001s response time for repeated searches
+    @lru_cache(maxsize=8192)  # ⚡ 0.000001s memory cache response time
     def analyze_intent(cls, raw_query):
         query = raw_query.lower().strip()
 
-        # 🕵️‍♂️ 1. EXTRACT BEHAVIORAL CONSTRAINTS (The Magic)
-        # Did they mention years of experience? (e.g., "4 years", "5+ yrs")
+        # 🕵️‍♂️ 1. BEHAVIORAL CONSTRAINTS
         exp_match = re.search(r'(\d+)\+?\s*(years|yrs|yr)', query)
         min_experience = int(exp_match.group(1)) if exp_match else None
 
-        # Are they explicitly hiring?
         is_hiring = any(word in query for word in ['hire', 'hiring', 'job', 'freelance', 'contract'])
-
-        # Seniority tracking
         is_senior = any(word in query for word in ['senior', 'lead', 'expert', 'director', 'manager'])
         is_junior = any(word in query for word in ['junior', 'intern', 'fresher', 'student', 'entry'])
 
@@ -226,13 +224,13 @@ class QuantumSearchAI:
         locations = re.findall(r'location:([^\s]+)', query)
         skills = re.findall(r'skill:([^\s]+)', query)
 
-        # 3. CLEAN UP FOR WORD-BY-WORD PROCESSING
+        # 3. CLEAN UP
         cleaned = re.sub(r'"([^"]*)"|location:[^\s]+|skill:[^\s]+|\d+\+?\s*(years|yrs|yr)|[^\w\s]', '', query)
 
         expanded_keywords = set(exact_phrases)
         search_locations = set(locations)
 
-        # 4. SENTENCE-LEVEL INTENT ("build an app" -> Flutter, React Native)
+        # 4. SENTENCE INTENT
         for phrase, tech_stack in cls.INTENT_MAPPING.items():
             if phrase in query:
                 expanded_keywords.update(tech_stack)
@@ -246,10 +244,7 @@ class QuantumSearchAI:
             if word in cls.STOP_WORDS:
                 continue
 
-            # Absolute mapping (Sheger -> Addis Ababa)
             word = cls.TYPO_FIXES.get(word, word)
-
-            # Fuzzy Typo Engine (Phyton -> Python)
             close_matches = difflib.get_close_matches(word, list(cls.TYPO_FIXES.values()) + ['django', 'developer',
                                                                                              'engineer', 'react',
                                                                                              'python', 'javascript'],
@@ -258,8 +253,6 @@ class QuantumSearchAI:
                 word = close_matches[0]
 
             expanded_keywords.add(word)
-
-            # Expand the corrected word
             if word in cls.INTENT_MAPPING:
                 expanded_keywords.update(cls.INTENT_MAPPING[word])
 
@@ -275,13 +268,12 @@ class QuantumSearchAI:
 
 
 # ==============================================================================
-# 🌍 THE 50/10 NEXUS FEED
+# 🌍 THE NO-EXTENSION NEXUS FEED
 # ==============================================================================
 def nexus_feed(request):
     raw_query = request.GET.get('q', '')
     role_filter = request.GET.get('role', 'ALL')
 
-    # 🛡️ 1. BASE SHIELD
     base_users = CustomUser.objects.filter(
         is_active=True, is_public=True
     ).exclude(
@@ -292,13 +284,11 @@ def nexus_feed(request):
         'company_memberships__company'
     )
 
-    # 💎 2. TEMPORAL GRAVITY & QUALITY SCORING
-    # Users who logged in recently get a mathematical gravity boost.
+    # 💎 1. TEMPORAL GRAVITY & QUALITY MATH
     scored_users = base_users.annotate(
         score_avatar=Case(When(avatar='', then=0), default=20, output_field=FloatField()),
         score_verified=Case(When(is_verified=True, then=15), default=0, output_field=FloatField()),
 
-        # Calculate days since last login. Less days = higher freshness boost (Max 15 points)
         days_inactive=ExtractDay(Now() - Coalesce(F('last_login'), F('date_joined'))),
         freshness_boost=Greatest(Value(0.0), Value(15.0) - Cast(F('days_inactive'), FloatField()) / 2.0),
 
@@ -313,28 +303,23 @@ def nexus_feed(request):
     )
 
     if raw_query:
-        # 🧠 3. AWAKEN THE 50/10 ORACLE
+        # 🧠 2. AWAKEN THE PYTHON ORACLE
         search_string, loc_tags, skill_tags, min_experience, is_hiring, is_senior, is_junior = QuantumSearchAI.analyze_intent(
             raw_query)
 
         # --- THE INVISIBLE HR CONSTRAINTS ---
-
-        # 1. Geographic Targeting
         for loc in loc_tags:
             scored_users = scored_users.filter(
                 Q(current_location__icontains=loc) |
                 Q(visionary_profile__location__icontains=loc) |
                 Q(expert_profile__location__icontains=loc)
             )
-
-        # 2. Hard Skill Targeting
         for sk in skill_tags:
             scored_users = scored_users.filter(
                 Q(expert_profile__skills__name__icontains=sk) |
                 Q(visionary_profile__learning_targets__skill_name__icontains=sk)
             )
 
-        # 3. Dynamic Experience Math (e.g. "4 years")
         if min_experience:
             scored_users = scored_users.filter(expert_profile__years_experience__gte=min_experience)
         elif is_senior:
@@ -342,15 +327,15 @@ def nexus_feed(request):
         elif is_junior:
             scored_users = scored_users.filter(Q(expert_profile__years_experience__lte=2) | Q(role='VISIONARY'))
 
-        # 4. Availability Mind-Reading (e.g. "hire", "freelance")
         if is_hiring:
             scored_users = scored_users.filter(
                 Q(expert_profile__collaboration_status='OPEN') |
                 Q(visionary_profile__collaboration_status='OPEN')
             )
 
-        # 🚀 4. CARTESIAN COMPRESSION & SERENDIPITY VECTORS
+        # 🚀 3. THE "NO-EXTENSION" SPEED SHIELD
         if search_string:
+            # Flatten one-to-many relationships
             scored_users = scored_users.annotate(
                 all_skills=StringAgg('expert_profile__skills__name', delimiter=' ', distinct=True),
                 all_job_titles=StringAgg('company_memberships__job_title', delimiter=' ', distinct=True),
@@ -359,40 +344,48 @@ def nexus_feed(request):
                 all_exp_roles=StringAgg('expert_profile__experiences__role_title', delimiter=' ', distinct=True)
             )
 
-            # Multi-Dimensional Weights (A = 1.0, B = 0.4, C = 0.1)
+            # Core Built-in Postgres Full-Text Search
             search_vector = (
-                    SearchVector('full_name', weight='A') +
                     SearchVector('visionary_profile__headline', weight='A') +
                     SearchVector('all_headlines', weight='A') +
                     SearchVector('all_skills', weight='A') +
-
                     SearchVector('visionary_profile__current_title', weight='B') +
                     SearchVector('all_job_titles', weight='B') +
                     SearchVector('all_company_sectors', weight='B') +
                     SearchVector('all_exp_roles', weight='B') +
-
                     SearchVector('visionary_profile__bio_narrative', weight='C') +
                     SearchVector('expert_profile__bio_narrative', weight='C')
             )
-
             db_query = SearchQuery(search_string, search_type='websearch')
 
+            # 🪄 RESONANCE MATH (Replaces Trigram Extension!)
+            # Uses built-in Regular Expressions & Contains for dynamic scoring.
+            clean_query_word = raw_query.split()[0].lower() if raw_query else ""
+
             results = scored_users.annotate(
-                # Deep Contextual Match Density
                 text_rank=Cast(SearchRank(search_vector, db_query) * 100, FloatField()),
 
-                # Typo-Resilient Phonetic Name Matching
-                typo_rank=Cast(TrigramSimilarity('full_name', raw_query) * 50, FloatField())
+                # Dynamic Name & Title Resonance (No Trigram Needed!)
+                resonance_score=Case(
+                    # 50 Pts: Exact Word Boundary Match on Name using regex
+                    When(full_name__iregex=fr'\b{clean_query_word}\b', then=Value(50.0)),
+                    # 25 Pts: Partial Match on Name
+                    When(full_name__icontains=clean_query_word, then=Value(25.0)),
+                    # 10 Pts: Mentioned in their main title
+                    When(visionary_profile__headline__icontains=clean_query_word, then=Value(10.0)),
+                    default=Value(0.0),
+                    output_field=FloatField()
+                )
 
             ).annotate(
-                # The Ultimate Power Formula
+                # The Ultimate No-Extension Power Formula
                 absolute_score=ExpressionWrapper(
-                    F('text_rank') + F('typo_rank') + F('total_quality'),
+                    F('text_rank') + F('resonance_score') + F('total_quality'),
                     output_field=FloatField()
                 )
             ).filter(
-                # SERENDIPITY SHIELD: Return if they match the AI-expanded text OR their name sounds similar
-                Q(text_rank__gt=0.01) | Q(typo_rank__gt=10.0)
+                # Return if they match the AI-expanded text OR their name resonated
+                Q(text_rank__gt=0.01) | Q(resonance_score__gt=0.0)
             ).order_by('-absolute_score', '-date_joined')
 
         else:
@@ -400,7 +393,6 @@ def nexus_feed(request):
     else:
         results = scored_users.order_by('-total_quality', '-date_joined')
 
-    # 🧹 5. CLEANUP & HIGH-SPEED PAGINATION
     if role_filter and role_filter != 'ALL':
         results = results.filter(role=role_filter)
 
@@ -415,7 +407,6 @@ def nexus_feed(request):
     except EmptyPage:
         people_page = paginator.get_page(paginator.num_pages)
 
-    # 📬 INBOX BADGE
     unread_count = 0
     if request.user.is_authenticated:
         try:
