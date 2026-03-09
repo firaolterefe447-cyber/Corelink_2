@@ -647,9 +647,9 @@ class Company(TimeStampedModel):
     """
 
     class Objective(models.TextChoices):
-        BUILDING = 'BUILDING', 'Heads Down / Building'
+        BUILDING='Expanding', 'Expanding'
         FUNDRAISING = 'FUNDRAISING', 'Seeking Investment'
-        HIRING = 'HIRING', 'Aggressively Hiring'
+        HIRING = 'HIRING', 'Hiring'
         PARTNERING = 'PARTNERING', 'Seeking Co-Founders'
         SALES = 'SALES', 'Seeking B2B Clients'
 
