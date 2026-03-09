@@ -15,7 +15,8 @@ from .models import (
     JoinRequest,
     PreferenceApplication,
     ConnectionRequest,
-    CompanyMessageToAdmin
+    CompanyMessageToAdmin,
+    ChatMessage  # <-- 1. Added ChatMessage here
 )
 
 # ==============================================================================
@@ -256,3 +257,47 @@ class CompanyMessageAdmin(admin.ModelAdmin):
             colors.get(obj.status, '#000'), obj.get_status_display()
         )
     status_badge.short_description = "Status"
+
+
+# ==============================================================================
+# SECTION 4: COMMUNICATIONS / CHAT
+# ==============================================================================
+
+@admin.register(ChatMessage)
+class ChatMessageAdmin(admin.ModelAdmin):
+    list_display = ('sender', 'receiver', 'short_body', 'read_status_badge', 'timestamp')
+    list_filter = ('is_read', 'timestamp')
+    search_fields = ('sender__username', 'sender__email', 'receiver__username', 'receiver__email', 'body')
+    ordering = ('-timestamp',)
+    date_hierarchy = 'timestamp'
+
+    # 2. Replaces standard dropdowns with searchable inputs (crucial for Users)
+    autocomplete_fields = ('sender', 'receiver')
+
+    # 3. Organizes the detail view beautifully
+    fieldsets = (
+        ('👥 Participants', {
+            'fields': ('sender', 'receiver')
+        }),
+        ('💬 Message Content', {
+            'fields': ('body',)
+        }),
+        ('⚙️ Metadata', {
+            'fields': ('is_read',),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def short_body(self, obj):
+        """Truncates long messages for a cleaner table view."""
+        if len(obj.body) > 65:
+            return obj.body[:65] + '...'
+        return obj.body
+    short_body.short_description = 'Message Preview'
+
+    def read_status_badge(self, obj):
+        """Creates a visual indicator for read/unread messages."""
+        if obj.is_read:
+            return format_html('<span style="color: #10b981; font-weight: bold;">✓ Read</span>')
+        return format_html('<span style="color: #f59e0b; font-weight: bold;">✉ Unread</span>')
+    read_status_badge.short_description = "Status"
