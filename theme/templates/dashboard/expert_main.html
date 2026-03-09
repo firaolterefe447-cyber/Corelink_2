@@ -396,6 +396,131 @@
                 </div>
                 <!-- ========================================== -->
 
+                <!-- ==============================================
+                     8. CURRENT MISSION & STATUS (AJAX MAGIC SECTION)
+                     ============================================== -->
+                <section id="nav-mission" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-10 w-full reveal-on-scroll">
+                    <div class="lg:col-span-4 w-full">
+                        <div class="lg:sticky lg:top-32 w-full pt-2">
+                            <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
+                                {% trans "Current focus and looking for" %}
+                            </h2>
+                            <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
+                                {% trans "Update the network on what you are currently building right now and who you are looking to connect with. Keeping this updated boosts your visibility in the community." %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-8 w-full">
+                        <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white border-t-[4px] border-t-green-500 shadow-sm w-full transition-all duration-500">
+
+                            <!-- DISPLAY MODE -->
+                            <div id="dashboard-mission-display" class="{% if not profile.right_now %}hidden{% endif %} animate-fade-in-up">
+                                <div class="flex justify-between items-start mb-6">
+                                    <div class="flex flex-wrap gap-2.5">
+                                        <span id="display-search-badge" class="bg-blue-50 border border-blue-100 text-[#0A66C2] px-3 py-1.5 rounded-lg text-[11.5px] font-extrabold uppercase tracking-wider shadow-sm">
+                                            {% if profile.current_search == 'STARTUP' %}{% trans "Looking for a Startup Team" %}
+                                            {% elif profile.current_search == 'PROJECT' %}{% trans "Looking for a Project to join" %}
+                                            {% elif profile.current_search == 'MINDSET' %}{% trans "Looking to meet people with the same mindset" %}
+                                            {% elif profile.current_search == 'INTERN' %}{% trans "Looking for an Internship" %}
+                                            {% elif profile.current_search == 'FULL_TIME' %}{% trans "Looking for a Full-time Job" %}
+                                            {% elif profile.current_search == 'PART_TIME' %}{% trans "Looking for a Part-time Job" %}
+                                            {% elif profile.current_search == 'FUNDING' %}{% trans "Looking for Funding" %}
+                                            {% else %}{% trans "Just focusing on Studying" %}{% endif %}
+                                        </span>
+                                        <span id="display-status-badge" class="bg-green-50 border border-green-100 text-green-700 px-3 py-1.5 rounded-lg text-[11.5px] font-extrabold uppercase tracking-wider shadow-sm">
+                                            {% if profile.collaboration_status == 'OPEN' %}{% trans "Open to Collaborate" %}
+                                            {% elif profile.collaboration_status == 'BUSY' %}{% trans "Deep Work (Slow Response)" %}
+                                            {% elif profile.collaboration_status == 'CLOSED' %}{% trans "Not Accepting Requests" %}
+                                            {% else %}{% trans "Open to Collaborate" %}{% endif %}
+                                        </span>
+                                    </div>
+                                    <button type="button" onclick="toggleDashboardMissionEdit()" class="text-slate-400 hover:text-[#0A66C2] transition-colors w-10 h-10 flex items-center justify-center bg-slate-50 border border-slate-100 rounded-full hover:bg-blue-50 active:scale-95 shrink-0" title="{% trans 'Edit Mission' %}">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <div class="bg-slate-50/50 rounded-[20px] p-5 border border-slate-100">
+                                    <p id="display-right-now" class="text-[15.5px] text-slate-700 leading-relaxed font-medium whitespace-pre-line">{{ profile.right_now }}</p>
+                                </div>
+                            </div>
+
+                            <!-- EDIT MODE FORM -->
+                            <form id="dashboard-mission-form" method="POST" action="{% url 'expert_settings' %}" class="space-y-6 w-full {% if profile.right_now %}hidden{% endif %} animate-fade-in-up" onsubmit="handleDashboardMissionSubmit(event)">
+                                {% csrf_token %}
+                                <!-- Hidden fields required to preserve existing Expert profile data -->
+                                <input type="hidden" name="location" value="{{ profile.location|default_if_none:'' }}">
+                                <input type="hidden" name="bio_narrative" value="{{ profile.bio_narrative|default_if_none:'' }}">
+                                <input type="hidden" name="years_experience" value="{{ profile.years_experience|default_if_none:'' }}">
+
+                                <!-- Message Input Area -->
+                                <div>
+                                    <label class="text-[13px] font-extrabold text-slate-700 mb-2 block uppercase tracking-wider">{% trans "What are you working on?" %}</label>
+                                    <div class="bg-slate-50 border border-slate-200 rounded-[20px] p-1 relative focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/20 transition-all w-full">
+                                        <textarea
+                                            id="dashboard-mission-textarea"
+                                            name="right_now"
+                                            rows="5"
+                                            minlength="200"
+                                            maxlength="1000"
+                                            class="w-full bg-transparent border-none p-5 text-[15.5px] font-medium text-slate-900 leading-relaxed outline-none resize-none placeholder-slate-400"
+                                            placeholder="{% trans 'E.g., I am currently developing a new fintech platform... I am looking for a frontend developer to collaborate with.' %}"
+                                            onkeyup="updateDashboardCharCount()"
+                                        >{{ profile.right_now|default_if_none:'' }}</textarea>
+
+                                        <div class="flex justify-between items-center px-5 pb-4">
+                                            <p id="dashboard-char-helper" class="text-[12.5px] font-bold text-red-500 hidden">
+                                                {% trans "Please provide more detail (min 200 chars)." %}
+                                            </p>
+                                            <span id="dashboard-char-counter" class="text-[12.5px] font-bold text-slate-400 ml-auto">0 / 1000</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dropdowns -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
+                                    <div class="w-full">
+                                        <label class="text-[12.5px] font-extrabold text-slate-500 mb-2 block tracking-wider uppercase">{% trans "Primary Goal" %}</label>
+                                        <div class="relative w-full">
+                                            <select name="current_search" class="magic-input w-full bg-white cursor-pointer pr-10 appearance-none font-bold text-slate-700 rounded-[14px] focus:border-green-500 focus:ring-green-500/20">
+                                                <option value="STARTUP" {% if profile.current_search == 'STARTUP' %}selected{% endif %}>{% trans "Looking for a Startup Team" %}</option>
+                                                <option value="PROJECT" {% if profile.current_search == 'PROJECT' %}selected{% endif %}>{% trans "Looking for a Project to join" %}</option>
+                                                <option value="MINDSET" {% if profile.current_search == 'MINDSET' %}selected{% endif %}>{% trans "Looking to meet people with the same mindset" %}</option>
+                                                <option value="INTERN" {% if profile.current_search == 'INTERN' %}selected{% endif %}>{% trans "Looking for an Internship" %}</option>
+                                                <option value="FULL_TIME" {% if profile.current_search == 'FULL_TIME' %}selected{% endif %}>{% trans "Looking for a Full-time Job" %}</option>
+                                                <option value="PART_TIME" {% if profile.current_search == 'PART_TIME' %}selected{% endif %}>{% trans "Looking for a Part-time Job" %}</option>
+                                                <option value="FUNDING" {% if profile.current_search == 'FUNDING' %}selected{% endif %}>{% trans "Looking for Funding" %}</option>
+                                                <option value="LEARNING" {% if profile.current_search == 'LEARNING' %}selected{% endif %}>{% trans "Just focusing on Studying" %}</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                    <div class="w-full">
+                                        <label class="text-[12.5px] font-extrabold text-slate-500 mb-2 block tracking-wider uppercase">{% trans "Availability Status" %}</label>
+                                        <div class="relative w-full">
+                                            <select name="collaboration_status" class="magic-input w-full bg-white cursor-pointer pr-10 appearance-none font-bold text-slate-700 rounded-[14px] focus:border-green-500 focus:ring-green-500/20">
+                                                <option value="OPEN" {% if profile.collaboration_status == 'OPEN' %}selected{% endif %}>{% trans "Open to Collaborate" %}</option>
+                                                <option value="BUSY" {% if profile.collaboration_status == 'BUSY' %}selected{% endif %}>{% trans "Deep Work (Slow Response)" %}</option>
+                                                <option value="CLOSED" {% if profile.collaboration_status == 'CLOSED' %}selected{% endif %}>{% trans "Not Accepting Requests" %}</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end gap-3 w-full">
+                                    <button type="button" id="cancel-dashboard-mission-btn" onclick="toggleDashboardMissionEdit()" class="{% if not profile.right_now %}hidden{% endif %} px-6 min-h-[52px] md:min-h-[48px] rounded-[14px] md:rounded-full text-[14.5px] font-bold text-slate-500 hover:bg-slate-100 transition-all flex justify-center items-center active:scale-95">
+                                        {% trans "Cancel" %}
+                                    </button>
+                                    <button type="submit" id="submit-dashboard-mission-btn" class="w-full md:w-auto px-8 min-h-[52px] md:min-h-[48px] rounded-[14px] md:rounded-full text-[15.5px] font-bold bg-green-600 text-white shadow-[0_4px_16px_rgba(22,163,74,0.3)] hover:bg-green-700 hover:shadow-[0_8px_24px_rgba(22,163,74,0.4)] hover:-translate-y-0.5 transition-all flex justify-center items-center gap-2 active:scale-95 disabled:opacity-50 disabled:pointer-events-none">
+                                        <i data-lucide="save" class="w-4 h-4"></i> {% trans "Save" %}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- Welcome Box (Humanized & Professional) -->
                 <div class="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-2xl p-6 sm:p-8 border border-blue-100 shadow-sm relative overflow-hidden group">
                     <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-200/40 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
@@ -775,131 +900,6 @@
                     <p class="text-[15px] text-slate-500 font-bold">{% trans "No professional roles listed yet." %}</p>
                 </div>
                 {% endfor %}
-            </div>
-        </div>
-    </section>
-
-    <!-- ==============================================
-         8. CURRENT MISSION & STATUS (AJAX MAGIC SECTION)
-         ============================================== -->
-    <section id="nav-mission" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 w-full reveal-on-scroll">
-        <div class="lg:col-span-4 w-full">
-            <div class="lg:sticky lg:top-32 w-full pt-2">
-                <h2 class="text-[clamp(1.5rem,2.5vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-4">
-                    {% trans "Current focus and looking for" %}
-                </h2>
-                <p class="text-[clamp(14.5px,1.2vw,15.5px)] text-slate-500 font-medium leading-relaxed mb-8">
-                    {% trans "Update the network on what you are currently building right now and who you are looking to connect with. Keeping this updated boosts your visibility in the community." %}
-                </p>
-            </div>
-        </div>
-
-        <div class="lg:col-span-8 w-full">
-            <div class="structural-card rounded-[24px] p-6 sm:p-8 bg-white border-t-[4px] border-t-green-500 shadow-sm w-full transition-all duration-500">
-
-                <!-- DISPLAY MODE -->
-                <div id="dashboard-mission-display" class="{% if not profile.right_now %}hidden{% endif %} animate-fade-in-up">
-                    <div class="flex justify-between items-start mb-6">
-                        <div class="flex flex-wrap gap-2.5">
-                            <span id="display-search-badge" class="bg-blue-50 border border-blue-100 text-[#0A66C2] px-3 py-1.5 rounded-lg text-[11.5px] font-extrabold uppercase tracking-wider shadow-sm">
-                                {% if profile.current_search == 'STARTUP' %}{% trans "Looking for a Startup Team" %}
-                                {% elif profile.current_search == 'PROJECT' %}{% trans "Looking for a Project to join" %}
-                                {% elif profile.current_search == 'MINDSET' %}{% trans "Looking to meet people with the same mindset" %}
-                                {% elif profile.current_search == 'INTERN' %}{% trans "Looking for an Internship" %}
-                                {% elif profile.current_search == 'FULL_TIME' %}{% trans "Looking for a Full-time Job" %}
-                                {% elif profile.current_search == 'PART_TIME' %}{% trans "Looking for a Part-time Job" %}
-                                {% elif profile.current_search == 'FUNDING' %}{% trans "Looking for Funding" %}
-                                {% else %}{% trans "Just focusing on Studying" %}{% endif %}
-                            </span>
-                            <span id="display-status-badge" class="bg-green-50 border border-green-100 text-green-700 px-3 py-1.5 rounded-lg text-[11.5px] font-extrabold uppercase tracking-wider shadow-sm">
-                                {% if profile.collaboration_status == 'OPEN' %}{% trans "Open to Collaborate" %}
-                                {% elif profile.collaboration_status == 'BUSY' %}{% trans "Deep Work (Slow Response)" %}
-                                {% elif profile.collaboration_status == 'CLOSED' %}{% trans "Not Accepting Requests" %}
-                                {% else %}{% trans "Open to Collaborate" %}{% endif %}
-                            </span>
-                        </div>
-                        <button type="button" onclick="toggleDashboardMissionEdit()" class="text-slate-400 hover:text-[#0A66C2] transition-colors w-10 h-10 flex items-center justify-center bg-slate-50 border border-slate-100 rounded-full hover:bg-blue-50 active:scale-95 shrink-0" title="{% trans 'Edit Mission' %}">
-                            <i data-lucide="edit-3" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <div class="bg-slate-50/50 rounded-[20px] p-5 border border-slate-100">
-                        <p id="display-right-now" class="text-[15.5px] text-slate-700 leading-relaxed font-medium whitespace-pre-line">{{ profile.right_now }}</p>
-                    </div>
-                </div>
-
-                <!-- EDIT MODE FORM -->
-                <form id="dashboard-mission-form" method="POST" action="{% url 'expert_settings' %}" class="space-y-6 w-full {% if profile.right_now %}hidden{% endif %} animate-fade-in-up" onsubmit="handleDashboardMissionSubmit(event)">
-                    {% csrf_token %}
-                    <!-- Hidden fields required to preserve existing Expert profile data -->
-                    <input type="hidden" name="location" value="{{ profile.location|default_if_none:'' }}">
-                    <input type="hidden" name="bio_narrative" value="{{ profile.bio_narrative|default_if_none:'' }}">
-                    <input type="hidden" name="years_experience" value="{{ profile.years_experience|default_if_none:'' }}">
-
-                    <!-- Message Input Area -->
-                    <div>
-                        <label class="text-[13px] font-extrabold text-slate-700 mb-2 block uppercase tracking-wider">{% trans "What are you working on?" %}</label>
-                        <div class="bg-slate-50 border border-slate-200 rounded-[20px] p-1 relative focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/20 transition-all w-full">
-                            <textarea
-                                id="dashboard-mission-textarea"
-                                name="right_now"
-                                rows="5"
-                                minlength="200"
-                                maxlength="1000"
-                                class="w-full bg-transparent border-none p-5 text-[15.5px] font-medium text-slate-900 leading-relaxed outline-none resize-none placeholder-slate-400"
-                                placeholder="{% trans 'E.g., I am currently developing a new fintech platform... I am looking for a frontend developer to collaborate with.' %}"
-                                onkeyup="updateDashboardCharCount()"
-                            >{{ profile.right_now|default_if_none:'' }}</textarea>
-
-                            <div class="flex justify-between items-center px-5 pb-4">
-                                <p id="dashboard-char-helper" class="text-[12.5px] font-bold text-red-500 hidden">
-                                    {% trans "Please provide more detail (min 200 chars)." %}
-                                </p>
-                                <span id="dashboard-char-counter" class="text-[12.5px] font-bold text-slate-400 ml-auto">0 / 1000</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Dropdowns -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
-                        <div class="w-full">
-                            <label class="text-[12.5px] font-extrabold text-slate-500 mb-2 block tracking-wider uppercase">{% trans "Primary Goal" %}</label>
-                            <div class="relative w-full">
-                                <select name="current_search" class="magic-input w-full bg-white cursor-pointer pr-10 appearance-none font-bold text-slate-700 rounded-[14px] focus:border-green-500 focus:ring-green-500/20">
-                                    <option value="STARTUP" {% if profile.current_search == 'STARTUP' %}selected{% endif %}>{% trans "Looking for a Startup Team" %}</option>
-                                    <option value="PROJECT" {% if profile.current_search == 'PROJECT' %}selected{% endif %}>{% trans "Looking for a Project to join" %}</option>
-                                    <option value="MINDSET" {% if profile.current_search == 'MINDSET' %}selected{% endif %}>{% trans "Looking to meet people with the same mindset" %}</option>
-                                    <option value="INTERN" {% if profile.current_search == 'INTERN' %}selected{% endif %}>{% trans "Looking for an Internship" %}</option>
-                                    <option value="FULL_TIME" {% if profile.current_search == 'FULL_TIME' %}selected{% endif %}>{% trans "Looking for a Full-time Job" %}</option>
-                                    <option value="PART_TIME" {% if profile.current_search == 'PART_TIME' %}selected{% endif %}>{% trans "Looking for a Part-time Job" %}</option>
-                                    <option value="FUNDING" {% if profile.current_search == 'FUNDING' %}selected{% endif %}>{% trans "Looking for Funding" %}</option>
-                                    <option value="LEARNING" {% if profile.current_search == 'LEARNING' %}selected{% endif %}>{% trans "Just focusing on Studying" %}</option>
-                                </select>
-                                <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none"></i>
-                            </div>
-                        </div>
-                        <div class="w-full">
-                            <label class="text-[12.5px] font-extrabold text-slate-500 mb-2 block tracking-wider uppercase">{% trans "Availability Status" %}</label>
-                            <div class="relative w-full">
-                                <select name="collaboration_status" class="magic-input w-full bg-white cursor-pointer pr-10 appearance-none font-bold text-slate-700 rounded-[14px] focus:border-green-500 focus:ring-green-500/20">
-                                    <option value="OPEN" {% if profile.collaboration_status == 'OPEN' %}selected{% endif %}>{% trans "Open to Collaborate" %}</option>
-                                    <option value="BUSY" {% if profile.collaboration_status == 'BUSY' %}selected{% endif %}>{% trans "Deep Work (Slow Response)" %}</option>
-                                    <option value="CLOSED" {% if profile.collaboration_status == 'CLOSED' %}selected{% endif %}>{% trans "Not Accepting Requests" %}</option>
-                                </select>
-                                <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Submit Button -->
-                    <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end gap-3 w-full">
-                        <button type="button" id="cancel-dashboard-mission-btn" onclick="toggleDashboardMissionEdit()" class="{% if not profile.right_now %}hidden{% endif %} px-6 min-h-[52px] md:min-h-[48px] rounded-[14px] md:rounded-full text-[14.5px] font-bold text-slate-500 hover:bg-slate-100 transition-all flex justify-center items-center active:scale-95">
-                            {% trans "Cancel" %}
-                        </button>
-                        <button type="submit" id="submit-dashboard-mission-btn" class="w-full md:w-auto px-8 min-h-[52px] md:min-h-[48px] rounded-[14px] md:rounded-full text-[15.5px] font-bold bg-green-600 text-white shadow-[0_4px_16px_rgba(22,163,74,0.3)] hover:bg-green-700 hover:shadow-[0_8px_24px_rgba(22,163,74,0.4)] hover:-translate-y-0.5 transition-all flex justify-center items-center gap-2 active:scale-95 disabled:opacity-50 disabled:pointer-events-none">
-                            <i data-lucide="save" class="w-4 h-4"></i> {% trans "Save" %}
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
     </section>
