@@ -15,13 +15,14 @@
     <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
 
         {% if not is_inspector %}
-            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="layout-dashboard" class="w-4 h-4 opacity-70"></i> {% trans "Dashboard" %}
+            <!-- Dashboard (ACTIVE IF FOUNDER) -->
+            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 rounded-full text-[13px] {% if user.role == 'FOUNDER' %}font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:-translate-y-0.5{% else %}font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80{% endif %} transition-all flex items-center gap-2" {% if user.role == 'FOUNDER' %}aria-current="page"{% endif %}>
+                <i data-lucide="layout-dashboard" class="w-4 h-4 {% if user.role != 'FOUNDER' %}opacity-70{% endif %}"></i> {% trans "Dashboard" %}
             </a>
 
-            <!-- ACTIVE: Workspace / My Company -->
-            <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:-translate-y-0.5 transition-all flex items-center gap-2" aria-current="page">
-                <i data-lucide="layers" class="w-4 h-4"></i> {% if user.role == 'FOUNDER' %}{% trans "My Company" %}{% else %}{% trans "My Workspace" %}{% endif %}
+            <!-- Workspace / My Company (ACTIVE IF NOT FOUNDER) -->
+            <a href="{% if user.role == 'FOUNDER' %}{% url 'dashboard' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="px-6 py-2.5 rounded-full text-[13px] {% if user.role != 'FOUNDER' %}font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 hover:bg-[#004182] hover:-translate-y-0.5{% else %}font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80{% endif %} transition-all flex items-center gap-2" {% if user.role != 'FOUNDER' %}aria-current="page"{% endif %}>
+                <i data-lucide="layers" class="w-4 h-4 {% if user.role == 'FOUNDER' %}opacity-70{% endif %}"></i> {% if user.role == 'FOUNDER' %}{% trans "My Company" %}{% else %}{% trans "My Workspace" %}{% endif %}
             </a>
 
             <a href="{% url 'nexus_feed' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
@@ -50,7 +51,8 @@
 
 <!-- MOBILE TOP ACTIONS -->
 <div class="fixed top-4 left-0 right-0 z-50 flex justify-start px-4 md:hidden pointer-events-none gap-2 animate-fade-in-down pt-safe">
-    <a href="{% url 'team_detail' team.slug %}" class="pointer-events-auto w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-colors active:scale-95">
+    <!-- Quick back button returning to workspace/dashboard -->
+    <a href="{% if user.role == 'FOUNDER' %}{% url 'dashboard' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}#teams" class="pointer-events-auto w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:bg-slate-50 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-colors active:scale-95">
         <i data-lucide="arrow-left" class="w-5 h-5"></i>
     </a>
 </div>
@@ -278,16 +280,18 @@
      ============================================== -->
 {% if not is_inspector %}
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
-        <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 stroke-[2]"></i>
-        <span class="text-[10px] font-medium tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Dashboard" %}</span>
+    <!-- Dashboard (ACTIVE IF FOUNDER) -->
+    <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 {% if user.role == 'FOUNDER' %}text-[#0A66C2] relative{% else %}text-slate-500 hover:text-slate-900 transition-colors px-1{% endif %}">
+        {% if user.role == 'FOUNDER' %}<div class="absolute top-0 w-full h-[3px] bg-[#0A66C2] rounded-b-full"></div>{% endif %}
+        <i data-lucide="layout-dashboard" class="w-6 h-6 mb-0.5 {% if user.role == 'FOUNDER' %}fill-blue-50 stroke-[2.5]{% else %}stroke-[2]{% endif %}"></i>
+        <span class="text-[10px] {% if user.role == 'FOUNDER' %}font-semibold{% else %}font-medium{% endif %} tracking-tight whitespace-nowrap truncate w-full text-center">{% trans "Dashboard" %}</span>
     </a>
 
-    <!-- ACTIVE: Workspace Navigation -->
-    <a href="{% if user.role == 'FOUNDER' %}{% url 'founder_workspace' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2] px-1 relative">
-        <div class="absolute top-0 w-full h-[3px] bg-[#0A66C2] rounded-b-full"></div>
-        <i data-lucide="layers" class="w-6 h-6 mb-0.5 fill-blue-50 stroke-[2.5]"></i>
-        <span class="text-[10px] font-semibold tracking-tight whitespace-nowrap truncate w-full text-center">{% if user.role == 'FOUNDER' %}{% trans "My Company" %}{% else %}{% trans "Workspace" %}{% endif %}</span>
+    <!-- Workspace (ACTIVE IF NOT FOUNDER) -->
+    <a href="{% if user.role == 'FOUNDER' %}{% url 'dashboard' %}{% elif user.role == 'EXPERT' %}{% url 'expert_action_page' %}{% else %}{% url 'visionary_action_page' %}{% endif %}" class="flex-1 flex flex-col items-center justify-center py-1 {% if user.role != 'FOUNDER' %}text-[#0A66C2] relative px-1{% else %}text-slate-500 hover:text-slate-900 transition-colors px-1{% endif %}">
+        {% if user.role != 'FOUNDER' %}<div class="absolute top-0 w-full h-[3px] bg-[#0A66C2] rounded-b-full"></div>{% endif %}
+        <i data-lucide="layers" class="w-6 h-6 mb-0.5 {% if user.role != 'FOUNDER' %}fill-blue-50 stroke-[2.5]{% else %}stroke-[2]{% endif %}"></i>
+        <span class="text-[10px] {% if user.role != 'FOUNDER' %}font-semibold{% else %}font-medium{% endif %} tracking-tight whitespace-nowrap truncate w-full text-center">{% if user.role == 'FOUNDER' %}{% trans "My Company" %}{% else %}{% trans "Workspace" %}{% endif %}</span>
     </a>
 
     <a href="{% url 'nexus_feed' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 hover:text-slate-900 transition-colors px-1">
