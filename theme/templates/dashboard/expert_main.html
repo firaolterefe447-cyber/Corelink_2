@@ -218,9 +218,9 @@
 <main class="relative z-10 pt-24 md:pt-32 pb-safe px-4 sm:px-6 md:px-8 max-w-[72rem] mx-auto min-h-[100dvh] w-full overflow-hidden sm:overflow-visible animate-fade-in-up">
 
     <!-- ==============================================
-         HERO: PROFESSIONAL IDENTITY
+         BIG SECTION 1: PROFESSIONAL IDENTITY & HEADER
          ============================================== -->
-    <header class="structural-card mb-16 lg:mb-24 overflow-visible w-full border-b-0 hover:transform-none hover:shadow-[0_4px_12px_-2px_rgba(15,23,42,0.03)] transition-none reveal-on-scroll rounded-[24px]">
+    <header class="structural-card mb-10 lg:mb-12 overflow-visible w-full border-b-0 hover:transform-none hover:shadow-[0_4px_12px_-2px_rgba(15,23,42,0.03)] transition-none reveal-on-scroll rounded-[24px]">
 
         <!-- Cover Photo -->
         <div class="relative h-[clamp(12rem,25vw,20rem)] w-full bg-slate-200 overflow-hidden group rounded-t-[24px]">
@@ -279,15 +279,20 @@
                 </div>
             </div>
 
-            <!-- Profile Typography -->
+            <!-- Profile Typography & Primary Title -->
             <div class="max-w-4xl w-full">
-                <h1 class="text-[clamp(2rem,5vw,3.25rem)] font-extrabold text-slate-900 leading-[1.1] mb-3 tracking-tight nav-heading text-balance">
+                <h1 class="text-[clamp(2rem,5vw,3.25rem)] font-extrabold text-slate-900 leading-[1.1] mb-2 tracking-tight nav-heading text-balance">
                     {{ user.full_name }}
                 </h1>
 
-                {% if profile.headline %}
-                    <h2 class="text-[clamp(1.05rem,2vw,1.25rem)] text-slate-600 font-semibold mb-6 leading-relaxed text-balance">{{ profile.headline }}</h2>
-                {% endif %}
+                <!-- PRIMARY IDENTITY TITLE -->
+                {% for headline in headlines %}
+                    {% if headline.is_primary %}
+                        <h2 class="text-[clamp(1.15rem,2.5vw,1.4rem)] text-[#0A66C2] font-extrabold mb-6 leading-relaxed text-balance tracking-tight flex items-center gap-2.5">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i> {{ headline.title }}
+                        </h2>
+                    {% endif %}
+                {% endfor %}
 
                 <!-- Stats Row -->
                 <div class="flex flex-wrap items-center gap-3 mb-10">
@@ -397,7 +402,7 @@
                 <!-- ========================================== -->
 
                 <!-- ==============================================
-                     8. CURRENT MISSION & STATUS (AJAX MAGIC SECTION)
+                     CURRENT MISSION & STATUS (AJAX MAGIC SECTION)
                      ============================================== -->
                 <section id="nav-mission" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-10 w-full reveal-on-scroll">
                     <div class="lg:col-span-4 w-full">
@@ -521,19 +526,6 @@
                     </div>
                 </section>
 
-                <!-- Welcome Box (Humanized & Professional) -->
-                <div class="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-2xl p-6 sm:p-8 border border-blue-100 shadow-sm relative overflow-hidden group">
-                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-200/40 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
-                    <div class="relative z-10">
-                        <div class="flex items-center gap-2.5 mb-3">
-                            <span class="font-extrabold text-[#004182] text-[18px] nav-heading tracking-tight">{% trans "Build Your Corelink Profile" %} </span>
-                        </div>
-                        <p class="text-[clamp(14.5px,1.5vw,15.5px)] text-[#004182] leading-relaxed font-semibold">
-                            {% trans "Welcome to CoreLink Ethiopia. Take a moment to fill out your dashboard and build your professional identity. Your profile should represent who you actually are, including your real skills, your experience, and the progress you are making. Sharing the details of your professional journey and what you have accomplished so far helps you find the right opportunities that truly match your expertise and career goals" %}
-                        </p>
-                    </div>
-                </div>
-
                 <!-- About Section -->
                 <div id="hero-bio" class="w-full relative bg-slate-50/80 rounded-2xl p-6 sm:p-8 border border-slate-100">
                     <h3 class="text-[clamp(16px,1.5vw,18px)] font-extrabold text-slate-900 mb-4 flex items-center gap-2 nav-heading">
@@ -560,8 +552,28 @@
 
 
     <!-- ==============================================
-         MODULAR CONTENT SECTIONS (Scroll Revealed)
+         BIG SECTION 2: ROBUST PROFILE BUILDING & MODULAR CONTENT
          ============================================== -->
+
+    <!-- Transition Banner: Call to Action for Profile Building -->
+    <div class="mb-16 bg-gradient-to-br from-[#0A66C2] to-[#004182] rounded-[24px] p-8 sm:p-10 border border-blue-800 shadow-lg shadow-blue-900/20 relative overflow-hidden group reveal-on-scroll">
+        <div class="absolute -right-10 -top-10 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-3xl">
+                <h2 class="font-extrabold text-white text-[clamp(1.5rem,2.5vw,1.75rem)] nav-heading tracking-tight mb-3">
+                    {% trans "Build a Robust CoreLink Profile" %}
+                </h2>
+                <p class="text-[clamp(15px,1.5vw,16px)] text-blue-100 leading-relaxed font-medium">
+                    {% trans "Scroll down to complete your portfolio, add your professional experience, education, and skills. Building a strong and honest CoreLink profile helps you stand out to the right people, find better opportunities, and make meaningful connections in the community." %}
+                </p>
+            </div>
+            <div class="shrink-0">
+                <button onclick="jumpToSection('nav-credentials')" class="bg-white text-[#0A66C2] px-6 py-3.5 rounded-full font-extrabold text-[15px] hover:bg-blue-50 hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 w-full md:w-auto">
+                    {% trans "Start Building" %} <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 1. DEGREES & CERTIFICATIONS -->
     <section id="nav-credentials" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 mb-20 lg:mb-28 w-full reveal-on-scroll">
