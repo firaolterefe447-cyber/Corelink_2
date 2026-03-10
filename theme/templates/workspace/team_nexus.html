@@ -138,10 +138,12 @@
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
-        --ease-magic: cubic-bezier(0.16, 1, 0.3, 1);
+        /* Ultra-smooth Apple-like easing curve */
+        --ease-magic: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body {
+    html, body {
+        scroll-behavior: smooth;
         font-family: var(--font-body);
         background-color: #F8FAFC;
         background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%);
@@ -159,19 +161,19 @@
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
     /* Keyframe Animations */
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
-    .animate-fade-in-down { animation: fadeInDown 0.6s var(--ease-magic) forwards; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.8s var(--ease-magic) forwards; }
+    .animate-fade-in-down { animation: fadeInDown 0.8s var(--ease-magic) forwards; }
 
-    /* Unified Structural Cards With Magic Hover */
+    /* Unified Structural Cards With Ultra-Smooth Magic Hover */
     .structural-card {
         background: #FFFFFF;
         border: 1px solid rgba(226, 232, 240, 0.8);
         border-radius: clamp(1.25rem, 3vw, 1.5rem);
         box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 2px 6px -2px rgba(15, 23, 42, 0.02);
-        transition: transform 0.4s var(--ease-magic), box-shadow 0.4s var(--ease-magic), border-color 0.3s ease;
-        will-change: transform;
+        transition: transform 0.5s var(--ease-magic), box-shadow 0.5s var(--ease-magic), border-color 0.4s ease, opacity 0.4s var(--ease-magic);
+        will-change: transform, opacity;
     }
 
     .team-card {
@@ -179,9 +181,9 @@
     }
 
     .team-card:hover {
-        border-color: rgba(10, 102, 194, 0.2);
-        box-shadow: 0 20px 40px -8px rgba(10, 102, 194, 0.08), 0 10px 15px -5px rgba(15, 23, 42, 0.02);
-        transform: translateY(-4px);
+        border-color: rgba(10, 102, 194, 0.15);
+        box-shadow: 0 24px 48px -12px rgba(10, 102, 194, 0.08), 0 12px 24px -8px rgba(15, 23, 42, 0.03);
+        transform: translateY(-6px);
     }
 
     /* Premium Buttons */
@@ -189,43 +191,33 @@
         display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
         border-radius: 9999px; font-weight: 700; background-color: #0A66C2;
         color: #FFFFFF; border: 1px solid transparent;
-        transition: all 0.3s var(--ease-magic); padding: 0.6rem 1.5rem;
+        transition: all 0.4s var(--ease-magic); padding: 0.6rem 1.5rem;
         box-shadow: 0 4px 12px rgba(10,102,194,0.15);
     }
     .btn-primary:hover {
         background-color: #004182;
         box-shadow: 0 8px 24px rgba(10,102,194,0.25);
-        transform: translateY(-1px);
+        transform: translateY(-2px);
     }
-    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:active { transform: scale(0.96); }
 
 </style>
 
 <!-- MAIN CONTAINER -->
 <div class="relative z-10 max-w-[80rem] mx-auto pb-safe min-h-screen pt-24 md:pt-32 animate-fade-in-up">
 
-    <!-- ACTION TOOLBAR (Discovery Toggle & Create Team) -->
-    <div class="w-full flex flex-col md:flex-row items-center justify-between mb-8 relative z-30 px-4 md:px-8 mt-2 gap-4">
+    <!-- PAGE HEADER & ACTION TOOLBAR -->
+    <div class="w-full flex flex-col md:flex-row items-center md:items-end justify-between mb-8 md:mb-12 relative z-30 px-4 md:px-8 mt-2 gap-6">
 
-        <!-- Left Spacer for Perfect Centering on Desktop -->
-        <div class="hidden md:block flex-1"></div>
-
-        <!-- CENTER: DISCOVERY TOGGLE -->
-        <div class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.03)] flex items-center w-full sm:w-max shrink-0">
-            <!-- INDIVIDUALS (LINK) -->
-            <a href="{% url 'nexus_feed' %}" class="flex-1 sm:flex-none px-8 py-2.5 rounded-xl text-[14px] font-bold tracking-wide transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-900 hover:bg-slate-50">
-                <i data-lucide="user" class="w-4 h-4"></i> {% trans "Individuals" %}
-            </a>
-
-            <!-- TEAMS (ACTIVE) -->
-            <div class="flex-1 sm:flex-none px-8 py-2.5 rounded-xl text-[14px] font-extrabold tracking-wide flex items-center justify-center gap-2 bg-blue-50 text-[#0A66C2] cursor-default border border-blue-100/50 shadow-sm">
-                <i data-lucide="boxes" class="w-4 h-4"></i> {% trans "Teams" %}
-            </div>
+        <!-- HEADER TEXT -->
+        <div class="flex flex-col items-center md:items-start text-center md:text-left w-full md:w-auto">
+            <h1 class="text-[28px] md:text-[36px] font-black text-slate-900 nav-heading tracking-tight mb-2 leading-tight">Team Nexus</h1>
+            <p class="text-[14.5px] md:text-[15.5px] font-medium text-slate-500 max-w-lg">Discover and connect with visionary teams building the future. Join an active project or launch your own.</p>
         </div>
 
-        <!-- RIGHT: DESKTOP CREATE TEAM BUTTON (Vibrant Emerald Green) -->
-        <div class="hidden md:flex flex-1 justify-end">
-            <a href="{% url 'submit_team' %}" class="flex relative items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white shadow-lg hover:shadow-xl shadow-emerald-500/30 hover:bg-emerald-700 hover:scale-[1.02] hover:-translate-y-0.5 rounded-full text-[14px] font-black uppercase tracking-wide transition-all shrink-0 active:scale-95 border border-emerald-500/50 group overflow-hidden">
+        <!-- DESKTOP CREATE TEAM BUTTON (Vibrant Emerald Green) -->
+        <div class="hidden md:flex shrink-0">
+            <a href="{% url 'submit_team' %}" class="flex relative items-center justify-center gap-2 px-7 py-3.5 bg-emerald-600 text-white shadow-lg hover:shadow-2xl shadow-emerald-500/30 hover:bg-emerald-700 hover:scale-[1.03] hover:-translate-y-1 rounded-full text-[14px] font-black uppercase tracking-wide transition-all duration-400 ease-out active:scale-95 border border-emerald-500/50 group overflow-hidden">
                 <span class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></span>
                 <i data-lucide="plus" class="w-5 h-5 relative z-10"></i> <span class="relative z-10">{% trans "Create Team" %}</span>
             </a>
@@ -239,27 +231,27 @@
     -->
     <div class="sticky top-[72px] md:top-[88px] z-40 w-full flex justify-start md:justify-center pointer-events-none transition-all duration-300 pb-4 md:pb-8 px-4 md:px-0">
         <div class="w-full md:w-max overflow-x-auto no-scrollbar flex justify-start items-center">
-            <div class="pointer-events-auto inline-flex items-center p-1.5 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_32px_rgba(0,0,0,0.04)] rounded-full w-max gap-1.5 relative z-10">
+            <div class="pointer-events-auto inline-flex items-center p-1.5 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_32px_rgba(0,0,0,0.05)] rounded-full w-max gap-1.5 relative z-10 transition-all duration-300">
 
-                <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-[13px] font-bold transition-all bg-[#0A66C2] text-white border border-transparent shadow-md shadow-blue-600/20" data-filter="ALL">
+                <button class="filter-btn shrink-0 px-5 py-2 rounded-full text-[13px] font-bold transition-all duration-400 bg-[#0A66C2] text-white border border-transparent shadow-md shadow-blue-600/20" data-filter="ALL">
                     {% trans "All Teams" %}
                 </button>
-                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="STARTUP">
+                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-400 bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="STARTUP">
                     {% trans "Startup" %}
                 </button>
-                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="BUSINESS">
+                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-400 bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="BUSINESS">
                     {% trans "Business" %}
                 </button>
-                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="PROJECT">
+                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-400 bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="PROJECT">
                     {% trans "Project" %}
                 </button>
-                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="HACKATHON">
+                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-400 bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="HACKATHON">
                     {% trans "Hackathon" %}
                 </button>
-                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="LEARNING">
+                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-400 bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="LEARNING">
                     {% trans "Learning" %}
                 </button>
-                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="NON_PROFIT">
+                <button class="filter-btn shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-400 bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900" data-filter="NON_PROFIT">
                     {% trans "Social" %}
                 </button>
 
@@ -270,7 +262,7 @@
     <!-- MAIN GRID (Masonry Layout) -->
     <div class="px-4 md:px-8 pt-2 md:pt-4 w-full">
         {% if teams %}
-            <div id="teams-grid" class="columns-1 md:columns-2 lg:columns-3 gap-5 md:gap-6 w-full transition-all duration-300">
+            <div id="teams-grid" class="columns-1 md:columns-2 lg:columns-3 gap-5 md:gap-6 w-full transition-all duration-500">
                 {% for team in teams %}
 
                 <!-- Team Card -->
@@ -332,9 +324,9 @@
                         </div>
 
                         <!-- NEW EXPLICIT CTA BUTTON (MAGIC UX) -->
-                        <a href="{% url 'team_detail' team.slug %}" class="shrink-0 h-[40px] px-4 flex items-center justify-center bg-blue-50 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white rounded-xl text-[13px] font-bold transition-all group/btn border border-blue-100/50 gap-2 shadow-sm active:scale-95">
+                        <a href="{% url 'team_detail' team.slug %}" class="shrink-0 h-[40px] px-4 flex items-center justify-center bg-blue-50 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white rounded-xl text-[13px] font-bold transition-all duration-300 group/btn border border-blue-100/50 gap-2 shadow-sm active:scale-95">
                             <span class="whitespace-nowrap">{% trans "See Detail & Join" %}</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-200"></i>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-300"></i>
                         </a>
                     </div>
                 </div>
@@ -357,13 +349,13 @@
         {% endif %}
 
         <!-- Filter Empty State -->
-        <div id="filter-empty-state" class="hidden structural-card flex-col items-center justify-center text-center w-full p-10 md:p-16 transition-opacity duration-300 opacity-0 mt-8 col-span-full break-words bg-white border-dashed border-2">
+        <div id="filter-empty-state" class="hidden structural-card flex-col items-center justify-center text-center w-full p-10 md:p-16 transition-opacity duration-400 opacity-0 mt-8 col-span-full break-words bg-white border-dashed border-2">
             <div class="w-16 h-16 bg-slate-50 border border-slate-100 rounded-full flex items-center justify-center mb-5 text-slate-400 shadow-sm">
                 <i data-lucide="search-x" class="w-8 h-8"></i>
             </div>
             <h3 class="text-[18px] md:text-[20px] font-extrabold text-slate-900 mb-2 nav-heading break-words">{% trans "No teams found" %}</h3>
             <p class="text-[14.5px] text-slate-500 mb-6 max-w-sm mx-auto break-words leading-relaxed">{% trans "Try selecting a different category or create your own." %}</p>
-            <button onclick="document.querySelector('.filter-btn[data-filter=\'ALL\']').click()" class="btn-secondary text-[14px]">
+            <button onclick="document.querySelector('.filter-btn[data-filter=\'ALL\']').click()" class="px-5 py-2.5 rounded-full font-bold bg-white border border-slate-200 text-slate-600 shadow-sm hover:text-slate-900 hover:bg-slate-50 transition-all text-[14px] active:scale-95">
                 {% trans "Clear Filters" %}
             </button>
         </div>
@@ -430,7 +422,7 @@
      SECURITY / RESTRICTION "SPECIAL PAGE" MODAL
      ============================================== -->
 <div id="restriction-modal" class="fixed inset-0 z-[100] hidden">
-    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-300 opacity-0" id="restriction-backdrop" onclick="closeRestrictionModal()"></div>
+    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-400 opacity-0" id="restriction-backdrop" onclick="closeRestrictionModal()"></div>
     <div class="fixed inset-0 overflow-y-auto pointer-events-none no-scrollbar flex items-center justify-center px-4 md:px-6 py-12 w-full">
         <div id="restriction-content" class="popup-card w-full max-w-lg relative overflow-hidden z-20 flex flex-col pointer-events-auto rounded-[24px]">
             <div class="p-6 md:p-8 border-b border-slate-100 bg-white flex items-center justify-between shrink-0 w-full">
@@ -525,7 +517,7 @@
         setTimeout(() => {
             modal.classList.add('hidden');
             document.body.style.overflow = '';
-        }, 300);
+        }, 400); // Matches extended CSS transition duration
     }
 
     // Function to open the Logic Gate Modal
@@ -612,24 +604,27 @@
 
                 let visibleCount = 0;
 
+                // Create a floating fluid fade-out/fade-in experience
                 teamCards.forEach(card => {
                     const cardType = card.getAttribute('data-team-type');
 
                     if (filter === 'ALL' || cardType === filter) {
                         card.style.display = 'inline-block';
+                        // Silky entry timeout
                         setTimeout(() => {
                             card.style.opacity = '1';
                             card.style.transform = 'scale(1) translateY(0)';
-                        }, 10);
+                        }, 50);
                         visibleCount++;
                     } else {
                         card.style.opacity = '0';
-                        card.style.transform = 'scale(0.95) translateY(10px)';
+                        card.style.transform = 'scale(0.96) translateY(12px)';
+                        // Allow CSS transition to finish before display: none
                         setTimeout(() => {
                             if (card.style.opacity === '0') {
                                 card.style.display = 'none';
                             }
-                        }, 300);
+                        }, 400);
                     }
                 });
 
@@ -638,7 +633,7 @@
                         if(teamsGrid) teamsGrid.classList.add('hidden');
                         emptyState.classList.remove('hidden');
                         emptyState.classList.add('flex');
-                        setTimeout(() => { emptyState.classList.add('opacity-100'); emptyState.classList.remove('opacity-0'); }, 10);
+                        setTimeout(() => { emptyState.classList.add('opacity-100'); emptyState.classList.remove('opacity-0'); }, 50);
                     } else {
                         if(teamsGrid) teamsGrid.classList.remove('hidden');
                         emptyState.classList.remove('opacity-100');
@@ -646,9 +641,9 @@
                         setTimeout(() => {
                             emptyState.classList.add('hidden');
                             emptyState.classList.remove('flex');
-                        }, 300);
+                        }, 400);
                     }
-                }, 300);
+                }, 400);
             });
         });
     });
