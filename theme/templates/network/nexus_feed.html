@@ -13,11 +13,11 @@
 {% block navbar %}
 <!--
     ==============================================
-    DESKTOP NAVIGATION (UPDATED WITH INBOX & GUEST LOGIC)
+    DESKTOP NAVIGATION
     ==============================================
 -->
 <div class="hidden md:flex fixed top-6 left-0 right-0 z-[60] justify-center pointer-events-none px-4 transition-all duration-500 animate-fade-in-down">
-    <div class="pointer-events-auto flex items-center p-1.5 pl-2 pr-2 bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
+    <div class="pointer-events-auto flex items-center {% if request.user.is_authenticated %}p-1.5 pl-2 pr-2{% else %}p-2{% endif %} bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] rounded-full gap-1">
 
         {% if request.user.is_authenticated %}
             {% if not is_inspector %}
@@ -65,76 +65,66 @@
                 </div>
             {% endif %}
         {% else %}
-            <!-- Guest Nav -->
-            <div class="px-6 py-2.5 rounded-full text-[13px] font-bold bg-[#0A66C2] text-white shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-default">
-                <i data-lucide="users" class="w-4 h-4"></i> {% trans "Network" %}
-            </div>
-
-            <!-- VERY VISIBLE "FIND TEAMS" BUTTON GUEST PC -->
-            <a href="{% url 'team_nexus' %}" class="ml-1 px-4 py-2 rounded-full text-[12px] uppercase tracking-wider font-black text-white bg-gradient-to-r from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/30 hover:scale-[1.03] hover:-translate-y-0.5 transition-all flex items-center gap-1.5 border border-white/30 relative overflow-hidden group">
+            <!-- STRICT GUEST NAV - ONLY JOIN BUTTON -->
+            <a href="{% url 'join_gate' %}" class="px-8 py-3 rounded-full text-[13px] sm:text-[14px] uppercase tracking-wider font-black text-white bg-gradient-to-r from-[#0A66C2] to-indigo-600 shadow-[0_8px_20px_rgba(10,102,194,0.3)] hover:shadow-[0_12px_25px_rgba(10,102,194,0.4)] hover:scale-[1.03] hover:-translate-y-0.5 transition-all flex items-center gap-2 border border-white/20 relative overflow-hidden group">
                 <span class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></span>
-                <i data-lucide="rocket" class="w-3.5 h-3.5 relative z-10"></i> <span class="relative z-10">{% trans "Find Teams" %}</span>
-            </a>
-
-            <a href="{% url 'login' %}?next={{ request.path }}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="log-in" class="w-4 h-4 opacity-70"></i> {% trans "Log In" %}
-            </a>
-            <a href="{% url 'join_gate' %}" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-slate-600 hover:text-[#0A66C2] hover:bg-blue-50/80 transition-all flex items-center gap-2">
-                <i data-lucide="user-plus" class="w-4 h-4 opacity-70"></i> {% trans "Join" %}
+                <i data-lucide="zap" class="w-4.5 h-4.5 relative z-10"></i>
+                <span class="relative z-10">{% trans "JOIN CORELINK COMMUNITY" %}</span>
             </a>
         {% endif %}
     </div>
 </div>
 
-<!-- MOBILE TOP ACTIONS (CLEAN UX WITH MENU) -->
+<!-- MOBILE TOP ACTIONS -->
 <div class="fixed top-4 left-0 right-0 z-50 flex justify-between items-center px-4 md:hidden pointer-events-none pt-safe animate-fade-in-down">
 
-    <!-- Left Menu & Back Actions -->
-    <div class="pointer-events-auto flex items-center gap-2 relative z-20">
-        <!-- Hamburger Menu Toggle -->
-        <button id="mobile-menu-btn" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#0A66C2]/20">
-            <i data-lucide="menu" class="w-5 h-5"></i>
-        </button>
+    {% if request.user.is_authenticated %}
+        <!-- Left Menu & Back Actions -->
+        <div class="pointer-events-auto flex items-center gap-2 relative z-20">
+            <!-- Hamburger Menu Toggle -->
+            <button id="mobile-menu-btn" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-700 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#0A66C2]/20">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
 
-        {% if request.user.is_authenticated and is_inspector %}
-        <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-600 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-colors active:scale-95">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        </a>
-        {% endif %}
-    </div>
-
-    <!-- VERY VISIBLE "FIND TEAMS" BUTTON MOBILE (CENTERED) -->
-    <div class="absolute inset-x-0 top-0 bottom-0 flex justify-center items-center pointer-events-none z-10">
-        <a href="{% url 'team_nexus' %}" class="pointer-events-auto px-3.5 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-purple-500/30 hover:scale-[1.03] rounded-full text-[11px] uppercase tracking-wider font-black transition-all flex items-center gap-1.5 active:scale-95 border border-white/30 whitespace-nowrap">
-            <i data-lucide="rocket" class="w-3.5 h-3.5"></i> {% trans "Find Teams" %}
-        </a>
-    </div>
-
-    <!-- Right User Actions -->
-    <div class="pointer-events-auto flex items-center gap-1.5 relative z-20">
-        {% if request.user.is_authenticated and not is_inspector %}
-        <a href="{% url 'chat_hub' %}" class="relative px-4 py-2 bg-[#0A66C2]/95 backdrop-blur-xl border border-[#0A66C2]/50 shadow-lg shadow-blue-500/25 text-white hover:bg-[#004182] rounded-full text-[13px] font-bold transition-all flex items-center gap-1.5 active:scale-95">
-            <i data-lucide="inbox" class="w-4 h-4"></i> {% trans "Inbox" %}
-            {% if unread_msg_count > 0 %}
-                <span class="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[20px] h-[20px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full border-2 border-white shadow-sm">
-                    {{ unread_msg_count }}
-                </span>
-            {% endif %}
-        </a>
-        {% elif not request.user.is_authenticated %}
-        <div class="flex items-center gap-1.5">
-            <a href="{% url 'login' %}?next={{ request.path }}" class="px-3 py-2 rounded-full text-[12px] font-bold bg-white/90 border border-slate-200 text-slate-600 shadow-sm hover:text-[#0A66C2] transition-all flex items-center gap-1.5">
-                {% trans "Log In" %}
+            {% if is_inspector %}
+            <a href="{% url 'ops_pool_browser' profile.user.role|lower %}" class="w-10 h-10 bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-sm text-slate-600 hover:text-[#0A66C2] rounded-full flex items-center justify-center transition-colors active:scale-95">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
             </a>
-            <a href="{% url 'join_gate' %}" class="px-3 py-2 rounded-full text-[12px] font-bold bg-[#0A66C2]/95 border border-[#0A66C2]/50 shadow-lg shadow-blue-500/25 text-white hover:bg-[#004182] transition-all flex items-center gap-1.5 hidden sm:flex">
-                {% trans "Join" %}
+            {% endif %}
+        </div>
+
+        <!-- VERY VISIBLE "FIND TEAMS" BUTTON MOBILE (CENTERED) -->
+        <div class="absolute inset-x-0 top-0 bottom-0 flex justify-center items-center pointer-events-none z-10">
+            <a href="{% url 'team_nexus' %}" class="pointer-events-auto px-3.5 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-purple-500/30 hover:scale-[1.03] rounded-full text-[11px] uppercase tracking-wider font-black transition-all flex items-center gap-1.5 active:scale-95 border border-white/30 whitespace-nowrap">
+                <i data-lucide="rocket" class="w-3.5 h-3.5"></i> {% trans "Find Teams" %}
             </a>
         </div>
-        {% endif %}
-    </div>
+
+        <!-- Right User Actions -->
+        <div class="pointer-events-auto flex items-center gap-1.5 relative z-20">
+            {% if not is_inspector %}
+            <a href="{% url 'chat_hub' %}" class="relative px-4 py-2 bg-[#0A66C2]/95 backdrop-blur-xl border border-[#0A66C2]/50 shadow-lg shadow-blue-500/25 text-white hover:bg-[#004182] rounded-full text-[13px] font-bold transition-all flex items-center gap-1.5 active:scale-95">
+                <i data-lucide="inbox" class="w-4 h-4"></i> {% trans "Inbox" %}
+                {% if unread_msg_count > 0 %}
+                    <span class="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[20px] h-[20px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full border-2 border-white shadow-sm">
+                        {{ unread_msg_count }}
+                    </span>
+                {% endif %}
+            </a>
+            {% endif %}
+        </div>
+    {% else %}
+        <!-- GUEST EXCLUSIVE MOBILE HEADER - ONLY JOIN BUTTON -->
+        <div class="w-full absolute inset-x-0 top-0 bottom-0 flex justify-center items-center pointer-events-none z-10 mt-2">
+            <a href="{% url 'join_gate' %}" class="pointer-events-auto px-7 py-3 bg-gradient-to-r from-[#0A66C2] to-indigo-600 text-white shadow-[0_8px_20px_rgba(10,102,194,0.3)] hover:scale-[1.03] rounded-full text-[12px] uppercase tracking-wider font-black transition-all flex items-center gap-2 active:scale-95 border border-white/20 whitespace-nowrap">
+                <i data-lucide="zap" class="w-4 h-4"></i> {% trans "JOIN CORELINK COMMUNITY" %}
+            </a>
+        </div>
+    {% endif %}
 </div>
 
-<!-- MOBILE DRAWER NAVIGATION -->
+<!-- MOBILE DRAWER NAVIGATION (ONLY FOR AUTHENTICATED OR RETAINED FOR SAFTEY) -->
+{% if request.user.is_authenticated %}
 <div id="mobile-drawer" class="fixed inset-0 z-[100] hidden">
     <!-- Drawer Backdrop -->
     <div id="drawer-backdrop" class="absolute inset-0 bg-slate-900/30 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
@@ -153,17 +143,16 @@
             <a href="#" class="px-4 py-3.5 rounded-xl bg-blue-50 text-[#0A66C2] font-bold text-[14.5px] flex items-center gap-3 border border-blue-100/50 shadow-sm cursor-default">
                 <i data-lucide="users" class="w-5 h-5"></i> {% trans "Discover People" %}
             </a>
-            {% if request.user.is_authenticated %}
             <a href="{% url 'nexus_posts' %}" class="px-4 py-3.5 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-[14.5px] flex items-center gap-3 transition-colors active:scale-[0.98]">
                 <i data-lucide="message-square" class="w-5 h-5"></i> {% trans "Posts" %}
             </a>
             <a href="{% url 'team_nexus' %}" class="px-4 py-3.5 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-[14.5px] flex items-center gap-3 transition-colors active:scale-[0.98]">
                 <i data-lucide="rocket" class="w-5 h-5"></i> {% trans "Find Teams" %}
             </a>
-            {% endif %}
         </div>
     </div>
 </div>
+{% endif %}
 {% endblock navbar %}
 
 {% block content %}
@@ -212,7 +201,8 @@
 
 <div class="relative z-10 max-w-[85rem] mx-auto pb-safe min-h-screen pt-28 md:pt-32 animate-fade-in-up flex flex-col lg:flex-row gap-6 lg:gap-8 px-4 md:px-8">
 
-    <!-- DESKTOP SIDEBAR NAVIGATION -->
+    <!-- DESKTOP SIDEBAR NAVIGATION (LOGGED IN ONLY) -->
+    {% if request.user.is_authenticated %}
     <div class="hidden lg:flex w-64 flex-col shrink-0 sticky top-32 h-fit z-30">
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.03)] p-4 flex flex-col gap-2">
             <div class="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 px-2">{% trans "Menu" %}</div>
@@ -221,14 +211,12 @@
                 <i data-lucide="users" class="w-5 h-5"></i> {% trans "Discover People" %}
             </a>
 
-            {% if request.user.is_authenticated %}
             <a href="{% url 'nexus_posts' %}" class="px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold text-[14px] flex items-center gap-3 transition-colors">
                 <i data-lucide="message-square" class="w-5 h-5"></i> {% trans "Posts" %}
             </a>
             <a href="{% url 'team_nexus' %}" class="px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold text-[14px] flex items-center gap-3 transition-colors">
                 <i data-lucide="rocket" class="w-5 h-5"></i> {% trans "Find Teams" %}
             </a>
-            {% endif %}
         </div>
 
         <!-- Promotion / Action card in sidebar -->
@@ -245,15 +233,16 @@
             </a>
         </div>
     </div>
+    {% endif %}
 
     <!-- MAIN DISCOVERY CONTENT -->
     <div class="flex-1 w-full min-w-0 flex flex-col">
 
         <!-- THE DISCOVERY COMMAND CENTER -->
-        <div class="mb-8 w-full max-w-3xl flex flex-col items-center lg:items-start mx-auto lg:mx-0">
+        <div class="mb-8 w-full max-w-3xl flex flex-col items-center {% if request.user.is_authenticated %}lg:items-start lg:mx-0{% else %}mx-auto text-center{% endif %}">
 
             <!-- DYNAMIC ROLE-BASED HERO MESSAGING (COMPACT & HIGH UX) -->
-            <div class="text-center lg:text-left mb-6 w-full max-w-xl">
+            <div class="text-center {% if request.user.is_authenticated %}lg:text-left{% endif %} mb-6 w-full max-w-xl">
                 {% if user.role == 'FOUNDER' %}
                     <p class="text-[14px] md:text-[15px] text-slate-600 font-medium leading-relaxed">
                         Discover top talent across Ethiopia. Search by skill, sector, or role to find the perfect fit for your team.
@@ -469,30 +458,6 @@
 </nav>
 {% endif %}
 
-<!-- GUEST SCROLL BANNER (INJECTED) -->
-{% if not request.user.is_authenticated %}
-<div id="guest-scroll-popup" class="fixed top-24 left-1/2 transform -translate-x-1/2 -translate-y-[150%] opacity-0 z-[80] w-[92%] max-w-md bg-white rounded-2xl shadow-[0_12px_40px_rgba(10,102,194,0.15)] border border-[#0A66C2]/20 p-5 transition-all duration-500 flex flex-col items-center text-center pointer-events-none">
-    <button id="close-scroll-popup" class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-slate-50 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all pointer-events-auto">
-        <i data-lucide="x" class="w-4 h-4"></i>
-    </button>
-    <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mb-3 border border-blue-100 text-[#0A66C2]">
-        <i data-lucide="users" class="w-6 h-6"></i>
-    </div>
-    <h4 class="text-[18px] font-extrabold text-slate-900 mb-1 font-heading">Join CoreLink Ethiopia</h4>
-    <p class="text-[14px] text-slate-600 font-medium leading-relaxed mb-5">
-        Meet the right people, discover opportunities, and build your team. Start connecting today.
-    </p>
-    <div class="flex gap-3 w-full pointer-events-auto">
-        <a href="{% url 'join_gate' %}" class="flex-1 py-2.5 bg-[#0A66C2] text-white text-[13px] font-bold rounded-xl hover:bg-[#004182] transition-colors shadow-sm text-center">
-            Create Account
-        </a>
-        <a href="{% url 'login' %}?next={{ request.path }}" class="flex-1 py-2.5 bg-white border border-slate-200 text-slate-700 text-[13px] font-bold rounded-xl hover:bg-slate-50 transition-colors text-center">
-            Log In
-        </a>
-    </div>
-</div>
-{% endif %}
-
 <!-- LOGIN GATE MODAL -->
 <div id="login-gate-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center transform scale-100 transition-transform">
@@ -521,7 +486,7 @@
     </div>
 </div>
 
-<!-- SCRIPT FOR MAGIC MOBILE DRAWER UX, MODAL & SCROLL BANNER -->
+<!-- SCRIPT FOR MAGIC MOBILE DRAWER UX & MODAL -->
 <script>
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
@@ -541,6 +506,7 @@
         const content = document.getElementById('drawer-content');
 
         function openDrawer() {
+            if(!drawer) return;
             drawer.classList.remove('hidden');
             document.body.classList.add('overflow-hidden'); // Prevent background scroll
 
@@ -554,6 +520,7 @@
         }
 
         function closeDrawer() {
+            if(!drawer) return;
             backdrop.classList.remove('opacity-100');
             backdrop.classList.add('opacity-0');
             content.classList.remove('translate-x-0');
@@ -568,35 +535,6 @@
         if(menuBtn) menuBtn.addEventListener('click', openDrawer);
         if(closeBtn) closeBtn.addEventListener('click', closeDrawer);
         if(backdrop) backdrop.addEventListener('click', closeDrawer);
-
-        // --- NEW INJECTED LOGIC: SCROLL POPUP FOR GUESTS ---
-        {% if not request.user.is_authenticated %}
-        const scrollPopup = document.getElementById('guest-scroll-popup');
-        const closeScrollBtn = document.getElementById('close-scroll-popup');
-
-        // Use sessionStorage so if they close it, it doesn't annoy them again during this visit
-        const isDismissed = sessionStorage.getItem('guest_banner_dismissed');
-        let popupShown = false;
-
-        if (!isDismissed && scrollPopup) {
-            window.addEventListener('scroll', () => {
-                // Show after scrolling 300px down
-                if (!popupShown && window.scrollY > 300) {
-                    popupShown = true;
-                    scrollPopup.classList.remove('-translate-y-[150%]', 'opacity-0', 'pointer-events-none');
-                    scrollPopup.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
-                }
-            });
-        }
-
-        if (closeScrollBtn) {
-            closeScrollBtn.addEventListener('click', () => {
-                scrollPopup.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
-                scrollPopup.classList.add('-translate-y-[150%]', 'opacity-0', 'pointer-events-none');
-                sessionStorage.setItem('guest_banner_dismissed', 'true');
-            });
-        }
-        {% endif %}
     });
 </script>
 
