@@ -138,6 +138,12 @@ class CustomUser(AbstractUser, TimeStampedModel):
         default=True,
         help_text="If unchecked, you will vanish from the Network/Nexus, but can still apply to jobs."
     )
+    is_nexus_visible = models.BooleanField(
+        _("Shadowbanned (Hidden)"),
+        default=True,
+        help_text=_(
+            "Check this to secretly hide the user from the Nexus feed without notifying them. Their dashboard will still say 'Public'.")
+    )
     # --- Configuration ---
     USERNAME_FIELD = 'phone_number'
     REQUIRED_FIELDS = ['full_name']

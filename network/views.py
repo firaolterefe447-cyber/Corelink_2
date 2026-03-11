@@ -363,7 +363,7 @@ def nexus_feed(request):
 
     # 🛡️ 1. BASE SHIELD
     base_users = CustomUser.objects.filter(
-        is_active=True, is_public=True
+        is_active=True, is_public=True,is_nexus_visible=True
     ).exclude(
         role__in=['ADMIN', 'FOUNDER']
     ).select_related(
