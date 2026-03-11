@@ -65,8 +65,8 @@
         <div class="w-px h-5 bg-slate-200 mx-1"></div>
 
         <!-- Desktop Remove Account Action -->
-        {% trans "Are you sure you want to remove your account? This action cannot be undone." as del_account_msg %}
-        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 flex items-center" onsubmit="return confirm('{{ del_account_msg|escapejs }}');">
+        {% trans "Are you sure you want to remove your account? This action cannot be undone. Type DELETE to confirm." as del_account_msg %}
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 flex items-center" onsubmit="return confirmAccountDeletion(event, '{{ del_account_msg|escapejs }}');">
             {% csrf_token %}
             <button type="submit" class="p-2.5 px-3 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all flex items-center" title="{% trans 'Remove My Account' %}">
                 <i data-lucide="user-x" class="w-4 h-4"></i>
@@ -96,6 +96,11 @@
 {% endblock navbar %}
 
 {% block content %}
+<!-- Skip to main content (A11y positive feature) -->
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-6 focus:left-6 z-[200] px-5 py-3 bg-[#0A66C2] text-white font-extrabold rounded-xl shadow-2xl transition-all outline-none focus:ring-4 focus:ring-blue-300">
+    {% trans "Skip to main content" %}
+</a>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -215,7 +220,7 @@
     .text-balance { text-wrap: balance; }
 </style>
 
-<main class="relative z-10 pt-24 md:pt-32 pb-safe px-4 sm:px-6 md:px-8 max-w-[72rem] mx-auto min-h-[100dvh] w-full overflow-hidden sm:overflow-visible animate-fade-in-up">
+<main id="main-content" class="relative z-10 pt-24 md:pt-32 pb-safe px-4 sm:px-6 md:px-8 max-w-[72rem] mx-auto min-h-[100dvh] w-full overflow-hidden sm:overflow-visible animate-fade-in-up">
 
     <!-- ==============================================
          BIG SECTION 1: PROFESSIONAL IDENTITY & HEADER
@@ -315,16 +320,10 @@
                      ========================================== -->
                 <div class="mb-6 p-5 sm:p-6 bg-white border border-slate-200/80 rounded-2xl shadow-sm w-full max-w-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-all">
                     <div>
-                        <h3 class="text-[clamp(15px,1.5vw,16px)] font-extrabold {% if user.is_public %}text-green-700{% else %}text-slate-700{% endif %} flex items-center gap-2 mb-1">
+                        <h3 class="text-[clamp(15px,1.5vw,16px)] font-extrabold {% if user.is_public %}text-green-700{% else %}text-slate-700{% endif %} mb-1">
                             {% if user.is_public %}
-                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                                    <i data-lucide="eye" class="w-4 h-4 text-green-600"></i>
-                                </div>
                                 {% trans "Profile is Visible" %}
                             {% else %}
-                                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
-                                    <i data-lucide="eye-off" class="w-4 h-4 text-slate-500"></i>
-                                </div>
                                 {% trans "Profile is Invisible" %}
                             {% endif %}
                         </h3>
@@ -332,7 +331,7 @@
                             {% if user.is_public %}
                                 {% trans "Your profile is visible to the community. Turn this off to make your profile invisible." %}
                             {% else %}
-                                {% trans "Your profile is hidden from the network. Turn this on to make your profile visible." %}
+                                {% trans "Your profile is currently invisible. You will not appear in search results, collaboration matches, and no one in the network can see you. Turn this on to become visible." %}
                             {% endif %}
                         </p>
                     </div>
@@ -388,11 +387,11 @@
 
                     <p class="text-[13.5px] text-slate-600 font-medium leading-relaxed">
                         {% if profile.admin_rating == 5 %}
-                            {% trans "Incredible! Your profile is top-tier and highly visible to recruiters and the network." %}
+                            {% trans "Your profile is complete and highly visible to recruiters and the network." %}
                         {% elif profile.admin_rating >= 3 %}
-                            {% trans "Almost there! Keep logging your progress and updating goals to maximize your visibility." %}
+                            {% trans "Please fill out the remaining sections of your dashboard to establish a complete professional presence." %}
                         {% else %}
-                            {% trans "Complete more sections of your profile to unlock better matches, projects, and opportunities." %}
+                            {% trans "Complete the sections below to build your profile and improve your matches and opportunities." %}
                         {% endif %}
                     </p>
                 </div>
@@ -490,7 +489,7 @@
                                             name="right_now"
                                             class="w-full bg-transparent border-none p-5 text-[15px] font-medium text-slate-900 leading-relaxed outline-none resize-none placeholder-slate-400"
                                             rows="5"
-                                            minlength="200"
+                                            minlength="20"
                                             maxlength="1000"
                                             placeholder="{% trans 'E.g., I am currently learning React and building a small e-commerce project. I am looking for a UI designer to collaborate with on weekends...' %}"
                                             onkeyup="updateDashboardCharCount()"
@@ -498,7 +497,7 @@
 
                                         <div class="flex justify-between items-center px-5 pb-4">
                                             <p id="dashboard-char-helper" class="text-[12.5px] font-bold text-red-500 hidden">
-                                                {% trans "Please provide a bit more detail (min 200 chars)." %}
+                                                {% trans "Please provide a bit more detail (min 20 chars)." %}
                                             </p>
                                             <span id="dashboard-char-counter" class="text-[12.5px] font-bold text-slate-400 ml-auto">0 / 1000</span>
                                         </div>
@@ -950,7 +949,7 @@
                     name="right_now"
                     class="magic-input border-none"
                     rows="6"
-                    minlength="150"
+                    minlength="20"
                     maxlength="1000"
                     placeholder="{% trans 'E.g., I am currently learning React and building a portfolio site. I am looking for a UI designer to collaborate with on weekends...' %}"
                     onkeyup="updateCharCount()"
@@ -958,7 +957,7 @@
 
                 <div class="flex justify-between items-center px-5 pb-4">
                     <p id="char-helper" class="text-[12.5px] font-bold text-red-500 hidden">
-                        {% trans "Please provide a bit more detail (min 150 chars)." %}
+                        {% trans "Please provide a bit more detail (min 20 chars)." %}
                     </p>
                     <span id="char-counter" class="text-[12.5px] font-bold text-slate-400 ml-auto">0 / 1000</span>
                 </div>
@@ -1054,8 +1053,8 @@
         <div class="h-px bg-slate-100 my-2 mx-4"></div>
 
         <!-- Secure Remove Account Form -->
-        {% trans "Are you sure you want to remove your account? This action cannot be undone." as del_account_drawer_msg %}
-        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 w-full" onsubmit="return confirm('{{ del_account_drawer_msg|escapejs }}');">
+        {% trans "Are you sure you want to remove your account? This action cannot be undone. Type DELETE to confirm." as del_account_drawer_msg %}
+        <form action="{% url 'deactivate_account' %}" method="post" class="m-0 w-full" onsubmit="return confirmAccountDeletion(event, '{{ del_account_drawer_msg|escapejs }}');">
             {% csrf_token %}
             <button type="submit" class="w-full text-left px-5 py-4 hover:bg-red-50 rounded-2xl text-[16px] font-extrabold text-red-600 flex items-center gap-4 active:scale-[0.98] transition-all min-h-[56px]">
                 <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0"><i data-lucide="user-x" class="w-5 h-5 text-red-600"></i></div> {% trans "Remove My Account" %}
@@ -1099,7 +1098,7 @@
      CLEAN NATIVE BOTTOM NAVIGATION (LINKEDIN STYLE)
      ============================================== -->
 {% if not is_inspector %}
-<nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+<nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
 
     <!-- 1. Dashboard (ACTIVE) -->
     <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2]">
@@ -1151,8 +1150,8 @@
 <script>
     if (typeof lucide !== 'undefined') { lucide.createIcons(); }
 
-    // MAGIC SCROLL REVEAL
     document.addEventListener("DOMContentLoaded", function() {
+        // MAGIC SCROLL REVEAL
         const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
         if (!motionQuery.matches) {
             const observer = new IntersectionObserver((entries) => {
@@ -1172,7 +1171,31 @@
         // Initialize Char Counter for both modal and dashboard
         if(document.getElementById('mission-textarea')) updateCharCount();
         if(document.getElementById('dashboard-mission-textarea')) updateDashboardCharCount();
+
+        // NATIVE MOBILE KEYBOARD FIX (Hide bottom nav to prevent layout squish)
+        const bottomNav = document.getElementById('mobile-bottom-nav');
+        if (bottomNav) {
+            document.addEventListener('focusin', (e) => {
+                if (window.innerWidth < 768 && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+                    bottomNav.style.display = 'none';
+                }
+            });
+            document.addEventListener('focusout', (e) => {
+                if (window.innerWidth < 768 &&['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+                    bottomNav.style.display = 'flex';
+                }
+            });
+        }
     });
+
+    // Account Deletion Positive Friction Modal Logic
+    function confirmAccountDeletion(event, message) {
+        event.preventDefault(); // Pause form submission
+        const userInput = prompt(message);
+        if (userInput !== null && userInput.trim().toUpperCase() === 'DELETE') {
+            event.target.submit(); // Proceed if user typed DELETE
+        }
+    }
 
     // NATIVE DRAWER LOGIC
     function handleDrawerLogic(drawerId, backdropId) {
@@ -1253,7 +1276,7 @@
             counter.classList.add('text-slate-400');
             helper.classList.add('hidden');
             btn.disabled = false;
-        } else if (count > 0 && count < 150) {
+        } else if (count > 0 && count < 20) {
             counter.classList.remove('text-slate-400', 'text-[#0A66C2]');
             counter.classList.add('text-red-500');
             helper.classList.remove('hidden');
@@ -1362,7 +1385,7 @@
         }
     }
 
-    // Dashboard Text Area Counter (New Section - matches model validation of 200 chars)
+    // Dashboard Text Area Counter (Updated from 200 to 20 chars min)
     function updateDashboardCharCount() {
         const ta = document.getElementById('dashboard-mission-textarea');
         if (!ta) return;
@@ -1378,7 +1401,7 @@
             counter.classList.add('text-slate-400');
             helper.classList.add('hidden');
             btn.disabled = false;
-        } else if (count > 0 && count < 200) {
+        } else if (count > 0 && count < 20) {
             counter.classList.remove('text-slate-400', 'text-green-600');
             counter.classList.add('text-red-500');
             helper.classList.remove('hidden');
