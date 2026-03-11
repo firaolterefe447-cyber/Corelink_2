@@ -160,19 +160,21 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         'public_link',
         'phone_number',
         'is_verified',
+        'selection_badge',     # <-- NEW: Visual Badge for Pinned Status
+        'is_selected',         # <-- NEW: The actual toggle checkbox to PIN user
         'visibility_badge',    # <-- THE NEW VISUAL BADGE (Banned or Visible)
         'is_nexus_visible',    # <-- The actual toggle checkbox
         'user_rating_display',
         'is_active',
     ]
 
-    # You can quickly ban someone by unchecking this right from the list view!
-    list_editable = ['is_verified', 'is_nexus_visible']
-    list_filter =['role', 'is_nexus_visible', 'is_verified', 'is_staff', 'is_active', 'date_joined']
+    # You can quickly ban or pin someone by toggling these right from the list view!
+    list_editable = ['is_verified', 'is_nexus_visible', 'is_selected']
+    list_filter =['role', 'is_selected', 'is_nexus_visible', 'is_verified', 'is_staff', 'is_active', 'date_joined']
     search_fields =['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
 
     inlines = [CompanyMemberInline, ContactMethodInline, SocialLinkInline, ApplicationRequestInline]
-    readonly_fields = ['public_link']
+    readonly_fields =['public_link']
 
     fieldsets = (
         (_("Identity & Role"), {
@@ -181,11 +183,11 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
                 'current_location', 'avatar', 'cover_image', 'is_verified',
                 ('admin_rating', 'is_rating_locked')
             ),
-            "classes": ["tab-identity"]
+            "classes":["tab-identity"]
         }),
-        (_("🛡️ Public Moderation"), {
-            "fields": ('is_nexus_visible',),
-            "description": "Uncheck the box below to BAN this user from the public network feed. They will disappear instantly.",
+        (_("🛡️ Public Moderation & Curation"), {
+            "fields": ('is_nexus_visible', 'is_selected'),
+            "description": "Uncheck 'Visible' to BAN the user from the public feed. Check 'Admin Selected' to PIN them to the top of the feed.",
             "classes": ["collapse"]
         }),
         (_("Security & Access"), {
@@ -222,7 +224,16 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
             if update_fields:
                 profile.save(update_fields=update_fields)
 
-    # --- NEW: THE BANNED/VISIBLE BADGE ---
+    # --- NEW: THE PINNED/SELECTED BADGE ---
+    @display(description=_("Pin Status"))
+    def selection_badge(self, obj):
+        """Displays a shiny visual badge if the user is pinned to the top of the feed."""
+        if obj.is_selected:
+            return format_html('<span style="background: #fef08a; color: #854d0e; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; border: 1px solid #facc15;">🏆 PINNED</span>')
+        return format_html('<span style="background: #f3f4f6; color: #6b7280; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; border: 1px solid #e5e7eb;">Normal</span>')
+
+
+    # --- THE BANNED/VISIBLE BADGE ---
     @display(description=_("Network Status"))
     def visibility_badge(self, obj):
         """Displays a loud visual badge so the Admin knows instantly if they are banned."""
@@ -294,7 +305,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         if not request.user.is_superuser:
-            return [fs for fs in fieldsets if fs[0] == _("Identity & Role")]
+            return[fs for fs in fieldsets if fs[0] == _("Identity & Role")]
         return fieldsets
 
     def has_delete_permission(self, request, obj=None):

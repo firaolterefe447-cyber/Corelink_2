@@ -143,6 +143,12 @@ class CustomUser(AbstractUser, TimeStampedModel):
         default=True,
         help_text=_("Uncheck this box to BAN the user from the public Nexus feed.")
     )
+    is_selected = models.BooleanField(
+        _("Admin Selected"),
+        default=False,
+        db_index=True,
+        help_text=_("Pin this user to the top of the Nexus Feed.")
+    )
     # --- Configuration ---
     USERNAME_FIELD = 'phone_number'
     REQUIRED_FIELDS = ['full_name']

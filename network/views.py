@@ -517,12 +517,12 @@ def nexus_feed(request):
                 Q(silver_rank__gt=0.0) |
                 Q(semantic_rank__gt=0.0) |
                 Q(regex_boost__gt=0.0)
-            ).order_by('-absolute_score', '-date_joined')
+            ).order_by('-is_selected','-absolute_score', '-date_joined')
 
         else:
-            results = scored_users.order_by('-total_quality', '-date_joined')
+            results = scored_users.order_by('-is_selected','-total_quality', '-date_joined')
     else:
-        results = scored_users.order_by('-total_quality', '-date_joined')
+        results = scored_users.order_by('-is_selected','-total_quality', '-date_joined')
 
     # 🧹 5. CLEANUP & HIGH-SPEED PAGINATION
     if role_filter and role_filter != 'ALL':
