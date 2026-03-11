@@ -257,8 +257,8 @@
                         <div class="flex-1 min-w-0 pt-0.5">
                             <h3 class="font-extrabold text-slate-900 text-[18px] leading-tight truncate group-hover:text-[#0A66C2] transition-colors w-full">
                                 {{ person.full_name }}
-                                {% if person.is_verified %}
-                                    <i data-lucide="badge-check" class="w-4.5 h-4.5 text-blue-500 inline -mt-1 ml-0.5"></i>
+                                {% if person.is_selected %}
+                                    <i data-lucide="badge-check" class="w-5 h-5 text-[#0A66C2] inline -mt-1 ml-0.5 fill-blue-50 stroke-[2.5px]"></i>
                                 {% endif %}
                             </h3>
 
@@ -307,6 +307,16 @@
                                         <i data-lucide="map-pin" class="w-3.5 h-3.5 opacity-70"></i> {{ person.current_location }}
                                     </span>
                                 {% endif %}
+
+                                <!-- CURRENT SEARCH STATUS PILL -->
+                                {% if profile.current_search and profile.get_current_search_display|lower != 'just focusing on studying' %}
+                                    <div class="mt-1">
+                                        <span class="inline-flex items-center justify-center border border-slate-200 text-slate-600 text-[9px] font-extrabold uppercase tracking-[0.15em] px-3 py-1 rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-colors group-hover:border-slate-300 group-hover:text-[#0A66C2] w-max">
+                                            {{ profile.get_current_search_display }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+
                             </div>
 
                         </div>
