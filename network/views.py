@@ -530,7 +530,7 @@ def nexus_feed(request):
 
     results = results.distinct()
 
-    paginator = Paginator(results, 48)
+    paginator = Paginator(results, 1000)
     page_number = request.GET.get('page')
     try:
         people_page = paginator.get_page(page_number)
