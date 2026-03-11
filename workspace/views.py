@@ -785,34 +785,39 @@ def chat_hub(request, user_id=None):
     """
     current_user = request.user
     active_partner = None
-    active_messages =[]
+    active_messages = []
 
     # ---------------------------------------------------------
-    # 1. SEND MESSAGE LOGIC (If posting to a specific user)
+    # 1. SEND OR EDIT MESSAGE LOGIC
     # ---------------------------------------------------------
     if request.method == 'POST' and user_id:
         body = request.POST.get('body', '').strip()
-        attachment = request.FILES.get('attachment')  # Look for files!
+        attachment = request.FILES.get('attachment')
+        edit_message_id = request.POST.get('edit_message_id')  # Look for the Edit ID
 
-        # Telegram rule: A message must have text OR an attachment
-        if body or attachment:
-            receiver = get_object_or_404(User, id=user_id)
+        if edit_message_id:
+            # === EDIT MODE ===
+            msg = get_object_or_404(ChatMessage, id=edit_message_id, sender=current_user)
+            if body and body != msg.body:
+                msg.body = body
+                msg.is_edited = True
+                msg.save()
+        else:
+            # === CREATE MODE ===
+            if body or attachment:
+                receiver = get_object_or_404(User, id=user_id)
+                ChatMessage.objects.create(
+                    sender=current_user,
+                    receiver=receiver,
+                    body=body,
+                    attachment=attachment
+                )
 
-            # Create the message
-            new_msg = ChatMessage.objects.create(
-                sender=current_user,
-                receiver=receiver,
-                body=body,
-                attachment=attachment
-            )
+        # THE "INSTANT" HTMX ILLUSION
+        if request.headers.get('HX-Request'):
+            return HttpResponse(status=204)
 
-            # THE "INSTANT" HTMX ILLUSION:
-            # If HTMX sent this, don't refresh the page. Just return nothing.
-            # HTMX will clear the input box, and the 3-second poll will fetch the new message.
-            if request.headers.get('HX-Request'):
-                return HttpResponse(status=204)  # 204 means "Success, do nothing to the page"
-
-            return redirect('chat_with', user_id=user_id)
+        return redirect('chat_with', user_id=user_id)
 
     # ---------------------------------------------------------
     # 2. BUILD THE SIDEBAR (Inbox Logic)
@@ -826,7 +831,7 @@ def chat_hub(request, user_id=None):
 
     # Process into a unique list of partners
     partners_map = {}
-    sidebar_chats =[]
+    sidebar_chats = []
 
     for msg in all_msgs:
         # Who is the other person?

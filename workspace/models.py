@@ -4,7 +4,7 @@ Core Application Models
 This module defines the primary data structures for the platform's business logic,
 team management, marketplace supply systems, and communications.
 """
-
+import os
 import logging
 import uuid
 

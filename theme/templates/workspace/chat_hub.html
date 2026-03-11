@@ -265,10 +265,24 @@
                         <form
                             hx-post="{% url 'chat_with' active_partner.id %}"
                             hx-swap="none"
-                            hx-on::after-request="this.reset(); clearAttachment(); scrollToBottom();"
+                            hx-on::after-request="this.reset(); clearAttachment(); cancelEdit(); scrollToBottom();"
                             enctype="multipart/form-data"
                             class="relative bg-slate-50 border border-slate-200 rounded-[1.5rem] p-1.5 flex flex-col input-ring-focus shadow-sm">
                             {% csrf_token %}
+
+                            <!-- HIDDEN ID FOR EDITING MESSAGES -->
+                            <input type="hidden" name="edit_message_id" id="edit-message-id" value="">
+
+                            <!-- EDIT PREVIEW BAR (Hidden until you click Edit) -->
+                            <div id="edit-preview" class="hidden w-full px-4 py-2 bg-amber-50 border-b border-amber-100 rounded-t-[1.3rem] flex items-center justify-between">
+                                <div class="flex items-center gap-2 text-amber-700">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    <span class="text-[13px] font-bold">Editing message</span>
+                                </div>
+                                <button type="button" onclick="cancelEdit()" class="text-slate-400 hover:text-red-500 transition-colors">
+                                    <i data-lucide="x-circle" class="w-5 h-5"></i>
+                                </button>
+                            </div>
 
                             <!-- FILE PREVIEW BAR (Hidden until you attach a file) -->
                             <div id="file-preview" class="hidden w-full px-4 py-2 bg-blue-50 border-b border-blue-100 rounded-t-[1.3rem] flex items-center justify-between">
@@ -320,6 +334,30 @@
                             function clearAttachment() {
                                 document.getElementById('chat-file-input').value = "";
                                 document.getElementById('file-preview').classList.add('hidden');
+                            }
+
+                            // === NEW EDIT FUNCTIONS ===
+                            function startEdit(msgId, msgBody) {
+                                // 1. Set the hidden input to the message ID
+                                document.getElementById('edit-message-id').value = msgId;
+
+                                // 2. Put the old text into the text box
+                                const input = document.getElementById('chat-message-input');
+                                input.value = msgBody;
+
+                                // 3. Show the Amber "Edit Bar"
+                                document.getElementById('edit-preview').classList.remove('hidden');
+
+                                // 4. Focus the input and resize it instantly
+                                input.focus();
+                                resizeChatInput(input);
+                                if (typeof lucide !== 'undefined') lucide.createIcons();
+                            }
+
+                            function cancelEdit() {
+                                document.getElementById('edit-message-id').value = "";
+                                document.getElementById('chat-message-input').value = "";
+                                document.getElementById('edit-preview').classList.add('hidden');
                             }
                         </script>
 

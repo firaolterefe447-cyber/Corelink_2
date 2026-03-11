@@ -1,22 +1,37 @@
 {% for msg in active_messages %}
-    <!-- 1. WE ADD id="msg-{{ msg.id }}" SO HTMX KNOWS EXACTLY WHICH BUBBLE TO DESTROY -->
-    <div id="msg-{{ msg.id }}" class="group relative flex w-full mb-4 {% if msg.sender == request.user %}justify-end{% else %}justify-start{% endif %}">
+    <!-- WE ADD items-center to align the buttons with the bubble -->
+    <div id="msg-{{ msg.id }}" class="group flex w-full mb-4 items-center {% if msg.sender == request.user %}justify-end{% else %}justify-start{% endif %}">
 
-        <!-- 2. THE DELETE BUTTON (Only shows if YOU sent the message) -->
+        <!-- MESSAGE ACTIONS (Buttons now use standard Flex layout!) -->
         {% if msg.sender == request.user %}
-        <button
-            hx-post="{% url 'delete_message' msg.id %}"
-            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-            hx-target="#msg-{{ msg.id }}"
-            hx-swap="delete"
-            hx-confirm="Delete this message for everyone?"
-            class="hidden group-hover:flex items-center justify-center absolute top-1/2 -translate-y-1/2 right-[100%] mr-2 w-8 h-8 rounded-full bg-red-50 text-red-500 opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-sm z-10 cursor-pointer hover:bg-red-100 hover:scale-105">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-2 mr-2 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+
+            <!-- THE EDIT BUTTON (Pencil) -->
+            {% if msg.body %}
+            <button
+                type="button"
+                onclick="startEdit('{{ msg.id }}', '{{ msg.body|escapejs }}')"
+                class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 text-blue-500 shadow-sm cursor-pointer hover:bg-blue-100 hover:scale-105 transition-all">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            {% endif %}
+
+            <!-- THE DELETE BUTTON (Trash) -->
+            <button
+                hx-post="{% url 'delete_message' msg.id %}"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                hx-target="#msg-{{ msg.id }}"
+                hx-swap="delete"
+                hx-confirm="Delete this message for everyone?"
+                class="flex items-center justify-center w-8 h-8 rounded-full bg-red-50 text-red-500 shadow-sm cursor-pointer hover:bg-red-100 hover:scale-105 transition-all">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+
+        </div>
         {% endif %}
 
-        <!-- 3. YOUR EXISTING MESSAGE BUBBLE -->
-        <div class="max-w-[85%] md:max-w-[70%] p-3 rounded-[1.5rem] text-sm leading-relaxed relative
+        <!-- YOUR EXISTING MESSAGE BUBBLE -->
+        <div class="max-w-[75%] md:max-w-[70%] p-3 rounded-[1.5rem] text-sm leading-relaxed relative
             {% if msg.sender == request.user %}
                 bg-[#0A66C2] text-white rounded-tr-sm
             {% else %}
