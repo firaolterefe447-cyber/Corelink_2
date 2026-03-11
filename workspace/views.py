@@ -791,14 +791,27 @@ def chat_hub(request, user_id=None):
     # 1. SEND MESSAGE LOGIC (If posting to a specific user)
     # ---------------------------------------------------------
     if request.method == 'POST' and user_id:
-        body = request.POST.get('body')
-        if body:
+        body = request.POST.get('body', '').strip()
+        attachment = request.FILES.get('attachment')  # Look for files!
+
+        # Telegram rule: A message must have text OR an attachment
+        if body or attachment:
             receiver = get_object_or_404(User, id=user_id)
-            ChatMessage.objects.create(
+
+            # Create the message
+            new_msg = ChatMessage.objects.create(
                 sender=current_user,
                 receiver=receiver,
-                body=body
+                body=body,
+                attachment=attachment
             )
+
+            # THE "INSTANT" HTMX ILLUSION:
+            # If HTMX sent this, don't refresh the page. Just return nothing.
+            # HTMX will clear the input box, and the 3-second poll will fetch the new message.
+            if request.headers.get('HX-Request'):
+                return HttpResponse(status=204)  # 204 means "Success, do nothing to the page"
+
             return redirect('chat_with', user_id=user_id)
 
     # ---------------------------------------------------------
@@ -852,11 +865,11 @@ def chat_hub(request, user_id=None):
         if active_partner == current_user:
             return redirect('chat_hub')
 
-        # Fetch history
+        # Fetch history (UPDATED TO HIDE DELETED MESSAGES)
         active_messages = ChatMessage.objects.filter(
             Q(sender=current_user, receiver=active_partner) |
             Q(sender=active_partner, receiver=current_user)
-        ).order_by('timestamp')
+        ).filter(is_deleted=False).order_by('timestamp')
 
         # Mark as Read (Only theirs)
         ChatMessage.objects.filter(
@@ -880,3 +893,35 @@ def chat_hub(request, user_id=None):
         'active_messages': active_messages,
     }
     return render(request, 'workspace/chat_hub.html', context)
+
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.contrib.auth.decorators import login_required
+
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.contrib.auth.decorators import login_required
+
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.contrib.auth.decorators import login_required
+
+from django.shortcuts import get_object_or_404
+from django.http import HttpResponse  # You likely missed this!
+from django.contrib.auth.decorators import login_required
+from .models import ChatMessage
+
+
+@login_required
+def delete_message(request, message_id):
+    if request.method == "POST":
+        # Security check is perfect here
+        msg = get_object_or_404(ChatMessage, id=message_id, sender=request.user)
+
+        msg.is_deleted = True
+        msg.save()
+
+        return HttpResponse("")
+
+    # Good practice: Return a "Method Not Allowed" if someone tries a GET request
+    return HttpResponse(status=405)

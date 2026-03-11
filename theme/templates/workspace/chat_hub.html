@@ -260,23 +260,69 @@
                 <!-- INPUT AREA: Strict shrink-0 -->
                 <div class="shrink-0 bg-white border-t border-slate-200/80 pb-safe z-20 relative">
                     <div class="p-3 md:p-5 max-w-4xl mx-auto w-full">
-                        <form method="POST" class="bg-slate-50 border border-slate-200 rounded-[1.5rem] p-1.5 flex items-end input-ring-focus shadow-sm">
+
+                        <!-- THE INSTANT TELEGRAM INPUT FORM -->
+                        <form
+                            hx-post="{% url 'chat_with' active_partner.id %}"
+                            hx-swap="none"
+                            hx-on::after-request="this.reset(); clearAttachment(); scrollToBottom();"
+                            enctype="multipart/form-data"
+                            class="relative bg-slate-50 border border-slate-200 rounded-[1.5rem] p-1.5 flex flex-col input-ring-focus shadow-sm">
                             {% csrf_token %}
-                            <button type="button" class="shrink-0 w-[42px] h-[42px] rounded-full text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 flex items-center justify-center transition-colors mb-0.5 hidden sm:flex">
-                                <i data-lucide="paperclip" class="w-5 h-5"></i>
-                            </button>
-                            <textarea
-                                id="chat-message-input"
-                                name="body"
-                                required
-                                rows="1"
-                                placeholder="{% trans 'Type a message...' %}"
-                                class="flex-1 bg-transparent text-slate-900 border-none px-3 py-3 min-h-[44px] max-h-[140px] text-[16px] font-medium leading-[1.4] focus:ring-0 resize-none outline-none placeholder-slate-400 custom-scroll transition-all m-0 block w-full"
-                                oninput="resizeChatInput(this)"></textarea>
-                            <button type="submit" class="shrink-0 w-[42px] h-[42px] mb-0.5 bg-[#0A66C2] hover:bg-[#004182] rounded-full text-white shadow-md transition-all duration-200 active:scale-95 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed">
-                                <i data-lucide="send" class="w-[18px] h-[18px] ml-0.5 group-active:-translate-y-0.5 group-active:translate-x-0.5 transition-transform"></i>
-                            </button>
+
+                            <!-- FILE PREVIEW BAR (Hidden until you attach a file) -->
+                            <div id="file-preview" class="hidden w-full px-4 py-2 bg-blue-50 border-b border-blue-100 rounded-t-[1.3rem] flex items-center justify-between">
+                                <div class="flex items-center gap-2 text-blue-700">
+                                    <i data-lucide="file" class="w-4 h-4"></i>
+                                    <span id="file-name-display" class="text-[13px] font-bold truncate max-w-[200px]"></span>
+                                </div>
+                                <button type="button" onclick="clearAttachment()" class="text-slate-400 hover:text-red-500 transition-colors">
+                                    <i data-lucide="x-circle" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex items-end w-full relative">
+                                <!-- HIDDEN FILE INPUT -->
+                                <input type="file" name="attachment" id="chat-file-input" class="hidden" onchange="handleFileSelect(this)">
+
+                                <!-- THE PAPERCLIP BUTTON -->
+                                <button type="button" onclick="document.getElementById('chat-file-input').click()" class="shrink-0 w-[42px] h-[42px] rounded-full text-slate-400 hover:text-[#0A66C2] hover:bg-blue-50 flex items-center justify-center transition-colors mb-0.5">
+                                    <i data-lucide="paperclip" class="w-5 h-5"></i>
+                                </button>
+
+                                <!-- THE TEXT AREA (Removed 'required' so users can send just an image) -->
+                                <textarea
+                                    id="chat-message-input"
+                                    name="body"
+                                    rows="1"
+                                    placeholder="{% trans 'Type a message...' %}"
+                                    class="flex-1 bg-transparent text-slate-900 border-none px-3 py-3 min-h-[44px] max-h-[140px] text-[16px] font-medium leading-[1.4] focus:ring-0 resize-none outline-none placeholder-slate-400 custom-scroll transition-all m-0 block w-full"
+                                    oninput="resizeChatInput(this)"></textarea>
+
+                                <!-- SEND BUTTON -->
+                                <button type="submit" class="shrink-0 w-[42px] h-[42px] mb-0.5 bg-[#0A66C2] hover:bg-[#004182] rounded-full text-white shadow-md transition-all duration-200 active:scale-95 flex items-center justify-center group">
+                                    <i data-lucide="send" class="w-[18px] h-[18px] ml-0.5 group-active:-translate-y-0.5 group-active:translate-x-0.5 transition-transform"></i>
+                                </button>
+                            </div>
                         </form>
+
+                        <!-- THE VANILLA JS TO MAKE IT FEEL LIKE TELEGRAM -->
+                        <script>
+                            function handleFileSelect(input) {
+                                if (input.files && input.files[0]) {
+                                    document.getElementById('file-preview').classList.remove('hidden');
+                                    document.getElementById('file-name-display').textContent = input.files[0].name;
+                                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                                    document.getElementById('chat-message-input').focus();
+                                }
+                            }
+
+                            function clearAttachment() {
+                                document.getElementById('chat-file-input').value = "";
+                                document.getElementById('file-preview').classList.add('hidden');
+                            }
+                        </script>
+
                         <div class="text-center mt-2 hidden md:block">
                             <span class="text-[11px] font-semibold text-slate-400">{% trans "Press Enter to send, Shift + Enter for new line." %}</span>
                         </div>
@@ -435,7 +481,7 @@
                 if (e.key === 'Enter' && !e.shiftKey) {
                     if (window.innerWidth >= 768) {
                         e.preventDefault();
-                        if (this.value.trim() !== '') {
+                        if (this.value.trim() !== '' || document.getElementById('chat-file-input').value) {
                             this.closest('form').requestSubmit();
                             setTimeout(() => {
                                 this.value = '';

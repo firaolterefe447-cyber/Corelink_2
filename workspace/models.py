@@ -333,7 +333,24 @@ class ChatMessage(models.Model):
     body = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)  # Indexed for sorting
     is_read = models.BooleanField(default=False)
+    # 1. ADDITIVE FIELDS (Safe for live users)
+    attachment = models.FileField(upload_to='chat_attachments/%Y/%m/', blank=True, null=True)
+    is_edited = models.BooleanField(default=False)
+    is_deleted = models.BooleanField(default=False)
 
+    # 2. SMART PROPERTIES (Helps the template know if it's an image or a PDF)
+    @property
+    def is_image(self):
+        if not self.attachment:
+            return False
+        ext = os.path.splitext(self.attachment.name)[1].lower()
+        return ext in ['.jpg', '.jpeg', '.png', '.gif', '.webp']
+
+    @property
+    def filename(self):
+        if self.attachment:
+            return os.path.basename(self.attachment.name)
+        return None
     class Meta:
         ordering = ['timestamp']
         indexes =[

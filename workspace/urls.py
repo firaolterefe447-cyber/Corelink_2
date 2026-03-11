@@ -43,7 +43,8 @@ urlpatterns = [
     # Messaging Hub
     path('workspace/messages/', views.chat_hub, name='chat_hub'),
     path('workspace/messages/<uuid:user_id>/', views.chat_hub, name='chat_with'),
-
+# Add this alongside your other chat URLs
+path('chat/delete/<uuid:message_id>/', views.delete_message, name='delete_message'),
     # Waitlist / Preferences
     path('workspace/waitlist/apply/', views.PreferenceApplicationCreateView.as_view(),
          name='submit_preference_application'),
