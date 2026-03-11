@@ -73,6 +73,7 @@ INSTALLED_APPS =[
     "operations",
     "content",
     'network.apps.NetworkConfig',
+'subscriptions.apps.SubscriptionsConfig',
     "watson",
     "opportunities"
 ]

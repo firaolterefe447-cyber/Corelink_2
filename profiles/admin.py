@@ -184,7 +184,6 @@ class NewsGalleryImageInline(TabularInline):
 
 @admin.register(ExpertProfile)
 class ExpertProfileAdmin(ModelAdmin):
-    # FIXED: 'collaboration_status' added to list_display to support list_editable
     list_display = ('user_identity', 'location_badge', 'seniority', 'collaboration_status', 'rating_display',
                     'last_signal_update')
     list_filter = (
@@ -213,7 +212,8 @@ class ExpertProfileAdmin(ModelAdmin):
             "classes": ("tab-content", "bg-gray-50"),
         }),
         (_("⭐ Assets & Scoring"), {
-            "fields": ("cv_file", "admin_rating"),
+            # ✅ ADDED is_rating_locked HERE
+            "fields": ("cv_file", ("admin_rating", "is_rating_locked")),
             "classes": ("tab-content",),
         }),
         (_("System Metadata"), {
@@ -222,7 +222,7 @@ class ExpertProfileAdmin(ModelAdmin):
         }),
     )
 
-    inlines = [
+    inlines =[
         ExpertHeadlineInline,
         ExpertSkillInline,
         ExpertExperienceInline,
@@ -267,11 +267,12 @@ class VisionaryProfileAdmin(ModelAdmin):
             "fields": ("headline", "bio_narrative", "right_now"),
         }),
         (_("📡 Status & Signals"), {
-            "fields": (("current_search", "collaboration_status"), ("admin_rating", "last_signal_update")),
+            # ✅ ADDED is_rating_locked HERE
+            "fields": (("current_search", "collaboration_status"), ("admin_rating", "is_rating_locked"), "last_signal_update"),
         }),
     )
 
-    inlines = [
+    inlines =[
         CertificationInline,
         LearningTargetInline,
         GrowthLogInline,
@@ -303,7 +304,6 @@ class VisionaryProfileAdmin(ModelAdmin):
 
 @admin.register(Company)
 class CompanyAdmin(ModelAdmin):
-    # FIXED: 'looking_for' and 'is_hiring' added to list_display to support list_editable
     list_display = ('brand_identity', 'sector_badge', 'location', 'looking_for', 'is_hiring', 'operating_since')
     list_filter = ('is_hiring', 'looking_for', 'sector', 'operating_since')
     search_fields = ('name', 'slug', 'mission_stmt')
@@ -322,7 +322,7 @@ class CompanyAdmin(ModelAdmin):
         }),
     )
 
-    inlines = [
+    inlines =[
         CompanyContactMethodInline,
         CompanySocialLinkInline,
         CompanyMemberInline,
@@ -353,6 +353,10 @@ class FounderProfileAdmin(ModelAdmin):
         }),
         (_("📡 Operational Status"), {
             "fields": (("current_search", "collaboration_status"), "last_signal_update"),
+        }),
+        (_("⭐ Scoring"), {
+            # ✅ ADDED BOTH admin_rating AND is_rating_locked HERE
+            "fields": (("admin_rating", "is_rating_locked"),),
         }),
         (_("⚠️ Legacy Data (Migration)"), {
             "classes": ("collapse", "bg-amber-50"),
@@ -426,11 +430,8 @@ class ExpertProjectAdmin(ModelAdmin):
 class VisionaryProjectAdmin(ModelAdmin):
     """
     Visionary Project Admin.
-    FIXED: Added search_fields to support JobApplicationAdmin.autocomplete_fields.
     """
-    # ADD THIS LINE:
     search_fields = ('name',)
-
     list_display = ('name', 'profile_link', 'created_at')
     inlines = [VisionaryProjectImageInline]
 
@@ -438,9 +439,9 @@ class VisionaryProjectAdmin(ModelAdmin):
     def profile_link(self, obj):
         url = get_admin_url(obj.profile)
         return format_html(f'<a href="{url}" class="text-blue-600 hover:text-blue-900">View Profile</a>')
+
 @admin.register(CompanyMember)
 class CompanyMemberAdmin(ModelAdmin):
-    # FIXED: 'role' added to list_display to support list_editable
     list_display = ('user', 'company', 'role', 'job_title', 'is_active')
     list_filter = ('role', 'is_active', 'company')
     search_fields = ('user__full_name', 'user__email', 'company__name')
