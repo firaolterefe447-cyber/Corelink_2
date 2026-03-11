@@ -148,17 +148,6 @@
 <main class="relative z-10 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] md:pt-[6.5rem] pb-safe px-4 sm:px-6 md:px-8 max-w-[76rem] mx-auto min-h-[100dvh] w-full animate-fade-in-up">
 
     <!-- ==============================================
-         MOBILE IN-PAGE NAVIGATION (Scrollable Tabs)
-         ============================================== -->
-    <nav class="md:hidden sticky top-[calc(env(safe-area-inset-top,0px)+0.5rem)] z-[45] -mx-4 px-4 py-3 bg-white/90 backdrop-blur-xl border-b border-slate-200/60 overflow-x-auto hide-scrollbar flex items-center gap-2.5 mb-8 shadow-sm transition-all">
-        <a href="#teams" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Teams" %}</a>
-        <a href="#opportunities" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Jobs" %}</a>
-        <a href="#preferences" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Preferences" %}</a>
-        <a href="#requests" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Requests" %}</a>
-        <div class="w-4 shrink-0"></div>
-    </nav>
-
-    <!-- ==============================================
          COMPANY ADMIN WIDGET (Soft Blue Identity)
          ============================================== -->
     {% if has_company_access %}
@@ -252,89 +241,6 @@
                 <p class="text-[14px] text-slate-500 font-medium max-w-2xl leading-relaxed mb-6">{% trans "Build your team here by gathering the exact people you need, whether you want to learn together, launch a startup, or collaborate on a project that meets our community standards. Simply create your team and submit the details for our admin team to review and validate for the community pool. Once your post is live, interested members can request to join, and you can review their profiles to accept the specific partners you want to work with to build something great" %}</p>
                 <a href="{% url 'submit_team' %}" class="btn-soft-blue shadow-sm">
                     <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Create a New Team" %}
-                </a>
-            </div>
-        {% endif %}
-    </section>
-
-    <!-- ==============================================
-         SECTION 2: OPPORTUNITIES (Unified Blue)
-         ============================================== -->
-    <section id="opportunities" class="mb-14 scroll-mt-[90px]">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center border border-blue-100"><i data-lucide="briefcase" class="w-5 h-5 text-[#0A66C2]"></i></div>
-                <h2 class="text-[clamp(1.25rem,2vw,1.5rem)] font-extrabold text-slate-900 nav-heading">{% trans "Opportunities" %}</h2>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{% url 'opportunities:workspace_list' %}" class="btn-manage">
-                    <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
-                </a>
-                <a href="{% url 'opportunities:create' %}" class="btn-soft-blue">
-                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post Job" %}
-                </a>
-            </div>
-        </div>
-
-        {% if my_opportunities %}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {% for job in my_opportunities %}
-                <div class="structural-card interactive p-6 group/card">
-                    <div class="flex items-start justify-between gap-4 mb-5">
-                        <div>
-                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block mb-1.5">{{ job.get_job_type_display }}</span>
-                            <h3 class="font-extrabold text-slate-900 text-[16px] leading-snug group-hover/card:text-[#0A66C2] transition-colors">{{ job.title }}</h3>
-                        </div>
-                        <div class="shrink-0">
-                            {% if job.status == 'ACTIVE' %}
-                                <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg text-[10.5px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 w-max"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> {% trans "Active" %}</span>
-                            {% elif job.status == 'PENDING' %}
-                                <span class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-100 rounded-lg text-[10.5px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 w-max"><i data-lucide="clock" class="w-3.5 h-3.5"></i> {% trans "Review" %}</span>
-                            {% else %}
-                                <span class="px-3 py-1.5 bg-slate-50 text-slate-600 border border-slate-200 rounded-lg text-[10.5px] font-extrabold uppercase tracking-wider w-max">{{ job.get_status_display }}</span>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <!-- Pipeline Metric Block -->
-                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-6 flex items-center justify-between group-hover/card:bg-white group-hover/card:border-blue-100 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center text-[#0A66C2] font-extrabold text-[15px] shrink-0 group-hover/card:border-[#0A66C2] transition-colors">
-                                {{ job.applications_count }}
-                            </div>
-                            <div>
-                                <p class="text-[13px] font-extrabold text-slate-900 leading-tight mb-0.5">{% trans "Applicants" %}</p>
-                                <p class="text-[11.5px] text-slate-500 font-medium">{% trans "In Pipeline" %}</p>
-                            </div>
-                        </div>
-                        <a href="{% if job.slug %}{% url 'opportunities:applicant_board' job.slug %}{% else %}{% url 'opportunities:applicant_board_pk' job.pk %}{% endif %}" class="px-4 py-2.5 rounded-full text-[12px] font-bold bg-white border border-slate-200 text-slate-600 hover:border-[#0A66C2] hover:bg-blue-50 hover:text-[#0A66C2] shadow-sm transition-all active:scale-95">
-                            {% trans "Review" %}
-                        </a>
-                    </div>
-
-                    <div class="flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
-                        <div class="text-[12px] font-bold text-slate-400">
-                            {% trans "Posted" %} {{ job.created_at|date:"M d, Y" }}
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <a href="{% if job.slug %}{% url 'opportunities:update' job.slug %}{% else %}{% url 'opportunities:update_pk' job.pk %}{% endif %}" class="btn-ghost hover:bg-blue-50 hover:text-[#0A66C2]"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
-                            {% if job.status == 'ACTIVE' %}
-                            <a href="{% if job.slug %}{% url 'opportunities:detail' job.slug %}{% else %}{% url 'opportunities:detail_pk' job.pk %}{% endif %}" target="_blank" class="btn-ghost hover:bg-slate-100 hover:text-slate-900"><i data-lucide="external-link" class="w-4 h-4"></i></a>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-blue-200 transition-colors rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[220px]">
-                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-5 shadow-sm border border-slate-100">
-                    <i data-lucide="briefcase" class="w-6 h-6 text-blue-400"></i>
-                </div>
-                <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Opportunities Posted" %}</h4>
-                <p class="text-[14px] text-slate-500 font-medium max-w-2xl leading-relaxed mb-6">{% trans "Use this space to share any great opportunities you’ve come across, like a job lead from Telegram, a LinkedIn post, or a project you found online. Simply submit the link and a few details for our admin team to review. Once validated, it will be posted in the community pool for everyone to see. It is a simple way to help the community stay connected and find new roles or resources together" %}</p>
-                <a href="{% url 'opportunities:create' %}" class="btn-soft-blue shadow-sm">
-                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post an Opportunity" %}
                 </a>
             </div>
         {% endif %}
@@ -446,6 +352,89 @@
                 <p class="text-[14px] text-slate-500 font-medium max-w-2xl leading-relaxed mb-6">{% trans "Use this space to list the types of people you want to meet, whether you are looking for peers, mentors, or specific industry experts. Whatever professional connections you want to make, writing them down helps us connect you with the right professionals who can help you grow. Simply submit your request for our admin team to review and validate. Once approved, it will be shared so the right people can find you and reach out, making it easier for you to build a circle that supports your career." %}</p>
                 <a href="{% url 'submit_connection_request' %}" class="btn-soft-blue shadow-sm">
                     <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Create Intro Request" %}
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- ==============================================
+         SECTION 2: OPPORTUNITIES (Unified Blue)
+         ============================================== -->
+    <section id="opportunities" class="mb-14 scroll-mt-[90px]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center border border-blue-100"><i data-lucide="briefcase" class="w-5 h-5 text-[#0A66C2]"></i></div>
+                <h2 class="text-[clamp(1.25rem,2vw,1.5rem)] font-extrabold text-slate-900 nav-heading">{% trans "Opportunities" %}</h2>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'opportunities:workspace_list' %}" class="btn-manage">
+                    <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
+                </a>
+                <a href="{% url 'opportunities:create' %}" class="btn-soft-blue">
+                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post Job" %}
+                </a>
+            </div>
+        </div>
+
+        {% if my_opportunities %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for job in my_opportunities %}
+                <div class="structural-card interactive p-6 group/card">
+                    <div class="flex items-start justify-between gap-4 mb-5">
+                        <div>
+                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block mb-1.5">{{ job.get_job_type_display }}</span>
+                            <h3 class="font-extrabold text-slate-900 text-[16px] leading-snug group-hover/card:text-[#0A66C2] transition-colors">{{ job.title }}</h3>
+                        </div>
+                        <div class="shrink-0">
+                            {% if job.status == 'ACTIVE' %}
+                                <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg text-[10.5px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 w-max"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> {% trans "Active" %}</span>
+                            {% elif job.status == 'PENDING' %}
+                                <span class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-100 rounded-lg text-[10.5px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 w-max"><i data-lucide="clock" class="w-3.5 h-3.5"></i> {% trans "Review" %}</span>
+                            {% else %}
+                                <span class="px-3 py-1.5 bg-slate-50 text-slate-600 border border-slate-200 rounded-lg text-[10.5px] font-extrabold uppercase tracking-wider w-max">{{ job.get_status_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Metric Block -->
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-6 flex items-center justify-between group-hover/card:bg-white group-hover/card:border-blue-100 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white rounded-xl shadow-sm border border-slate-200 flex items-center justify-center text-[#0A66C2] font-extrabold text-[15px] shrink-0 group-hover/card:border-[#0A66C2] transition-colors">
+                                {{ job.applications_count }}
+                            </div>
+                            <div>
+                                <p class="text-[13px] font-extrabold text-slate-900 leading-tight mb-0.5">{% trans "Applicants" %}</p>
+                                <p class="text-[11.5px] text-slate-500 font-medium">{% trans "In Pipeline" %}</p>
+                            </div>
+                        </div>
+                        <a href="{% if job.slug %}{% url 'opportunities:applicant_board' job.slug %}{% else %}{% url 'opportunities:applicant_board_pk' job.pk %}{% endif %}" class="px-4 py-2.5 rounded-full text-[12px] font-bold bg-white border border-slate-200 text-slate-600 hover:border-[#0A66C2] hover:bg-blue-50 hover:text-[#0A66C2] shadow-sm transition-all active:scale-95">
+                            {% trans "Review" %}
+                        </a>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
+                        <div class="text-[12px] font-bold text-slate-400">
+                            {% trans "Posted" %} {{ job.created_at|date:"M d, Y" }}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <a href="{% if job.slug %}{% url 'opportunities:update' job.slug %}{% else %}{% url 'opportunities:update_pk' job.pk %}{% endif %}" class="btn-ghost hover:bg-blue-50 hover:text-[#0A66C2]"><i data-lucide="edit-2" class="w-4 h-4"></i></a>
+                            {% if job.status == 'ACTIVE' %}
+                            <a href="{% if job.slug %}{% url 'opportunities:detail' job.slug %}{% else %}{% url 'opportunities:detail_pk' job.pk %}{% endif %}" target="_blank" class="btn-ghost hover:bg-slate-100 hover:text-slate-900"><i data-lucide="external-link" class="w-4 h-4"></i></a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-blue-200 transition-colors rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[220px]">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-5 shadow-sm border border-slate-100">
+                    <i data-lucide="briefcase" class="w-6 h-6 text-blue-400"></i>
+                </div>
+                <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Opportunities Posted" %}</h4>
+                <p class="text-[14px] text-slate-500 font-medium max-w-2xl leading-relaxed mb-6">{% trans "Use this space to share any great opportunities you’ve come across, like a job lead from Telegram, a LinkedIn post, or a project you found online. Simply submit the link and a few details for our admin team to review. Once validated, it will be posted in the community pool for everyone to see. It is a simple way to help the community stay connected and find new roles or resources together" %}</p>
+                <a href="{% url 'opportunities:create' %}" class="btn-soft-blue shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Post an Opportunity" %}
                 </a>
             </div>
         {% endif %}
