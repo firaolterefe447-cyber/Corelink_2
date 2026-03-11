@@ -167,13 +167,13 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         'phone_number',
         'telegram_link',
         'is_verified',
-        'is_nexus_visible',  # <-- NEW: Shows if they are visible in Nexus feed
+        'is_nexus_visible',  # <-- NEW: Easily see if they are visible in Nexus
         'user_rating_display',
         'last_login_display',
         'is_active',
     ]
 
-    list_editable = ['is_verified', 'is_nexus_visible']  # <-- NEW: Toggle visibility instantly from the list!
+    list_editable = ['is_verified', 'is_nexus_visible']  # <-- NEW: Toggle visibility instantly from the user list!
     list_filter = ['role', 'is_verified', 'is_nexus_visible', 'is_staff', 'is_active', 'date_joined']
     search_fields = ['phone_number', 'full_name', 'telegram_handle', 'corelink_id']
 
@@ -184,11 +184,14 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         (_("Identity & Role"), {
             "fields": (
                 'full_name', 'telegram_handle', 'role', 'corelink_id', 'public_link',
-                'current_location', 'avatar', 'cover_image',
-                ('is_verified', 'is_nexus_visible'),  # <-- Grouped cleanly together
+                'current_location', 'avatar', 'cover_image', 'is_verified',
                 ('admin_rating', 'is_rating_locked')
             ),
             "classes": ["tab-identity"]
+        }),
+        (_("🛡️ Platform Moderation"), {
+            "fields": ('is_nexus_visible',),
+            "classes": ["collapse"]
         }),
         (_("Security & Access"), {
             "fields": ('phone_number', 'password', 'is_active', 'is_staff', 'is_superuser'),
