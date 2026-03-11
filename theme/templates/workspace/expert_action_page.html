@@ -151,7 +151,6 @@
          MOBILE IN-PAGE NAVIGATION (Scrollable Tabs)
          ============================================== -->
     <nav class="md:hidden sticky top-[calc(env(safe-area-inset-top,0px)+0.5rem)] z-[45] -mx-4 px-4 py-3 bg-white/90 backdrop-blur-xl border-b border-slate-200/60 overflow-x-auto hide-scrollbar flex items-center gap-2.5 mb-8 shadow-sm transition-all">
-        <a href="#posts" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Posts" %}</a>
         <a href="#teams" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Teams" %}</a>
         <a href="#opportunities" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Jobs" %}</a>
         <a href="#preferences" class="whitespace-nowrap px-4 py-2.5 rounded-full text-[13px] font-bold bg-white border border-slate-200/80 text-slate-600 shadow-sm transition-all active:scale-95 hover:border-[#0A66C2] hover:text-[#0A66C2]">{% trans "Preferences" %}</a>
@@ -194,68 +193,7 @@
     {% endif %}
 
     <!-- ==============================================
-         SECTION 1: COMMUNITY POSTS (Unified Blue)
-         ============================================== -->
-    <section id="posts" class="mb-14 scroll-mt-[90px]">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center border border-blue-100"><i data-lucide="message-square" class="w-5 h-5 text-[#0A66C2]"></i></div>
-                <h2 class="text-[clamp(1.25rem,2vw,1.5rem)] font-extrabold text-slate-900 nav-heading">{% trans "Community Posts" %}</h2>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{% url 'my_signals' %}" class="btn-manage">
-                    <i data-lucide="settings-2" class="w-4 h-4"></i> {% trans "Manage" %}
-                </a>
-                <a href="{% url 'signal_create' %}" class="btn-soft-blue">
-                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "New Post" %}
-                </a>
-            </div>
-        </div>
-
-        {% if my_signals %}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {% for signal in my_signals %}
-                <div class="structural-card interactive p-6 group">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold uppercase tracking-wider bg-blue-50 text-[#0A66C2] border border-blue-100">
-                            {% if signal.signal_type == 'BUILDING' %}<i data-lucide="hammer" class="w-3 h-3"></i>
-                            {% elif signal.signal_type == 'SEEKING' %}<i data-lucide="search" class="w-3 h-3"></i>
-                            {% elif signal.signal_type == 'LAUNCHING' %}<i data-lucide="rocket" class="w-3 h-3"></i>
-                            {% else %}<i data-lucide="coffee" class="w-3 h-3"></i>{% endif %}
-                            {{ signal.get_signal_type_display }}
-                        </span>
-                        <span class="text-[12px] font-bold text-slate-400">{{ signal.created_at|date:"M d" }}</span>
-                    </div>
-
-                    <a href="{% url 'signal_detail' signal.id %}" class="font-extrabold text-slate-900 text-[16px] leading-snug group-hover:text-[#0A66C2] transition-colors line-clamp-2 mb-2">
-                        {{ signal.headline }}
-                    </a>
-                    <p class="text-[14px] text-slate-500 font-medium leading-relaxed line-clamp-2 mb-6 flex-1">{{ signal.description|default:"" }}</p>
-
-                    <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 mt-auto">
-                        <a href="{% url 'signal_update' signal.id %}" class="text-[12px] font-bold text-slate-500 hover:text-[#0A66C2] transition-colors px-2">{% trans "Edit" %}</a>
-                        <span class="w-1 h-1 rounded-full bg-slate-300"></span>
-                        <a href="{% url 'signal_delete' signal.id %}" class="text-[12px] font-bold text-slate-500 hover:text-rose-600 transition-colors px-2">{% trans "Delete" %}</a>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-blue-200 transition-colors rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[220px]">
-                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-5 shadow-sm border border-slate-100">
-                    <i data-lucide="message-square" class="w-6 h-6 text-blue-400"></i>
-                </div>
-                <h4 class="text-[18px] text-slate-900 font-extrabold mb-2 nav-heading">{% trans "No Active Posts" %}</h4>
-                <p class="text-[14px] text-slate-500 font-medium max-w-2xl leading-relaxed mb-6">{% trans "If you are seriously working on a new business, a startup, or a project you’ve validated, this is the place to share it. Your post will go into our community pool so the right people can find you. Whether you need a co-founder, a partner, an advisor, or a teammate to help you succeed, sharing your details here is the best way to get that support. You can then choose to work with them if it feels like a good fit. Share what you’re building and what you’re looking for with the community" %}</p>
-                <a href="{% url 'signal_create' %}" class="btn-soft-blue shadow-sm">
-                    <i data-lucide="plus" class="w-4 h-4"></i> {% trans "Create Your First Post" %}
-                </a>
-            </div>
-        {% endif %}
-    </section>
-
-    <!-- ==============================================
-         SECTION 2: TEAMS (Unified Blue)
+         SECTION 1: TEAMS (Unified Blue)
          ============================================== -->
     <section id="teams" class="mb-14 scroll-mt-[90px]">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -320,7 +258,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 3: OPPORTUNITIES (Unified Blue)
+         SECTION 2: OPPORTUNITIES (Unified Blue)
          ============================================== -->
     <section id="opportunities" class="mb-14 scroll-mt-[90px]">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -403,7 +341,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 4: PREFERENCES (Unified Blue)
+         SECTION 3: PREFERENCES (Unified Blue)
          ============================================== -->
     <section id="preferences" class="mb-14 scroll-mt-[90px]">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -462,7 +400,7 @@
     </section>
 
     <!-- ==============================================
-         SECTION 5: NETWORK REQUESTS (Unified Blue)
+         SECTION 4: NETWORK REQUESTS (Unified Blue)
          ============================================== -->
     <section id="requests" class="mb-10 scroll-mt-[90px]">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
