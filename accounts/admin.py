@@ -60,6 +60,13 @@ class CustomUserChangeForm(UserChangeForm):
             "Curate the user's rating (0-5). Automatically syncs to their active Expert, Visionary, or Founder profile.")
     )
 
+    # INJECT RATING LOCK FIELD
+    is_rating_locked = forms.BooleanField(
+        required=False,
+        label=_("Admin Rating Lock"),
+        help_text=_("Check this to stop the AI Oracle from auto-updating this rating.")
+    )
+
     class Meta:
         model = CustomUser
         fields = '__all__'
@@ -71,11 +78,14 @@ class CustomUserChangeForm(UserChangeForm):
             profile = get_user_profile(self.instance)
             if profile:
                 self.fields['admin_rating'].initial = profile.admin_rating
+                self.fields['is_rating_locked'].initial = getattr(profile, 'is_rating_locked', False)
             else:
                 # If they just signed up and haven't created a profile yet
                 self.fields['admin_rating'].disabled = True
+                self.fields['is_rating_locked'].disabled = True
                 self.fields['admin_rating'].help_text = _(
                     "User does not have an active profile yet. Cannot set rating.")
+                self.fields['is_rating_locked'].help_text = _("Profile required to lock rating.")
 
 
 class StaffUserForm(forms.ModelForm):
@@ -157,7 +167,7 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         'phone_number',
         'telegram_link',
         'is_verified',
-        'user_rating_display',  # <-- NEW: Shows the dynamic star rating
+        'user_rating_display',  # Shows dynamic star rating + lock icon
         'last_login_display',
         'is_active',
     ]
@@ -173,7 +183,8 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         (_("Identity & Role"), {
             "fields": (
                 'full_name', 'telegram_handle', 'role', 'corelink_id', 'public_link',
-                'current_location', 'avatar', 'cover_image', 'is_verified', 'admin_rating'  # <-- NEW
+                'current_location', 'avatar', 'cover_image', 'is_verified',
+                ('admin_rating', 'is_rating_locked')  # Grouped rating and lock side-by-side
             ),
             "classes": ["tab-identity"]
         }),
@@ -197,15 +208,29 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         return qs.select_related('expert_profile', 'visionary_profile', 'founder_profile')
 
     def save_model(self, request, obj, form, change):
-        """Intercepts the standard save to ALSO save the rating to the profile DB"""
+        """Intercepts the standard save to ALSO save the rating & lock to the profile DB"""
         super().save_model(request, obj, form, change)
 
-        rating = form.cleaned_data.get('admin_rating')
-        if rating is not None:
-            profile = get_user_profile(obj)
-            if profile and profile.admin_rating != rating:
+        profile = get_user_profile(obj)
+        if profile:
+            rating = form.cleaned_data.get('admin_rating')
+            is_locked = form.cleaned_data.get('is_rating_locked')
+
+            update_fields = []
+
+            # Check if rating changed
+            if rating is not None and getattr(profile, 'admin_rating', None) != rating:
                 profile.admin_rating = rating
-                profile.save(update_fields=['admin_rating'])
+                update_fields.append('admin_rating')
+
+            # Check if lock status changed
+            if is_locked is not None and getattr(profile, 'is_rating_locked', None) != is_locked:
+                profile.is_rating_locked = is_locked
+                update_fields.append('is_rating_locked')
+
+            # Save if anything changed
+            if update_fields:
+                profile.save(update_fields=update_fields)
 
     # --- ARCHITECTURE DISPLAY ---
     @display(description=_("Owned Companies"))
@@ -242,10 +267,13 @@ class CustomUserAdmin(SecurityAuditMixin, ModelAdmin):
         profile = get_user_profile(obj)
         if profile:
             rating = profile.admin_rating
+            is_locked = getattr(profile, 'is_rating_locked', False)
             stars = "⭐" * rating + "☆" * (5 - rating)
+            lock_icon = ' <span title="Rating Locked by Admin">🔒</span>' if is_locked else ''
+
             return format_html(
-                '<span style="color: #ca8a04; font-size: 13px; font-weight: bold; white-space: nowrap;" title="Rating: {}/5">{}</span>',
-                rating, stars
+                '<span style="color: #ca8a04; font-size: 13px; font-weight: bold; white-space: nowrap;" title="Rating: {}/5">{}</span>{}',
+                rating, stars, mark_safe(lock_icon)
             )
         return format_html('<span style="color: #9ca3af; font-size: 11px;">No Profile</span>')
 
