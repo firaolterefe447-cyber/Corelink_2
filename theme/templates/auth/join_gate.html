@@ -5,13 +5,11 @@
 
 {% block content %}
 
-<!-- MATCHING FONTS FROM DASHBOARD -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-    /* EXACT VARIABLES FROM YOUR DASHBOARD */
     :root {
         --font-heading: 'Plus Jakarta Sans', sans-serif;
         --font-body: 'Inter', sans-serif;
@@ -24,35 +22,41 @@
         background-image: radial-gradient(at 50% 0%, #ffffff 0%, #F8FAFC 100%);
         color: #0F172A;
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        -webkit-tap-highlight-color: transparent;
     }
 
-    h1, h2, h3, .nav-heading {
+    h1, h2, .nav-heading {
         font-family: var(--font-heading);
         letter-spacing: -0.02em;
     }
 
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in-up { animation: fadeInUp 0.6s var(--ease-magic) forwards; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.5s var(--ease-magic) forwards; }
 
-    /* EXACT CARD STYLE FROM YOUR DASHBOARD */
-    .structural-card {
+    /* UNIFIED RESPONSIVE CARD */
+    .hybrid-card {
         background: #FFFFFF;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: clamp(1.25rem, 3vw, 1.5rem); /* matching rounded-[24px] */
-        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 2px 6px -2px rgba(15, 23, 42, 0.02);
-        transition: transform 0.4s var(--ease-magic), box-shadow 0.4s var(--ease-magic), border-color 0.3s ease;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 1rem; /* 16px mobile */
+        box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.02);
+        transition: all 0.3s var(--ease-magic);
         will-change: transform;
     }
 
-    a.structural-card:hover {
-        border-color: #0A66C2;
-        box-shadow: 0 20px 25px -5px rgba(10, 102, 194, 0.08), 0 8px 10px -6px rgba(10, 102, 194, 0.04);
-        transform: translateY(-4px);
+    /* Desktop upgrades for the card */
+    @media (min-width: 1024px) {
+        .hybrid-card {
+            border-radius: 1.5rem; /* 24px desktop */
+        }
     }
 
-    /* MATCHING BUTTON STYLES */
+    a.hybrid-card:hover {
+        border-color: #0A66C2;
+        box-shadow: 0 12px 20px -5px rgba(10, 102, 194, 0.08);
+        transform: translateY(-2px);
+    }
+    a.hybrid-card:active { transform: scale(0.98); }
+
+    /* DESKTOP BUTTON STYLE */
     .btn-card-action {
         display: inline-flex; align-items: center; justify-content: space-between;
         border-radius: 9999px; font-weight: 700;
@@ -62,81 +66,124 @@
         transition: all 0.3s var(--ease-magic);
         width: 100%;
     }
-
-    a.structural-card:hover .btn-card-action {
-        background-color: #0A66C2;
-        color: #FFFFFF;
-        border-color: #0A66C2;
-        box-shadow: 0 8px 16px -4px rgba(10, 102, 194, 0.3);
+    a.hybrid-card:hover .btn-card-action {
+        background-color: #0A66C2; color: #FFFFFF; border-color: #0A66C2;
     }
-
-    a.structural-card:active { transform: scale(0.98); }
 
     .text-balance { text-wrap: balance; }
 </style>
 
-<div class="min-h-[100dvh] flex flex-col justify-center py-12 px-4 sm:px-6 relative z-10 overflow-hidden">
+<div class="min-h-[100dvh] flex flex-col justify-center py-6 lg:py-12 px-4 sm:px-6 relative z-10 overflow-hidden">
 
     <!-- HEADER SECTION -->
-    <div class="max-w-6xl mx-auto w-full mb-10 animate-fade-in-up" style="animation-delay: 0.1s;">
+    <div class="max-w-xl lg:max-w-6xl mx-auto w-full mb-8 lg:mb-12 animate-fade-in-up" style="animation-delay: 0.1s;">
         <!-- Escape Hatch -->
-        <a href="/" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#0A66C2] transition-colors font-bold text-[13px] uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded-full px-2 py-1 -ml-2 mb-8">
+        <a href="/" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#0A66C2] transition-colors font-bold text-[13px] uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded-full px-2 py-1 -ml-2 mb-6 lg:mb-8">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            {% trans "Back to Home" %}
+            {% trans "Back" %}
         </a>
 
-        <!-- Simple Clean Instruction -->
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 nav-heading text-center text-balance">
-            {% trans "Select the profile that best explains you" %}
+        <!-- Responsive Title -->
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 nav-heading text-balance lg:text-center">
+            {% trans "Which best describes you?" %}
         </h1>
+        <p class="text-slate-500 mt-2 text-sm lg:text-base font-medium lg:text-center">
+            {% trans "Select a profile to customize your experience." %}
+        </p>
     </div>
 
-    <!-- SELECTION GRID (Perfect 3-Column layout) -->
-    <main class="max-w-6xl mx-auto w-full animate-fade-in-up" style="animation-delay: 0.2s;">
-        <!-- Responsive Grid: 1 col on mobile, 3 cols on desktop -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-8">
+    <!-- SELECTION GRID -->
+    <main class="max-w-xl lg:max-w-6xl mx-auto w-full animate-fade-in-up" style="animation-delay: 0.2s;">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-8">
 
-            <!-- OPTION 1 -->
-            <a href="{% url 'apply_visionary' %}" class="structural-card p-8 lg:p-10 flex flex-col h-full group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0A66C2]/20">
+            <!-- OPTION 1: STUDENT / LEARNER -->
+            <a href="{% url 'apply_visionary' %}" class="hybrid-card p-4 lg:p-10 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]">
+                <div class="flex flex-row lg:flex-col items-center lg:items-start h-full">
 
-                <p class="text-[16px] text-slate-700 leading-relaxed font-medium mb-10 flex-grow">
-                    {% trans "I am in the early stages of my journey, learning new skills and developing my potential to build a strong professional foundation." %}
-                </p>
+                    <div class="w-12 h-12 lg:w-16 lg:h-16 rounded-full lg:rounded-2xl bg-[#EFF6FF] text-[#0A66C2] flex items-center justify-center flex-shrink-0 group-hover:bg-[#0A66C2] group-hover:text-white lg:group-hover:bg-[#EFF6FF] lg:group-hover:text-[#0A66C2] lg:group-hover:scale-110 transition-all duration-300 mr-4 lg:mr-0 lg:mb-6">
+                        <i data-lucide="graduation-cap" class="w-5 h-5 lg:w-8 lg:h-8"></i>
+                    </div>
 
-                <div class="mt-auto pt-4 border-t border-slate-100/80 group-hover:border-transparent transition-colors">
-                    <div class="btn-card-action">
-                        <span>{% trans "Select this profile" %}</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    <div class="flex-grow pr-2 lg:pr-0 flex flex-col h-full text-left">
+                        <h2 class="text-[16px] lg:text-xl font-bold lg:font-extrabold text-slate-900 mb-0.5 lg:mb-2">
+                            {% trans "Student & Learner" %}
+                        </h2>
+                        <p class="text-[13px] lg:text-[15px] text-slate-500 lg:text-slate-600 font-medium leading-tight lg:leading-relaxed flex-grow lg:mb-10">
+                            {% trans "Studying, self-taught, or just starting your career journey." %}
+                        </p>
+
+                        <div class="hidden lg:block w-full mt-auto pt-4 border-t border-slate-100/80 group-hover:border-transparent transition-colors">
+                            <div class="btn-card-action">
+                                <span>{% trans "Select Student" %}</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-shrink-0 text-slate-300 group-hover:text-[#0A66C2] transition-colors duration-300 block lg:hidden">
+                        <i data-lucide="chevron-right" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"></i>
                     </div>
                 </div>
             </a>
 
-            <!-- OPTION 2 -->
-            <a href="{% url 'apply_expert' %}" class="structural-card p-8 lg:p-10 flex flex-col h-full group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0A66C2]/20" style="animation-delay: 0.3s;">
+            <!-- OPTION 2: PROFESSIONAL -->
+            <a href="{% url 'apply_expert' %}" class="hybrid-card p-4 lg:p-10 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]" style="animation-delay: 0.3s;">
+                <div class="flex flex-row lg:flex-col items-center lg:items-start h-full">
 
-                <p class="text-[16px] text-slate-700 leading-relaxed font-medium mb-10 flex-grow">
-                    {% trans "I am a professional and have spent years mastering my skills, gaining deep experience and certification in a specific field. I have a proven track record of applying my expertise to deliver quality results and contribute effectively within my industry." %}
-                </p>
+                    <div class="w-12 h-12 lg:w-16 lg:h-16 rounded-full lg:rounded-2xl bg-[#EFF6FF] text-[#0A66C2] flex items-center justify-center flex-shrink-0 group-hover:bg-[#0A66C2] group-hover:text-white lg:group-hover:bg-[#EFF6FF] lg:group-hover:text-[#0A66C2] lg:group-hover:scale-110 transition-all duration-300 mr-4 lg:mr-0 lg:mb-6">
+                        <i data-lucide="briefcase" class="w-5 h-5 lg:w-8 lg:h-8"></i>
+                    </div>
 
-                <div class="mt-auto pt-4 border-t border-slate-100/80 group-hover:border-transparent transition-colors">
-                    <div class="btn-card-action">
-                        <span>{% trans "Select this profile" %}</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    <div class="flex-grow pr-2 lg:pr-0 flex flex-col h-full text-left">
+                        <h2 class="text-[16px] lg:text-xl font-bold lg:font-extrabold text-slate-900 mb-0.5 lg:mb-2">
+                            {% trans "Professional" %}
+                        </h2>
+                        <p class="text-[13px] lg:text-[15px] text-slate-500 lg:text-slate-600 font-medium leading-tight lg:leading-relaxed flex-grow lg:mb-10">
+                            {% trans "Working, freelancing, or applying established skills in the real world." %}
+                        </p>
+
+                        <div class="hidden lg:block w-full mt-auto pt-4 border-t border-slate-100/80 group-hover:border-transparent transition-colors">
+                            <div class="btn-card-action">
+                                <span>{% trans "Select Professional" %}</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-shrink-0 text-slate-300 group-hover:text-[#0A66C2] transition-colors duration-300 block lg:hidden">
+                        <i data-lucide="chevron-right" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"></i>
                     </div>
                 </div>
             </a>
 
-            <!-- OPTION 3 -->
-            <a href="{% url 'apply_founder' %}" class="structural-card p-8 lg:p-10 flex flex-col h-full group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0A66C2]/20" style="animation-delay: 0.4s;">
+            <!-- OPTION 3: BUSINESS / COMPANY -->
+            <a href="{% url 'apply_founder' %}" class="hybrid-card p-4 lg:p-10 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]" style="animation-delay: 0.4s;">
+                <div class="flex flex-row lg:flex-col items-center lg:items-start h-full">
 
-                <p class="text-[16px] text-slate-700 leading-relaxed font-medium mb-10 flex-grow">
-                    {% trans "I am a business or company owner and want to register as a company to join the Corelink community." %}
-                </p>
+                    <div class="w-12 h-12 lg:w-16 lg:h-16 rounded-full lg:rounded-2xl bg-[#EFF6FF] text-[#0A66C2] flex items-center justify-center flex-shrink-0 group-hover:bg-[#0A66C2] group-hover:text-white lg:group-hover:bg-[#EFF6FF] lg:group-hover:text-[#0A66C2] lg:group-hover:scale-110 transition-all duration-300 mr-4 lg:mr-0 lg:mb-6">
+                        <i data-lucide="building-2" class="w-5 h-5 lg:w-8 lg:h-8"></i>
+                    </div>
 
-                <div class="mt-auto pt-4 border-t border-slate-100/80 group-hover:border-transparent transition-colors">
-                    <div class="btn-card-action">
-                        <span>{% trans "Select this profile" %}</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    <div class="flex-grow pr-2 lg:pr-0 flex flex-col h-full text-left">
+                        <h2 class="text-[16px] lg:text-xl font-bold lg:font-extrabold text-slate-900 mb-0.5 lg:mb-2">
+                            {% trans "Business / Company" %}
+                        </h2>
+
+                        <!-- REWORDED TO SOUND LIKE A VALUABLE NETWORK -->
+                        <p class="text-[13px] lg:text-[15px] text-slate-500 lg:text-slate-600 font-medium leading-tight lg:leading-relaxed flex-grow lg:mb-10">
+                            {% trans "Founders, organizations, or businesses looking to connect, collaborate, and grow." %}
+                        </p>
+
+                        <div class="hidden lg:block w-full mt-auto pt-4 border-t border-slate-100/80 group-hover:border-transparent transition-colors">
+                            <div class="btn-card-action">
+                                <span>{% trans "Select Business" %}</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-shrink-0 text-slate-300 group-hover:text-[#0A66C2] transition-colors duration-300 block lg:hidden">
+                        <i data-lucide="chevron-right" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"></i>
                     </div>
                 </div>
             </a>
@@ -144,12 +191,11 @@
         </div>
 
         <!-- Help Link -->
-        <div class="mt-14 text-center animate-fade-in-up" style="animation-delay: 0.5s;">
-            <p class="text-slate-500 text-[14.5px] font-medium">
+        <div class="mt-8 lg:mt-14 text-center animate-fade-in-up" style="animation-delay: 0.5s;">
+            <p class="text-slate-500 text-[13px] lg:text-[14.5px] font-medium">
                 {% trans "Need help choosing?" %}
-                <a href="https://t.me/corelinkteam" target="_blank" class="text-[#0A66C2] font-extrabold hover:text-[#004182] hover:underline transition-colors ml-1 inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded-sm">
+                <a href="https://t.me/corelinkteam" target="_blank" class="text-[#0A66C2] font-extrabold hover:text-[#004182] hover:underline transition-colors ml-1 inline-flex items-center gap-1">
                     {% trans "Contact Support" %}
-                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 </a>
             </p>
         </div>
