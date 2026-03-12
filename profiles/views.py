@@ -14,6 +14,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.http import Http404
 from django.urls import reverse_lazy
 from django.contrib import messages
+
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
@@ -649,34 +650,20 @@ Contains all views and operations native to the Expert role (Bio, Skills, Projec
 
 # --- EXPERT: Settings & CV ---
 class ExpertSettingsView(LoginRequiredMixin, UpdateView):
-    """Manages Expert Bio, Location, and CV Upload."""
+    """Manages Expert Bio, Location, and CV Upload seamlessly in one form."""
     model = ExpertProfile
     form_class = ExpertBioForm
     template_name = 'dashboard/expert/pages/settings.html'
     success_url = reverse_lazy('dashboard')
 
     def get_object(self):
+        # Fetch the profile linked to the logged-in user
         return get_object_or_404(ExpertProfile, user=self.request.user)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if self.request.POST:
-            context['cv_form'] = ExpertCVForm(self.request.POST, self.request.FILES, instance=self.object)
-        else:
-            context['cv_form'] = ExpertCVForm(instance=self.object)
-        return context
-
     def form_valid(self, form):
-        self.object = form.save()
-        context = self.get_context_data()
-        cv_form = context['cv_form']
-        if cv_form.is_valid():
-            cv_form.save()
-            messages.success(self.request, "Profile & CV updated.")
-        else:
-            messages.warning(self.request, "Profile saved, but CV had errors.")
+        # Cleaned up: No more double-saving. The form handles the CV and bio automatically.
+        messages.success(self.request, "Profile & CV updated successfully.")
         return super().form_valid(form)
-
 
 # --- EXPERT: Headlines ---
 class HeadlineListView(LoginRequiredMixin, ListView):
@@ -1080,13 +1067,12 @@ class VisionarySettingsView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy('dashboard')
 
     def get_object(self):
+        # Fetch the profile linked to the logged-in user
         return get_object_or_404(VisionaryProfile, user=self.request.user)
 
     def form_valid(self, form):
-        messages.success(self.request, "Profile updated.")
+        messages.success(self.request, "Profile updated successfully.")
         return super().form_valid(form)
-
-
 # --- VISIONARY: Learning Targets ---
 class TargetListView(LoginRequiredMixin, ListView):
     """Lists educational or growth targets for a visionary."""

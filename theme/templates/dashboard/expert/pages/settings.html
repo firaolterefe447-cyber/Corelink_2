@@ -102,8 +102,9 @@
         box-shadow: 0 4px 12px rgba(10, 102, 194, 0.08), 0 0 0 4px rgba(10, 102, 194, 0.1);
     }
 
-    /* MASSIVE BIO TEXTAREA */
+    /* TEXTAREAS */
     #id_bio_narrative { min-height: 400px; resize: vertical; line-height: 1.7; font-size: 1rem; }
+    #id_right_now { min-height: 100px; resize: vertical; line-height: 1.5; font-size: 0.95rem; }
 
     /* CARD PHYSICS */
     .structural-card {
@@ -194,8 +195,34 @@
                     </div>
                 </div>
 
+                <!-- ADDED: CURRENT STATUS & GOALS SECTION -->
+                <div class="pt-6 border-t border-slate-100 mt-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
+                        <div>
+                            <label class="text-[13px] font-extrabold text-slate-700 block ml-1">{% trans "Current Search" %}</label>
+                            <p class="text-[12px] text-slate-500 mb-2 ml-1">{% trans "What kind of roles are you looking for?" %}</p>
+                            {{ form.current_search }}
+                            {% if form.current_search.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.current_search.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div>
+                            <label class="text-[13px] font-extrabold text-slate-700 block ml-1">{% trans "Availability Status" %}</label>
+                            <p class="text-[12px] text-slate-500 mb-2 ml-1">{% trans "Are you open to new collaborations?" %}</p>
+                            {{ form.collaboration_status }}
+                            {% if form.collaboration_status.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.collaboration_status.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[13px] font-extrabold text-slate-700 block ml-1">{% trans "Right Now" %}</label>
+                        <p class="text-[12px] text-slate-500 mb-2 ml-1">{% trans "A brief update on what you are currently working on or focusing on." %}</p>
+                        {{ form.right_now }}
+                        {% if form.right_now.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ form.right_now.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
                 <!-- RESUME / CV UPLOAD SECTION -->
-                <div class="pt-4">
+                <div class="pt-8 mt-6 border-t border-slate-100">
                     <label class="text-[13px] font-extrabold text-slate-700 mb-1 block ml-1">{% trans "Resume / CV Document" %}</label>
                     <p class="text-[14px] text-slate-500 font-medium mb-4 ml-1">{% trans "Upload your latest resume (PDF or Word) to give clients a detailed view of your professional history." %}</p>
 

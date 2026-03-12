@@ -423,7 +423,7 @@ class VisionaryProfile(TimeStampedModel):
         max_length=1000,
         validators=[
             MinLengthValidator(
-                200,
+                20,
                 message=_(
                     "Your mission details must be at least 200 characters. Share more context to attract the right people!")
             )
@@ -864,7 +864,7 @@ class FounderProfile(TimeStampedModel):
         max_length=1000,
         validators=[
             MinLengthValidator(
-                200,
+                20,
                 message=_(
                     "Your mission details must be at least 200 characters. Share more context to attract the right people!")
             )

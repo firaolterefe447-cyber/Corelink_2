@@ -113,6 +113,10 @@
     #id_bio_narrative {
         min-height: 400px; /* Expansive canvas to motivate deep writing */
     }
+    #id_right_now {
+        min-height: 120px; /* Constrained height for "Right Now" field */
+        font-size: 0.95rem;
+    }
 
     /* Select Wrapper */
     .select-wrapper { position: relative; width: 100%; }
@@ -196,6 +200,7 @@
                 </a>
             </div>
 
+            <!-- SECTION 1: CORE DETAILS -->
             <div class="relative">
                 <h2 class="text-[clamp(1.5rem,2vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-8 pb-4 border-b border-slate-100 flex items-center gap-3">
                     {% trans "Core Details" %}
@@ -230,6 +235,37 @@
                 </div>
             </div>
 
+            <!-- SECTION 2: CURRENT STATUS & GOALS -->
+            <div class="relative">
+                <h2 class="text-[clamp(1.5rem,2vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-8 pb-4 border-b border-slate-100 flex items-center gap-3">
+                    {% trans "Current Status & Goals" %}
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-7 mb-7">
+                    <div>
+                        <label class="premium-label">{% trans "Current Search" %}</label>
+                        <p class="text-[13.5px] text-slate-500 font-medium mb-2">{% trans "What roles or opportunities are you looking for?" %}</p>
+                        {{ form.current_search }}
+                        {% if form.current_search.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.current_search.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label class="premium-label">{% trans "Availability Status" %}</label>
+                        <p class="text-[13.5px] text-slate-500 font-medium mb-2">{% trans "Are you open to new collaborations?" %}</p>
+                        {{ form.collaboration_status }}
+                        {% if form.collaboration_status.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.collaboration_status.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="premium-label">{% trans "Right Now" %}</label>
+                    <p class="text-[13.5px] text-slate-500 font-medium mb-2">{% trans "A brief update on what you are currently working on or learning." %}</p>
+                    {{ form.right_now }}
+                    {% if form.right_now.errors %}<p class="text-rose-500 text-[13px] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> {{ form.right_now.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <!-- SECTION 3: PROFESSIONAL NARRATIVE -->
             <div class="relative">
                 <h2 class="text-[clamp(1.5rem,2vw,1.75rem)] font-extrabold text-slate-900 tracking-tight nav-heading mb-8 pb-4 border-b border-slate-100 flex items-center gap-3">
                     {% trans "Professional Narrative" %}
@@ -257,6 +293,7 @@
                 </div>
             </div>
 
+            <!-- ACTIONS -->
             <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-10 border-t border-slate-100">
                 <a href="{% url 'dashboard' %}" class="btn-secondary w-full sm:w-auto order-2 sm:order-1 hover:text-rose-600 hover:border-rose-200">{% trans "Discard Changes" %}</a>
                 <button type="submit" class="btn-primary w-full sm:w-auto order-1 sm:order-2">
@@ -267,6 +304,7 @@
     </div>
 </div>
 
+<!-- BOTTOM NAVIGATION -->
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.02)] flex justify-between w-full h-[60px]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
 
     <a href="{% url 'dashboard' %}" class="flex-1 flex flex-col items-center justify-center py-1 text-[#0A66C2]">

@@ -3,7 +3,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
-
+from django.core.files.uploadedfile import UploadedFile
 # ==============================================================================
 # 0. MODEL IMPORTS
 # ==============================================================================
@@ -89,8 +89,10 @@ class TailwindFormMixin:
 class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = ExpertProfile
-        fields = ['location', 'years_experience', 'right_now', 'bio_narrative', 'current_search',
-                  'collaboration_status', 'cv_file']
+        fields = [
+            'location', 'years_experience', 'right_now', 'bio_narrative',
+            'current_search', 'collaboration_status', 'cv_file'
+        ]
         widgets = {
             'bio_narrative': forms.Textarea(attrs={'rows': 6}),
             'right_now': forms.Textarea(attrs={'rows': 2}),
@@ -98,13 +100,16 @@ class ExpertBioForm(TailwindFormMixin, forms.ModelForm):
 
     def clean_cv_file(self):
         cv = self.cleaned_data.get('cv_file')
-        if cv:
+
+        # FIX: Only validate size/extension if the user is uploading a NEW file.
+        # This prevents FileNotFoundError when updating text fields on an existing profile.
+        if cv and isinstance(cv, UploadedFile):
             if not cv.name.lower().endswith('.pdf'):
                 raise ValidationError(_("CV must be a PDF document."))
             if cv.size > 5 * 1024 * 1024:
                 raise ValidationError(_("CV file size must be under 5MB."))
-        return cv
 
+        return cv
 
 class ExpertHeadlineForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
@@ -181,10 +186,15 @@ class ExpertThoughtForm(TailwindFormMixin, forms.ModelForm):
 class VisionaryBioForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = VisionaryProfile
-        fields = ['headline', 'institution', 'current_title', 'field_of_interest', 'location', 'right_now',
-                  'bio_narrative', 'current_search', 'collaboration_status']
-
-
+        fields =[
+            'headline', 'institution', 'current_title', 'field_of_interest',
+            'location', 'right_now', 'bio_narrative', 'current_search',
+            'collaboration_status'
+        ]
+        widgets = {
+            'bio_narrative': forms.Textarea(attrs={'rows': 6}),
+            'right_now': forms.Textarea(attrs={'rows': 2}),
+        }
 class CertificationForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = Certification
