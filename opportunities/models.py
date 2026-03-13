@@ -184,7 +184,7 @@ class JobPost(TimeStampedModel):
         row_id = self.title if self.title else "New Job"
 
         # ---------------------------------------------------------
-        # 🧠 SMART DEADLINE RESOLUTION (Zero-Friction UX)
+        #  SMART DEADLINE RESOLUTION (Zero-Friction UX)
         # ---------------------------------------------------------
         # If the user provides a Date OR Text, it is NOT open-ended.
         if self.deadline_date or self.deadline_text:

@@ -7,10 +7,10 @@ logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
-class CoreLinkOracle:
+class ProfileRatingEngine:
     """
-    The STRICT Autonomous Profile Rating Engine (The Oracle).
-    It acts like a Senior Tech Recruiter. It doesn't just check IF a user added something,
+    Automated profile rating system.
+    Evaluates profile completeness and quality. It doesn't just check IF a user added something,
     it evaluates the DEPTH of their data (character lengths, array counts).
     """
 
@@ -26,11 +26,11 @@ class CoreLinkOracle:
 
     @staticmethod
     def calculate_power_score(user) -> int:
-        """Calculates a ruthless AI score out of 100. Impossible to cheat."""
+        """Calculates a calculated score out of 100. Based on data completeness metrics."""
         score = 0
 
         # ==========================================
-        # 1. THE BASE IDENTITY MATRIX (Max 25 points)
+        # 1. Base Identity Section (Max 25 points)
         # ==========================================
         if getattr(user, 'avatar', None): score += 5
         if getattr(user, 'cover_image', None): score += 5
@@ -41,17 +41,17 @@ class CoreLinkOracle:
         score += min(user.contact_methods.count() * 2, 4)  # Max 4 pts (Needs 2 Contacts)
 
         # ==========================================
-        # 2. ROLE-SPECIFIC DEEP SCANS (Max 75 points)
+        # 2. Role-Specific Evaluation (Max 75 points)
         # ==========================================
 
-        # --- THE VISIONARY PIPELINE ---
+        # --- Visionary Scoring ---
         if user.role == 'VISIONARY' and hasattr(user, 'visionary_profile'):
             vp = user.visionary_profile
 
             # AI Reading their text (Max 20 points)
             if getattr(vp, 'headline', None): score += 2
-            score += CoreLinkOracle._get_text_score(vp.bio_narrative, excellent_len=300, good_len=100)  # Max 10
-            score += CoreLinkOracle._get_text_score(vp.right_now, excellent_len=200, good_len=100)  # Max 8
+            score += ProfileRatingEngine._get_text_score(vp.bio_narrative, excellent_len=300, good_len=100)  # Max 10
+            score += ProfileRatingEngine._get_text_score(vp.right_now, excellent_len=200, good_len=100)  # Max 8
 
             # Proof of Work Volume (Max 55 points)
             score += min(vp.projects.count() * 5, 15)  # Needs 3 Projects for max 15
@@ -60,14 +60,14 @@ class CoreLinkOracle:
             score += min(vp.learning_targets.count() * 3, 9)  # Needs 3 Targets for max 9
             score += min(vp.vision_blocks.count() * 4.5, 9)  # Needs 2 Vision Blocks for max 9
 
-        # --- THE EXPERT PIPELINE ---
+        # --- Expert Scoring ---
         elif user.role == 'EXPERT' and hasattr(user, 'expert_profile'):
             ep = user.expert_profile
 
             # AI Reading their text (Max 20 points)
             if ep.headlines.filter(is_primary=True).exists(): score += 3
-            score += CoreLinkOracle._get_text_score(ep.bio_narrative, excellent_len=300, good_len=150)  # Max 9
-            score += CoreLinkOracle._get_text_score(ep.right_now, excellent_len=200, good_len=100)  # Max 8
+            score += ProfileRatingEngine._get_text_score(ep.bio_narrative, excellent_len=300, good_len=150)  # Max 9
+            score += ProfileRatingEngine._get_text_score(ep.right_now, excellent_len=200, good_len=100)  # Max 8
 
             # Mastery Volume (Max 55 points)
             if getattr(ep, 'cv_file', None): score += 5
@@ -76,13 +76,13 @@ class CoreLinkOracle:
             score += min(ep.skills.count() * 2, 10)  # Needs 5 Skills for max 10
             score += min(ep.credentials.count() * 5, 10)  # Needs 2 Degrees/Certs for max 10
 
-        # --- THE FOUNDER & COMPANY PIPELINE ---
+        # --- Founder & Company Scoring ---
         elif user.role == 'FOUNDER' and hasattr(user, 'founder_profile'):
             fp = user.founder_profile
 
             # AI Reading Founder text (Max 15 points)
-            score += CoreLinkOracle._get_text_score(fp.right_now, excellent_len=200, good_len=100)  # Max 8
-            score += CoreLinkOracle._get_text_score(fp.mission_stmt, excellent_len=200, good_len=100)  # Max 7
+            score += ProfileRatingEngine._get_text_score(fp.right_now, excellent_len=200, good_len=100)  # Max 8
+            score += ProfileRatingEngine._get_text_score(fp.mission_stmt, excellent_len=200, good_len=100)  # Max 7
 
             # Corporate Enterprise Volume (Max 60 points)
             membership = user.company_memberships.filter(is_active=True).select_related('company').first()
@@ -100,12 +100,12 @@ class CoreLinkOracle:
                 score += min(company.news_articles.count() * 5, 10)  # Needs 2 News Articles for max 10
                 score += min(company.socials.count() * 2.5, 5)  # Needs 2 Company Socials for max 5
 
-        # Oracle mathematically enforces a ceiling of 100
+        # System enforces a ceiling of 100
         return min(int(score), 100)
 
     @staticmethod
     def map_score_to_rating(score: int) -> int:
-        """RUTHLESS RATING CONVERSION"""
+        """Rating Conversion"""
         if score >= 90: return 4  # Elite (Almost everything filled out)
         if score >= 70: return 3  # Solid Pro (Good bios, 3+ projects)
         if score >= 45: return 2  # Developing (Some effort, maybe 2 projects)
@@ -114,7 +114,7 @@ class CoreLinkOracle:
 
     @classmethod
     def update_user_rating(cls, user_id):
-        """The Master Executor: Scans, judges, and executes the rating dynamically."""
+        """Updates user ratings based on profile completeness."""
         try:
             # Optimized DB Hit
             user = User.objects.prefetch_related(
@@ -134,19 +134,19 @@ class CoreLinkOracle:
             else:
                 return  # Ghost user with no profile yet.
 
-            # 1. THE ADMIN OVERRIDE SAFEGUARD (FORCE FIELD)
+            # 1. Admin Override Protection
             if getattr(profile, 'is_rating_locked', False):
                 print(
-                    f"[ORACLE SKIPPED] {user.full_name}: Admin Force Field active. Locked at {profile.admin_rating} Stars.")
+                    f"[RATING LOCKED] {user.full_name}: Admin Force Field active. Locked at {profile.admin_rating} Stars.")
                 return
 
-            # 2. THE DIVINE 5-STAR SAFEGUARD
+            # 2. Five-Star Rating Protection
             if profile.admin_rating == 5:
-                print(f"[ORACLE REVERENCE] {user.full_name}: Skipped. Divine 5-Star Admin Rating detected.")
+                print(f"[RATING LOCKED] {user.full_name}: Skipped. Divine 5-Star Admin Rating detected.")
                 return
 
-            # 3. THE AI JUDGMENT
-            print(f"[ORACLE ANALYSIS] User: {user.full_name} | Role: {user.role} | AI Score: {power_score}/100")
+            # 3. Rating Calculation
+            print(f"[RATING CALCULATION] User: {user.full_name} | Role: {user.role} | AI Score: {power_score}/100")
 
             # Apply Oracle's judgment if the rating has changed
             if profile.admin_rating != calculated_rating:
@@ -156,17 +156,17 @@ class CoreLinkOracle:
 
                 if calculated_rating > old_rating:
                     print(
-                        f"[ORACLE PROMOTION] Elevated {user.full_name} from {old_rating} to {calculated_rating} Stars!")
+                        f"[RATING INCREASED] Elevated {user.full_name} from {old_rating} to {calculated_rating} Stars!")
                 else:
                     print(
-                        f"[ORACLE DEMOTION] Downgraded {user.full_name} from {old_rating} to {calculated_rating} Stars. (Data decay).")
+                        f"[RATING DECREASED] Downgraded {user.full_name} from {old_rating} to {calculated_rating} Stars. (Data decay).")
             else:
                 print(
-                    f"[ORACLE VERDICT] Maintained {user.full_name} at {calculated_rating} Stars. No change warranted.")
+                    f"[RATING VERIFIED] Maintained {user.full_name} at {calculated_rating} Stars. No change warranted.")
 
         except User.DoesNotExist:
-            print(f"[ORACLE WARNING] Ghost entity detected. User {user_id} does not exist.")
+            print(f"[WARNING] Ghost entity detected. User {user_id} does not exist.")
         except Exception as e:
             # Uses standard logging as a fallback in case prints fail in strict WSGI environments
-            logger.error(f"[ORACLE FATAL ERROR] System failure on User {user_id}: {str(e)}")
-            print(f"[ORACLE FATAL ERROR] System failure on User {user_id}: {str(e)}")
+            logger.error(f"[ERROR] System failure on User {user_id}: {str(e)}")
+            print(f"[ERROR] System failure on User {user_id}: {str(e)}")

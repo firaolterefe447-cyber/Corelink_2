@@ -20,7 +20,7 @@ urlpatterns += i18n_patterns(
     path('i18n/', include('django.conf.urls.i18n')),
     path("admin/", admin.site.urls),
 
-    # 🌍 All Distributed Application Routes
+    #  All Distributed Application Routes
     path('', include('core.urls')),            # Contains Home Page ("")
     path('', include('accounts.urls')),        # Contains Auth & Onboarding (/login, /join)
     path('', include('workspace.urls')),       # Contains /workspace, /teams, /challenges

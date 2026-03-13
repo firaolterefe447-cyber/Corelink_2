@@ -20,7 +20,6 @@ from django.db.models import (
     Q, F, Case, When, Value, IntegerField, FloatField, Max, ExpressionWrapper, Prefetch
 )
 from functools import lru_cache, reduce
-import operator
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank, TrigramSimilarity
 from django.contrib.postgres.aggregates import StringAgg
 from django.db.models.functions import Coalesce, Greatest
@@ -29,8 +28,6 @@ from django.views.generic import CreateView, UpdateView, DeleteView, ListView, D
 # ==============================================================================
 # POSTGRESQL & THIRD-PARTY IMPORTS
 # ==============================================================================
-from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank, TrigramSimilarity
-from django.contrib.postgres.aggregates import StringAgg
 from watson import search as watson
 from watson.models import SearchEntry
 
@@ -46,12 +43,12 @@ CustomUser = get_user_model()
 
 
 # ==============================================================================
-# 🧠 THE PURE-PYTHON NLP ENGINE (The "20/10" Brain)
+#  NLP Search Engine
 # ==============================================================================
-class SearchOracleNLP:
+class SearchEngine:
     """
     A custom Natural Language Processing pipeline built in pure Python.
-    Outsmarts standard SQL databases by predicting user intent, fixing typos,
+    Enhances search capabilities by predicting user intent, fixing typos,
     and expanding semantics BEFORE hitting the database.
     """
 
@@ -140,20 +137,8 @@ class SearchOracleNLP:
 
 
 # ==============================================================================
-# 🧠 THE 100/10 QUANTUM AI ENGINE (PURE PYTHON)
+#  PURE CORE ENGINE IMPORTS (NO EXTENSIONS REQUIRED)
 # ==============================================================================
-# ==============================================================================
-# IMPORTS REQUIRED FOR THE MAGIC (Put these at the top of your views.py)
-# ==============================================================================
-# ==============================================================================
-# 🚀 THE 50/10 ENGINE IMPORTS (Top of views.py)
-# ==============================================================================
-# ==============================================================================
-# 🚀 PURE CORE ENGINE IMPORTS (NO EXTENSIONS REQUIRED)
-# ==============================================================================
-import re
-import difflib
-import operator
 from functools import reduce, lru_cache
 from datetime import timedelta
 
@@ -161,52 +146,24 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.db.models import Q, F, Case, When, Value, IntegerField, FloatField, ExpressionWrapper
 from django.db.models.functions import Coalesce, Greatest, Cast, Now, ExtractDay
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.contrib.auth import get_user_model
 
 # Standard Postgres features (Built-in, requires NO extensions)
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
-from django.contrib.postgres.aggregates import StringAgg
 
 CustomUser = get_user_model()
 
 
 # ==============================================================================
-# 🧠 THE 50/10 ORACLE AI: "THE HR RECRUITER" (PYTHON RAM CACHED)
+#  Multi-Industry Search System (100/10 ARCHITECTURE)
 # ==============================================================================
-# ==============================================================================
-# IMPORTS REQUIRED FOR THE MAGIC (Put these at the top of your views.py)
-# ==============================================================================
-# ==============================================================================
-# 🌌 THE SUPREME ORACLE ENGINE: DJANGO NATIVE (NO EXTENSIONS NEEDED)
-# ==============================================================================
-# ==============================================================================
-# 🌌 THE OMNI-INDUSTRY SUPREME ORACLE (100/10 ARCHITECTURE)
-# ==============================================================================
-import re
-import difflib
-import operator
-from functools import reduce, lru_cache
-from datetime import timedelta
 
-from django.shortcuts import render
-from django.utils import timezone
-from django.db.models import Q, F, Case, When, Value, IntegerField, FloatField, ExpressionWrapper
-from django.db.models.functions import Coalesce, Greatest, Cast, Now, ExtractDay
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.contrib.auth import get_user_model
 
 # Standard Postgres Full-Text Search (No pg_trgm needed, perfectly cPanel safe)
-from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
-from django.contrib.postgres.aggregates import StringAgg
 
 CustomUser = get_user_model()
 
 
-# ==============================================================================
-# 🧠 PART 1: THE MASSIVE CROSS-DISCIPLINARY KNOWLEDGE GRAPH
-# ==============================================================================
-class OmniIndustryOracle:
+class IndustrySearchProcessor:
     """
     An Enterprise-Grade NLP Graph. Spans across ALL human professional sectors.
     Understands abbreviations, local slang, and deep semantic relationships.
@@ -217,7 +174,7 @@ class OmniIndustryOracle:
         'can', 'someone', 'help', 'me', 'with', 'and', 'or', 'in', 'to', 'is', 'are'
     }
 
-    # 🌍 Omni-Industry Abbreviations & Local Context Engine
+    #  Omni-Industry Abbreviations & Local Context Engine
     PREFIX_MAP = {
         # General & Medical
         'dr': 'doctor', 'rn': 'nurse', 'cpa': 'accountant', 'hr': 'human resources',
@@ -230,7 +187,7 @@ class OmniIndustryOracle:
         'etopia': 'ethiopia', 'telebirr': 'fintech', 'chapa': 'fintech', 'cbe': 'banking'
     }
 
-    # 🌌 THE MASSIVE OMNI-INDUSTRY SEMANTIC GRAPH
+    #  THE MASSIVE OMNI-INDUSTRY SEMANTIC GRAPH
     # Maps user searches to a massive web of related fields and skills
     KNOWLEDGE_GRAPH = {
         # --- HEALTHCARE & MEDICINE ---
@@ -290,12 +247,12 @@ class OmniIndustryOracle:
     ]
 
     @classmethod
-    @lru_cache(maxsize=10000)  # ⚡ 0.000001s Memory Cache for entire platform searches
+    @lru_cache(maxsize=10000)  #  0.000001s Memory Cache for entire platform searches
     def process_omni_intent(cls, raw_query):
-        """The 4-Stage Mind-Reading Pipeline."""
+        """The Query Processing Pipeline."""
         query = raw_query.lower().strip()
 
-        # 🕵️‍♂️ STAGE 1: HR & CONSTRAINTS EXTRACTION
+        #  STAGE 1: HR & CONSTRAINTS EXTRACTION
         exp_match = re.search(r'(\d+)\+?\s*(years|yrs|yr)', query)
         min_experience = int(exp_match.group(1)) if exp_match else None
         is_hiring = any(word in query for word in ['hire', 'hiring', 'job', 'freelance', 'contract'])
@@ -316,7 +273,7 @@ class OmniIndustryOracle:
         if any(w in cleaned for w in ['sheger', 'finfinne', 'addis']):
             search_locations.update(['addis ababa', 'addis', 'aa'])
 
-        # 🧠 STAGE 2: OMNI-INDUSTRY WORD PROCESSING
+        #  STAGE 2: OMNI-INDUSTRY WORD PROCESSING
         words = cleaned.split()
         for word in words:
             if word in cls.STOP_WORDS:
@@ -335,7 +292,7 @@ class OmniIndustryOracle:
             if len(word) > 1:
                 direct_keywords.add(word)
 
-            # 🌌 STAGE 3: THE SEMANTIC GRAPH TRAVERSAL
+            #  STAGE 3: THE SEMANTIC GRAPH TRAVERSAL
             # If they search "Lawyer", we silently add "Legal, Attorney, Court, Advocate" to semantic_keywords
             for core_concept, related_fields in cls.KNOWLEDGE_GRAPH.items():
                 if word == core_concept or word in related_fields:
@@ -354,14 +311,11 @@ class OmniIndustryOracle:
         )
 
 
-# ==============================================================================
-# 🌍 PART 2: THE PLATINUM-PRIORITY SEARCH ENGINE
-# ==============================================================================
 def nexus_feed(request):
     raw_query = request.GET.get('q', '')
     role_filter = request.GET.get('role', 'ALL')
 
-    # 🛡️ 1. BASE SHIELD
+    #  1. BASE SHIELD
     base_users = CustomUser.objects.filter(
         is_active=True, is_public=True,is_nexus_visible=True
     ).exclude(
@@ -372,7 +326,7 @@ def nexus_feed(request):
         'company_memberships__company'
     )
 
-    # 💎 2. TEMPORAL GRAVITY (Freshness & Admin Quality)
+    #  2. User Activity Scoring (Freshness & Admin Quality)
     scored_users = base_users.annotate(
         score_avatar=Case(When(avatar='', then=0), default=20, output_field=FloatField()),
         score_verified=Case(When(is_verified=True, then=15), default=0, output_field=FloatField()),
@@ -391,13 +345,13 @@ def nexus_feed(request):
     )
 
     if raw_query:
-        # 🧠 3. AWAKEN THE OMNI-INDUSTRY ORACLE
+        #  3. Process search query
         (
             direct_string,
             semantic_string,
             loc_tags, skill_tags,
             min_experience, is_hiring, is_senior, is_junior
-        ) = OmniIndustryOracle.process_omni_intent(raw_query)
+        ) = IndustrySearchProcessor.process_omni_intent(raw_query)
 
         # --- APPLY INVISIBLE HR CONSTRAINTS ---
         for loc in loc_tags:
@@ -425,7 +379,7 @@ def nexus_feed(request):
                 Q(visionary_profile__collaboration_status='OPEN')
             )
 
-        # 🚀 4. THE CARTESIAN COMPRESSION & PLATINUM-PRIORITY VECTORS
+        #  4. THE Search Result Ranking & Priority Ranking VECTORS
         if direct_string or semantic_string:
             scored_users = scored_users.annotate(
                 all_skills=StringAgg('expert_profile__skills__name', delimiter=' ', distinct=True),
@@ -435,7 +389,7 @@ def nexus_feed(request):
                 all_exp_roles=StringAgg('expert_profile__experiences__role_title', delimiter=' ', distinct=True)
             )
 
-            # 👑 THE PLATINUM VECTOR (Titles, Fields of Interest, Headlines) - Highest Density Match
+            #  THE Title/Field Vector (Titles, Fields of Interest, Headlines) - Highest Density Match
             platinum_vector = (
                     SearchVector('visionary_profile__headline', weight='A') +
                     SearchVector('visionary_profile__current_title', weight='A') +
@@ -443,7 +397,7 @@ def nexus_feed(request):
                     SearchVector('all_headlines', weight='A')
             )
 
-            # 🥇 THE GOLD VECTOR (Skills, Roles, Sectors) - Medium Match
+            #  THE Skills Vector (Skills, Roles, Sectors) - Medium Match
             gold_vector = (
                     SearchVector('all_skills', weight='A') +
                     SearchVector('all_job_titles', weight='B') +
@@ -451,7 +405,7 @@ def nexus_feed(request):
                     SearchVector('all_exp_roles', weight='B')
             )
 
-            # 🥈 THE SILVER VECTOR (Biographies, Long Text) - Lowest Density Match
+            #  THE Biography Vector (Biographies, Long Text) - Lowest Density Match
             silver_vector = (
                     SearchVector('visionary_profile__bio_narrative', weight='C') +
                     SearchVector('expert_profile__bio_narrative', weight='C')
@@ -465,22 +419,22 @@ def nexus_feed(request):
 
             results = scored_users.annotate(
 
-                # 👑 PLATINUM SCORE (Multiplier x1000)
+                #  PLATINUM SCORE (Multiplier x1000)
                 # Forces people whose actual TITLE or FIELD OF INTEREST matches to the absolute top.
                 platinum_rank=Cast(SearchRank(platinum_vector, direct_db_query) * 1000.0,
                                    FloatField()) if direct_db_query else Value(0.0, output_field=FloatField()),
 
-                # 🥇 GOLD SCORE (Multiplier x300)
+                #  GOLD SCORE (Multiplier x300)
                 # Skills and job history matter, but less than current Title/Field.
                 gold_rank=Cast(SearchRank(gold_vector, direct_db_query) * 300.0,
                                FloatField()) if direct_db_query else Value(0.0, output_field=FloatField()),
 
-                # 🥈 SILVER SCORE (Multiplier x50)
+                #  SILVER SCORE (Multiplier x50)
                 # Mentioned it deep inside a biography.
                 silver_rank=Cast(SearchRank(silver_vector, direct_db_query) * 50.0,
                                  FloatField()) if direct_db_query else Value(0.0, output_field=FloatField()),
 
-                # 🌌 SEMANTIC NETWORK SCORE (Multiplier x100)
+                #  SEMANTIC NETWORK SCORE (Multiplier x100)
                 # They didn't write "Marketing", but they wrote "SEO", "Sales", "Branding".
                 semantic_rank=Cast(
                     SearchRank(platinum_vector, semantic_db_query) * 100.0 +
@@ -488,7 +442,7 @@ def nexus_feed(request):
                     FloatField()
                 ) if semantic_db_query else Value(0.0, output_field=FloatField()),
 
-                # 🎯 EXACT REGEX BOOST FOR TITLES & NAMES (The Ultimate Guarantee)
+                #  EXACT REGEX BOOST FOR TITLES & NAMES (The Ultimate Guarantee)
                 # If SearchRank fails on edge cases, this mathematically guarantees exact matches get 500+ points.
                 regex_boost=Case(
                     When(full_name__iregex=fr'\b{clean_query_word}\b', then=Value(1000.0)),
@@ -500,7 +454,7 @@ def nexus_feed(request):
                 )
 
             ).annotate(
-                # THE ABSOLUTE MASTER FORMULA
+                # Final Score Calculation
                 absolute_score=ExpressionWrapper(
                     F('platinum_rank') +
                     F('gold_rank') +
@@ -524,7 +478,7 @@ def nexus_feed(request):
     else:
         results = scored_users.order_by('-is_selected','-total_quality', '-date_joined')
 
-    # 🧹 5. CLEANUP & HIGH-SPEED PAGINATION
+    #  5. CLEANUP & HIGH-SPEED PAGINATION
     if role_filter and role_filter != 'ALL':
         results = results.filter(role=role_filter)
 
@@ -539,7 +493,7 @@ def nexus_feed(request):
     except EmptyPage:
         people_page = paginator.get_page(paginator.num_pages)
 
-    # 📬 INBOX BADGE
+    #  INBOX BADGE
     unread_count = 0
     if request.user.is_authenticated:
         try:
@@ -555,9 +509,7 @@ def nexus_feed(request):
         'unread_msg_count': unread_count,
         'active_tab': 'people',
     })
-# ==============================================================================
-# 📡 2. LIVE SIGNALS (THE GLOBAL POSTS FEED)
-# ==============================================================================
+
 def nexus_posts(request):
     """The Global Community Board for Live Posts."""
     # Highly optimized query fetching authors and their respective profiles
@@ -582,7 +534,7 @@ def nexus_posts(request):
 
 
 # ==============================================================================
-# 🛠️ 3. NETWORK POST MANAGEMENT (CRUD)
+#  3. NETWORK POST MANAGEMENT (CRUD)
 # ==============================================================================
 class NetworkPostDetailView(DetailView):
     """Deep dive page for a specific post."""

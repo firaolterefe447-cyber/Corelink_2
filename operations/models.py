@@ -164,8 +164,8 @@ class AuditLog(models.Model):
 
     class Meta:
         ordering = ['-timestamp']
-        verbose_name = "⚠️ Security Blackbox"
-        verbose_name_plural = "⚠️ Security Blackbox"
+        verbose_name = "⚠ Security Blackbox"
+        verbose_name_plural = "⚠ Security Blackbox"
         # Composite index for common query: "What did Admin X do on Date Y?"
         indexes = [
             models.Index(fields=['admin', 'timestamp']),

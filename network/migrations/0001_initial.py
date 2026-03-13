@@ -32,9 +32,9 @@ class Migration(migrations.Migration):
                     "signal_type",
                     models.CharField(
                         choices=[
-                            ("BUILDING", "🛠️ Building (Proof of Work)"),
-                            ("SEEKING", "🔍 Seeking (Collaborators/Help)"),
-                            ("LAUNCHING", "🚀 Launching (Showcase)"),
+                            ("BUILDING", "🛠 Building (Proof of Work)"),
+                            ("SEEKING", " Seeking (Collaborators/Help)"),
+                            ("LAUNCHING", " Launching (Showcase)"),
                             ("CONNECTING", "☕ Connecting (Like Minds)"),
                         ],
                         db_index=True,

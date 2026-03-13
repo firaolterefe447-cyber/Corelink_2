@@ -64,8 +64,8 @@ class Migration(migrations.Migration):
                 ('target_user', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='audit_records', to=settings.AUTH_USER_MODEL)),
             ],
             options={
-                'verbose_name': '⚠️ Security Blackbox',
-                'verbose_name_plural': '⚠️ Security Blackbox',
+                'verbose_name': '⚠ Security Blackbox',
+                'verbose_name_plural': '⚠ Security Blackbox',
                 'ordering': ['-timestamp'],
                 'indexes': [models.Index(fields=['admin', 'timestamp'], name='operations__admin_i_304827_idx'), models.Index(fields=['action', 'timestamp'], name='operations__action_e84952_idx')],
             },

@@ -56,13 +56,13 @@ from .models import (
     ExpertProfile, ExpertSkill, ExpertCredential, ExpertProject, ExpertExperience, ExpertThought,
     FounderProfile, Company, CompanyService, CompanyMilestone, CompanyNews, CompanySocialLink, CompanyContactMethod
 )
-from .automatic_rating import CoreLinkOracle
+from .automatic_rating import ProfileRatingEngine
 
 
 def _trigger_oracle(user_id):
     """Fires the Oracle asynchronously after the DB transaction is committed."""
     if user_id:
-        transaction.on_commit(lambda: CoreLinkOracle.update_user_rating(user_id))
+        transaction.on_commit(lambda: ProfileRatingEngine.update_user_rating(user_id))
 
 
 # ==========================================

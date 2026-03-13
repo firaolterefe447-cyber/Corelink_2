@@ -96,7 +96,7 @@ class OpportunityCreateView(LoginRequiredMixin, CreateView):
             opportunity.save()
             form.save_m2m()
 
-        messages.success(self.request, "🚀 Opportunity submitted successfully!")
+        messages.success(self.request, " Opportunity submitted successfully!")
         return super().form_valid(form)
 
 
@@ -158,9 +158,7 @@ class OpportunityDeleteView(LoginRequiredMixin, DeleteView):
 # 2. PUBLIC FEED & DISCOVERY
 # ==============================================================================
 
-# ------------------------------------------------------------------------------
 # THE OPPORTUNITY DISCOVERY ENGINE
-# ------------------------------------------------------------------------------
 class OpportunityFeedView(ListView):
     """
     Advanced Job Discovery Engine.
@@ -260,7 +258,7 @@ class OpportunityFeedView(ListView):
 
             if expanded_words:
                 for i, word in enumerate(expanded_words):
-                    # 🥇 +100 Points: High Intent (Title matches or Company Name)
+                    #  +100 Points: High Intent (Title matches or Company Name)
                     high_key = f'match_high_{i}'
                     annotations[high_key] = Case(
                         When(
@@ -272,7 +270,7 @@ class OpportunityFeedView(ListView):
                         ), default=Value(0), output_field=IntegerField()
                     )
 
-                    # 🥈 +30 Points: Medium Intent (Challenge Description or Company Sector)
+                    #  +30 Points: Medium Intent (Challenge Description or Company Sector)
                     med_key = f'match_med_{i}'
                     annotations[med_key] = Case(
                         When(
@@ -305,7 +303,7 @@ class OpportunityFeedView(ListView):
                     search_relevance=total_relevance_expr
                 ).filter(
                     search_relevance__gt=0  # Hide jobs that score 0
-                ).order_by('-search_relevance', '-published_at')  # 🚀 Best Match first, then newest!
+                ).order_by('-search_relevance', '-published_at')  #  Best Match first, then newest!
 
         else:
             # BROWSE MODE: No keyword searched, just apply the dropdown filters and sort by newest
@@ -346,7 +344,7 @@ class OpportunityDetailView(DetailView):
                 job=self.object, applicant=self.request.user
             ).exists()
 
-            # 🔥 CRITICAL FIX: Pass the user's projects to the template so they can attach them for Challenge Mode!
+            #  CRITICAL FIX: Pass the user's projects to the template so they can attach them for Challenge Mode!
             context['my_projects'] = Project.objects.filter(profile__user=self.request.user)
 
         return context
@@ -380,7 +378,7 @@ def link_profile_action(request, slug):
 
     # 3. Strict Challenge Validation
     if job.requires_challenge and not attached_project:
-        messages.error(request, "❌ This role requires you to attach a specific Project as Proof of Work.")
+        messages.error(request, " This role requires you to attach a specific Project as Proof of Work.")
         return redirect('opportunities:detail', slug=slug)
 
     # 4. Create Application safely
@@ -397,7 +395,7 @@ def link_profile_action(request, slug):
             )
 
         if created:
-            messages.success(request, "⚡ Application Submitted Successfully!")
+            messages.success(request, " Application Submitted Successfully!")
         else:
             messages.info(request, "You have already applied for this role.")
 
@@ -474,7 +472,7 @@ def update_application_status(request, application_id):
 
         if new_status == 'SHORTLISTED':
             messages.success(request,
-                             f"⭐ {application.applicant.get_full_name() or application.applicant.username} Shortlisted")
+                             f" {application.applicant.get_full_name() or application.applicant.username} Shortlisted")
         elif new_status == 'REJECTED':
             messages.info(request, "Application Rejected")
 

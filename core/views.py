@@ -87,7 +87,7 @@ def telegram_webhook(request):
     try:
         data = json.loads(request.body)
 
-        # 🛑 SAFETY FIX: Telegram sends different update types (like 'edited_message').
+        #  SAFETY FIX: Telegram sends different update types (like 'edited_message').
         # If it's not a standard 'message', we safely ignore it to prevent crashes.
         message = data.get('message')
         if not message:
@@ -106,7 +106,7 @@ def telegram_webhook(request):
         # ---------------------------------------------------------
         if text in ['/start', '/help']:
             keyboard = {
-                'keyboard': [[{'text': "📱 Verify My Phone Number", 'request_contact': True}]],
+                'keyboard': [[{'text': " Verify My Phone Number", 'request_contact': True}]],
                 'resize_keyboard': True,
                 'one_time_keyboard': True
             }

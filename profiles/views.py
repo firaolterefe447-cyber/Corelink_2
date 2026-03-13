@@ -1,20 +1,14 @@
 """
-Project Core_Link - Zero-Loss Structural Restoration
-Role: Lead Systems Architect / AI Code Strategist
-Status: Verified - Zero Logic Alteration, Complete Visual & Structural Reorganization.
+Core_Link views module.
+Foundation layer providing structural security and context injection across class-based views.
 """
-
-# ==============================================================================================================
-# ███████████████████████████████  1. HEADER & UNIFIED IMPORTS  ████████████████████████████████████████████████
-# ==============================================================================================================
 
 import logging
 from django.utils.text import slugify
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.urls import reverse_lazy
 from django.contrib import messages
-
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
@@ -22,11 +16,7 @@ from django.core.exceptions import PermissionDenied
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.views.decorators.http import require_POST
 from django.db.models import Q
-from django.shortcuts import render, get_object_or_404
-from django.http import JsonResponse
-from django.contrib.auth.decorators import login_required
-from .models import Company
-# Unified Models Imports
+
 from accounts.models import CustomUser, UniversalSocialLink, UniversalContactMethod
 from profiles.models import (
     FounderProfile, Company, CompanyMember, CompanyService, ServiceGalleryImage,
@@ -35,31 +25,19 @@ from profiles.models import (
     ExpertProject, ProjectGalleryImage, ExpertExperience, JobPreference, ExpertThought,
     VisionaryProfile, LearningTarget, GrowthLog, VisionBlock, Certification, Project, ProjectImage
 )
-# Retaining relative model imports strictly as found in original code to preserve non-interference rule
-from .models import Company, CompanyMember, CompanyService
 from workspace.models import Team
-from opportunities.models import JobPost,JobApplication
-# Unified Forms Imports
+from opportunities.models import JobPost, JobApplication
 from profiles.forms import (
     CompanyProfileUpdateForm, FounderPersonalUpdateForm, CompanyServiceForm,
     CompanyNewsForm, CompanyMilestoneForm, CompanySocialLinkForm, CompanyContactMethodForm,
     ExpertBioForm, ExpertCVForm, ExpertHeadlineForm, ExpertSkillForm,
     ExperienceForm, ProjectForm, ExpertCredentialForm, ExpertThoughtForm, JobPreferenceForm,
     VisionaryBioForm, LearningTargetForm, GrowthLogForm, VisionBlockForm, CertificationForm, VisionaryProjectForm,
-    SocialLinkForm, ContactMethodForm, IdentityMediaForm
+    SocialLinkForm, ContactMethodForm, IdentityMediaForm, AddCompanyMemberForm
 )
-# Retaining relative form imports strictly as found in original code to preserve non-interference rule
-from .forms import AddCompanyMemberForm
 
 logger = logging.getLogger(__name__)
 
-
-# ==============================================================================================================
-# ██████████████████████████████  2. GLOBAL MIXINS & BASE CLASSES  ████████████████████████████████████████████
-# ==============================================================================================================
-"""
-Foundation layer providing structural security and context injection across class-based views.
-"""
 
 class CompanyContextMixin:
     """
@@ -94,13 +72,6 @@ class CompanyAdminRequiredMixin(UserPassesTestMixin):
             role__in=['OWNER', 'ADMIN']
         ).exists()
 
-
-# ==============================================================================================================
-# ██████████████████████████████████  3. THE ROUTING HUB  ██████████████████████████████████████████████████████
-# ==============================================================================================================
-"""
-Central dashboard views and core entry points deciding where users and public visitors are routed.
-"""
 
 @login_required
 def dashboard_view(request):
@@ -170,7 +141,6 @@ def dashboard_view(request):
 
         my_teams = Team.objects.filter(memberships__user=user).distinct()
 
-        # 🔥 FIX: Fetching opportunities with Company data to prevent UI blanking
 
         my_opportunities = JobPost.objects.filter(
 
@@ -178,7 +148,6 @@ def dashboard_view(request):
 
         ).select_related('company', 'posted_by').order_by('-created_at')
 
-        # 🔥 FIX: Tracking applications
 
         my_applications = JobApplication.objects.filter(
 
@@ -298,13 +267,6 @@ def public_profile_view(request, identifier):
     raise Http404("Profile not found.")
 
 
-# ==============================================================================================================
-# ████████████████████████████████  4. THE FOUNDER / COMPANY CLUSTER  ██████████████████████████████████████████
-# ==============================================================================================================
-"""
-Contains all views for public company profiles, founder settings, services, news, milestones, and networks.
-"""
-
 def company_public_profile(request, slug):
     """Renders the public company page at /p/company-name/"""
     company = get_object_or_404(Company, slug=slug)
@@ -394,9 +356,7 @@ class FounderSettingsView(LoginRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
-# ------------------------------------------------------------------------------
 # COMPANY SERVICES
-# ------------------------------------------------------------------------------
 class ServiceListView(LoginRequiredMixin, CompanyContextMixin, ListView):
     """Lists company services for administrative views."""
     model = CompanyService
@@ -453,9 +413,7 @@ class ServiceDeleteView(LoginRequiredMixin, CompanyContextMixin, DeleteView):
         return CompanyService.objects.filter(company=self.get_company())
 
 
-# ------------------------------------------------------------------------------
 # COMPANY MILESTONES (TIMELINE)
-# ------------------------------------------------------------------------------
 class MilestoneListView(LoginRequiredMixin, CompanyContextMixin, ListView):
     """Lists historical timeline milestones for the company."""
     model = CompanyMilestone
@@ -497,9 +455,7 @@ class MilestoneDeleteView(LoginRequiredMixin, CompanyContextMixin, DeleteView):
         return CompanyMilestone.objects.filter(company=self.get_company())
 
 
-# ------------------------------------------------------------------------------
 # COMPANY NEWS & PRESS
-# ------------------------------------------------------------------------------
 class NewsListView(LoginRequiredMixin, CompanyContextMixin, ListView):
     """Lists all press releases and news entries for the company."""
     model = CompanyNews
@@ -570,9 +526,7 @@ class NewsDeleteView(LoginRequiredMixin, CompanyContextMixin, DeleteView):
         return CompanyNews.objects.filter(company=self.get_company())
 
 
-# ------------------------------------------------------------------------------
 # COMPANY NETWORK (SOCIAL & CONTACTS)
-# ------------------------------------------------------------------------------
 class CompanyNetworkListView(LoginRequiredMixin, CompanyContextMixin, ListView):
     """Lists enterprise-level social links and contact methods."""
     template_name = 'profiles/founder/pages/network_list.html'
@@ -640,13 +594,6 @@ class CompanyContactDeleteView(LoginRequiredMixin, CompanyContextMixin, DeleteVi
     success_url = reverse_lazy('manage_network')
     def get_queryset(self): return CompanyContactMethod.objects.filter(company=self.get_company())
 
-
-# ==============================================================================================================
-# ████████████████████████████████████  5. THE EXPERT CLUSTER  █████████████████████████████████████████████████
-# ==============================================================================================================
-"""
-Contains all views and operations native to the Expert role (Bio, Skills, Projects, Network, etc.).
-"""
 
 # --- EXPERT: Settings & CV ---
 class ExpertSettingsView(LoginRequiredMixin, UpdateView):
@@ -1051,13 +998,6 @@ class ExpertContactDeleteView(LoginRequiredMixin, DeleteView):
         return UniversalContactMethod.objects.filter(user=self.request.user)
 
 
-# ==============================================================================================================
-# █████████████████████████████████  6. THE VISIONARY CLUSTER  █████████████████████████████████████████████████
-# ==============================================================================================================
-"""
-Contains all views and operations native to the Visionary role (Targets, Logs, Certs, etc.).
-"""
-
 # --- VISIONARY: Settings ---
 class VisionarySettingsView(LoginRequiredMixin, UpdateView):
     """Manages Visionary Bio and Mission Statements."""
@@ -1375,13 +1315,6 @@ class VisionaryContactDeleteView(LoginRequiredMixin, DeleteView):
         return UniversalContactMethod.objects.filter(user=self.request.user)
 
 
-# ==============================================================================================================
-# █████████████████████████████  7. THE OPERATIONS / ADMIN CLUSTER  ████████████████████████████████████████████
-# ==============================================================================================================
-"""
-Staff-facing inspection tools, elevated privileges, and management controls (e.g., Company Dashboards, Teams).
-"""
-
 class CompanyDashboardView(LoginRequiredMixin, CompanyAdminRequiredMixin, DetailView):
     """
     1. THE SWITCHBOARD (The Manager Dashboard)
@@ -1400,7 +1333,6 @@ class CompanyDashboardView(LoginRequiredMixin, CompanyAdminRequiredMixin, Detail
         return context
 
 
-@login_required
 @login_required
 def company_team_manage(request, slug):
     """
@@ -1502,12 +1434,6 @@ def company_team_remove(request, slug, member_id):
         messages.success(request, f"Revoked access for {member.user.full_name}.")
 
     return redirect('company_team_manage', slug=company.slug)
-# ==============================================================================================================
-# ███████████████████████████████████  8. THE SHARED UTILITIES  ████████████████████████████████████████████████
-# ==============================================================================================================
-"""
-Media management, universal networking controllers, and helper endpoints shared across all roles.
-"""
 
 class IdentityMediaView(LoginRequiredMixin, UpdateView):
     """Universal mechanism to manage a user's avatar and cover imagery."""
@@ -1604,9 +1530,7 @@ class ContactUpdateView(LoginRequiredMixin, UpdateView):
     def get_queryset(self): return UniversalContactMethod.objects.filter(user=self.request.user)
 
 
-# ------------------------------------------------------------------------------
 # UNIVERSAL CONTACT MANAGEMENT: DELETE
-# ------------------------------------------------------------------------------
 class ContactDeleteView(LoginRequiredMixin, DeleteView):
     model = UniversalContactMethod
     success_url = reverse_lazy('manage_network')

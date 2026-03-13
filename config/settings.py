@@ -16,6 +16,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # This allows the same file to work on your PC (Local) and the Server (Production).
 IS_HAHU = os.path.exists('/home/corelink')
 
+# Auto-detect if running locally (127.0.0.1 or localhost)
+import socket
+hostname = socket.gethostname()
+IS_LOCAL = hostname in ['localhost', '127.0.0.1'] or 'local' in hostname.lower()
+
+# CORS will be configured after DEBUG is defined below
+
 # ==============================================
 # 2. SECURITY CONFIGURATION
 # ==============================================
@@ -25,6 +32,11 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-corelink-nexus-v1-dev
 
 # DEBUG is automatically DISABLED on the server to prevent exposing code details.
 DEBUG = not IS_HAHU
+
+# CORS: Auto-switch between development and production
+# Local: Allow all origins for easy testing
+# Production: Only allow specific frontend domain
+CORS_ALLOW_ALL_ORIGINS = IS_LOCAL or DEBUG
 
 # Explicitly defining which domains/IPs can access this Django app.
 ALLOWED_HOSTS =[

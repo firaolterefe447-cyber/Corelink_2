@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading tracking-tight;
+  }
+}
+
+@layer components {
+  /* Structural Card - Matching Django Template */
+  .structural-card {
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-sm transition-all duration-400 ease-card-ease flex flex-col;
+    border-radius: clamp(1.25rem, 3vw, 1.5rem);
+    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 2px 6px -2px rgba(15, 23, 42, 0.02);
+  }
+  
+  .structural-card.interactive:hover {
+    @apply border-slate-300 -translate-y-1;
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.01);
+  }
+  
+  /* Button Styles - Soft Blue */
+  .btn-soft-blue {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-bold bg-brand-blue-light text-brand-blue border border-brand-blue-border px-4 sm:px-6 text-sm transition-all duration-300 ease-card-ease select-none;
+    min-height: 44px;
+  }
+  
+  .btn-soft-blue:hover {
+    @apply bg-brand-blue text-white border-brand-blue -translate-y-px;
+    box-shadow: 0 8px 16px -4px rgba(10, 102, 194, 0.3);
+  }
+  
+  .btn-soft-blue:active {
+    @apply scale-95;
+  }
+  
+  /* Button Styles - Manage */
+  .btn-manage {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full font-bold bg-white text-slate-600 border border-slate-200 px-4 sm:px-6 text-sm transition-all duration-300 ease-card-ease flex-shrink-0;
+    min-height: 44px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+  }
+  
+  .btn-manage:hover {
+    @apply text-brand-blue border-slate-300 bg-slate-50 -translate-y-px;
+    box-shadow: 0 6px 12px -2px rgba(15, 23, 42, 0.04);
+  }
+  
+  .btn-manage:active {
+    @apply scale-95;
+  }
+  
+  /* Ghost Button */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-500 transition-all duration-200;
+  }
+  
+  .btn-ghost:hover {
+    @apply bg-slate-100;
+  }
+  
+  /* Status Badges */
+  .badge-active {
+    @apply px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg font-extrabold uppercase tracking-wider;
+    font-size: 10.5px;
+  }
+  
+  .badge-pending {
+    @apply px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-100 rounded-lg font-extrabold uppercase tracking-wider;
+    font-size: 10.5px;
+  }
+  
+  .badge-default {
+    @apply px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-600 rounded-lg font-extrabold uppercase tracking-wider;
+    font-size: 10.5px;
+  }
+  
+  /* Empty State */
+  .empty-state {
+    @apply border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-3xl p-10 flex flex-col items-center justify-center text-center w-full min-h-[200px];
+  }
+  
+  /* Safe Area Padding */
+  .pb-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 6rem);
+  }
+  
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+/* Hide scrollbar */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animation classes */
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Glass effect */
+.glass {
+  @apply bg-white/80 backdrop-blur-xl;
+}
+
+/* Link hover underline animation */
+.link-hover {
+  @apply relative;
+}
+
+.link-hover::after {
+  content: '';
+  @apply absolute bottom-0 left-0 w-0 h-0.5 bg-brand-blue transition-all duration-300;
+}
+
+.link-hover:hover::after {
+  @apply w-full;
+}

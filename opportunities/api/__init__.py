@@ -1,0 +1,3 @@
+"""
+Opportunities API module
+"""

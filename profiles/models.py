@@ -128,9 +128,6 @@ def founder_logo_path(instance: Any, filename: str) -> str:
 def service_gallery_path(instance: Any, filename: str) -> str:
     return f"legacy/services/{filename}"
 
-# ==============================================================================
-# 1. DOMAIN: THE EXPERT CLUSTER
-# ==============================================================================
 
 class ExpertProfile(TimeStampedModel):
     """
@@ -392,9 +389,6 @@ class ExpertThought(TimeStampedModel):
     )
 
 
-# ==============================================================================
-# 2. DOMAIN: THE VISIONARY CLUSTER
-# ==============================================================================
 
 class VisionaryProfile(TimeStampedModel):
     """
@@ -637,9 +631,6 @@ class VisionBlock(models.Model):
         ordering = ['order']
 
 
-# ==============================================================================
-# 3. DOMAIN: THE COMPANY (BUSINESS ENTITY)
-# ==============================================================================
 
 class Company(TimeStampedModel):
     """
@@ -835,9 +826,6 @@ class NewsGalleryImage(models.Model):
         return f"Image for {self.news.title}"
 
 
-# ==============================================================================
-# 4. DOMAIN: THE FOUNDER CLUSTER (PERSONAL IDENTITY)
-# ==============================================================================
 
 class FounderProfile(TimeStampedModel):
     """

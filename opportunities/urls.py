@@ -9,7 +9,7 @@ urlpatterns =[
     # ==========================================
     path('', views.OpportunityFeedView.as_view(), name='feed'),
 
-    # 🚀 FIX: Map UUID first for old unmigrated jobs, then Slug for new jobs
+    #  FIX: Map UUID first for old unmigrated jobs, then Slug for new jobs
     path('job/<uuid:pk>/', views.OpportunityDetailView.as_view(), name='detail_pk'),
     path('job/<slug:slug>/', views.OpportunityDetailView.as_view(), name='detail'),
 

@@ -97,8 +97,8 @@ class Team(TimeStampedModel):
 
     class Status(models.TextChoices):
         PENDING = 'PENDING', _('⏳ Pending Admin Review')
-        APPROVED = 'APPROVED', _('✅ Active (Public)')
-        REJECTED = 'REJECTED', _('❌ Rejected')
+        APPROVED = 'APPROVED', _(' Active (Public)')
+        REJECTED = 'REJECTED', _(' Rejected')
         ARCHIVED = 'ARCHIVED', _('📦 Archived')
 
     # 1. Identity Fields
@@ -177,8 +177,8 @@ class Team(TimeStampedModel):
 
 class TeamMembership(TimeStampedModel):
     class Role(models.TextChoices):
-        LEADER = 'LEADER', _('👑 Leader')
-        MEMBER = 'MEMBER', _('🛠️ Member')
+        LEADER = 'LEADER', _(' Leader')
+        MEMBER = 'MEMBER', _('🛠 Member')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='memberships')
@@ -197,8 +197,8 @@ class TeamMembership(TimeStampedModel):
 class JoinRequest(TimeStampedModel):
     class Status(models.TextChoices):
         PENDING = 'PENDING', _('⏳ Pending Leader Review')
-        APPROVED = 'APPROVED', _('✅ Accepted')
-        REJECTED = 'REJECTED', _('❌ Declined')
+        APPROVED = 'APPROVED', _(' Accepted')
+        REJECTED = 'REJECTED', _(' Declined')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='join_requests')

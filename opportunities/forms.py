@@ -108,7 +108,7 @@ class OpportunitySubmissionForm(forms.ModelForm):
             # PRIORITY 3: Admin Post
             is_admin = getattr(self.user, 'role', None) == 'ADMIN' or self.user.is_staff
             if is_admin:
-                choices.append(('OFFICIAL_ADMIN', '🌟 Official Core Admin Post'))
+                choices.append(('OFFICIAL_ADMIN', ' Official Core Admin Post'))
 
         self.fields['post_as'].choices = choices
 
@@ -168,7 +168,7 @@ class OpportunitySearchForm(forms.Form):
     Smart, AI-ready search form used by the Feed View.
     """
     DATE_CHOICES =[
-        ('', '📅 Any Time'),
+        ('', ' Any Time'),
         ('1', 'Last 24 Hours'),
         ('7', 'Last 7 Days'),
         ('30', 'Last 30 Days'),
@@ -178,7 +178,7 @@ class OpportunitySearchForm(forms.Form):
         required=False,
         label='Smart Search',
         widget=forms.TextInput(attrs={
-            'placeholder': '🔍 Search title, skill, or company...',
+            'placeholder': ' Search title, skill, or company...',
             'class': 'form-control form-control-lg border-0 shadow-sm ps-4 rounded-pill',
             'style': 'background-color: #f8f9fa;'
         })
@@ -196,7 +196,7 @@ class OpportunitySearchForm(forms.Form):
     # CoreLink Innovation: Allow users to filter specifically for Challenge-based jobs!
     requires_challenge = forms.BooleanField(
         required=False,
-        label=_("🏆 Challenge Mode Only"),
+        label=_(" Challenge Mode Only"),
         widget=forms.CheckboxInput(attrs={
             'class': 'form-check-input shadow-sm cursor-pointer'
         })
