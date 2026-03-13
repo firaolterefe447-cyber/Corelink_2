@@ -28,7 +28,7 @@ IS_LOCAL = hostname in ['localhost', '127.0.0.1'] or 'local' in hostname.lower()
 # ==============================================
 # In production, we fetch the secret key from environment variables for safety.
 # Locally, it falls back to a development key.
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-corelink-nexus-v1-development-only')
+SECRET_KEY = os.environ.get('SECRET_KEY', 'REPLACE_WITH_SECRET_KEY')
 
 # DEBUG is automatically DISABLED on the server to prevent exposing code details.
 DEBUG = not IS_HAHU
@@ -134,7 +134,7 @@ if IS_HAHU:
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': 'corelink_corelink_db',
             'USER': 'corelink_firaol',
-            'PASSWORD': '7pzAT4PJ*ONCWQ,w',
+            'PASSWORD': 'REPLACE_WITH_PRODUCTION_PASSWORD',
             'HOST': 'localhost',
             'PORT': '5432',
         }
@@ -383,5 +383,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ==============================================
 # 9. TELEGRAM BOT SETTINGS
 # ==============================================
-TELEGRAM_BOT_TOKEN = '8233897962:AAFgzSfOQCj6RJAp3P4PT1j-AQRA1roFQJA'
+TELEGRAM_BOT_TOKEN = 'REPLACE_WITH_TELEGRAM_BOT_TOKEN'
 TELEGRAM_WEBHOOK_URL = 'https://corelink.et/telegram-webhook/'
